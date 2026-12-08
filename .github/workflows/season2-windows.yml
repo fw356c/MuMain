@@ -118,6 +118,18 @@ jobs:
           python scripts/ci_warnings.py report
           cmake --build out/build/season2-windows --config Release
 
+      - name: Stage MSVC redistributable runtime
+        # As in ci.yml: the client ships the C++ runtime, so players need no redistributable installed.
+        shell: pwsh
+        run: |
+          $runtimeDirectory = "out/build/season2-windows/src/Release"
+          $redistArchitectureDirectory = Join-Path $env:VCToolsRedistDir "x64"
+          $crtDirectory = Get-ChildItem -LiteralPath $redistArchitectureDirectory -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
+          if (-not $crtDirectory) {
+            throw "No Microsoft.VC*.CRT directory under $redistArchitectureDirectory."
+          }
+          Copy-Item -Path (Join-Path $crtDirectory.FullName "*.dll") -Destination $runtimeDirectory -Force
+
       - name: Archive runtime
         shell: bash
         run: >
