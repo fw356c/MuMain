@@ -2,6 +2,7 @@
 // Extracted from CameraUtility.cpp
 
 #include "stdafx.h"
+#include "Scenes/ClassicScenes.h"
 #include "Core/Input/KeyState.h"
 
 #include <iterator>
@@ -666,6 +667,11 @@ void DefaultCamera::SetCameraAngle()
             m_State.Angle[0] += g_LoginSceneAnglePitch;
             m_State.Angle[2] += g_LoginSceneAngleYaw;
         }
+    }
+    else if (SceneFlag == CHARACTER_SCENE && gMapManager.WorldActive == WD_54CHARACTERSCENE)
+    {
+        // The classic character scene of season 2 has a camera of its own.
+        Scenes::Classic::GetCharacterSceneCamera(m_State.Position, m_State.Angle);
     }
     else if (SceneFlag == CHARACTER_SCENE)
     {

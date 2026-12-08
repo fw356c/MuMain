@@ -44,6 +44,8 @@ public:
     bool GetRememberMe() const { return m_rememberMe; }
     // [LOGIN] ClassicLoginScene: the login scene of season 2 instead of season 6; manual config.ini edit only.
     bool GetClassicLoginScene() const { return m_classicLoginScene; }
+    // [LOGIN] ClassicSceneCameraDebug: the camera of the classic scenes moves with the keyboard; manual edit only.
+    bool GetClassicSceneCameraDebug() const { return m_classicSceneCameraDebug; }
     void SetRememberMe(bool remember);
 
     // Whether the password (not just the username) may be persisted. Off by
@@ -298,6 +300,7 @@ private:
 
     bool m_rememberMe;
     bool m_classicLoginScene = true;
+    bool m_classicSceneCameraDebug = false;
     bool m_savePassword;
     std::wstring m_languageSelection;
     std::wstring m_encryptedUsername;

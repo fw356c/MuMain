@@ -146,6 +146,7 @@ void CreateCharacterScene()
 
     // [LOGIN] ClassicLoginScene: the character scene of season 2 (world 55) or the one of season 6.
     gMapManager.WorldActive = Scenes::Classic::IsEnabled() ? WD_54CHARACTERSCENE : WD_74NEW_CHARACTER_SCENE;
+    Scenes::Classic::ResetCameras();
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
     OpenCharacterSceneData();
@@ -462,6 +463,7 @@ static void RenderCharacterSceneUI()
 {
     BeginBitmap();
     RenderInfomation();
+    Scenes::Classic::RenderDebugCameraText();
 
 #ifdef ENABLE_EDIT
     RenderDebugWindow();

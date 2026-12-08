@@ -236,21 +236,14 @@ static void InterpolateCameraMovement()
  */
 namespace
 {
-// The classic login scene of season 2 (world 56), as the 1.02c client shows it: the camera stands at the battlefield
-// with the lances in front, looks north-west to the castle, and the Dark Lord stands on the cliff at the left.
-// Positions in terrain tiles of the scene's object file (encterrain56.obj); the cliff is the peak of the height map
-// west of the battlefield.
-constexpr float ClassicLoginCameraX = 116.f * TERRAIN_SCALE;
-constexpr float ClassicLoginCameraY = 139.f * TERRAIN_SCALE;
+// The Dark Lord of the classic login scene stands on the cliff west of the battlefield, looking at the castle.
+// Terrain tiles of the scene's object file (encterrain56.obj); the cliff is the peak of the height map there.
 constexpr float ClassicLoginCliffX = 99.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCliffY = 144.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 
-// The camera stands above the ground and looks down a little; it sways slowly from side to side, so the scene isn't
-// still.
-constexpr float ClassicLoginCameraHeight = 300.f;
-constexpr float ClassicLoginCameraPitch = -82.f;
+// The camera sways slowly from side to side, so the scene isn't still (not while it's moved by the debug keys).
 constexpr float ClassicLoginSwayDegrees = 3.f;
 constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
 
@@ -258,12 +251,6 @@ constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
 // and below instead, so that it never shows the ends of the cliff and of the terrain at the sides.
 constexpr float ClassicLoginFieldOfView = 45.f;
 constexpr float ClassicLoginReferenceAspect = 4.f / 3.f;
-
-float GetClassicLoginYaw()
-{
-    // The camera yaw: 0 looks along +y, positive yaws turn towards +x.
-    return atan2f(ClassicLoginCastleX - ClassicLoginCameraX, ClassicLoginCastleY - ClassicLoginCameraY) * 180.f / Q_PI;
-}
 
 float GetClassicLoginFieldOfView()
 {
@@ -281,15 +268,19 @@ float GetClassicLoginFieldOfView()
 
 void MoveClassicLoginCamera()
 {
-    const float sway = sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
-                       * ClassicLoginSwayDegrees;
+    Scenes::Classic::UpdateDebugCamera();
+    vec3_t position;
+    vec3_t angle;
+    Scenes::Classic::GetLoginCamera(position, angle);
+    if (!GameConfig::GetInstance().GetClassicSceneCameraDebug())
+    {
+        angle[2] += sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
+                    * ClassicLoginSwayDegrees;
+    }
 
-    vec3_t origin = {ClassicLoginCameraX, ClassicLoginCameraY,
-                     RequestTerrainHeight(ClassicLoginCameraX, ClassicLoginCameraY)};
-    vec3_t position = {0.f, 0.f, ClassicLoginCameraHeight};
-    vec3_t angle = {ClassicLoginCameraPitch, 0.f, GetClassicLoginYaw() + sway};
+    vec3_t noOffset = {0.f, 0.f, 0.f};
     g_Camera.FOV = GetClassicLoginFieldOfView();
-    MoveCharacterCamera(origin, position, angle);
+    MoveCharacterCamera(position, noOffset, angle);
 }
 
 // The Dark Lord on his dark horse on the cliff, looking at the castle: the hero of the login scene, whom CreateHero
@@ -313,7 +304,8 @@ void MoveCamera()
 
     if (gMapManager.WorldActive == WD_54CHARACTERSCENE)
     {
-        Scenes::Classic::MoveCharacterSceneCamera();
+        // The camera itself is set by DefaultCamera from Scenes::Classic::GetCharacterSceneCamera.
+        Scenes::Classic::UpdateDebugCamera();
         return;
     }
 
@@ -341,6 +333,7 @@ void CreateLogInScene()
     EnableMainRender = true;
     // [LOGIN] ClassicLoginScene: the login scene of season 2 (world 56) or the one of season 6.
     const bool classicScene = Scenes::Classic::IsEnabled();
+    Scenes::Classic::ResetCameras();
     gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : WD_73NEW_LOGIN_SCENE;
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
@@ -515,6 +508,7 @@ static void RenderLoginSceneLinesNative(bool tourMode, const wchar_t* version)
 
     Size = g_pRenderText->MeasureText(Text, lstrlen(Text));
     g_pRenderText->RenderText(335, REFERENCE_HEIGHT - Size.cy - 1, Text);
+    Scenes::Classic::RenderDebugCameraText();
 
     Size = g_pRenderText->MeasureText(version, lstrlen(version));
     g_pRenderText->RenderText(0, REFERENCE_HEIGHT - Size.cy - 1, version);

@@ -105,6 +105,8 @@ void GameConfig::Load()
 
     m_rememberMe        = ReadBool(CfgSectionLogin, CfgKeyRememberMe, CfgDefaultRememberMe);
     m_classicLoginScene = ReadBool(CfgSectionLogin, CfgKeyClassicLoginScene, CfgDefaultClassicLoginScene);
+    m_classicSceneCameraDebug =
+        ReadBool(CfgSectionLogin, CfgKeyClassicSceneCameraDebug, CfgDefaultClassicSceneCameraDebug);
     m_savePassword      = ReadBool(CfgSectionLogin, CfgKeySavePassword, CfgDefaultSavePassword);
     m_languageSelection = ReadString(CfgSectionLogin, CfgKeyLanguage, CfgDefaultLanguage);
     m_encryptedUsername = ReadString(CfgSectionLogin, CfgKeyEncryptedUsername, CfgDefaultEncryptedUsername);

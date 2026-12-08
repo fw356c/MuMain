@@ -1,12 +1,19 @@
 #pragma once
 
 // The classic login and character scenes of season 2, chosen by [LOGIN] ClassicLoginScene: the login scene of world 56
-// (the castle seen from a cliff) and the character scene of world 55 (ruins in the forest, the characters in an arc in
-// front of a column of light).
+// (the castle seen from a cliff) and the character scene of world 55 (ruins in the forest, the characters in a row in
+// front of two winged statues and a glowing cascade).
+//
+// [LOGIN] ClassicSceneCameraDebug=1 lets the camera of these scenes be moved with the keyboard, showing its values on
+// the screen, to frame them like the original client: W/S forward and back, A/D to the sides, R/F up and down, Q/E turn,
+// Z/X look up and down, Shift faster, P writes the values to the log.
 namespace Scenes::Classic
 {
 // Whether the classic scenes are shown instead of the ones of season 6.
 [[nodiscard]] bool IsEnabled();
+
+// Forgets the camera of the classic scenes, so that the next scene starts with its default camera.
+void ResetCameras();
 
 // The facing angle of a character at (x, y) which looks at (targetX, targetY): 0 looks to -y, 90 to +x.
 [[nodiscard]] float GetFacingAngle(float x, float y, float targetX, float targetY);
@@ -15,6 +22,13 @@ namespace Scenes::Classic
 // False for another slot.
 bool GetCharacterSlot(int slot, float& x, float& y, float& angle);
 
-// Sets the camera of the classic character scene.
-void MoveCharacterSceneCamera();
+// The camera of the classic login scene and of the classic character scene: the position and the angles
+// (pitch, 0, yaw; a yaw of 0 looks along +y, positive yaws turn towards +x).
+void GetLoginCamera(float position[3], float angle[3]);
+void GetCharacterSceneCamera(float position[3], float angle[3]);
+
+// With [LOGIN] ClassicSceneCameraDebug=1: moves the camera of the current classic scene by the keyboard, and draws its
+// values on the screen.
+void UpdateDebugCamera();
+void RenderDebugCameraText();
 } // namespace Scenes::Classic
