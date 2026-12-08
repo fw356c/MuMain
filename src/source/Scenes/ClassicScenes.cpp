@@ -14,19 +14,21 @@ namespace Scenes::Classic
 {
 namespace
 {
-// The character in the middle of the character scene (world 55): in front of the ruins and statues, which stand
-// north of it. Terrain tiles of the scene's object file (encterrain55.obj). The column of light above the selected
-// character is an effect, not part of the scene.
-constexpr float MiddleX = 125.5f * TERRAIN_SCALE;
-constexpr float MiddleY = 150.f * TERRAIN_SCALE;
+// The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
+// (125.8, 159.1) in terrain tiles of the scene's object file (encterrain55.obj), with the glowing cascade at
+// (118.7, 162.0) behind and between them. The camera looks along the line from the middle of the statues to the
+// cascade, so that the cascade shows between them, and the character in the middle stands on that line in front of
+// the statues.
+constexpr float MiddleX = 125.15f * TERRAIN_SCALE;
+constexpr float MiddleY = 157.85f * TERRAIN_SCALE;
 
-// The direction the camera looks in, from the open south side: a yaw of 0 looks along +y, positive yaws turn
-// counter-clockwise (towards -x).
-constexpr float ViewYaw = 0.f;
+// The direction the camera looks in: a yaw of 0 looks along +y, positive yaws turn counter-clockwise (towards -x).
+constexpr float ViewYaw = 57.f;
 
-// The arc of the characters: the others stand beside the one in the middle and a little closer to the camera.
-constexpr float SlotSpacing = 2.4f * TERRAIN_SCALE;
-constexpr float ArcDepthPerStep[] = {0.f, 0.6f * TERRAIN_SCALE, 1.5f * TERRAIN_SCALE};
+// The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the
+// camera.
+constexpr float SlotSpacing = 1.7f * TERRAIN_SCALE;
+constexpr float ArcDepthPerStep[] = {0.f, 0.2f * TERRAIN_SCALE, 0.6f * TERRAIN_SCALE};
 constexpr int SlotCount = 5;
 constexpr int MiddleSlot = SlotCount / 2;
 
