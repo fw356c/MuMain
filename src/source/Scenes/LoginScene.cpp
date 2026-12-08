@@ -236,19 +236,20 @@ static void InterpolateCameraMovement()
  */
 namespace
 {
-// The classic login scene of season 2 (world 56): the castle seen from the cliff south-east of it, where the
-// banners stand. Positions in terrain tiles of the scene's object file (encterrain56.obj).
-constexpr float ClassicLoginCliffX = 118.5f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 145.0f * TERRAIN_SCALE;
-constexpr float ClassicLoginCastleX = 87.0f * TERRAIN_SCALE;
-constexpr float ClassicLoginCastleY = 205.0f * TERRAIN_SCALE;
+// The classic login scene of season 2 (world 56), as the 1.02c client shows it: the camera stands at the battlefield
+// with the lances in front, looks north-west to the castle, and the Dark Lord stands on the cliff at the left.
+// Positions in terrain tiles of the scene's object file (encterrain56.obj); the cliff is the peak of the height map
+// west of the battlefield.
+constexpr float ClassicLoginCameraX = 116.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCameraY = 139.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffX = 99.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 144.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 
-// The camera stands behind and to the right of the Dark Lord on the cliff and looks down a little towards the
-// castle, so that the Dark Lord stands at the left edge and the castle fills the middle and the right, like the
-// original 4:3 screen. It sways slowly from side to side, so the scene isn't still.
-constexpr float ClassicLoginCameraRight = 380.f;
-constexpr float ClassicLoginCameraBack = 900.f;
-constexpr float ClassicLoginCameraHeight = 380.f;
+// The camera stands above the ground and looks down a little; it sways slowly from side to side, so the scene isn't
+// still.
+constexpr float ClassicLoginCameraHeight = 300.f;
 constexpr float ClassicLoginCameraPitch = -82.f;
 constexpr float ClassicLoginSwayDegrees = 3.f;
 constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
@@ -260,10 +261,8 @@ constexpr float ClassicLoginReferenceAspect = 4.f / 3.f;
 
 float GetClassicLoginYaw()
 {
-    // A yaw of 0 looks along +y; positive yaws turn counter-clockwise, towards -x.
-    const float toCastleX = ClassicLoginCastleX - ClassicLoginCliffX;
-    const float toCastleY = ClassicLoginCastleY - ClassicLoginCliffY;
-    return atan2f(-toCastleX, toCastleY) * 180.f / Q_PI;
+    // The camera yaw: 0 looks along +y, positive yaws turn towards +x.
+    return atan2f(ClassicLoginCastleX - ClassicLoginCameraX, ClassicLoginCastleY - ClassicLoginCameraY) * 180.f / Q_PI;
 }
 
 float GetClassicLoginFieldOfView()
@@ -285,9 +284,9 @@ void MoveClassicLoginCamera()
     const float sway = sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
                        * ClassicLoginSwayDegrees;
 
-    vec3_t origin = {ClassicLoginCliffX, ClassicLoginCliffY,
-                     RequestTerrainHeight(ClassicLoginCliffX, ClassicLoginCliffY)};
-    vec3_t position = {ClassicLoginCameraRight, -ClassicLoginCameraBack, ClassicLoginCameraHeight};
+    vec3_t origin = {ClassicLoginCameraX, ClassicLoginCameraY,
+                     RequestTerrainHeight(ClassicLoginCameraX, ClassicLoginCameraY)};
+    vec3_t position = {0.f, 0.f, ClassicLoginCameraHeight};
     vec3_t angle = {ClassicLoginCameraPitch, 0.f, GetClassicLoginYaw() + sway};
     g_Camera.FOV = GetClassicLoginFieldOfView();
     MoveCharacterCamera(origin, position, angle);

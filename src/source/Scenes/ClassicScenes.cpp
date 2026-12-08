@@ -22,8 +22,8 @@ namespace
 constexpr float MiddleX = 125.15f * TERRAIN_SCALE;
 constexpr float MiddleY = 157.85f * TERRAIN_SCALE;
 
-// The direction the camera looks in: a yaw of 0 looks along +y, positive yaws turn counter-clockwise (towards -x).
-constexpr float ViewYaw = 57.f;
+// The direction the camera looks in, north-west: a yaw of 0 looks along +y, positive yaws turn towards +x.
+constexpr float ViewYaw = -57.f;
 
 // The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the
 // camera.
@@ -41,7 +41,7 @@ constexpr float DegreesToRadians = 3.14159265358979f / 180.f;
 
 void GetViewDirection(float& x, float& y)
 {
-    x = -sinf(ViewYaw * DegreesToRadians);
+    x = sinf(ViewYaw * DegreesToRadians);
     y = cosf(ViewYaw * DegreesToRadians);
 }
 
