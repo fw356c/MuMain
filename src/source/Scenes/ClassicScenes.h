@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 // The classic login and character scenes of season 2, chosen by [LOGIN] ClassicLoginScene: the login scene of world 56
 // (the castle seen from a cliff) and the character scene of world 55 (ruins in the forest, the characters in a row in
 // front of two winged statues and a glowing cascade).
@@ -18,9 +20,13 @@ void ResetCameras();
 // The facing angle of a character at (x, y) which looks at (targetX, targetY): 0 looks to -y, 90 to +x.
 [[nodiscard]] float GetFacingAngle(float x, float y, float targetX, float targetY);
 
-// The position and facing of the character of a slot (0 to 4, left to right) in the classic character scene.
+// The position and facing of the character of a slot (0 to 4) in the classic character scene.
 // False for another slot.
 bool GetCharacterSlot(int slot, float& x, float& y, float& angle);
+
+// The size of a character of a base class (CLASS_TYPE, CLASS_WIZARD to CLASS_RAGEFIGHTER) in the classic character
+// scene; none outside that scene.
+[[nodiscard]] std::optional<float> GetCharacterScale(int baseClass);
 
 // The camera of the classic login scene and of the classic character scene: the position and the angles
 // (pitch, 0, yaw; a yaw of 0 looks along +y, positive yaws turn towards +x).

@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Scenes/ClassicScenes.h"
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
@@ -12763,6 +12764,11 @@ void SetCharacterScale(CHARACTER* c)
         {
         case CLASS_RAGEFIGHTER:	c->Object.Scale = 1.35f; break;
         default: c->Object.Scale = 1.2f; break;
+        }
+        // The classic character scene of season 2 has smaller characters.
+        if (const auto classicScale = Scenes::Classic::GetCharacterScale(gCharacterManager.GetBaseClass(c->Class)))
+        {
+            c->Object.Scale = *classicScale;
         }
     }
     else
