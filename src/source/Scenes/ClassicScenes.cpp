@@ -34,26 +34,25 @@ struct CameraPose
 // the 1.02c client.
 constexpr CameraPose LoginCamera = {12368.f, 12326.f, 969.f, -93.f, -23.7f};
 
-// ---- The character scene of world 55, as season 2 shows it: the camera, the slots of the characters (position
-// and facing, left to right) and the size of each class, as the season 2 preset of the custom main's
-// CustomSwitchCharacter.txt gives them (the same conventions as the season 6 values of this client).
-constexpr CameraPose CharacterCamera = {8898.9f, 18513.1f, 550.5f, -84.5f, -45.f};
+// ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
+// (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
+// in front of the statues, the middle one at (MiddleX, MiddleY), facing the camera.
+constexpr float MiddleX = 125.15f * TERRAIN_SCALE;
+constexpr float MiddleY = 157.85f * TERRAIN_SCALE;
+constexpr float CharacterViewYaw = -57.f;
 
-struct CharacterSlot
-{
-    float x;
-    float y;
-    float angle;
-};
+// The camera, as framed in the game with [LOGIN] ClassicSceneCameraDebug=1 to match the 1.02c client.
+constexpr CameraPose CharacterCamera = {14823.f, 14245.f, 905.f, -79.5f, -57.5f};
 
-constexpr CharacterSlot CharacterSlots[] = {
-    {7900.f, 19100.f, 90.f}, {7900.f, 19300.f, 75.f}, {8000.f, 19450.f, 45.f},
-    {8150.f, 19550.f, 25.f}, {8300.f, 19600.f, 0.f},
-};
-constexpr int SlotCount = static_cast<int>(std::size(CharacterSlots));
+// The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the camera.
+constexpr float SlotSpacing = 1.7f * TERRAIN_SCALE;
+constexpr float ArcDepthPerStep[] = {0.f, 0.2f * TERRAIN_SCALE, 0.6f * TERRAIN_SCALE};
+constexpr int SlotCount = 5;
 
-// By the base class: wizard, knight, elf, magic gladiator, dark lord, summoner, rage fighter.
+// The size of each class in season 2, by the base class: wizard, knight, elf, magic gladiator, dark lord, summoner,
+// rage fighter (the season 2 preset of a custom main's CustomSwitchCharacter.txt).
 constexpr float CharacterScales[] = {0.93f, 0.93f, 0.86f, 0.94f, 0.92f, 0.89f, 1.03f};
+constexpr int MiddleSlot = SlotCount / 2;
 
 // The steps of the debug camera per frame; Shift multiplies them.
 constexpr float DebugMoveStep = 10.f;
@@ -138,9 +137,18 @@ bool GetCharacterSlot(int slot, float& x, float& y, float& angle)
         return false;
     }
 
-    x = CharacterSlots[slot].x;
-    y = CharacterSlots[slot].y;
-    angle = CharacterSlots[slot].angle;
+    float viewX = 0.f;
+    float viewY = 0.f;
+    GetDirection(CharacterViewYaw, viewX, viewY);
+    const float rightX = viewY;
+    const float rightY = -viewX;
+
+    const int step = slot - MiddleSlot;
+    const float depth = ArcDepthPerStep[step < 0 ? -step : step];
+    x = MiddleX + rightX * step * SlotSpacing - viewX * depth;
+    y = MiddleY + rightY * step * SlotSpacing - viewY * depth;
+
+    angle = GetFacingAngle(x, y, CharacterCamera.x, CharacterCamera.y);
     return true;
 }
 
