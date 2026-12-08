@@ -4,9 +4,9 @@
 # Based on the Windows job of fork-ci.yml.
 name: Season 2 Windows build
 
+# Started by hand (Actions > Season 2 Windows build > Run workflow, branch season2-custom), once a batch of
+# client changes is ready: a build takes about 25 minutes.
 on:
-  push:
-    branches: [season2-custom]
   workflow_dispatch:
 
 concurrency:
