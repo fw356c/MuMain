@@ -32,6 +32,7 @@
 #include "Engine/Object/ZzzOpenData.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/CommonMessageBox.h"
+#include "Data/GameConfig/GameConfig.h"
 #include "UI/Scaling/UITransform.h"
 #include "LoginSceneOverlay.h"
 #include "Render/Text/CUIRenderText.h"
@@ -232,8 +233,50 @@ static void InterpolateCameraMovement()
 /**
  * @brief Updates login scene camera animation along predefined waypoint path.
  */
+namespace
+{
+// The classic login scene of season 2 (world 56): the castle seen from the cliff south-east of it, where the
+// banners stand. Positions in terrain tiles of the scene's object file (encterrain56.obj).
+constexpr float ClassicLoginCliffX = 118.5f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 145.0f * TERRAIN_SCALE;
+constexpr float ClassicLoginCastleX = 87.0f * TERRAIN_SCALE;
+constexpr float ClassicLoginCastleY = 205.0f * TERRAIN_SCALE;
+
+// The camera stands behind and above the cliff and looks down a little towards the castle; it sways slowly
+// from side to side, so the scene isn't still.
+constexpr float ClassicLoginCameraDistance = 900.f;
+constexpr float ClassicLoginCameraHeight = 380.f;
+constexpr float ClassicLoginCameraPitch = -82.f;
+constexpr float ClassicLoginSwayDegrees = 4.f;
+constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
+
+void MoveClassicLoginCamera()
+{
+    const float toCastleX = ClassicLoginCastleX - ClassicLoginCliffX;
+    const float toCastleY = ClassicLoginCastleY - ClassicLoginCliffY;
+
+    // A yaw of 0 looks along +y; positive yaws turn counter-clockwise, towards -x.
+    const float yaw = atan2f(-toCastleX, toCastleY) * 180.f / Q_PI;
+    const float sway = sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
+                       * ClassicLoginSwayDegrees;
+
+    vec3_t origin = {ClassicLoginCliffX, ClassicLoginCliffY,
+                     RequestTerrainHeight(ClassicLoginCliffX, ClassicLoginCliffY)};
+    vec3_t position = {0.f, -ClassicLoginCameraDistance, ClassicLoginCameraHeight};
+    vec3_t angle = {ClassicLoginCameraPitch, 0.f, yaw + sway};
+    g_Camera.FOV = 45.f;
+    MoveCharacterCamera(origin, position, angle);
+}
+} // namespace
+
 void MoveCamera()
 {
+    if (gMapManager.WorldActive == WD_55LOGINSCENE)
+    {
+        MoveClassicLoginCamera();
+        return;
+    }
+
     if (CCameraMove::GetInstancePtr()->IsTourMode())
     {
         return;
@@ -256,7 +299,9 @@ void MoveCamera()
 void CreateLogInScene()
 {
     EnableMainRender = true;
-    gMapManager.WorldActive = WD_73NEW_LOGIN_SCENE;
+    // [LOGIN] ClassicLoginScene: the login scene of season 2 (world 56) or the one of season 6.
+    const bool classicScene = GameConfig::GetInstance().GetClassicLoginScene();
+    gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : WD_73NEW_LOGIN_SCENE;
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
 
@@ -292,8 +337,12 @@ void CreateLogInScene()
     // FIX: Enable tour mode with offset correction
     // Tour mode waypoints work well for movement, but need position offset
     // Offset is applied in CCameraMove::GetCurrentCameraPos()
-    CCameraMove::GetInstancePtr()->PlayCameraWalk(Hero->Object.Position, 1000);
-    CCameraMove::GetInstancePtr()->SetTourMode(TRUE, FALSE, 0);  // Start from waypoint 0
+    // The classic scene has a fixed camera of its own (MoveClassicLoginCamera), not the camera walk of season 6.
+    if (!classicScene)
+    {
+        CCameraMove::GetInstancePtr()->PlayCameraWalk(Hero->Object.Position, 1000);
+        CCameraMove::GetInstancePtr()->SetTourMode(TRUE, FALSE, 0);  // Start from waypoint 0
+    }
 
     MoveMainCamera();
 

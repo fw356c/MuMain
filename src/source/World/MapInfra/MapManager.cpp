@@ -664,6 +664,9 @@ void CMapManager::LoadMapModels()
     }
     break;
     case WD_55LOGINSCENE:
+        // The MU logo of the login screen, as for the login scene of season 6.
+        LoadBitmap(L"Logo\\MU-logo.tga", BITMAP_LOG_IN + 16, GL_LINEAR);
+        LoadBitmap(L"Logo\\MU-logo_g.jpg", BITMAP_LOG_IN + 17, GL_LINEAR);
         gLoadData.AccessModel(MODEL_DRAGON, L"Data\\Object56\\", L"Dragon");
         gLoadData.OpenTexture(MODEL_DRAGON, L"Object56\\");
 

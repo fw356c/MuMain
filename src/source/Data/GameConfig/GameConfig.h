@@ -42,6 +42,8 @@ public:
 
     // Login
     bool GetRememberMe() const { return m_rememberMe; }
+    // [LOGIN] ClassicLoginScene: the login scene of season 2 instead of season 6; manual config.ini edit only.
+    bool GetClassicLoginScene() const { return m_classicLoginScene; }
     void SetRememberMe(bool remember);
 
     // Whether the password (not just the username) may be persisted. Off by
@@ -295,6 +297,7 @@ private:
     std::vector<std::wstring> m_chatCommandTemplates;
 
     bool m_rememberMe;
+    bool m_classicLoginScene = true;
     bool m_savePassword;
     std::wstring m_languageSelection;
     std::wstring m_encryptedUsername;

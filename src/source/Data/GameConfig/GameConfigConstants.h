@@ -28,6 +28,9 @@ namespace CfgKeys
 
     // Login
     inline constexpr wchar_t CfgKeyRememberMe[]        = L"RememberMe";
+    // 1 shows the classic login scene of season 2 (world 56: the castle seen from a cliff), 0 the one of season 6.
+    // Manual config.ini edit only.
+    inline constexpr wchar_t CfgKeyClassicLoginScene[] = L"ClassicLoginScene";
     inline constexpr wchar_t CfgKeySavePassword[]      = L"SavePassword";
     inline constexpr wchar_t CfgKeyLanguage[]          = L"Language";
     inline constexpr wchar_t CfgKeyEncryptedUsername[] = L"EncryptedUsername";
@@ -126,6 +129,7 @@ namespace CfgDefaults
     inline constexpr int  CfgDefaultMusicVolume = 5;
 
     inline constexpr bool CfgDefaultRememberMe = false;
+    inline constexpr bool CfgDefaultClassicLoginScene = true;
     inline constexpr bool CfgDefaultSavePassword = false;
     inline constexpr wchar_t CfgDefaultLanguage[] = L"Eng";
     inline constexpr wchar_t CfgDefaultEncryptedUsername[] = L"";
