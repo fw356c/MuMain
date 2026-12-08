@@ -119,10 +119,11 @@ jobs:
           cmake --build out/build/season2-windows --config Release
 
       - name: Archive runtime
-        run: |
-          tar -cf MuMain-season2-windows-x64.tar -C out/build/season2-windows/src/Release .
-          tar -rf MuMain-season2-windows-x64.tar -C src/bin Data fonts
-          gzip -9 MuMain-season2-windows-x64.tar
+        shell: bash
+        run: >
+          tar -czf MuMain-season2-windows-x64.tar.gz
+          -C "$GITHUB_WORKSPACE/out/build/season2-windows/src/Release" .
+          -C "$GITHUB_WORKSPACE/src/bin" Data fonts
 
       - name: Upload runtime artifact
         uses: actions/upload-artifact@v7
