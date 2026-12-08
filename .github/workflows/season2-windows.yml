@@ -122,8 +122,8 @@ jobs:
         shell: bash
         run: >
           tar -czf MuMain-season2-windows-x64.tar.gz
-          -C "$GITHUB_WORKSPACE/out/build/season2-windows/src/Release" .
-          -C "$GITHUB_WORKSPACE/src/bin" Data fonts
+          -C out/build/season2-windows/src/Release .
+          -C ../../../../../src/bin Data fonts
 
       - name: Upload runtime artifact
         uses: actions/upload-artifact@v7
