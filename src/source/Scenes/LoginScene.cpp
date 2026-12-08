@@ -242,30 +242,62 @@ constexpr float ClassicLoginCliffY = 145.0f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleX = 87.0f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.0f * TERRAIN_SCALE;
 
-// The camera stands behind and above the cliff and looks down a little towards the castle; it sways slowly
-// from side to side, so the scene isn't still.
-constexpr float ClassicLoginCameraDistance = 900.f;
+// The camera stands behind and to the right of the Dark Lord on the cliff and looks down a little towards the
+// castle, so that the Dark Lord stands at the left edge and the castle fills the middle and the right, like the
+// original 4:3 screen. It sways slowly from side to side, so the scene isn't still.
+constexpr float ClassicLoginCameraRight = 380.f;
+constexpr float ClassicLoginCameraBack = 900.f;
 constexpr float ClassicLoginCameraHeight = 380.f;
 constexpr float ClassicLoginCameraPitch = -82.f;
-constexpr float ClassicLoginSwayDegrees = 4.f;
+constexpr float ClassicLoginSwayDegrees = 3.f;
 constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
+
+// The vertical field of view at 4:3. A wider screen keeps the horizontal field of view of 4:3 and shows less above
+// and below instead, so that it never shows the ends of the cliff and of the terrain at the sides.
+constexpr float ClassicLoginFieldOfView = 45.f;
+constexpr float ClassicLoginReferenceAspect = 4.f / 3.f;
+
+float GetClassicLoginYaw()
+{
+    // A yaw of 0 looks along +y; positive yaws turn counter-clockwise, towards -x.
+    const float toCastleX = ClassicLoginCastleX - ClassicLoginCliffX;
+    const float toCastleY = ClassicLoginCastleY - ClassicLoginCliffY;
+    return atan2f(-toCastleX, toCastleY) * 180.f / Q_PI;
+}
+
+float GetClassicLoginFieldOfView()
+{
+    const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
+                                                : ClassicLoginReferenceAspect;
+    if (aspect <= ClassicLoginReferenceAspect)
+    {
+        return ClassicLoginFieldOfView;
+    }
+
+    const float halfVertical = ClassicLoginFieldOfView * 0.5f * Q_PI / 180.f;
+    const float halfHorizontal = atanf(tanf(halfVertical) * ClassicLoginReferenceAspect);
+    return 2.f * atanf(tanf(halfHorizontal) / aspect) * 180.f / Q_PI;
+}
 
 void MoveClassicLoginCamera()
 {
-    const float toCastleX = ClassicLoginCastleX - ClassicLoginCliffX;
-    const float toCastleY = ClassicLoginCastleY - ClassicLoginCliffY;
-
-    // A yaw of 0 looks along +y; positive yaws turn counter-clockwise, towards -x.
-    const float yaw = atan2f(-toCastleX, toCastleY) * 180.f / Q_PI;
     const float sway = sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
                        * ClassicLoginSwayDegrees;
 
     vec3_t origin = {ClassicLoginCliffX, ClassicLoginCliffY,
                      RequestTerrainHeight(ClassicLoginCliffX, ClassicLoginCliffY)};
-    vec3_t position = {0.f, -ClassicLoginCameraDistance, ClassicLoginCameraHeight};
-    vec3_t angle = {ClassicLoginCameraPitch, 0.f, yaw + sway};
-    g_Camera.FOV = 45.f;
+    vec3_t position = {ClassicLoginCameraRight, -ClassicLoginCameraBack, ClassicLoginCameraHeight};
+    vec3_t angle = {ClassicLoginCameraPitch, 0.f, GetClassicLoginYaw() + sway};
+    g_Camera.FOV = GetClassicLoginFieldOfView();
     MoveCharacterCamera(origin, position, angle);
+}
+
+// The Dark Lord on his dark horse on the cliff, looking at the castle: the hero of the login scene, whom CreateHero
+// already dresses for it (dark master set, soleil scepter, raven, cape of lord and dark horse).
+void CreateClassicLoginHero()
+{
+    CHARACTER* darkLord = CreateHero(0, CLASS_DARK_LORD, 0, ClassicLoginCliffX, ClassicLoginCliffY, GetClassicLoginYaw());
+    CreateMount(MODEL_DARK_HORSE, darkLord->Object.Position, &darkLord->Object);
 }
 } // namespace
 
@@ -337,8 +369,13 @@ void CreateLogInScene()
     // FIX: Enable tour mode with offset correction
     // Tour mode waypoints work well for movement, but need position offset
     // Offset is applied in CCameraMove::GetCurrentCameraPos()
-    // The classic scene has a fixed camera of its own (MoveClassicLoginCamera), not the camera walk of season 6.
-    if (!classicScene)
+    // The classic scene has its hero and a fixed camera of its own (MoveClassicLoginCamera), not the camera walk
+    // of season 6.
+    if (classicScene)
+    {
+        CreateClassicLoginHero();
+    }
+    else
     {
         CCameraMove::GetInstancePtr()->PlayCameraWalk(Hero->Object.Position, 1000);
         CCameraMove::GetInstancePtr()->SetTourMode(TRUE, FALSE, 0);  // Start from waypoint 0
