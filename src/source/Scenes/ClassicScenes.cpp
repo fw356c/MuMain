@@ -30,15 +30,9 @@ struct CameraPose
     float yaw = 0.f;
 };
 
-// ---- The login scene of world 56, as the 1.02c client shows it: the camera at the battlefield with the lances in
-// front looks north-west to the castle, the Dark Lord stands on the cliff at the left. Terrain tiles of the scene's
-// object file (encterrain56.obj).
-constexpr float LoginCameraX = 116.f * TERRAIN_SCALE;
-constexpr float LoginCameraY = 139.f * TERRAIN_SCALE;
-constexpr float LoginCameraHeight = 300.f;
-constexpr float LoginCameraPitch = -82.f;
-constexpr float LoginCastleX = 87.f * TERRAIN_SCALE;
-constexpr float LoginCastleY = 205.f * TERRAIN_SCALE;
+// ---- The login scene of world 56: the camera as framed in the game with [LOGIN] ClassicSceneCameraDebug=1 to match
+// the 1.02c client.
+constexpr CameraPose LoginCamera = {12368.f, 12326.f, 969.f, -93.f, -23.7f};
 
 // ---- The character scene of world 55, as season 2 shows it: the camera, the slots of the characters (position
 // and facing, left to right) and the size of each class, as the season 2 preset of the custom main's
@@ -77,13 +71,7 @@ void GetDirection(float yaw, float& x, float& y)
 
 CameraPose CreateLoginPose()
 {
-    CameraPose pose;
-    pose.x = LoginCameraX;
-    pose.y = LoginCameraY;
-    pose.z = RequestTerrainHeight(LoginCameraX, LoginCameraY) + LoginCameraHeight;
-    pose.pitch = LoginCameraPitch;
-    pose.yaw = atan2f(LoginCastleX - LoginCameraX, LoginCastleY - LoginCameraY) / DegreesToRadians;
-    return pose;
+    return LoginCamera;
 }
 
 CameraPose CreateCharacterPose()
