@@ -244,6 +244,9 @@ constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 
 // The camera sways slowly from side to side, so the scene isn't still (not while it's moved by the debug keys).
+// How far the classic login scene is drawn: the castle stands about 7200 units from the cliff.
+constexpr float ClassicLoginViewFar = 9000.f;
+
 constexpr float ClassicLoginSwayDegrees = 3.f;
 constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
 
@@ -399,6 +402,11 @@ static void UpdateLogInSceneView()
 #else
     g_Camera.ViewFar = LoginSceneCameraDefaults::RENDER_TERRAIN_DIST;
 #endif
+    if (gMapManager.WorldActive == WD_55LOGINSCENE)
+    {
+        // The classic scene shows the castle far beyond the season 6 distance (and the fog that ends it).
+        g_Camera.ViewFar = ClassicLoginViewFar;
+    }
     g_Camera.ViewNear = 100.f; // Push near plane out to preserve z-buffer precision
 
     const auto viewport = UI::Scaling::FullReferenceViewport();
@@ -508,7 +516,6 @@ static void RenderLoginSceneLinesNative(bool tourMode, const wchar_t* version)
 
     Size = g_pRenderText->MeasureText(Text, lstrlen(Text));
     g_pRenderText->RenderText(335, REFERENCE_HEIGHT - Size.cy - 1, Text);
-    Scenes::Classic::RenderDebugCameraText();
 
     Size = g_pRenderText->MeasureText(version, lstrlen(version));
     g_pRenderText->RenderText(0, REFERENCE_HEIGHT - Size.cy - 1, version);
@@ -592,6 +599,7 @@ bool NewRenderLogInScene(HDC hDC)
     }
 
     RenderInfomation();
+    Scenes::Classic::RenderDebugCameraText();
 
 #ifdef ENABLE_EDIT
     RenderDebugWindow();
