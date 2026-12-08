@@ -1,5 +1,6 @@
 # Builds the Windows player client (editor OFF) of the season2-custom branch and uploads it as artifact,
-# without the game data (Data/, fonts/): unzip it over an existing MuMain folder, which has the data.
+# together with the game data (Data/, fonts/) of the same commit, because the client needs the data of its own
+# version: extract it over a MuMain folder; config.ini isn't part of it and stays.
 # Based on the Windows job of fork-ci.yml.
 name: Season 2 Windows build
 
@@ -118,7 +119,10 @@ jobs:
           cmake --build out/build/season2-windows --config Release
 
       - name: Archive runtime
-        run: tar -czf MuMain-season2-windows-x64.tar.gz -C out/build/season2-windows/src/Release .
+        run: |
+          tar -cf MuMain-season2-windows-x64.tar -C out/build/season2-windows/src/Release .
+          tar -rf MuMain-season2-windows-x64.tar -C src/bin Data fonts
+          gzip -9 MuMain-season2-windows-x64.tar
 
       - name: Upload runtime artifact
         uses: actions/upload-artifact@v7
