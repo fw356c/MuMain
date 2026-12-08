@@ -40,14 +40,14 @@ constexpr float LoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float LoginCastleY = 205.f * TERRAIN_SCALE;
 
 // ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
-// (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The camera looks along the line
-// from the middle of the statues to the cascade, and the character in the middle stands on that line in front of them.
+// (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
+// in front of the statues, the middle one at (MiddleX, MiddleY), facing the camera.
 constexpr float MiddleX = 125.15f * TERRAIN_SCALE;
 constexpr float MiddleY = 157.85f * TERRAIN_SCALE;
 constexpr float CharacterViewYaw = -57.f;
-constexpr float CharacterCameraDistance = 800.f;
-constexpr float CharacterCameraHeight = 260.f;
-constexpr float CharacterCameraPitch = -84.f;
+
+// The camera, as framed in the game with [LOGIN] ClassicSceneCameraDebug=1 to match the 1.02c client.
+constexpr CameraPose CharacterCamera = {14823.f, 14245.f, 905.f, -79.5f, -57.5f};
 
 // The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the camera.
 constexpr float SlotSpacing = 1.7f * TERRAIN_SCALE;
@@ -82,16 +82,7 @@ CameraPose CreateLoginPose()
 
 CameraPose CreateCharacterPose()
 {
-    float viewX = 0.f;
-    float viewY = 0.f;
-    GetDirection(CharacterViewYaw, viewX, viewY);
-    CameraPose pose;
-    pose.x = MiddleX - viewX * CharacterCameraDistance;
-    pose.y = MiddleY - viewY * CharacterCameraDistance;
-    pose.z = RequestTerrainHeight(MiddleX, MiddleY) + CharacterCameraHeight;
-    pose.pitch = CharacterCameraPitch;
-    pose.yaw = CharacterViewYaw;
-    return pose;
+    return CharacterCamera;
 }
 
 void ToArrays(const CameraPose& pose, float position[3], float angle[3])
@@ -164,9 +155,7 @@ bool GetCharacterSlot(int slot, float& x, float& y, float& angle)
     x = MiddleX + rightX * step * SlotSpacing - viewX * depth;
     y = MiddleY + rightY * step * SlotSpacing - viewY * depth;
 
-    const float cameraX = MiddleX - viewX * CharacterCameraDistance;
-    const float cameraY = MiddleY - viewY * CharacterCameraDistance;
-    angle = GetFacingAngle(x, y, cameraX, cameraY);
+    angle = GetFacingAngle(x, y, CharacterCamera.x, CharacterCamera.y);
     return true;
 }
 
