@@ -3,6 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Scenes/ClassicScenes.h"
 #include "CharacterScene.h"
 #include "SceneCore.h"
 #include "Audio/SoundEventPlay.h"
@@ -143,7 +144,8 @@ void CreateCharacterScene()
     MouseOnWindow = false;
     ErrorMessage = 0;
 
-    gMapManager.WorldActive = WD_74NEW_CHARACTER_SCENE;
+    // [LOGIN] ClassicLoginScene: the character scene of season 2 (world 55) or the one of season 6.
+    gMapManager.WorldActive = Scenes::Classic::IsEnabled() ? WD_54CHARACTERSCENE : WD_74NEW_CHARACTER_SCENE;
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
     OpenCharacterSceneData();

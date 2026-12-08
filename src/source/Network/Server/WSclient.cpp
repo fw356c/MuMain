@@ -149,6 +149,7 @@ using namespace mu::ui::window;
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
 #include "UI/Inventory/JewelBankMenu.h"
+#include "Scenes/ClassicScenes.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -866,6 +867,12 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
             return;
         }
 
+        // The classic character scene of season 2 places the characters itself.
+        if (Scenes::Classic::IsEnabled())
+        {
+            Scenes::Classic::GetCharacterSlot(Data2->Index, fPos[0], fPos[1], fAngle);
+        }
+
         CHARACTER* c = CreateHero(Data2->Index, iClass, 0, fPos[0], fPos[1], fAngle);
 
         c->Level = Data2->Level;
@@ -943,6 +950,12 @@ void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
             fPos[1] = 19845.0f;
             fAngle = 35.0f;
             break;
+        }
+
+        // The classic character scene of season 2 places the characters itself.
+        if (Scenes::Classic::IsEnabled())
+        {
+            Scenes::Classic::GetCharacterSlot(Data->Index, fPos[0], fPos[1], fAngle);
         }
 
         INT iCharacterKey;

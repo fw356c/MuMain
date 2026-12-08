@@ -33,6 +33,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "Data/GameConfig/GameConfig.h"
+#include "Scenes/ClassicScenes.h"
 #include "UI/Scaling/UITransform.h"
 #include "LoginSceneOverlay.h"
 #include "Render/Text/CUIRenderText.h"
@@ -296,7 +297,9 @@ void MoveClassicLoginCamera()
 // already dresses for it (dark master set, soleil scepter, raven, cape of lord and dark horse).
 void CreateClassicLoginHero()
 {
-    CHARACTER* darkLord = CreateHero(0, CLASS_DARK_LORD, 0, ClassicLoginCliffX, ClassicLoginCliffY, GetClassicLoginYaw());
+    const float facing = Scenes::Classic::GetFacingAngle(ClassicLoginCliffX, ClassicLoginCliffY, ClassicLoginCastleX,
+                                                         ClassicLoginCastleY);
+    CHARACTER* darkLord = CreateHero(0, CLASS_DARK_LORD, 0, ClassicLoginCliffX, ClassicLoginCliffY, facing);
     CreateMount(MODEL_DARK_HORSE, darkLord->Object.Position, &darkLord->Object);
 }
 } // namespace
@@ -306,6 +309,12 @@ void MoveCamera()
     if (gMapManager.WorldActive == WD_55LOGINSCENE)
     {
         MoveClassicLoginCamera();
+        return;
+    }
+
+    if (gMapManager.WorldActive == WD_54CHARACTERSCENE)
+    {
+        Scenes::Classic::MoveCharacterSceneCamera();
         return;
     }
 
@@ -332,7 +341,7 @@ void CreateLogInScene()
 {
     EnableMainRender = true;
     // [LOGIN] ClassicLoginScene: the login scene of season 2 (world 56) or the one of season 6.
-    const bool classicScene = GameConfig::GetInstance().GetClassicLoginScene();
+    const bool classicScene = Scenes::Classic::IsEnabled();
     gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : WD_73NEW_LOGIN_SCENE;
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
