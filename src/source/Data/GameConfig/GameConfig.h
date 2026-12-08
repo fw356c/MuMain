@@ -299,7 +299,7 @@ private:
     std::vector<std::wstring> m_chatCommandTemplates;
 
     bool m_rememberMe;
-    bool m_classicLoginScene = true;
+    bool m_classicLoginScene = false;
     bool m_classicSceneCameraDebug = false;
     bool m_savePassword;
     std::wstring m_languageSelection;

@@ -131,7 +131,7 @@ namespace CfgDefaults
     inline constexpr int  CfgDefaultMusicVolume = 5;
 
     inline constexpr bool CfgDefaultRememberMe = false;
-    inline constexpr bool CfgDefaultClassicLoginScene = true;
+    inline constexpr bool CfgDefaultClassicLoginScene = false;
     inline constexpr bool CfgDefaultClassicSceneCameraDebug = false;
     inline constexpr bool CfgDefaultSavePassword = false;
     inline constexpr wchar_t CfgDefaultLanguage[] = L"Eng";
