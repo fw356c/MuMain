@@ -28,6 +28,7 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     // Libraries from before it can't measure the ping.
     {"ConnectionManager_SendRoundTripRequest", true},
     // The custom jewel bank extension of the server; libraries from before it lack it.
+    {"ConnectionManager_SendJewelBankOpen", true},
     {"ConnectionManager_SendJewelBankDeposit", true},
     {"ConnectionManager_SendJewelBankWithdraw", true},
     {"ConnectionManager_SendAuthenticateExt"},

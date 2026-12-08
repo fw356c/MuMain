@@ -828,7 +828,7 @@ void mu::ui::window::CChatCommandWindow::BindRmlModel(Rml::DataModelConstructor&
                         { m_pendingRight = true; });
 
     wchar_t closeText[256] = {};
-    mu_swprintf_s(closeText, I18N::Game::CloseS, L"J");
+    mu_swprintf_s(closeText, I18N::Game::CloseS, L"O");
     model.exitTooltip = StringUtils::WideToNarrow(closeText);
 }
 

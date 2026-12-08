@@ -72,6 +72,11 @@ public:
     void SendRoundTripRequest(uint32_t token);
 
     /// <summary>
+    /// Sends a JewelBankOpenRequest (C1 FA 00) of the custom jewel bank extension of the server.
+    /// </summary>
+    void SendJewelBankOpen();
+
+    /// <summary>
     /// Sends a JewelBankDepositRequest (C1 FA 01) of the custom jewel bank extension of the server.
     /// </summary>
     /// <param name="jewelId">The id of the jewel in the configuration of the jewel bank.</param>

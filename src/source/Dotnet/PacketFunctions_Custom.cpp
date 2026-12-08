@@ -49,6 +49,19 @@ void PacketFunctions_ClientToServer_Custom::SendRoundTripRequest(uint32_t token)
     }
 }
 
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendJewelBankOpenFn)(int32_t);
+
+void PacketFunctions_ClientToServer_Custom::SendJewelBankOpen()
+{
+    // A library from before the packet lacks it; the jewel bank then doesn't open.
+    static const SendJewelBankOpenFn dotnet_SendJewelBankOpen =
+        LoadManagedSymbol<SendJewelBankOpenFn>("ConnectionManager_SendJewelBankOpen");
+    if (dotnet_SendJewelBankOpen)
+    {
+        dotnet_SendJewelBankOpen(this->GetHandle());
+    }
+}
+
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendJewelBankDepositFn)(int32_t, BYTE, uint16_t);
 
 void PacketFunctions_ClientToServer_Custom::SendJewelBankDeposit(BYTE jewelId, uint16_t count)

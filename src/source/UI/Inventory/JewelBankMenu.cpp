@@ -6,6 +6,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "I18N/All.h"
 #include "Network/Server/WSclient.h"
+#include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/GenericMenuDialog.h"
 
 #include <optional>
@@ -202,12 +203,27 @@ void ShowJewelMenu(BYTE id)
 }
 } // namespace
 
+void RequestOpen()
+{
+    g_openJewel.reset();
+    if (SocketClient != nullptr)
+    {
+        SocketClient->ToGameServer()->SendJewelBankOpen();
+    }
+}
+
 void ReceiveBalances(std::span<const BYTE> packet)
 {
     g_balances = ParseBalances(packet);
     if (mu::ui::window::g_pGenericMenuDialog == nullptr)
     {
         return;
+    }
+
+    // The inventory shows next to the menu, so that the jewels to deposit and the withdrawn ones are in sight.
+    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY))
+    {
+        g_pNewUISystem->Show(mu::ui::window::INTERFACE_INVENTORY);
     }
 
     if (g_openJewel.has_value())
