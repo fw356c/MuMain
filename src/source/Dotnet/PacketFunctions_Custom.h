@@ -70,6 +70,21 @@ public:
     /// </summary>
     /// <param name="token">The token the server sends back.</param>
     void SendRoundTripRequest(uint32_t token);
+
+    /// <summary>
+    /// Sends a JewelBankDepositRequest (C1 FA 01) of the custom jewel bank extension of the server.
+    /// </summary>
+    /// <param name="jewelId">The id of the jewel in the configuration of the jewel bank.</param>
+    /// <param name="count">The maximum number of jewels; 0 deposits all of the inventory.</param>
+    void SendJewelBankDeposit(BYTE jewelId, uint16_t count);
+
+    /// <summary>
+    /// Sends a JewelBankWithdrawRequest (C1 FA 02) of the custom jewel bank extension of the server.
+    /// </summary>
+    /// <param name="jewelId">The id of the jewel in the configuration of the jewel bank.</param>
+    /// <param name="count">The number of jewels.</param>
+    /// <param name="asPacks">Whether the jewels are withdrawn as packs.</param>
+    void SendJewelBankWithdraw(BYTE jewelId, uint16_t count, bool asPacks);
 };
 
 /// <summary>

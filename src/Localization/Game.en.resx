@@ -9750,4 +9750,31 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Buff countdown" xml:space="preserve">
     <value>Buff countdown</value>
   </data>
+  <data name="JewelBank" xml:space="preserve">
+    <value>Jewel Bank</value>
+  </data>
+  <data name="JewelBankChooseAJewel" xml:space="preserve">
+    <value>Choose a jewel.</value>
+  </data>
+  <data name="JewelBankBalanceLsU" xml:space="preserve">
+    <value>%ls: %u</value>
+  </data>
+  <data name="JewelBankInTheBankU" xml:space="preserve">
+    <value>In the bank: %u</value>
+  </data>
+  <data name="JewelBankDepositAll" xml:space="preserve">
+    <value>Deposit all of the inventory</value>
+  </data>
+  <data name="JewelBankWithdrawU" xml:space="preserve">
+    <value>Withdraw %u</value>
+  </data>
+  <data name="JewelBankWithdrawUAsPacks" xml:space="preserve">
+    <value>Withdraw %u as packs</value>
+  </data>
+  <data name="JewelBankBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="JewelBankClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>

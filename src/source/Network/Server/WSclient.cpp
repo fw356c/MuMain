@@ -148,6 +148,7 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
+#include "UI/Inventory/JewelBankMenu.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -14313,6 +14314,12 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         }
     }
     break;
+    case 0xFA: // the jewel bank, a custom extension of the server
+        if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
+        {
+            UI::JewelBank::ReceiveBalances(received_span);
+        }
+        break;
 #ifdef ASG_ADD_GENS_SYSTEM
     case 0xF8:
     {

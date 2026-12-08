@@ -49,6 +49,31 @@ void PacketFunctions_ClientToServer_Custom::SendRoundTripRequest(uint32_t token)
     }
 }
 
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendJewelBankDepositFn)(int32_t, BYTE, uint16_t);
+
+void PacketFunctions_ClientToServer_Custom::SendJewelBankDeposit(BYTE jewelId, uint16_t count)
+{
+    // A library from before the packet lacks it; the jewel bank then doesn't answer.
+    static const SendJewelBankDepositFn dotnet_SendJewelBankDeposit =
+        LoadManagedSymbol<SendJewelBankDepositFn>("ConnectionManager_SendJewelBankDeposit");
+    if (dotnet_SendJewelBankDeposit)
+    {
+        dotnet_SendJewelBankDeposit(this->GetHandle(), jewelId, count);
+    }
+}
+
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendJewelBankWithdrawFn)(int32_t, BYTE, uint16_t, BYTE);
+
+void PacketFunctions_ClientToServer_Custom::SendJewelBankWithdraw(BYTE jewelId, uint16_t count, bool asPacks)
+{
+    static const SendJewelBankWithdrawFn dotnet_SendJewelBankWithdraw =
+        LoadManagedSymbol<SendJewelBankWithdrawFn>("ConnectionManager_SendJewelBankWithdraw");
+    if (dotnet_SendJewelBankWithdraw)
+    {
+        dotnet_SendJewelBankWithdraw(this->GetHandle(), jewelId, count, asPacks ? 1 : 0);
+    }
+}
+
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendAuthenticateExtFn)(int32_t, uint16_t, uint32_t);
 
 void PacketFunctions_ChatServer_Custom::SendAuthenticateExt(uint16_t roomId, uint32_t token)

@@ -124,4 +124,68 @@ public unsafe partial class ConnectionManager
             ManagedLog.Write(ManagedLog.Level.Error, $"NET: Round trip request staging failed, handle={handle}: {ex}");
         }
     }
+
+    /// <summary>
+    /// Sends a JewelBankDepositRequest (C1 FA 01) of the custom jewel bank extension of the server.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <param name="jewelId">The id of the jewel in the configuration of the jewel bank.</param>
+    /// <param name="count">The maximum number of jewels to deposit; 0 deposits all of the inventory.</param>
+    /// <remarks>
+    /// Written by hand, because the packet is a custom extension which isn't part of the OpenMU packets package.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendJewelBankDeposit")]
+    public static void SendJewelBankDeposit(int handle, byte jewelId, ushort count)
+    {
+        SendJewelBankRequest(handle, 0x01, jewelId, count, null);
+    }
+
+    /// <summary>
+    /// Sends a JewelBankWithdrawRequest (C1 FA 02) of the custom jewel bank extension of the server.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <param name="jewelId">The id of the jewel in the configuration of the jewel bank.</param>
+    /// <param name="count">The number of jewels to withdraw.</param>
+    /// <param name="asPacks">1, if the jewels are withdrawn as packs; otherwise 0.</param>
+    /// <remarks>
+    /// Written by hand, because the packet is a custom extension which isn't part of the OpenMU packets package.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendJewelBankWithdraw")]
+    public static void SendJewelBankWithdraw(int handle, byte jewelId, ushort count, byte asPacks)
+    {
+        SendJewelBankRequest(handle, 0x02, jewelId, count, asPacks);
+    }
+
+    private static void SendJewelBankRequest(int handle, byte subCode, byte jewelId, ushort count, byte? asPacks)
+    {
+        if (!Connections.TryGetValue(handle, out var connection))
+        {
+            return;
+        }
+
+        try
+        {
+            connection.CreateAndSend(pipeWriter =>
+            {
+                var length = asPacks is null ? 7 : 8;
+                var packet = pipeWriter.GetSpan(length)[..length];
+                packet[0] = 0xC1;
+                packet[1] = (byte)length;
+                packet[2] = 0xFA;
+                packet[3] = subCode;
+                packet[4] = jewelId;
+                BinaryPrimitives.WriteUInt16LittleEndian(packet[5..], count);
+                if (asPacks is { } packs)
+                {
+                    packet[7] = packs;
+                }
+
+                return length;
+            });
+        }
+        catch (Exception ex)
+        {
+            ManagedLog.Write(ManagedLog.Level.Error, $"NET: Jewel bank request staging failed, handle={handle}: {ex}");
+        }
+    }
 }
