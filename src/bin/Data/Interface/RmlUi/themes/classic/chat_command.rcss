@@ -100,3 +100,22 @@
 @spritesheet cc-classic-plate-sheet { src: ../../../Classic/Message_box.jpg; cc-classic-plate: 0px 0px 213px 64px; }
 .cc-btn, .cc-btn:hover, .cc-btn:active { decorator: image(cc-classic-plate fill); }
 .cc-btn:hover, .cc-btn:active { image-color: #ffd9b3; }
+
+/* The commands are buttons: a dark plate with a frame which lights up under the mouse, the name in
+   the middle of its height (ChatCommandWindow.h: COMMAND_ROW_HEIGHT, COMMAND_VISIBLE_ROWS). */
+.cc-row.cc-command {
+	height: 19px;
+	margin-bottom: 2px;
+	background-color: rgba(28, 22, 14, 215);
+	border-width: 1px;
+	border-color: rgb(112, 92, 58);
+	border-radius: 3px;
+}
+.cc-row.cc-command:hover { background-color: rgba(70, 54, 26, 230); border-color: rgb(230, 190, 110); }
+.cc-row.cc-command:active { background-color: rgba(110, 82, 34, 240); border-color: rgb(255, 220, 140); }
+.cc-row.cc-command .cc-cell { left: 6px; top: 2px; width: calc(134px * var(--root-scale)); }
+.cc-row.cc-command:hover .cc-cell { color: rgb(255, 240, 200); }
+.cc-row.cc-command.favourite { border-color: rgb(200, 160, 70); }
+/* Classic: the commands on the same text plate as the buttons. */
+.cc-row.cc-command { decorator: image(cc-classic-plate fill); background-color: transparent; border-width: 0; }
+.cc-row.cc-command:hover, .cc-row.cc-command:active { image-color: #ffd9b3; background-color: transparent; }

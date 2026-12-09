@@ -29,7 +29,7 @@
 		<!-- The commands. A favourite's marker is in the text the command list builds; the colour
 		     that goes with it is this row's class. -->
 		<div class="cc-rows" data-if="page == 0">
-			<div class="cc-row" data-for="r, i : command_rows" data-class-favourite="r.favourite"
+			<div class="cc-row cc-command" data-for="r, i : command_rows" data-class-favourite="r.favourite"
 			     data-event-click="chat_command_hit(1, i)">
 				<span class="sharp-text cc-cell"
 				      data-style-font-size="r.text_px + 'px'">{{r.text}}</span>

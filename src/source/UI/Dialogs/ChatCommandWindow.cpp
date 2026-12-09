@@ -527,6 +527,11 @@ int mu::ui::window::CChatCommandWindow::GetScrollableRowCount() const
     return static_cast<int>(m_commandOrder.size());
 }
 
+int mu::ui::window::CChatCommandWindow::GetVisibleRowCount() const
+{
+    return m_page == PAGE_COMMANDS ? COMMAND_VISIBLE_ROWS : VISIBLE_ROWS;
+}
+
 void mu::ui::window::CChatCommandWindow::WrapDescriptionOfSelected()
 {
     m_descriptionLines.clear();
@@ -563,7 +568,7 @@ bool mu::ui::window::CChatCommandWindow::UpdateMouseEvent()
     if (!UI::RmlBridge::IsPointerOver(m_RmlView.Document()))
         return true;
 
-    const auto hiddenRows = GetScrollableRowCount() - VISIBLE_ROWS;
+    const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
     if (MouseWheel != 0 && hiddenRows > 0)
     {
         // MouseWheel counts notches, one row per notch.
@@ -634,7 +639,7 @@ void mu::ui::window::CChatCommandWindow::HandleHit(ChatCommandAction action, int
         {
             GameLogic::Commands::Templates::RemoveAt(static_cast<size_t>(listIndex));
             m_templates = GameLogic::Commands::Templates::GetAll();
-            m_scrollOffset = std::max(0, std::min(m_scrollOffset, GetScrollableRowCount() - VISIBLE_ROWS));
+            m_scrollOffset = std::max(0, std::min(m_scrollOffset, GetScrollableRowCount() - GetVisibleRowCount()));
             PlayBuffer(SOUND_CLICK01);
         }
         break;
@@ -680,7 +685,7 @@ bool mu::ui::window::CChatCommandWindow::UpdateKeyEvent()
         return true;
     }
 
-    const auto hiddenRows = GetScrollableRowCount() - VISIBLE_ROWS;
+    const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
     if (IsPress(VK_DOWN) && m_scrollOffset < hiddenRows)
     {
         ++m_scrollOffset;
@@ -919,7 +924,7 @@ void mu::ui::window::CChatCommandWindow::SyncContent()
         // The original's RenderCommandPage() and UpdateCommandPageMouseEvent().
         if (m_commandOrder.empty())
             emptyMessage = line(I18N::Game::ChatCommandsNotSupported, CONTENT_WIDTH);
-        for (int row = 0; row < VISIBLE_ROWS; ++row)
+        for (int row = 0; row < COMMAND_VISIBLE_ROWS; ++row)
         {
             const auto* command = GetCommandAt(m_scrollOffset + row);
             if (command == nullptr)

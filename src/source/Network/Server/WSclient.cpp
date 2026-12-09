@@ -7143,7 +7143,10 @@ void ReceiveAddPoint(const BYTE* ReceiveBuffer)
     auto Data = (LPPRECEIVE_ADD_POINT)ReceiveBuffer;
     if (Data->Result >> 4)
     {
-        CharacterAttribute->LevelUpPoint--;
+        // Never below 0: the server may send the level with the points it already spent (e.g. by /auto),
+        // and the points must not wrap around to 65535.
+        if (CharacterAttribute->LevelUpPoint > 0)
+            CharacterAttribute->LevelUpPoint--;
         switch (Data->Result & 0xf)
         {
         case 0:
@@ -7178,7 +7181,8 @@ void ReceiveAddPointExtended(const BYTE* ReceiveBuffer)
         return;
     }
 
-    CharacterAttribute->LevelUpPoint -= Data->AddedAmount;
+    // Never below 0 (see ReceiveAddPoint).
+    CharacterAttribute->LevelUpPoint -= std::min<int>(CharacterAttribute->LevelUpPoint, Data->AddedAmount);
     switch (Data->StatType)
     {
     case 0:

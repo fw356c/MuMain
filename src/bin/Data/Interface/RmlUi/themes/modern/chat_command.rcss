@@ -100,3 +100,19 @@
 .cc-cell.cc-template-label { width: calc(131px * var(--root-scale)); }
 .cc-remove-mark { width: calc(15px * var(--root-scale)); }
 .cc-label { width: calc(64px * var(--root-scale)); }
+
+/* The commands are buttons: a dark plate with a frame which lights up under the mouse, the name in
+   the middle of its height (ChatCommandWindow.h: COMMAND_ROW_HEIGHT, COMMAND_VISIBLE_ROWS). */
+.cc-row.cc-command {
+	height: 19px;
+	margin-bottom: 2px;
+	background-color: rgba(28, 22, 14, 215);
+	border-width: 1px;
+	border-color: rgb(112, 92, 58);
+	border-radius: 3px;
+}
+.cc-row.cc-command:hover { background-color: rgba(70, 54, 26, 230); border-color: rgb(230, 190, 110); }
+.cc-row.cc-command:active { background-color: rgba(110, 82, 34, 240); border-color: rgb(255, 220, 140); }
+.cc-row.cc-command .cc-cell { left: 6px; top: 2px; width: calc(134px * var(--root-scale)); }
+.cc-row.cc-command:hover .cc-cell { color: rgb(255, 240, 200); }
+.cc-row.cc-command.favourite { border-color: rgb(200, 160, 70); }

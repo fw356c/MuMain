@@ -49,6 +49,10 @@ class CChatCommandWindow : public CObject
         ROW_HEIGHT = 15,
         // As many rows as fit above the buttons.
         VISIBLE_ROWS = 20,
+        // The commands are buttons (chat_command.rcss: .cc-command), taller than a row of text:
+        // 19 px and a gap of 2 px each, as many as fit above the buttons.
+        COMMAND_ROW_HEIGHT = 21,
+        COMMAND_VISIBLE_ROWS = 14,
         BUTTON_WIDTH = 64,
         BUTTON_HEIGHT = 29,
         BUTTON_ROW_Y = 358,
@@ -137,6 +141,8 @@ private:
     bool AreValuesAccepted() const;
 
     int GetScrollableRowCount() const;
+    // The rows of the current page which are shown at once.
+    int GetVisibleRowCount() const;
     // Wrapped once on page entry; measuring against the font every frame would be wasteful.
     void WrapDescriptionOfSelected();
     // How many wrapped description lines fit; a long description yields space to the parameters.
