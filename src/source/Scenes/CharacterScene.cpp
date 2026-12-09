@@ -150,6 +150,7 @@ void CreateCharacterScene()
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
     OpenCharacterSceneData();
+    Scenes::Classic::LoadBackdrop();
 
     CreateCharacterPointer(&CharacterView, MODEL_FACE + 1, 0, 0);
     CharacterView.Class = CLASS_KNIGHT;
@@ -497,7 +498,10 @@ bool NewRenderCharacterScene(HDC hDC)
         return false;
     }
 
-    FogEnable = true;
+    // The classic scene has a painted sky of its own behind the world, as the season 2 client, and no fog.
+    const bool classicScene = gMapManager.WorldActive == WD_54CHARACTERSCENE;
+    FogEnable = !classicScene;
+    Scenes::Classic::RenderBackdrop();
 
     int width, height;
     SetupCharacterSceneViewport(width, height);

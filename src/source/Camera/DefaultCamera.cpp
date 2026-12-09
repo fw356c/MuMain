@@ -791,7 +791,11 @@ void DefaultCamera::SetCameraFOV()
     extern unsigned int WindowWidth, WindowHeight;
     float aspect = (float)WindowWidth / (float)WindowHeight;
 
-    if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE
+    if (SceneFlag == CHARACTER_SCENE && gMapManager.WorldActive == WD_54CHARACTERSCENE)
+    {
+        m_State.FOV = Scenes::Classic::GetFieldOfView();
+    }
+    else if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE
         && CCameraMove::GetInstancePtr()->IsTourMode())
     {
         // Tour mode uses wider FOV for cinematic feel

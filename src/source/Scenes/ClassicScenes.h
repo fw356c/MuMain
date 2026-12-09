@@ -28,10 +28,22 @@ bool GetCharacterSlot(int slot, float& x, float& y, float& angle);
 // scene; none outside that scene.
 [[nodiscard]] std::optional<float> GetCharacterScale(int baseClass);
 
+// The vertical field of view of the classic scenes: the season 2 client's 35 degrees over its 640 x 430 view of the
+// world. A narrower window keeps that view's horizontal field of view and shows more above and below; a wider one keeps
+// the vertical one, unless keepHorizontal (the login scene, whose terrain ends just beyond the sides of that view).
+[[nodiscard]] float GetFieldOfView(bool keepHorizontal = false);
+
 // The camera of the classic login scene and of the classic character scene: the position and the angles
 // (pitch, 0, yaw; a yaw of 0 looks along +y, positive yaws turn towards +x).
 void GetLoginCamera(float position[3], float angle[3]);
 void GetCharacterSceneCamera(float position[3], float angle[3]);
+
+// The sky behind a classic scene, as the season 2 client paints it: a picture in two halves drawn across the top of the
+// window before the world, which the terrain and the objects then cover. The login scene takes
+// Data\Logo\Classic\LoginSky01/02 (else the red sky of the original client, Logo\Login_Back01/02), the character scene
+// Data\Logo\Classic\CharacterSky01/02 (else none). LoadBackdrop loads the current scene's, RenderBackdrop draws it.
+void LoadBackdrop();
+void RenderBackdrop();
 
 // With [LOGIN] ClassicSceneCameraDebug=1: moves the camera of the current classic scene by the keyboard, and draws its
 // values on the screen.

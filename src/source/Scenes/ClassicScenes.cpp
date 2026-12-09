@@ -2,15 +2,21 @@
 
 #include "Scenes/ClassicScenes.h"
 
+#include "Core/Content/ContentStore.h"
 #include "Core/Utilities/Log/ErrorReport.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
+#include "Render/Textures/ZzzTexture.h"
 #include "Render/Text/CUIRenderText.h"
 #include "UI/Core/WindowCommon.h"
 #include "World/MapInfra/MapManager.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cwchar>
+#include <string>
 #include <iterator>
 #include <optional>
 
@@ -30,22 +36,23 @@ struct CameraPose
     float yaw = 0.f;
 };
 
-// ---- The login scene of world 56: the camera as framed in the game with [LOGIN] ClassicSceneCameraDebug=1 to match
-// the 1.02c client.
-constexpr CameraPose LoginCamera = {12368.f, 12326.f, 969.f, -93.f, -23.7f};
+// ---- The login scene of world 56, framed like the original client (season 3 episode 1): the rock of the cliff at the
+// left edge with the Dark Lord before it, the castle's gargoyle tower at the right and the whirlpool above it, the red
+// sky (Logo\Login_Back01/02) behind.
+constexpr CameraPose LoginCamera = {12368.f, 12326.f, 650.f, -95.f, -34.5f};
 
 // ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
 // (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
 // in front of the statues, the middle one at (MiddleX, MiddleY), facing the camera.
-constexpr float MiddleX = 125.15f * TERRAIN_SCALE;
-constexpr float MiddleY = 157.85f * TERRAIN_SCALE;
-constexpr float CharacterViewYaw = -57.f;
+constexpr float MiddleX = 128.5f * TERRAIN_SCALE;
+constexpr float MiddleY = 155.3f * TERRAIN_SCALE;
+constexpr float CharacterViewYaw = -49.f;
 
-// The camera, as framed in the game with [LOGIN] ClassicSceneCameraDebug=1 to match the 1.02c client.
-constexpr CameraPose CharacterCamera = {14823.f, 14245.f, 905.f, -79.5f, -57.5f};
+// The camera, solved from where the 1.02c client shows the statues, the cascade and the row of characters.
+constexpr CameraPose CharacterCamera = {13900.f, 14748.f, 548.f, -85.5f, -49.1f};
 
 // The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the camera.
-constexpr float SlotSpacing = 1.7f * TERRAIN_SCALE;
+constexpr float SlotSpacing = 1.5f * TERRAIN_SCALE;
 constexpr float ArcDepthPerStep[] = {0.f, 0.2f * TERRAIN_SCALE, 0.6f * TERRAIN_SCALE};
 constexpr int SlotCount = 5;
 
@@ -59,6 +66,45 @@ constexpr float DebugMoveStep = 10.f;
 constexpr float DebugTurnStep = 0.5f;
 constexpr float DebugFastFactor = 5.f;
 
+// ---- The sky behind the scenes: two halves, the left and the right, each a texture (BITMAP_LOG_IN + 9 and + 10, free
+// in both scenes, whose data are released when the scene ends).
+struct BackdropFiles
+{
+    const wchar_t* left;
+    const wchar_t* right;
+};
+
+constexpr BackdropFiles LoginBackdrops[] = {
+    {L"Logo\\Classic\\LoginSky01.jpg", L"Logo\\Classic\\LoginSky02.jpg"},
+    {L"Logo\\Login_Back01.jpg", L"Logo\\Login_Back02.jpg"},
+};
+constexpr BackdropFiles CharacterBackdrops[] = {
+    {L"Logo\\Classic\\CharacterSky01.jpg", L"Logo\\Classic\\CharacterSky02.jpg"},
+};
+constexpr int BackdropLeftTexture = BITMAP_LOG_IN + 9;
+constexpr int BackdropRightTexture = BITMAP_LOG_IN + 10;
+// As in the original client, where the 640 x 320 picture covered the top 320 of the 430 rows of the world's view: the
+// picture covers this share of the window's height, at its own shape (twice as wide as high), cut at the sides when the
+// window is wider, stretched to the window's width when it is narrower.
+constexpr float BackdropHeightShare = 320.f / 430.f;
+constexpr float BackdropWidthPerHeight = 2.f;
+
+int g_backdropWorld = -1;
+
+// Whether the packed file of a texture path ("Logo\\X.jpg" is Data\\Logo\\X.OZJ) is there.
+bool TextureFileExists(const wchar_t* path)
+{
+    std::wstring packed = L"Data\\";
+    packed += path;
+    const std::size_t dot = packed.find_last_of(L'.');
+    if (dot != std::wstring::npos)
+    {
+        packed.resize(dot);
+    }
+    packed += L".OZJ";
+    return static_cast<bool>(Content::OpenIO(packed));
+}
+
 std::optional<CameraPose> g_loginPose;
 std::optional<CameraPose> g_characterPose;
 
@@ -68,14 +114,26 @@ void GetDirection(float yaw, float& x, float& y)
     y = cosf(yaw * DegreesToRadians);
 }
 
+// A camera "x,y,z,pitch,yaw" from config.ini, else the built-in one.
+CameraPose ParsePose(const std::wstring& text, const CameraPose& fallback)
+{
+    CameraPose pose;
+    if (std::swscanf(text.c_str(), L"%f,%f,%f,%f,%f", &pose.x, &pose.y, &pose.z, &pose.pitch, &pose.yaw) == 5)
+    {
+        return pose;
+    }
+
+    return fallback;
+}
+
 CameraPose CreateLoginPose()
 {
-    return LoginCamera;
+    return ParsePose(GameConfig::GetInstance().GetClassicLoginCamera(), LoginCamera);
 }
 
 CameraPose CreateCharacterPose()
 {
-    return CharacterCamera;
+    return ParsePose(GameConfig::GetInstance().GetClassicCharacterCamera(), CharacterCamera);
 }
 
 void ToArrays(const CameraPose& pose, float position[3], float angle[3])
@@ -181,6 +239,74 @@ void GetCharacterSceneCamera(float position[3], float angle[3])
     }
 
     ToArrays(*g_characterPose, position, angle);
+}
+
+float GetFieldOfView(bool keepHorizontal)
+{
+    constexpr float FieldOfView = 35.f;
+    constexpr float ReferenceAspect = 640.f / 430.f;
+    const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
+                                                : ReferenceAspect;
+    if (aspect >= ReferenceAspect && !keepHorizontal)
+    {
+        return FieldOfView;
+    }
+
+    const float halfHorizontal = atanf(tanf(FieldOfView * 0.5f * DegreesToRadians) * ReferenceAspect);
+    return 2.f * atanf(tanf(halfHorizontal) / aspect) / DegreesToRadians;
+}
+
+void LoadBackdrop()
+{
+    g_backdropWorld = -1;
+    const int world = gMapManager.WorldActive;
+    const BackdropFiles* first = nullptr;
+    const BackdropFiles* last = nullptr;
+    if (world == WD_55LOGINSCENE)
+    {
+        first = std::begin(LoginBackdrops);
+        last = std::end(LoginBackdrops);
+    }
+    else if (world == WD_54CHARACTERSCENE)
+    {
+        first = std::begin(CharacterBackdrops);
+        last = std::end(CharacterBackdrops);
+    }
+
+    for (const BackdropFiles* files = first; files != last; ++files)
+    {
+        if (!TextureFileExists(files->left) || !TextureFileExists(files->right))
+        {
+            continue;
+        }
+
+        if (LoadBitmap(files->left, BackdropLeftTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false)
+            && LoadBitmap(files->right, BackdropRightTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false))
+        {
+            g_backdropWorld = world;
+            g_ErrorReport.Write(L"> Classic scene sky: %ls, %ls\r\n", files->left, files->right);
+        }
+        return;
+    }
+}
+
+void RenderBackdrop()
+{
+    if (g_backdropWorld < 0 || g_backdropWorld != gMapManager.WorldActive || WindowWidth == 0)
+    {
+        return;
+    }
+
+    const float windowWidth = static_cast<float>(WindowWidth);
+    const float height = static_cast<float>(WindowHeight) * BackdropHeightShare;
+    const float pictureWidth = std::max(height * BackdropWidthPerHeight, windowWidth);
+    // The picture's left edge, left of the window when the picture is wider: its middle stays in the window's middle.
+    const float left = (windowWidth - pictureWidth) * 0.5f;
+    const float halfWidth = pictureWidth * 0.5f;
+    BeginBitmap();
+    RenderBitmap(BackdropLeftTexture, left, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
+    RenderBitmap(BackdropRightTexture, left + halfWidth, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
+    EndBitmap();
 }
 
 void UpdateDebugCamera()

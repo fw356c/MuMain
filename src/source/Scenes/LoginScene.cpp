@@ -236,38 +236,19 @@ static void InterpolateCameraMovement()
  */
 namespace
 {
-// The Dark Lord of the classic login scene stands on the cliff west of the battlefield, looking at the castle.
-// Terrain tiles of the scene's object file (encterrain56.obj); the cliff is the peak of the height map there.
-constexpr float ClassicLoginCliffX = 99.f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 144.f * TERRAIN_SCALE;
+// The Dark Lord of the classic login scene stands on the ledge before the rock of the cliff, between it and the camera,
+// looking at the castle (terrain tiles of the scene's object file, encterrain56.obj).
+constexpr float ClassicLoginCliffX = 107.2f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 134.6f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 
-// The camera sways slowly from side to side, so the scene isn't still (not while it's moved by the debug keys).
-// How far the classic login scene is drawn: the castle stands about 7200 units from the cliff.
-constexpr float ClassicLoginViewFar = 9000.f;
+// How far the classic login scene is drawn: the castle stands about 9000 units from the camera, the whirlpool farther.
+constexpr float ClassicLoginViewFar = 13000.f;
 
+// The camera sways slowly from side to side, so the scene isn't still (not while it's moved by the debug keys).
 constexpr float ClassicLoginSwayDegrees = 3.f;
 constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
-
-// The vertical field of view at 4:3. A wider screen keeps the horizontal field of view of 4:3 and shows less above
-// and below instead, so that it never shows the ends of the cliff and of the terrain at the sides.
-constexpr float ClassicLoginFieldOfView = 45.f;
-constexpr float ClassicLoginReferenceAspect = 4.f / 3.f;
-
-float GetClassicLoginFieldOfView()
-{
-    const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
-                                                : ClassicLoginReferenceAspect;
-    if (aspect <= ClassicLoginReferenceAspect)
-    {
-        return ClassicLoginFieldOfView;
-    }
-
-    const float halfVertical = ClassicLoginFieldOfView * 0.5f * Q_PI / 180.f;
-    const float halfHorizontal = atanf(tanf(halfVertical) * ClassicLoginReferenceAspect);
-    return 2.f * atanf(tanf(halfHorizontal) / aspect) * 180.f / Q_PI;
-}
 
 void MoveClassicLoginCamera()
 {
@@ -282,7 +263,7 @@ void MoveClassicLoginCamera()
     }
 
     vec3_t noOffset = {0.f, 0.f, 0.f};
-    g_Camera.FOV = GetClassicLoginFieldOfView();
+    g_Camera.FOV = Scenes::Classic::GetFieldOfView(true);
     MoveCharacterCamera(position, noOffset, angle);
 }
 
@@ -387,6 +368,7 @@ void CreateLogInScene()
     gMapManager.LoadWorld(gMapManager.WorldActive);
 
     OpenLogoSceneData();
+    Scenes::Classic::LoadBackdrop();
 
     CSceneUICoordinator::Instance().CreateLoginScene();
 
@@ -579,9 +561,12 @@ bool NewRenderLogInScene(HDC hDC)
 {
     if (!InitLogIn) return false;
 
-    FogEnable = true;
+    // The classic scene has a painted sky of its own behind the world, as the season 2 client, and no fog.
+    const bool classicScene = gMapManager.WorldActive == WD_55LOGINSCENE;
+    FogEnable = !classicScene;
 
     mu::GetRenderer().SetClearColor(0.f, 0.f, 0.f, 1.f);
+    Scenes::Classic::RenderBackdrop();
 
     const auto viewport = UI::Scaling::FullReferenceViewport();
     BeginOpengl(viewport.x, viewport.y, viewport.width, viewport.height);
@@ -628,7 +613,8 @@ bool NewRenderLogInScene(HDC hDC)
 
     BeginBitmap();
 
-    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode();
+    // The MU logo fades in over the camera walk of season 6, and over the classic scene as in the original client.
+    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || classicScene;
     if (tourMode)
     {
         g_fMULogoAlpha += 0.02f;
