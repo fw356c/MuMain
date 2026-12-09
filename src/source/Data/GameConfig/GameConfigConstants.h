@@ -133,7 +133,7 @@ namespace CfgDefaults
 
     inline constexpr bool CfgDefaultRememberMe = false;
     inline constexpr bool CfgDefaultClassicLoginScene = false;
-    inline constexpr bool CfgDefaultEx700LoginScene = true;
+    inline constexpr bool CfgDefaultEx700LoginScene = false;
     inline constexpr bool CfgDefaultClassicSceneCameraDebug = false;
     inline constexpr bool CfgDefaultSavePassword = false;
     inline constexpr wchar_t CfgDefaultLanguage[] = L"Eng";

@@ -302,7 +302,7 @@ private:
 
     bool m_rememberMe;
     bool m_classicLoginScene = false;
-    bool m_ex700LoginScene = true;
+    bool m_ex700LoginScene = false;
     bool m_classicSceneCameraDebug = false;
     bool m_savePassword;
     std::wstring m_languageSelection;
