@@ -238,8 +238,8 @@ namespace
 {
 // The Dark Lord of the classic login scene stands on the ledge before the rock of the cliff, between it and the camera,
 // looking at the castle (terrain tiles of the scene's object file, encterrain56.obj).
-constexpr float ClassicLoginCliffX = 107.2f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 134.6f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffX = 107.5f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 135.9f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 

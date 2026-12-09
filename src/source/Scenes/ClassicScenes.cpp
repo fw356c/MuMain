@@ -39,20 +39,20 @@ struct CameraPose
 // ---- The login scene of world 56, framed like the original client (season 3 episode 1): the rock of the cliff at the
 // left edge with the Dark Lord before it, the castle's gargoyle tower at the right and the whirlpool above it, the red
 // sky (Logo\Login_Back01/02) behind.
-constexpr CameraPose LoginCamera = {12368.f, 12326.f, 650.f, -95.f, -34.5f};
+constexpr CameraPose LoginCamera = {12368.f, 12326.f, 560.f, -98.f, -31.5f};
 
 // ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
 // (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
 // in front of the statues, the middle one at (MiddleX, MiddleY), facing the camera.
-constexpr float MiddleX = 128.5f * TERRAIN_SCALE;
-constexpr float MiddleY = 155.3f * TERRAIN_SCALE;
-constexpr float CharacterViewYaw = -49.f;
+constexpr float MiddleX = 129.3f * TERRAIN_SCALE;
+constexpr float MiddleY = 154.7f * TERRAIN_SCALE;
+constexpr float CharacterViewYaw = -53.f;
 
-// The camera, solved from where the 1.02c client shows the statues, the cascade and the row of characters.
-constexpr CameraPose CharacterCamera = {13900.f, 14748.f, 548.f, -85.5f, -49.1f};
+// The camera, solved from where the original client shows the towers, the statues, the cascade and the torch.
+constexpr CameraPose CharacterCamera = {14113.f, 14647.f, 590.f, -84.f, -53.1f};
 
 // The row of the characters: the others stand beside the one in the middle, the outer ones a little closer to the camera.
-constexpr float SlotSpacing = 1.5f * TERRAIN_SCALE;
+constexpr float SlotSpacing = 1.6f * TERRAIN_SCALE;
 constexpr float ArcDepthPerStep[] = {0.f, 0.2f * TERRAIN_SCALE, 0.6f * TERRAIN_SCALE};
 constexpr int SlotCount = 5;
 
