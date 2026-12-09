@@ -44,6 +44,8 @@ public:
     bool GetRememberMe() const { return m_rememberMe; }
     // [LOGIN] ClassicLoginScene: the login scene of season 2 instead of season 6; manual config.ini edit only.
     bool GetClassicLoginScene() const { return m_classicLoginScene; }
+    // [LOGIN] Ex700LoginScene: the sea login scene (Data\\World95, Data\\Object95) instead of the season 6 one.
+    bool GetEx700LoginScene() const { return m_ex700LoginScene; }
     // [LOGIN] ClassicSceneCameraDebug: the camera of the classic scenes moves with the keyboard; manual edit only.
     bool GetClassicSceneCameraDebug() const { return m_classicSceneCameraDebug; }
     void SetRememberMe(bool remember);
@@ -300,6 +302,7 @@ private:
 
     bool m_rememberMe;
     bool m_classicLoginScene = false;
+    bool m_ex700LoginScene = true;
     bool m_classicSceneCameraDebug = false;
     bool m_savePassword;
     std::wstring m_languageSelection;

@@ -658,6 +658,7 @@ void CMapManager::LoadMapModels()
         break;
     case WD_73NEW_LOGIN_SCENE:
     case WD_74NEW_CHARACTER_SCENE:
+    case WD_77NEW_LOGIN_SCENE:
     {
         LoadBitmap(L"Logo\\MU-logo.tga", BITMAP_LOG_IN + 16, GL_LINEAR);
         LoadBitmap(L"Logo\\MU-logo_g.jpg", BITMAP_LOG_IN + 17, GL_LINEAR);
@@ -926,6 +927,9 @@ int CMapManager::GetLoadedWorld(int serverMap)
     return serverMap == SecondDevilSquareMapId ? WD_9DEVILSQUARE : serverMap;
 }
 
+// The folder number of the EX700 login scene files (Data\World95, Data\Object95).
+constexpr int Ex700LoginSceneFolder = 95;
+
 int CMapManager::GetFilesFolder(int serverMap)
 {
     const int world = GetLoadedWorld(serverMap);
@@ -944,6 +948,11 @@ int CMapManager::GetFilesFolder(int serverMap)
     if (IsCursedTemple(world))
     {
         return WD_45CURSEDTEMPLE_LV1 + 2;
+    }
+    if (world == WD_77NEW_LOGIN_SCENE)
+    {
+        // The EX700 login scene ships as Data\World95 and Data\Object95.
+        return Ex700LoginSceneFolder;
     }
     return world + 1;
 }
@@ -1238,7 +1247,8 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         mu_swprintf(FileName, L"%ls\\TileRock03.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 9, GL_NEAREST, GL_REPEAT, false);
 
-        if (this->WorldActive == WD_73NEW_LOGIN_SCENE || this->WorldActive == WD_74NEW_CHARACTER_SCENE)
+        if (this->WorldActive == WD_73NEW_LOGIN_SCENE || this->WorldActive == WD_74NEW_CHARACTER_SCENE
+            || this->WorldActive == WD_77NEW_LOGIN_SCENE)
         {
             mu_swprintf(FileName, L"%ls\\AlphaTile01.Tga", WorldName);
             LoadBitmap(FileName, BITMAP_MAPTILE + 10, GL_NEAREST, GL_REPEAT, false);

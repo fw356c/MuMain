@@ -663,7 +663,7 @@ static void SetWorldClearColor()
         rgb8(0, 0, 10);                                // Dark navy abyss
     else if (world == WD_10HEAVEN)
         rgb8(3, 25, 44);                               // Blue
-    else if (world == WD_73NEW_LOGIN_SCENE || world == WD_74NEW_CHARACTER_SCENE)
+    else if (world == WD_73NEW_LOGIN_SCENE || world == WD_74NEW_CHARACTER_SCENE || world == WD_77NEW_LOGIN_SCENE)
         SetClearAndFogColor(0.f, 0.f, 0.f);            // Black
     else if (gMapManager.InHellas(world))
         rgb8(30, 40, 40);                              // Teal

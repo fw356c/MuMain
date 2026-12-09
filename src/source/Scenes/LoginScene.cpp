@@ -286,6 +286,43 @@ void MoveClassicLoginCamera()
     MoveCharacterCamera(position, noOffset, angle);
 }
 
+// The EX700 login scene (world 95 files in the WD_77 slot): a fixed camera, as its Camera_Angle_Position.bmd gives it.
+constexpr float Ex700LoginHeroPosition[3] = {21979.f, 10078.375f, 178.54f};
+constexpr float Ex700LoginCameraPosition[3] = {24475.797f, 7581.581f, 1834.54f};
+constexpr float Ex700LoginCameraAngle[3] = {-84.5f, 0.f, -45.f};
+constexpr float Ex700LoginFieldOfView = 35.f;
+constexpr float Ex700LoginReferenceAspect = 16.f / 9.f;
+constexpr float Ex700LoginViewFar = 9000.f;
+
+bool IsEx700LoginScene()
+{
+    return gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE;
+}
+
+// The FOV of the file is vertical for 16:9; a narrower window keeps the same horizontal view.
+float GetEx700LoginFieldOfView()
+{
+    const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
+                                                : Ex700LoginReferenceAspect;
+    if (aspect >= Ex700LoginReferenceAspect)
+    {
+        return Ex700LoginFieldOfView;
+    }
+
+    const float halfVertical = Ex700LoginFieldOfView * 0.5f * Q_PI / 180.f;
+    const float halfHorizontal = atanf(tanf(halfVertical) * Ex700LoginReferenceAspect);
+    return 2.f * atanf(tanf(halfHorizontal) / aspect) * 180.f / Q_PI;
+}
+
+void MoveEx700LoginCamera()
+{
+    vec3_t position = {Ex700LoginCameraPosition[0], Ex700LoginCameraPosition[1], Ex700LoginCameraPosition[2]};
+    vec3_t angle = {Ex700LoginCameraAngle[0], Ex700LoginCameraAngle[1], Ex700LoginCameraAngle[2]};
+    vec3_t noOffset = {0.f, 0.f, 0.f};
+    g_Camera.FOV = GetEx700LoginFieldOfView();
+    MoveCharacterCamera(position, noOffset, angle);
+}
+
 // The Dark Lord on his dark horse on the cliff, looking at the castle: the hero of the login scene, whom CreateHero
 // already dresses for it (dark master set, soleil scepter, raven, cape of lord and dark horse).
 void CreateClassicLoginHero()
@@ -302,6 +339,12 @@ void MoveCamera()
     if (gMapManager.WorldActive == WD_55LOGINSCENE)
     {
         MoveClassicLoginCamera();
+        return;
+    }
+
+    if (IsEx700LoginScene())
+    {
+        MoveEx700LoginCamera();
         return;
     }
 
@@ -337,7 +380,9 @@ void CreateLogInScene()
     // [LOGIN] ClassicLoginScene: the login scene of season 2 (world 56) or the one of season 6.
     const bool classicScene = Scenes::Classic::IsEnabled();
     Scenes::Classic::ResetCameras();
-    gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : WD_73NEW_LOGIN_SCENE;
+    // [LOGIN] Ex700LoginScene: the EX700 sea scene in place of the season 6 one.
+    const bool ex700Scene = !classicScene && GameConfig::GetInstance().GetEx700LoginScene();
+    gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : (ex700Scene ? WD_77NEW_LOGIN_SCENE : WD_73NEW_LOGIN_SCENE);
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
 
@@ -379,6 +424,11 @@ void CreateLogInScene()
     {
         CreateClassicLoginHero();
     }
+    else if (ex700Scene)
+    {
+        CCameraMove::GetInstancePtr()->SetTourMode(FALSE, FALSE, 0);
+        VectorCopy(Ex700LoginHeroPosition, Hero->Object.Position);
+    }
     else
     {
         CCameraMove::GetInstancePtr()->PlayCameraWalk(Hero->Object.Position, 1000);
@@ -406,6 +456,10 @@ static void UpdateLogInSceneView()
     {
         // The classic scene shows the castle far beyond the season 6 distance (and the fog that ends it).
         g_Camera.ViewFar = ClassicLoginViewFar;
+    }
+    else if (gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE)
+    {
+        g_Camera.ViewFar = Ex700LoginViewFar;
     }
     g_Camera.ViewNear = 100.f; // Push near plane out to preserve z-buffer precision
 

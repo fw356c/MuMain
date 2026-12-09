@@ -1536,6 +1536,7 @@ void RenderFace(int Texture, int mx, int my)
     }
     else if (gMapManager.WorldActive == WD_69EMPIREGUARDIAN1 || gMapManager.WorldActive == WD_70EMPIREGUARDIAN2 || gMapManager.WorldActive == WD_71EMPIREGUARDIAN3 || gMapManager.WorldActive == WD_72EMPIREGUARDIAN4
         || gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE || gMapManager.WorldActive == WD_74NEW_CHARACTER_SCENE
+        || gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE
         )
     {
         if (Texture == 10)
