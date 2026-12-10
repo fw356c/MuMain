@@ -9225,4 +9225,16 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="RouletteGoblinPoints" xml:space="preserve">
     <value>Goblin Points</value>
   </data>
+  <data name="InvasionStatusButton" xml:space="preserve">
+    <value>Invasões</value>
+  </data>
+  <data name="InvasionStatusHint" xml:space="preserve">
+    <value>As invasões ativas e os monstros vivos delas</value>
+  </data>
+  <data name="InvasionStatusTitle" xml:space="preserve">
+    <value>Invasões</value>
+  </data>
+  <data name="InvasionStatusNone" xml:space="preserve">
+    <value>Nenhuma invasão ativa.</value>
+  </data>
 </root>

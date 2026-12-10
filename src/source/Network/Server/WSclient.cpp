@@ -150,6 +150,7 @@ using namespace mu::ui::window;
 #include "Network/RoundTripMeter.h"
 #include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Events/RouletteWindow.h"
+#include "UI/Events/InvasionStatusWindow.h"
 #include "Scenes/ClassicScenes.h"
 
 #define MAX_DEBUG_MAX 10
@@ -14360,6 +14361,12 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
         {
             UI::JewelBank::ReceiveBalances(received_span);
+        }
+        break;
+    case 0xFC: // the invasion status, a custom extension of the server
+        if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
+        {
+            UI::InvasionStatus::ReceiveStatus(received_span);
         }
         break;
     case 0xFB: // the roulette, a custom extension of the server

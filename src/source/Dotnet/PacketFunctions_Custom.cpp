@@ -144,3 +144,16 @@ void PacketFunctions_ClientToServer_Custom::SendRouletteSpin()
         dotnet_SendRouletteSpin(this->GetHandle());
     }
 }
+
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendInvasionStatusRequestFn)(int32_t);
+
+void PacketFunctions_ClientToServer_Custom::SendInvasionStatusRequest()
+{
+    // A library from before the packet lacks it; the invasions button then stays unlit.
+    static const SendInvasionStatusRequestFn dotnet_SendInvasionStatusRequest =
+        LoadManagedSymbol<SendInvasionStatusRequestFn>("ConnectionManager_SendInvasionStatusRequest");
+    if (dotnet_SendInvasionStatusRequest)
+    {
+        dotnet_SendInvasionStatusRequest(this->GetHandle());
+    }
+}

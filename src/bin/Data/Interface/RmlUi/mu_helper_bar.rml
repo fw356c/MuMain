@@ -24,6 +24,12 @@
 		     data-attr-data-hint="stop_hint">
 			<div class="dot"></div>
 		</div>
+		<!-- The running invasions (CInvasionStatusWindow, a custom extension of the server): lit while one
+		     runs; a click opens the list of their monsters which are alive. -->
+		<div id="btn_invasion" data-class-active="invasion_active" data-event-click="invasion_click"
+		     data-attr-data-hint="invasion_hint">
+			<span id="invasion_label">{{invasion_label}}</span>
+		</div>
 	</div>
 </body>
 </rml>

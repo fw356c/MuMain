@@ -137,6 +137,9 @@ enum INTERFACE_LIST
     // CRouletteWindow (UI/Events/RouletteWindow.h) -- the roulette of a custom extension of the server.
     // Same reasoning as INTERFACE_CREDITS above.
     INTERFACE_ROULETTE,
+    // CInvasionStatusWindow (UI/Events/InvasionStatusWindow.h) -- the running invasions of a custom extension
+    // of the server. Same reasoning as INTERFACE_CREDITS above.
+    INTERFACE_INVASION_STATUS,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

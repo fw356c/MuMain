@@ -126,6 +126,40 @@ public unsafe partial class ConnectionManager
     }
 
     /// <summary>
+    /// Sends an InvasionStatusRequest (C1 FC 00) of the custom invasion status extension of the server.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <remarks>
+    /// Written by hand, because the packet is a custom extension which isn't part of the OpenMU packets package.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendInvasionStatusRequest")]
+    public static void SendInvasionStatusRequest(int handle)
+    {
+        if (!Connections.TryGetValue(handle, out var connection))
+        {
+            return;
+        }
+
+        try
+        {
+            connection.CreateAndSend(pipeWriter =>
+            {
+                const int length = 4;
+                var packet = pipeWriter.GetSpan(length)[..length];
+                packet[0] = 0xC1;
+                packet[1] = length;
+                packet[2] = 0xFC;
+                packet[3] = 0x00;
+                return length;
+            });
+        }
+        catch (Exception ex)
+        {
+            ManagedLog.Write(ManagedLog.Level.Error, $"NET: Invasion status request staging failed, handle={handle}: {ex}");
+        }
+    }
+
+    /// <summary>
     /// Sends a RouletteOpenRequest (C1 FB 00) of the custom roulette extension of the server.
     /// </summary>
     /// <param name="handle">The handle of the connection.</param>

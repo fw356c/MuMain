@@ -65,3 +65,32 @@
 #btn_config .dot { background-color: token(semantic-neutral); }
 #btn_start .dot  { background-color: token(semantic-success); }
 #btn_stop .dot   { background-color: token(semantic-danger); }
+
+/* The invasions button, after the helper's: a plate with its label, lit and pulsing while an
+   invasion runs. */
+@keyframes invasion-pulse { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
+#btn_invasion {
+	position: absolute;
+	top: 0dp;
+	left: 209dp;
+	width: 58dp;
+	height: 15dp;
+	box-sizing: border-box;
+	border: 1dp token(border-frame);
+	background-color: token(surface-raised);
+	cursor: pointer;
+	pointer-events: auto;
+}
+#btn_invasion:hover { border-color: token(accent-steel-hover); }
+#invasion_label {
+	display: block;
+	width: 100%;
+	font-size: 9dp;
+	line-height: 13dp;
+	text-align: center;
+	white-space: nowrap;
+	color: token(text-disabled);
+	pointer-events: none;
+}
+#btn_invasion.active { border-color: token(semantic-danger); }
+#btn_invasion.active #invasion_label { color: token(semantic-danger); animation: 1.2s infinite invasion-pulse; }

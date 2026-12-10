@@ -100,6 +100,11 @@ public:
     /// Sends a RouletteSpinRequest (C1 FB 01) of the custom roulette extension of the server.
     /// </summary>
     void SendRouletteSpin();
+
+    /// <summary>
+    /// Sends an InvasionStatusRequest (C1 FC 00) of the custom invasion status extension of the server.
+    /// </summary>
+    void SendInvasionStatusRequest();
 };
 
 /// <summary>

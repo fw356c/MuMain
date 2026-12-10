@@ -117,3 +117,32 @@
 .dot {
 	display: none;
 }
+
+/* The invasions button, after the helper's: a plate with its label, lit and pulsing while an
+   invasion runs. */
+@keyframes invasion-pulse { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
+#btn_invasion {
+	position: absolute;
+	top: 0dp;
+	left: 209dp;
+	width: 58dp;
+	height: 15dp;
+	box-sizing: border-box;
+	border: 1dp #5a4a2a;
+	background-color: #000000b4;
+	cursor: pointer;
+	pointer-events: auto;
+}
+#btn_invasion:hover { border-color: #c8a050; }
+#invasion_label {
+	display: block;
+	width: 100%;
+	font-size: 9dp;
+	line-height: 13dp;
+	text-align: center;
+	white-space: nowrap;
+	color: #8c8c8c;
+	pointer-events: none;
+}
+#btn_invasion.active { border-color: #c83c28; }
+#btn_invasion.active #invasion_label { color: #ff5a3c; animation: 1.2s infinite invasion-pulse; }

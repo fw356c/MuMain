@@ -106,6 +106,7 @@ CSystem::CSystem()
     m_pNewExchangeLuckyCoinWindow = nullptr;
     m_pItemBankWindow = nullptr;
     m_pRouletteWindow = nullptr;
+    m_pInvasionStatusWindow = nullptr;
     m_pNewDuelWatchWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
@@ -483,6 +484,10 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pRouletteWindow->Create(m_pNewUIMng) == false)
         return false;
 
+    m_pInvasionStatusWindow = new CInvasionStatusWindow;
+    if (m_pInvasionStatusWindow->Create(m_pNewUIMng) == false)
+        return false;
+
     m_pNewDuelWatchWindow = new CDuelWatchWindow;
     if (m_pNewDuelWatchWindow->Create(m_pNewUIMng) == false)
         return false;
@@ -707,6 +712,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewExchangeLuckyCoinWindow);
     SAFE_DELETE(m_pItemBankWindow);
     SAFE_DELETE(m_pRouletteWindow);
+    SAFE_DELETE(m_pInvasionStatusWindow);
     SAFE_DELETE(m_pNewDuelWatchWindow);
     SAFE_DELETE(m_pNewDuelWindow);
     SAFE_DELETE(m_pNewDuelWatchMainFrameWindow);
@@ -2364,6 +2370,11 @@ CItemBankWindow* CSystem::GetUI_pItemBank() const
 CRouletteWindow* CSystem::GetUI_pRoulette() const
 {
     return m_pRouletteWindow;
+}
+
+CInvasionStatusWindow* CSystem::GetUI_pInvasionStatus() const
+{
+    return m_pInvasionStatusWindow;
 }
 
 CMiniMap* CSystem::GetUI_pNewUIMiniMap() const

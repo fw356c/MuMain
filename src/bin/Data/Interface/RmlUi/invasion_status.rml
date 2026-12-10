@@ -1,0 +1,24 @@
+<rml>
+<head>
+	<title>Invasions (CInvasionStatusWindow)</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="invasion_status.rcss"/>
+</head>
+<body class="native-text" data-model="invasion_status">
+	<!-- The running invasions (CInvasionStatusWindow, UI/Events/InvasionStatusWindow.h), a custom
+	     extension of the server: under the MU Helper bar's invasions button, each invasion with its
+	     monsters by map and how many of them are alive. Fixed dp size, anchored top-left like the bar;
+	     the text is the native size (1rem). C++ gives the rows and refreshes them while it is open. -->
+	<div id="panel" class="anchor-top-left">
+		<div id="is_title">{{title}}</div>
+		<div id="is_close" data-event-click="invasion_status_close">x</div>
+		<div id="is_list" class="scroll-pane">
+			<div class="is-row" data-for="row : rows" data-class-header="row.header" data-class-dead="row.dead">
+				<span class="is-name">{{row.name}}</span>
+				<span class="is-count">{{row.count}}</span>
+			</div>
+			<div class="is-empty" data-if="rows.size == 0">{{empty_text}}</div>
+		</div>
+	</div>
+</body>
+</rml>

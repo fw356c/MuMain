@@ -9810,4 +9810,16 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="RouletteGoblinPoints" xml:space="preserve">
     <value>Goblin Points</value>
   </data>
+  <data name="InvasionStatusButton" xml:space="preserve">
+    <value>Invasions</value>
+  </data>
+  <data name="InvasionStatusHint" xml:space="preserve">
+    <value>The running invasions and their monsters which are alive</value>
+  </data>
+  <data name="InvasionStatusTitle" xml:space="preserve">
+    <value>Invasions</value>
+  </data>
+  <data name="InvasionStatusNone" xml:space="preserve">
+    <value>No invasion is running.</value>
+  </data>
 </root>

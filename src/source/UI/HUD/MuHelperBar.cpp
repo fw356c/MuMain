@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "UI/HUD/MuHelperBar.h"
+#include "UI/Events/InvasionStatusWindow.h"
 #include "I18N/All.h"
 
 #include "Audio/DSPlaySound.h"
@@ -64,11 +65,16 @@ void CMuHelperBar::BindRmlModel(Rml::DataModelConstructor& c, MuHelperBarRmlMode
     c.Bind("config_hint", &model.configHint);
     c.Bind("start_hint", &model.startHint);
     c.Bind("stop_hint", &model.stopHint);
+    c.Bind("invasion_label", &model.invasionLabel);
+    c.Bind("invasion_hint", &model.invasionHint);
+    c.Bind("invasion_active", &model.invasionActive);
 
     c.BindEventCallback("mu_helper_config_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickConfig(); });
     c.BindEventCallback("mu_helper_toggle_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickToggle(); });
+    c.BindEventCallback("invasion_click",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { UI::InvasionStatus::Toggle(); });
 }
 
 void CMuHelperBar::OnRmlReloaded()
@@ -168,6 +174,12 @@ void CMuHelperBar::SyncRmlModel()
               StringUtils::WideToNarrow(I18N::Game::StartOfficialMUHelper));
     SyncField(m_RmlView.Binder(), &MuHelperBarRmlModel::stopHint, "stop_hint",
               StringUtils::WideToNarrow(I18N::Game::StopOfficialMUHelper));
+    SyncField(m_RmlView.Binder(), &MuHelperBarRmlModel::invasionLabel, "invasion_label",
+              StringUtils::WideToNarrow(I18N::Game::InvasionStatusButton));
+    SyncField(m_RmlView.Binder(), &MuHelperBarRmlModel::invasionHint, "invasion_hint",
+              StringUtils::WideToNarrow(I18N::Game::InvasionStatusHint));
+    SyncField(m_RmlView.Binder(), &MuHelperBarRmlModel::invasionActive, "invasion_active",
+              UI::InvasionStatus::IsInvasionRunning());
 }
 
 float CMuHelperBar::GetLayerDepth()

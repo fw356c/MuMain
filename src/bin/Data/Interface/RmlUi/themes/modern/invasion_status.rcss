@@ -1,0 +1,28 @@
+/* Modern theme for the running invasions (invasion_status.rml, CInvasionStatusWindow): a dark box under the MU Helper
+   bar, at the native text size; an invasion's row gold, its monsters white with their count, the
+   ones without a living monster grey. Fixed dp. */
+
+#panel {
+	position: absolute;
+	left: 0dp;
+	top: 27dp;
+	width: 250dp;
+	height: 200dp;
+	box-sizing: border-box;
+	border: 1dp token(border-frame);
+	background-color: token(surface-raised);
+	font-family: "token(font-body)";
+	font-size: 1rem;
+	pointer-events: auto;
+}
+#is_title { position: absolute; left: 0dp; top: 4dp; width: 100%; text-align: center; color: token(text-warm); font-weight: bold; }
+#is_close { position: absolute; right: 4dp; top: 2dp; width: 14dp; height: 14dp; text-align: center; color: #c8c8c8; cursor: pointer; }
+#is_close:hover { color: #ffff00; }
+#is_list { position: absolute; left: 6dp; top: 22dp; right: 4dp; bottom: 6dp; }
+.is-row { display: block; position: relative; height: 15dp; margin-right: 18dp; }
+.is-name { position: absolute; left: 10dp; top: 1dp; color: token(text-primary); white-space: nowrap; }
+.is-count { position: absolute; right: 0dp; top: 1dp; color: token(text-warm); white-space: nowrap; }
+.is-row.header { margin-top: 4dp; }
+.is-row.header .is-name { left: 0dp; color: token(text-warm); font-weight: bold; }
+.is-row.dead .is-name, .is-row.dead .is-count { color: token(text-disabled); }
+.is-empty { display: block; padding-top: 12dp; text-align: center; color: token(text-primary); }

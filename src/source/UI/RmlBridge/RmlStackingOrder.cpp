@@ -108,6 +108,7 @@ constexpr DocumentPlacement Placements[] = {
     {"mini_map.rml", 8.1f, MainScene},
     {"help_window.rml", 8.3f, MainScene},
     {"roulette.rml", 8.4f, MainScene},
+    {"invasion_status.rml", 6.15f, MainScene}, // over the chat log, which runs under it
     {"move_command.rml", 8.3f, MainScene},
     {"crywolf.rml", 10.0f, MainScene},
     // CInGameShop::GetLayerDepth(): the shop sits above crywolf and below kanturu_enter.

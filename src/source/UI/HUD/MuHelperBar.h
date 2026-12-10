@@ -61,6 +61,10 @@ namespace mu::ui::window
             Rml::String configHint;
             Rml::String startHint;
             Rml::String stopHint;
+            // The invasions button (UI/Events/InvasionStatusWindow.h).
+            Rml::String invasionLabel;
+            Rml::String invasionHint;
+            bool invasionActive = false;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MuHelperBarRmlModel& model);
         void OnRmlReloaded();
