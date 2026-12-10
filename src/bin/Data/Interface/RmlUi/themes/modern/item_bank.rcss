@@ -9,14 +9,15 @@
 
 #ib_title { position: absolute; left: 0; top: 11px; width: 190px; height: 16px; color: token(text-warm); }
 
-/* The list, between the top of the frame and its bottom bar; the spare lane on its right is the
-   scrollbar's (a full-width row would sit under the thumb and swallow its drag). */
+/* The list, between the top of the frame and its bottom bar; the scrollbar takes its own lane on
+   the right, so the rows never sit under its thumb. */
 #ib_list { position: absolute; left: 12px; top: 42px; width: 166px; height: 334px; }
+/* As wide as the pane leaves next to its scrollbar, whose width is the theme's. */
 .ib-row {
 	display: block;
 	position: relative;
-	width: 146px;
 	height: 38px;
+	margin-right: 3px;
 	margin-bottom: 4px;
 	background-color: token(surface-recessed);
 	border: 1px token(border-frame);
