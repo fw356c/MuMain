@@ -1,10 +1,9 @@
-/* The roulette (roulette.rml, CRouletteWindow): the message-box fill in a gold frame, the title, the
+/* The roulette (roulette.rml, CRouletteWindow): the docked windows' frame (wide_panel_frame.rcss), the title, the
    balance, the reel's window with its marker, the line of the result and the newui_btn_empty
    (108 x 29) buttons. Each cell wears the colour of its prize's rarity, as a case does: common
    grey, uncommon blue, rare purple, epic pink, legendary gold. Reference px inside #panel, which
    sits on the 640 x 480 stage. */
 
-@spritesheet rl-back-sheet { src: "../../../newui_msgbox_back.jpg"; rl-back: 0px 0px 222px 250px; }
 @spritesheet rl-btn-sheet
 {
 	src: "../../../newui_btn_empty.tga";
@@ -16,34 +15,30 @@
 #panel {
 	position: absolute;
 	left: 70px;
-	top: 104px;
+	top: 96px;
 	width: 500px;
-	height: 244px;
+	height: 264px;
 	font-family: "token(font-body)";
 	pointer-events: auto;
 }
-#rl_frame {
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: 500px;
-	height: 244px;
-	box-sizing: border-box;
-	decorator: image(rl-back);
-	border: 1px #8c7346;
-	pointer-events: none;
-}
+/* The frame's pieces on the panel's edges; the fill under them. */
+#rl_frame { display: none; }
+.wf-fill { left: 0; top: 0; width: 500px; height: 264px; }
+.wf-top { left: 0; top: 0; width: 500px; height: 64px; }
+.wf-bottom { left: 0; top: 219px; width: 500px; height: 45px; }
+.wf-left { left: 0; top: 64px; width: 21px; height: 155px; }
+.wf-right { left: 479px; top: 64px; width: 21px; height: 155px; }
 
 .sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
-#rl_title { position: absolute; left: 0; top: 10px; width: 500px; height: 16px; color: #ffa538; }
-#rl_balance { position: absolute; left: 0; top: 30px; width: 500px; height: 14px; color: #ffc832; }
+#rl_title { position: absolute; left: 0; top: 12px; width: 500px; height: 16px; color: #ffa538; }
+#rl_balance { position: absolute; left: 0; top: 40px; width: 500px; height: 14px; color: #ffc832; }
 
 /* Five cells of 88 wide; the reel runs left under the marker in the middle. The reel is in the
    window's flow, moved by a transform, so that the window clips it. */
 #rl_window {
 	position: absolute;
 	left: 30px;
-	top: 52px;
+	top: 62px;
 	width: 440px;
 	height: 112px;
 	overflow: hidden;
@@ -88,7 +83,7 @@
 #rl_dim_left { left: 0; width: 176px; }
 #rl_dim_right { left: 264px; width: 176px; }
 
-#rl_result { position: absolute; left: 0; top: 174px; width: 500px; height: 16px; color: #ffffff; }
+#rl_result { position: absolute; left: 0; top: 184px; width: 500px; height: 16px; color: #ffffff; }
 #rl_result[rarity="0"] { color: #b0c3d9; }
 #rl_result[rarity="1"] { color: #6b89ff; }
 #rl_result[rarity="2"] { color: #a877ff; }
@@ -98,7 +93,7 @@
 
 .rl-btn {
 	position: absolute;
-	top: 202px;
+	top: 210px;
 	width: 108px;
 	height: 29px;
 	decorator: image(rl-btn-up);

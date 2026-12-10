@@ -2,6 +2,7 @@
 <head>
 	<title>Invasions (CInvasionStatusWindow)</title>
 	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="wide_panel_frame.rcss"/>
 	<link type="text/rcss" href="invasion_status.rcss"/>
 </head>
 <body class="native-text" data-model="invasion_status">
@@ -10,6 +11,12 @@
 	     monsters by map and how many of them are alive. Fixed dp size, anchored top-left like the bar;
 	     the text is the native size (1rem). C++ gives the rows and refreshes them while it is open. -->
 	<div id="panel" class="anchor-top-left">
+		<!-- The frame of the docked windows, stretched between its ornaments (wide_panel_frame.rcss). -->
+		<div class="wf-piece wf-fill"></div>
+		<div class="wf-piece wf-top"></div>
+		<div class="wf-piece wf-left"></div>
+		<div class="wf-piece wf-right"></div>
+		<div class="wf-piece wf-bottom"></div>
 		<div id="is_title">{{title}}</div>
 		<div id="is_close" data-event-click="invasion_status_close">x</div>
 		<div id="is_list" class="scroll-pane">

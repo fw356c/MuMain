@@ -1,24 +1,26 @@
-/* The running invasions (invasion_status.rml, CInvasionStatusWindow): a dark box under the MU Helper
-   bar, at the native text size; an invasion's row gold, its monsters white with their count, the
+/* The running invasions (invasion_status.rml, CInvasionStatusWindow): the docked windows' frame
+   (wide_panel_frame.rcss) under the MU Helper bar, at the native text size; an invasion's row gold, its monsters white with their count, the
    ones without a living monster grey. Fixed dp. */
 
 #panel {
 	position: absolute;
 	left: 0dp;
 	top: 27dp;
-	width: 250dp;
-	height: 200dp;
-	box-sizing: border-box;
-	border: 1dp #8c7346;
-	background-color: #050505f2;
+	width: 260dp;
+	height: 250dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: auto;
 }
-#is_title { position: absolute; left: 0dp; top: 4dp; width: 100%; text-align: center; color: #ffa538; font-weight: bold; }
-#is_close { position: absolute; right: 4dp; top: 2dp; width: 14dp; height: 14dp; text-align: center; color: #c8c8c8; cursor: pointer; }
-#is_close:hover { color: #ffff00; }
-#is_list { position: absolute; left: 6dp; top: 22dp; right: 4dp; bottom: 6dp; }
+.wf-fill { left: 0dp; top: 0dp; width: 260dp; height: 250dp; }
+.wf-top { left: 0dp; top: 0dp; width: 260dp; height: 64dp; }
+.wf-bottom { left: 0dp; top: 205dp; width: 260dp; height: 45dp; }
+.wf-left { left: 0dp; top: 64dp; width: 21dp; height: 141dp; }
+.wf-right { left: 239dp; top: 64dp; width: 21dp; height: 141dp; }
+/* The close button is the frame's own (its top-right ornament); its hit box sits on it. */
+#is_title { position: absolute; left: 0dp; top: 12dp; width: 100%; text-align: center; color: #ffa538; font-weight: bold; }
+#is_close { position: absolute; right: 3dp; top: 1dp; width: 24dp; height: 22dp; color: transparent; cursor: pointer; }
+#is_list { position: absolute; left: 18dp; top: 40dp; right: 16dp; bottom: 22dp; }
 .is-row { display: block; position: relative; height: 15dp; margin-right: 18dp; }
 .is-name { position: absolute; left: 10dp; top: 1dp; color: #ffffff; white-space: nowrap; }
 .is-count { position: absolute; right: 0dp; top: 1dp; color: #ffc832; white-space: nowrap; }

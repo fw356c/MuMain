@@ -4,7 +4,8 @@
 #panel.workspace-placed { transform-origin: left top; }
 #panel {
 	position: absolute;
-	width: 207dp;
+	/* The helper's 207 and the invasions button after it, which is clicked only inside the panel. */
+	width: 268dp;
 	height: 25dp;
 	font-family: "token(font-body)";
 	font-size: 11dp;

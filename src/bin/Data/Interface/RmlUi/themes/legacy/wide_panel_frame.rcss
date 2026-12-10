@@ -1,0 +1,28 @@
+/* The docked windows' frame (docked_panel_frame.rcss: newui_item_back01 top with its corner ornaments
+   and close button, the back02 sides, the back03 bottom, the msgbox fill) for windows of any size:
+   the top and the bottom stretch only between their ornaments (nine-patch), the sides only along
+   their length, so the corners keep their shape. Sprites and decorators only; each window places
+   the pieces (.wf-top 64 high, .wf-bottom 45, .wf-left / .wf-right 21 wide) in its own units. */
+
+@spritesheet wf-fill-sheet { src: "../../../newui_msgbox_back.jpg"; wf-fill: 0px 0px 190px 429px; }
+@spritesheet wf-top-sheet
+{
+	src: "../../../newui_item_back01.tga";
+	wf-top: 0px 0px 190px 64px;
+	wf-top-inner: 60px 0px 70px 64px;
+}
+@spritesheet wf-bottom-sheet
+{
+	src: "../../../newui_item_back03.tga";
+	wf-bottom: 0px 0px 190px 45px;
+	wf-bottom-inner: 50px 0px 90px 45px;
+}
+@spritesheet wf-left-sheet { src: "../../../newui_item_back02-L.tga"; wf-left: 0px 0px 21px 320px; }
+@spritesheet wf-right-sheet { src: "../../../newui_item_back02-R.tga"; wf-right: 0px 0px 21px 320px; }
+
+.wf-piece { position: absolute; pointer-events: none; }
+.wf-fill { decorator: image(wf-fill fill); }
+.wf-top { decorator: ninepatch(wf-top, wf-top-inner); }
+.wf-bottom { decorator: ninepatch(wf-bottom, wf-bottom-inner); }
+.wf-left { decorator: image(wf-left fill); }
+.wf-right { decorator: image(wf-right fill); }

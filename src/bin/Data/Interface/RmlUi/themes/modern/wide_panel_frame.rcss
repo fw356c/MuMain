@@ -1,0 +1,3 @@
+/* Modern theme for the frame of the wide windows (wide_panel_frame.rcss): the window's own raised
+   surface and border are its frame, so the legacy ornaments are not drawn. */
+.wf-piece { display: none; }

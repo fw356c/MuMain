@@ -2,6 +2,7 @@
 <head>
 	<title>Roulette (CRouletteWindow)</title>
 	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="wide_panel_frame.rcss"/>
 	<link type="text/rcss" href="roulette.rcss"/>
 </head>
 <body data-model="roulette">
@@ -14,6 +15,13 @@
 	<div id="stage" class="stage">
 		<div id="panel">
 			<div id="rl_frame"></div>
+			<!-- The frame of the docked windows, stretched between its ornaments (wide_panel_frame.rcss). -->
+			<div class="wf-piece wf-fill"></div>
+			<div class="wf-piece wf-top"></div>
+			<div class="wf-piece wf-left"></div>
+			<div class="wf-piece wf-right"></div>
+			<div class="wf-piece wf-bottom"></div>
+			<div id="frame_corner_close" data-event-click="roulette_close"></div>
 			<div id="rl_title">
 				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
 			</div>

@@ -126,7 +126,7 @@
 
 /* --- Classic ---------------------------------------------------------------------------------- */
 #seg_a, #seg_b, #seg_c, #text { display: none; }
-#panel { width: 40dp; height: 15dp; }
+#panel { width: 101dp; height: 15dp; }
 #btn_config { left: 2dp; top: 2dp; }
 #btn_start, #btn_stop { left: 22dp; top: 2dp; }
 
