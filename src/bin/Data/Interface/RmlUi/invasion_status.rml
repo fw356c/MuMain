@@ -13,7 +13,10 @@
 		<div id="is_title">{{title}}</div>
 		<div id="is_close" data-event-click="invasion_status_close">x</div>
 		<div id="is_list" class="scroll-pane">
-			<div class="is-row" data-for="row : rows" data-class-header="row.header" data-class-dead="row.dead">
+			<!-- An invasion's row opens or closes its monsters; with one invasion they are open at once,
+			     with several only their names show until one is opened. -->
+			<div class="is-row" data-for="row : rows" data-class-header="row.header" data-class-expanded="row.expanded"
+			     data-class-dead="row.dead" data-event-click="invasion_status_toggle(row.group, row.header)">
 				<span class="is-name">{{row.name}}</span>
 				<span class="is-count">{{row.count}}</span>
 			</div>

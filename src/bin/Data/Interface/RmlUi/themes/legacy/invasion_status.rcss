@@ -10,7 +10,7 @@
 	height: 200dp;
 	box-sizing: border-box;
 	border: 1dp #8c7346;
-	background-color: #000000d2;
+	background-color: #050505f2;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: auto;
@@ -22,7 +22,9 @@
 .is-row { display: block; position: relative; height: 15dp; margin-right: 18dp; }
 .is-name { position: absolute; left: 10dp; top: 1dp; color: #ffffff; white-space: nowrap; }
 .is-count { position: absolute; right: 0dp; top: 1dp; color: #ffc832; white-space: nowrap; }
-.is-row.header { margin-top: 4dp; }
+.is-row.header { margin-top: 4dp; cursor: pointer; }
+.is-row.header:hover .is-name { color: #ffff00; }
+.is-row.header .is-count { font-weight: bold; }
 .is-row.header .is-name { left: 0dp; color: #ffa538; font-weight: bold; }
 .is-row.dead .is-name, .is-row.dead .is-count { color: #787878; }
 .is-empty { display: block; padding-top: 12dp; text-align: center; color: #b4b4b4; }

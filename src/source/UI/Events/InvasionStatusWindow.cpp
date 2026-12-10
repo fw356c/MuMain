@@ -90,12 +90,23 @@ void CInvasionStatusWindow::BindModel(Rml::DataModelConstructor& c, InvasionStat
     row.RegisterMember("name", &InvasionStatusRowEntry::name);
     row.RegisterMember("count", &InvasionStatusRowEntry::count);
     row.RegisterMember("header", &InvasionStatusRowEntry::header);
+    row.RegisterMember("expanded", &InvasionStatusRowEntry::expanded);
     row.RegisterMember("dead", &InvasionStatusRowEntry::dead);
+    row.RegisterMember("group", &InvasionStatusRowEntry::group);
     c.RegisterArray<std::vector<InvasionStatusRowEntry>>();
     c.Bind("rows", &model.rows);
 
     c.BindEventCallback("invasion_status_close", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { g_pNewUISystem->Hide(INTERFACE_INVASION_STATUS); });
+    c.BindEventCallback("invasion_status_toggle",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            // Only an invasion's row opens or closes; its monsters' rows don't.
+                            if (arguments.size() == 2 && arguments[1].Get<bool>(false))
+                            {
+                                ToggleGroup(arguments[0].Get<int>(-1));
+                            }
+                        });
 }
 
 void CInvasionStatusWindow::SetStatus(std::vector<Monsters> monsters)
@@ -161,26 +172,82 @@ bool CInvasionStatusWindow::Render()
     return true;
 }
 
+bool CInvasionStatusWindow::IsExpanded(const std::wstring& invasion, size_t invasionCount) const
+{
+    // One invasion lists its monsters at once; several show their names until the player opens one.
+    const auto toggled = m_Expanded.find(invasion);
+    return toggled != m_Expanded.end() ? toggled->second : invasionCount == 1;
+}
+
+void CInvasionStatusWindow::ToggleGroup(int group)
+{
+    if (group < 0 || group >= static_cast<int>(m_Groups.size()))
+    {
+        return;
+    }
+
+    PlayBuffer(SOUND_CLICK01);
+    const std::wstring& invasion = m_Groups[group];
+    m_Expanded[invasion] = !IsExpanded(invasion, m_Groups.size());
+}
+
 void CInvasionStatusWindow::SyncModel()
 {
     auto& binder = m_View.Binder();
     SyncField(binder, &InvasionStatusRmlModel::title, "title", Narrow(I18N::Game::InvasionStatusTitle));
     SyncField(binder, &InvasionStatusRmlModel::emptyText, "empty_text", Narrow(I18N::Game::InvasionStatusNone));
 
-    // The server sends the entries by invasion; each invasion gets a row of its own above its monsters.
-    std::vector<InvasionStatusRowEntry> rows;
-    const std::wstring* invasion = nullptr;
+    // The server sends the entries by invasion.
+    std::vector<std::wstring> groups;
     for (const Monsters& monsters : m_Monsters)
     {
-        if (invasion == nullptr || *invasion != monsters.invasion)
+        if (groups.empty() || groups.back() != monsters.invasion)
         {
-            invasion = &monsters.invasion;
-            rows.push_back({Narrow(monsters.invasion), {}, true, false});
+            groups.push_back(monsters.invasion);
+        }
+    }
+
+    // An invasion that ended forgets whether the player had opened it.
+    std::erase_if(m_Expanded, [&groups](const auto& entry)
+                  { return std::find(groups.begin(), groups.end(), entry.first) == groups.end(); });
+    m_Groups = std::move(groups);
+
+    // Each invasion's row shows its living monsters of all its maps; its monsters follow while it is open.
+    std::vector<InvasionStatusRowEntry> rows;
+    for (size_t group = 0; group < m_Groups.size(); ++group)
+    {
+        const std::wstring& invasion = m_Groups[group];
+        const bool expanded = IsExpanded(invasion, m_Groups.size());
+        int alive = 0;
+        int total = 0;
+        for (const Monsters& monsters : m_Monsters)
+        {
+            if (monsters.invasion == invasion)
+            {
+                alive += monsters.alive;
+                total += monsters.total;
+            }
         }
 
-        const std::wstring name = std::wstring(Data::Monsters::GetMonsterName(monsters.monster)) + L" - " + gMapManager.GetMapName(monsters.map);
-        rows.push_back({Narrow(name), std::to_string(monsters.alive) + "/" + std::to_string(monsters.total), false,
-                        monsters.alive == 0});
+        rows.push_back({Narrow((expanded ? L"- " : L"+ ") + invasion), std::to_string(alive) + "/" + std::to_string(total),
+                        true, expanded, alive == 0, static_cast<int>(group)});
+        if (!expanded)
+        {
+            continue;
+        }
+
+        for (const Monsters& monsters : m_Monsters)
+        {
+            if (monsters.invasion != invasion)
+            {
+                continue;
+            }
+
+            const std::wstring name =
+                std::wstring(Data::Monsters::GetMonsterName(monsters.monster)) + L" - " + gMapManager.GetMapName(monsters.map);
+            rows.push_back({Narrow(name), std::to_string(monsters.alive) + "/" + std::to_string(monsters.total), false,
+                            false, monsters.alive == 0, static_cast<int>(group)});
+        }
     }
 
     InvasionStatusRmlModel& model = binder.GetModel();

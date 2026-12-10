@@ -22,7 +22,9 @@
 .is-row { display: block; position: relative; height: 15dp; margin-right: 18dp; }
 .is-name { position: absolute; left: 10dp; top: 1dp; color: token(text-primary); white-space: nowrap; }
 .is-count { position: absolute; right: 0dp; top: 1dp; color: token(text-warm); white-space: nowrap; }
-.is-row.header { margin-top: 4dp; }
+.is-row.header { margin-top: 4dp; cursor: pointer; }
+.is-row.header:hover .is-name { color: token(text-primary); }
+.is-row.header .is-count { font-weight: bold; }
 .is-row.header .is-name { left: 0dp; color: token(text-warm); font-weight: bold; }
 .is-row.dead .is-name, .is-row.dead .is-count { color: token(text-disabled); }
 .is-empty { display: block; padding-top: 12dp; text-align: center; color: token(text-primary); }

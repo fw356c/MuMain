@@ -6,6 +6,7 @@
 #include <RmlUi/Core/Types.h>
 
 #include <chrono>
+#include <map>
 #include <span>
 #include <string>
 #include <vector>
@@ -20,7 +21,9 @@ struct InvasionStatusRowEntry
     Rml::String name;
     Rml::String count;
     bool header = false;
-    bool dead = false; // none of these monsters is alive any more
+    bool expanded = false; // a header whose monsters are listed under it
+    bool dead = false;     // none of these monsters is alive any more
+    int group = 0;         // the invasion's index, which a click on its header opens or closes
 
     bool operator==(const InvasionStatusRowEntry&) const = default;
 };
@@ -70,10 +73,15 @@ private:
     void BindModel(Rml::DataModelConstructor& c, InvasionStatusRmlModel& model);
     void Poll();
     void SyncModel();
+    void ToggleGroup(int group);
+    bool IsExpanded(const std::wstring& invasion, size_t invasionCount) const;
 
     UI::RmlBridge::ThemedView<InvasionStatusRmlModel> m_View;
     CManager* m_Manager = nullptr;
     std::vector<Monsters> m_Monsters;
+    // The invasions the player opened or closed; the others are open while they are the only one.
+    std::map<std::wstring, bool> m_Expanded;
+    std::vector<std::wstring> m_Groups; // the invasions of the rows, by their group index
     std::chrono::steady_clock::time_point m_LastRequest{};
 };
 } // namespace mu::ui::window
