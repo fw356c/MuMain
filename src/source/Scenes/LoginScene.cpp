@@ -252,6 +252,23 @@ constexpr float ClassicLoginCliffZ = 695.f;
 constexpr float ClassicLoginViewFar = 13000.f;
 
 
+// The season 2 login scene remade for the season 6 login (Data\\World96, Data\\Object96; see
+// MapManager::GetFilesFolder): its camera script holds one still point, which the season 6 client's camera walk shows
+// from this camera (the walk's point, 880 units behind it at its pitch of -112.5 degrees and its yaw towards the second
+// point), over the walk's 65 degree field of view.
+constexpr float ClassicRemakeCameraPosition[3] = {25072.f, 2213.f, 330.f};
+constexpr float ClassicRemakeCameraAngle[3] = {-112.5f, 0.f, -90.f};
+constexpr float ClassicRemakeFieldOfView = 65.f;
+
+void MoveClassicRemakeLoginCamera()
+{
+    vec3_t position = {ClassicRemakeCameraPosition[0], ClassicRemakeCameraPosition[1], ClassicRemakeCameraPosition[2]};
+    vec3_t angle = {ClassicRemakeCameraAngle[0], ClassicRemakeCameraAngle[1], ClassicRemakeCameraAngle[2]};
+    vec3_t noOffset = {0.f, 0.f, 0.f};
+    g_Camera.FOV = Scenes::Classic::GetCoverFieldOfView(ClassicRemakeFieldOfView);
+    MoveCharacterCamera(position, noOffset, angle);
+}
+
 void MoveClassicLoginCamera()
 {
     Scenes::Classic::UpdateDebugCamera();
@@ -326,6 +343,12 @@ void CreateClassicLoginHero()
 
 void MoveCamera()
 {
+    if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE && Scenes::Classic::IsEnabled())
+    {
+        MoveClassicRemakeLoginCamera();
+        return;
+    }
+
     if (gMapManager.WorldActive == WD_55LOGINSCENE)
     {
         MoveClassicLoginCamera();
@@ -367,12 +390,13 @@ void MoveCamera()
 void CreateLogInScene()
 {
     EnableMainRender = true;
-    // [LOGIN] ClassicLoginScene: the login scene of season 2 (world 56) or the one of season 6.
+    // [LOGIN] ClassicLoginScene: the login scene of season 2, remade for the season 6 login's world (its files in
+    // Data\\World96 and Data\\Object96, see MapManager::GetFilesFolder), or the one of season 6.
     const bool classicScene = Scenes::Classic::IsEnabled();
     Scenes::Classic::ResetCameras();
     // [LOGIN] Ex700LoginScene: the EX700 sea scene in place of the season 6 one.
     const bool ex700Scene = !classicScene && GameConfig::GetInstance().GetEx700LoginScene();
-    gMapManager.WorldActive = classicScene ? WD_55LOGINSCENE : (ex700Scene ? WD_77NEW_LOGIN_SCENE : WD_73NEW_LOGIN_SCENE);
+    gMapManager.WorldActive = ex700Scene ? WD_77NEW_LOGIN_SCENE : WD_73NEW_LOGIN_SCENE;
 
     gMapManager.LoadWorld(gMapManager.WorldActive);
 
@@ -409,11 +433,11 @@ void CreateLogInScene()
     // FIX: Enable tour mode with offset correction
     // Tour mode waypoints work well for movement, but need position offset
     // Offset is applied in CCameraMove::GetCurrentCameraPos()
-    // The classic scene has its hero and a fixed camera of its own (MoveClassicLoginCamera), not the camera walk
-    // of season 6.
+    // The classic scene has a still camera of its own (MoveClassicRemakeLoginCamera), not the camera walk of season 6;
+    // its Dark Lord is one of its objects.
     if (classicScene)
     {
-        CreateClassicLoginHero();
+        CCameraMove::GetInstancePtr()->SetTourMode(FALSE, FALSE, 0);
     }
     else if (ex700Scene)
     {
@@ -634,7 +658,7 @@ bool NewRenderLogInScene(HDC hDC)
     BeginBitmap();
 
     // The MU logo fades in over the camera walk of season 6, and over the classic scene as in the original client.
-    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || classicScene;
+    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || Scenes::Classic::IsEnabled();
     if (tourMode)
     {
         g_fMULogoAlpha += 0.02f;

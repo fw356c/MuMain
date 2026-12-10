@@ -32,6 +32,9 @@ bool GetCharacterSlot(int slot, float& x, float& y, float& angle);
 // world. A narrower window keeps that view's horizontal field of view and shows more above and below; a wider one keeps
 // the vertical one, unless keepHorizontal (the login scene, whose terrain ends just beyond the sides of that view).
 [[nodiscard]] float GetFieldOfView(bool keepHorizontal = false);
+// A vertical field of view given over the original client's 640 x 430 view of the world, for a window that shows that
+// view whole across its narrower side: its sides cut on a narrower window, its top and bottom on a wider one.
+[[nodiscard]] float GetCoverFieldOfView(float fieldOfView);
 
 // The camera of the classic login scene and of the classic character scene: the position and the angles
 // (pitch, 0, yaw; a yaw of 0 looks along +y, positive yaws turn towards +x).

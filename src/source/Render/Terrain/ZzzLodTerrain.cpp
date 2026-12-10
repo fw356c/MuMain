@@ -817,7 +817,10 @@ bool OpenTerrainHeight(wchar_t* filename)
     }
 
     long fileSize = static_cast<long>(ioSize);
-    const long RequiredSize = Size + 4;
+    // The original client reads its rows from after a 1080-byte header and takes a file that ends 2 bytes short (its
+    // bitmap's header is 1078 bytes): those last 2 bytes are read as 0, as here. Some map packs come that way.
+    constexpr long MissingTailTolerated = 2;
+    const long RequiredSize = Size + 4 - MissingTailTolerated;
     if (fileSize < 0 || fileSize < RequiredSize)
     {
         wchar_t Text[256];
@@ -838,10 +841,10 @@ bool OpenTerrainHeight(wchar_t* filename)
         return false;
     }
 
-    auto* Buffer = new unsigned char[Size];
+    auto* Buffer = new unsigned char[Size]();
 
-    size_t readBytes = SDL_ReadIO(fp.get(), Buffer, Size);
-    if (readBytes != Size)
+    const size_t readBytes = SDL_ReadIO(fp.get(), Buffer, Size);
+    if (readBytes + MissingTailTolerated < static_cast<size_t>(Size))
     {
         delete[] Buffer;
         wchar_t Text[256];

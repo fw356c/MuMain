@@ -267,6 +267,20 @@ float GetFieldOfView(bool keepHorizontal)
     return 2.f * atanf(tanf(halfHorizontal) / aspect) / DegreesToRadians;
 }
 
+float GetCoverFieldOfView(float fieldOfView)
+{
+    constexpr float ReferenceAspect = 640.f / 430.f;
+    const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
+                                                : ReferenceAspect;
+    if (aspect <= ReferenceAspect)
+    {
+        return fieldOfView;
+    }
+
+    const float halfHorizontal = atanf(tanf(fieldOfView * 0.5f * DegreesToRadians) * ReferenceAspect);
+    return 2.f * atanf(tanf(halfHorizontal) / aspect) / DegreesToRadians;
+}
+
 void LoadBackdrop()
 {
     g_backdropWorld = -1;

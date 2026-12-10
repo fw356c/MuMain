@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "Scenes/ClassicScenes.h"
 #include "Core/Platform/Quit.h"
 #include "World/MapInfra/MapManager.h"
 #include "World/MapInfra/MapObjectSounds.h"
@@ -929,6 +930,8 @@ int CMapManager::GetLoadedWorld(int serverMap)
 
 // The folder number of the EX700 login scene files (Data\World95, Data\Object95).
 constexpr int Ex700LoginSceneFolder = 95;
+// The folder number of the classic login scene files (Data\\World96, Data\\Object96).
+constexpr int ClassicLoginSceneFolder = 96;
 
 int CMapManager::GetFilesFolder(int serverMap)
 {
@@ -948,6 +951,12 @@ int CMapManager::GetFilesFolder(int serverMap)
     if (IsCursedTemple(world))
     {
         return WD_45CURSEDTEMPLE_LV1 + 2;
+    }
+    if (world == WD_73NEW_LOGIN_SCENE && Scenes::Classic::IsEnabled())
+    {
+        // The season 2 login scene, remade for the season 6 login by Kapocha, ships as Data\\World96 and
+        // Data\\Object96.
+        return ClassicLoginSceneFolder;
     }
     if (world == WD_77NEW_LOGIN_SCENE)
     {
@@ -1343,7 +1352,7 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
 void CMapManager::LoadWorldFinish(WorldLoad& load)
 {
     // A map also loads without the interface (tools and tests).
-    if (!load.failed && load.iMapWorld != 74 && load.iMapWorld != 75 && g_pNewUIMiniMap != nullptr)
+    if (!load.failed && load.iMapWorld != 74 && load.iMapWorld != 75 && load.iMapWorld != 96 && g_pNewUIMiniMap != nullptr)
     {
         g_pNewUIMiniMap->UnloadImages();
         g_pNewUIMiniMap->LoadImages(load.WorldName);
