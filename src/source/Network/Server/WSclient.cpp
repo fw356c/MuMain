@@ -7071,6 +7071,7 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
 
 void ReceiveLevelUp(const BYTE* ReceiveBuffer, int Size)
 {
+    const WORD previousLevel = CharacterAttribute->Level;
 
     if (Size >= sizeof(PRECEIVE_LEVEL_UP_EXTENDED))
     {
@@ -7090,6 +7091,14 @@ void ReceiveLevelUp(const BYTE* ReceiveBuffer, int Size)
         CharacterAttribute->MaxAddPoint = Data->MaxAddPoint;
         CharacterAttribute->wMinusPoint = Data->wMinusPoint;
         CharacterAttribute->wMaxMinusPoint = Data->wMaxMinusPoint;
+
+        // OpenMU sends the resets after these, so that a reset shows without a new login; an older
+        // server sends none.
+        if (Size >= static_cast<int>(sizeof(PRECEIVE_LEVEL_UP_EXTENDED) + sizeof(WORD)))
+        {
+            const BYTE* resets = ReceiveBuffer + sizeof(PRECEIVE_LEVEL_UP_EXTENDED);
+            CharacterAttribute->Resets = static_cast<WORD>(resets[0] | (resets[1] << 8));
+        }
     }
     else
     {
@@ -7109,6 +7118,17 @@ void ReceiveLevelUp(const BYTE* ReceiveBuffer, int Size)
         CharacterAttribute->MaxAddPoint = Data->MaxAddPoint;
         CharacterAttribute->wMinusPoint = Data->wMinusPoint;
         CharacterAttribute->wMaxMinusPoint = Data->wMaxMinusPoint;
+    }
+
+    if (CharacterAttribute->Level < previousLevel)
+    {
+        // A lower level is a reset: the server starts the character at the experience of the start of its new
+        // level, which is where the experience to the level below it ends. Computed by the same formula, without
+        // it the bar kept the experience of the old level until a new login.
+        const WORD level = CharacterAttribute->Level;
+        CharacterAttribute->Level = level > 0 ? level - 1 : 0;
+        CharacterMachine->CalculateNextExperince();
+        CharacterAttribute->Level = level;
     }
 
     CharacterMachine->CalculateNextExperince();
