@@ -33,6 +33,9 @@
 					</div>
 				</div>
 				<img id="rl_icons"/>
+				<!-- The cells left and right of the middle one are dimmed; the middle one is framed. -->
+				<div id="rl_dim_left"></div>
+				<div id="rl_dim_right"></div>
 				<div id="rl_marker"></div>
 			</div>
 

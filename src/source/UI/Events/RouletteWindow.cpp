@@ -254,9 +254,8 @@ void CRouletteWindow::BuildReelTo(int prizeIndex)
     m_Reel = std::move(reel);
     m_ReelX -= static_cast<float>(shownFirst) * CellPitch;
 
-    // The marker stops somewhere on the prize's cell, not always on its middle.
-    const float jitter = Random::RangeFloat(-CellPitch * 0.35f, CellPitch * 0.35f);
-    m_TargetX = WinnerCell * CellPitch + CellPitch / 2.f - ReelWindowWidth / 2.f + jitter;
+    // The prize stops in the middle, in the theme's frame.
+    m_TargetX = WinnerCell * CellPitch + CellPitch / 2.f - ReelWindowWidth / 2.f;
     m_StartX = m_ReelX;
     m_LastTickCell = static_cast<int>((m_ReelX + ReelWindowWidth / 2.f) / CellPitch);
 }

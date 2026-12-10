@@ -74,7 +74,11 @@
 
 /* The 3D items, over the cells and clipped to the window by the image's own box. */
 #rl_icons { position: absolute; left: 0; top: 0; width: 440px; height: 112px; pointer-events: none; }
-#rl_marker { position: absolute; left: 219px; top: 0; width: 2px; height: 112px; background-color: #ffd24a; }
+/* The middle cell (88 wide at 176) in a frame; the cells beside it dimmed. Over the 3D items. */
+#rl_marker { position: absolute; left: 176px; top: 0; width: 88px; height: 112px; box-sizing: border-box; border: 2px token(text-warm); pointer-events: none; }
+#rl_dim_left, #rl_dim_right { position: absolute; top: 0; height: 112px; background-color: #0000008c; pointer-events: none; }
+#rl_dim_left { left: 0; width: 176px; }
+#rl_dim_right { left: 264px; width: 176px; }
 
 #rl_result { position: absolute; left: 0; top: 174px; width: 500px; height: 16px; color: #ffffff; }
 #rl_result[rarity="0"] { color: #b0c3d9; }
