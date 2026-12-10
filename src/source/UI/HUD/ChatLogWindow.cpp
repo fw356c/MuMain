@@ -778,6 +778,12 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
     for (const CMessageText* pMsgText : *pvecMsgs)
     {
         const char* slug = pMsgText ? MessageTypeSlug(pMsgText->GetType()) : nullptr;
+        // A post (/post) of the server is a chat line from "[POST]" to everybody; it gets its own
+        // highlight, so that it stands out from the chat around the player.
+        if (slug != nullptr && pMsgText->GetType() == mu::ui::window::TYPE_CHAT_MESSAGE && pMsgText->GetID() == L"[POST]")
+        {
+            slug = "post";
+        }
         if (slug == nullptr || pMsgText->GetText().empty())
         {
             // Native skipped drawing these (bRenderMessage stayed false), but an entry still has
