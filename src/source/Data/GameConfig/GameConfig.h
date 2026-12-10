@@ -48,9 +48,8 @@ public:
     bool GetEx700LoginScene() const { return m_ex700LoginScene; }
     // [LOGIN] ClassicSceneCameraDebug: the camera of the classic scenes moves with the keyboard; manual edit only.
     bool GetClassicSceneCameraDebug() const { return m_classicSceneCameraDebug; }
-    // [LOGIN] ClassicLoginCamera / ClassicCharacterCamera: "x,y,z,pitch,yaw" in place of the classic scenes' cameras
-    // (empty: the built-in ones); manual config.ini edit only.
-    const std::wstring& GetClassicLoginCamera() const { return m_classicLoginCamera; }
+    // [LOGIN] ClassicCharacterCamera: "x,y,z,pitch,yaw" in place of the classic character scene's camera (empty: the
+    // built-in one); manual config.ini edit only.
     const std::wstring& GetClassicCharacterCamera() const { return m_classicCharacterCamera; }
     void SetRememberMe(bool remember);
 
@@ -308,7 +307,6 @@ private:
     bool m_classicLoginScene = true;
     bool m_ex700LoginScene = false;
     bool m_classicSceneCameraDebug = false;
-    std::wstring m_classicLoginCamera;
     std::wstring m_classicCharacterCamera;
     bool m_savePassword;
     std::wstring m_languageSelection;

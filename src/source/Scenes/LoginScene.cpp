@@ -236,23 +236,7 @@ static void InterpolateCameraMovement()
  */
 namespace
 {
-// The Dark Lord of the classic login scene stands on a rock ledge at the left edge, before the rock of the cliff,
-// looking at the castle, framed as in the original client (terrain tiles of the scene's object file, encterrain56.obj).
-// The ledge is a rock of the scene's own models (object 1) added for it.
-constexpr int ClassicLoginLedgeType = 1;
-constexpr float ClassicLoginLedgeX = 115.65f * TERRAIN_SCALE;
-constexpr float ClassicLoginLedgeY = 133.29f * TERRAIN_SCALE;
-constexpr float ClassicLoginLedgeZ = 330.f;
-constexpr float ClassicLoginLedgeAngle = 40.f;
-constexpr float ClassicLoginCliffX = 116.75f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 132.57f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffZ = 695.f;
-
-// How far the classic login scene is drawn: the castle stands about 9000 units from the camera, the whirlpool farther.
-constexpr float ClassicLoginViewFar = 13000.f;
-
-
-// The season 2 login scene remade for the season 6 login (Data\\World96, Data\\Object96; see
+// The season 2 login scene remade for the season 6 login by Kapocha (Data\\World96, Data\\Object96; see
 // MapManager::GetFilesFolder): its camera script holds one still point, which the season 6 client's camera walk shows
 // from this camera (the walk's point, 880 units behind it at its pitch of -112.5 degrees and its yaw towards the second
 // point), over the walk's 65 degree field of view.
@@ -266,18 +250,6 @@ void MoveClassicRemakeLoginCamera()
     vec3_t angle = {ClassicRemakeCameraAngle[0], ClassicRemakeCameraAngle[1], ClassicRemakeCameraAngle[2]};
     vec3_t noOffset = {0.f, 0.f, 0.f};
     g_Camera.FOV = Scenes::Classic::GetCoverFieldOfView(ClassicRemakeFieldOfView);
-    MoveCharacterCamera(position, noOffset, angle);
-}
-
-void MoveClassicLoginCamera()
-{
-    Scenes::Classic::UpdateDebugCamera();
-    vec3_t position;
-    vec3_t angle;
-    Scenes::Classic::GetLoginCamera(position, angle);
-    vec3_t noOffset = {0.f, 0.f, 0.f};
-    g_Camera.FOV = Scenes::Classic::HasLoginPicture() ? Scenes::Classic::GetLoginPictureFieldOfView()
-                                                      : Scenes::Classic::GetFieldOfView(true);
     MoveCharacterCamera(position, noOffset, angle);
 }
 
@@ -318,27 +290,6 @@ void MoveEx700LoginCamera()
     MoveCharacterCamera(position, noOffset, angle);
 }
 
-// The Dark Lord on his dark horse on the cliff, looking at the castle: the hero of the login scene, whom CreateHero
-// already dresses for it (dark master set, soleil scepter, raven, cape of lord and dark horse).
-void CreateClassicLoginHero()
-{
-    // He is seen from the side, facing the right of the screen, towards the castle, as in the original client.
-    vec3_t cameraPosition;
-    vec3_t cameraAngle;
-    Scenes::Classic::GetLoginCamera(cameraPosition, cameraAngle);
-    const float yaw = cameraAngle[2] * Q_PI / 180.f;
-    const float facing = Scenes::Classic::GetFacingAngle(ClassicLoginCliffX, ClassicLoginCliffY,
-                                                         ClassicLoginCliffX + cosf(yaw), ClassicLoginCliffY - sinf(yaw));
-    // The rock ledge the Dark Lord stands on, at the left edge before the cliff's rock, as in the original client.
-    vec3_t ledgePosition = {ClassicLoginLedgeX, ClassicLoginLedgeY, ClassicLoginLedgeZ};
-    vec3_t ledgeAngle = {0.f, 0.f, ClassicLoginLedgeAngle};
-    CreateObject(ClassicLoginLedgeType, ledgePosition, ledgeAngle, 1.f);
-
-    CHARACTER* darkLord = CreateHero(0, CLASS_DARK_LORD, 0, ClassicLoginCliffX, ClassicLoginCliffY, facing);
-    // He stands on the top of the ledge, above the terrain there.
-    darkLord->Object.Position[2] = ClassicLoginCliffZ;
-    CreateMount(MODEL_DARK_HORSE, darkLord->Object.Position, &darkLord->Object);
-}
 } // namespace
 
 void MoveCamera()
@@ -346,12 +297,6 @@ void MoveCamera()
     if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE && Scenes::Classic::IsEnabled())
     {
         MoveClassicRemakeLoginCamera();
-        return;
-    }
-
-    if (gMapManager.WorldActive == WD_55LOGINSCENE)
-    {
-        MoveClassicLoginCamera();
         return;
     }
 
@@ -401,7 +346,6 @@ void CreateLogInScene()
     gMapManager.LoadWorld(gMapManager.WorldActive);
 
     OpenLogoSceneData();
-    Scenes::Classic::LoadBackdrop();
 
     CSceneUICoordinator::Instance().CreateLoginScene();
 
@@ -467,12 +411,7 @@ static void UpdateLogInSceneView()
 #else
     g_Camera.ViewFar = LoginSceneCameraDefaults::RENDER_TERRAIN_DIST;
 #endif
-    if (gMapManager.WorldActive == WD_55LOGINSCENE)
-    {
-        // The classic scene shows the castle far beyond the season 6 distance (and the fog that ends it).
-        g_Camera.ViewFar = ClassicLoginViewFar;
-    }
-    else if (gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE)
+    if (gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE)
     {
         g_Camera.ViewFar = Ex700LoginViewFar;
     }
@@ -594,21 +533,9 @@ bool NewRenderLogInScene(HDC hDC)
 {
     if (!InitLogIn) return false;
 
-    // The classic scene has a painted sky of its own behind the world, as the season 2 client, and no fog.
-    const bool classicScene = gMapManager.WorldActive == WD_55LOGINSCENE;
-    FogEnable = !classicScene;
+    FogEnable = true;
 
     mu::GetRenderer().SetClearColor(0.f, 0.f, 0.f, 1.f);
-    // The landscape of the classic scene as one picture, when it has one, in place of the terrain and the still objects.
-    const bool loginPicture = Scenes::Classic::HasLoginPicture();
-    if (loginPicture)
-    {
-        Scenes::Classic::RenderLoginPicture();
-    }
-    else
-    {
-        Scenes::Classic::RenderBackdrop();
-    }
 
     const auto viewport = UI::Scaling::FullReferenceViewport();
     BeginOpengl(viewport.x, viewport.y, viewport.width, viewport.height);
@@ -616,8 +543,6 @@ bool NewRenderLogInScene(HDC hDC)
 
     if (!g_CreditWin.IsVisible())
     {
-        // Over the picture, the terrain is the picture's.
-        if (!loginPicture)
         {
             FRAME_PROFILE(Terrain);
             RenderTerrain(false);

@@ -106,7 +106,6 @@ void GameConfig::Load()
     m_rememberMe        = ReadBool(CfgSectionLogin, CfgKeyRememberMe, CfgDefaultRememberMe);
     m_classicLoginScene = ReadBool(CfgSectionLogin, CfgKeyClassicLoginScene, CfgDefaultClassicLoginScene);
     m_ex700LoginScene   = ReadBool(CfgSectionLogin, CfgKeyEx700LoginScene, CfgDefaultEx700LoginScene);
-    m_classicLoginCamera = ReadString(CfgSectionLogin, CfgKeyClassicLoginCamera, L"");
     m_classicCharacterCamera = ReadString(CfgSectionLogin, CfgKeyClassicCharacterCamera, L"");
     m_classicSceneCameraDebug =
         ReadBool(CfgSectionLogin, CfgKeyClassicSceneCameraDebug, CfgDefaultClassicSceneCameraDebug);

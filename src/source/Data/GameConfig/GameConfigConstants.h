@@ -32,7 +32,6 @@ namespace CfgKeys
     // Manual config.ini edit only.
     inline constexpr wchar_t CfgKeyClassicLoginScene[] = L"ClassicLoginScene";
     inline constexpr wchar_t CfgKeyEx700LoginScene[] = L"Ex700LoginScene";
-    inline constexpr wchar_t CfgKeyClassicLoginCamera[] = L"ClassicLoginCamera";
     inline constexpr wchar_t CfgKeyClassicCharacterCamera[] = L"ClassicCharacterCamera";
     // 1 lets the camera of the classic scenes be moved with the keyboard (Scenes/ClassicScenes.h). Manual edit only.
     inline constexpr wchar_t CfgKeyClassicSceneCameraDebug[] = L"ClassicSceneCameraDebug";

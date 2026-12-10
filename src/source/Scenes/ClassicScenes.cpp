@@ -36,11 +36,6 @@ struct CameraPose
     float yaw = 0.f;
 };
 
-// ---- The login scene of world 56, solved by comparing the rendered scene with screenshots of the 1.02c client: the
-// cliff's rock at the left edge with the Dark Lord on a ledge before it, the castle's gargoyle tower at the right and the
-// whirlpool above it. The camera stands still, as in that client.
-constexpr CameraPose LoginCamera = {13043.f, 12326.f, 680.f, -95.5f, -35.f};
-
 // ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
 // (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
 // in front of the statues, the middle one at (MiddleX, MiddleY), facing the camera.
@@ -66,18 +61,14 @@ constexpr float DebugMoveStep = 10.f;
 constexpr float DebugTurnStep = 0.5f;
 constexpr float DebugFastFactor = 5.f;
 
-// ---- The sky behind the scenes: two halves, the left and the right, each a texture (BITMAP_LOG_IN + 9 and + 10, free
-// in both scenes, whose data are released when the scene ends).
+// ---- The sky behind the character scene: two halves, the left and the right, each a texture (BITMAP_LOG_IN + 9 and
+// + 10, free in that scene, whose data are released when it ends).
 struct BackdropFiles
 {
     const wchar_t* left;
     const wchar_t* right;
 };
 
-constexpr BackdropFiles LoginBackdrops[] = {
-    {L"Logo\\Classic\\LoginSky01.jpg", L"Logo\\Classic\\LoginSky02.jpg"},
-    {L"Logo\\Login_Back01.jpg", L"Logo\\Login_Back02.jpg"},
-};
 constexpr BackdropFiles CharacterBackdrops[] = {
     {L"Logo\\Classic\\CharacterSky01.jpg", L"Logo\\Classic\\CharacterSky02.jpg"},
 };
@@ -90,17 +81,6 @@ constexpr float BackdropHeightShare = 320.f / 430.f;
 constexpr float BackdropWidthPerHeight = 2.f;
 
 int g_backdropWorld = -1;
-
-// ---- The login scene as one picture (BITMAP_LOG_IN + 18 and + 19).
-constexpr const wchar_t* LoginPictureLeft = L"Logo\\Classic\\LoginScene01.jpg";
-constexpr const wchar_t* LoginPictureRight = L"Logo\\Classic\\LoginScene02.jpg";
-constexpr int LoginPictureLeftTexture = BITMAP_LOG_IN + 18;
-constexpr int LoginPictureRightTexture = BITMAP_LOG_IN + 19;
-// The picture's shape: the 1024 x 688 of the season 2 client's view of the world.
-constexpr float LoginPictureWidthPerHeight = 1024.f / 688.f;
-// The share of what a wider window cuts of the picture's height that it cuts at the top: half, as the 3D view.
-constexpr float LoginPictureTopCutShare = 0.5f;
-bool g_loginPicture = false;
 
 // Whether the packed file of a texture path ("Logo\\X.jpg" is Data\\Logo\\X.OZJ) is there.
 bool TextureFileExists(const wchar_t* path)
@@ -116,7 +96,6 @@ bool TextureFileExists(const wchar_t* path)
     return static_cast<bool>(Content::OpenIO(packed));
 }
 
-std::optional<CameraPose> g_loginPose;
 std::optional<CameraPose> g_characterPose;
 
 void GetDirection(float yaw, float& x, float& y)
@@ -137,11 +116,6 @@ CameraPose ParsePose(const std::wstring& text, const CameraPose& fallback)
     return fallback;
 }
 
-CameraPose CreateLoginPose()
-{
-    return ParsePose(GameConfig::GetInstance().GetClassicLoginCamera(), LoginCamera);
-}
-
 CameraPose CreateCharacterPose()
 {
     return ParsePose(GameConfig::GetInstance().GetClassicCharacterCamera(), CharacterCamera);
@@ -159,11 +133,6 @@ void ToArrays(const CameraPose& pose, float position[3], float angle[3])
 
 CameraPose* GetCurrentPose()
 {
-    if (gMapManager.WorldActive == WD_55LOGINSCENE)
-    {
-        return g_loginPose ? &*g_loginPose : nullptr;
-    }
-
     if (gMapManager.WorldActive == WD_54CHARACTERSCENE)
     {
         return g_characterPose ? &*g_characterPose : nullptr;
@@ -190,7 +159,6 @@ bool IsEnabled()
 
 void ResetCameras()
 {
-    g_loginPose.reset();
     g_characterPose.reset();
 }
 
@@ -232,16 +200,6 @@ std::optional<float> GetCharacterScale(int baseClass)
     return CharacterScales[baseClass];
 }
 
-void GetLoginCamera(float position[3], float angle[3])
-{
-    if (!g_loginPose)
-    {
-        g_loginPose = CreateLoginPose();
-    }
-
-    ToArrays(*g_loginPose, position, angle);
-}
-
 void GetCharacterSceneCamera(float position[3], float angle[3])
 {
     if (!g_characterPose)
@@ -252,13 +210,13 @@ void GetCharacterSceneCamera(float position[3], float angle[3])
     ToArrays(*g_characterPose, position, angle);
 }
 
-float GetFieldOfView(bool keepHorizontal)
+float GetFieldOfView()
 {
     constexpr float FieldOfView = 35.f;
     constexpr float ReferenceAspect = 640.f / 430.f;
     const float aspect = OpenglWindowHeight > 0 ? static_cast<float>(OpenglWindowWidth) / OpenglWindowHeight
                                                 : ReferenceAspect;
-    if (aspect >= ReferenceAspect && !keepHorizontal)
+    if (aspect >= ReferenceAspect)
     {
         return FieldOfView;
     }
@@ -284,25 +242,10 @@ float GetCoverFieldOfView(float fieldOfView)
 void LoadBackdrop()
 {
     g_backdropWorld = -1;
-    g_loginPicture = false;
-    if (gMapManager.WorldActive == WD_55LOGINSCENE && TextureFileExists(LoginPictureLeft)
-        && TextureFileExists(LoginPictureRight)
-        && LoadBitmap(LoginPictureLeft, LoginPictureLeftTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false)
-        && LoadBitmap(LoginPictureRight, LoginPictureRightTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false))
-    {
-        g_loginPicture = true;
-        g_ErrorReport.Write(L"> Classic login scene picture: %ls, %ls\r\n", LoginPictureLeft, LoginPictureRight);
-    }
-
     const int world = gMapManager.WorldActive;
     const BackdropFiles* first = nullptr;
     const BackdropFiles* last = nullptr;
-    if (world == WD_55LOGINSCENE)
-    {
-        first = std::begin(LoginBackdrops);
-        last = std::end(LoginBackdrops);
-    }
-    else if (world == WD_54CHARACTERSCENE)
+    if (world == WD_54CHARACTERSCENE)
     {
         first = std::begin(CharacterBackdrops);
         last = std::end(CharacterBackdrops);
@@ -342,59 +285,6 @@ void RenderBackdrop()
     RenderBitmap(BackdropLeftTexture, left, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     RenderBitmap(BackdropRightTexture, left + halfWidth, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     EndBitmap();
-}
-
-bool HasLoginPicture()
-{
-    return g_loginPicture && gMapManager.WorldActive == WD_55LOGINSCENE;
-}
-
-void RenderLoginPicture()
-{
-    if (!HasLoginPicture() || WindowWidth == 0 || WindowHeight == 0)
-    {
-        return;
-    }
-
-    // The picture covers the whole window at its own shape, cut at the sides of a narrower window and at the top and
-    // bottom of a wider one, its middle in the window's middle, as the 3D world drawn over it (GetLoginPictureFieldOfView).
-    const float windowWidth = static_cast<float>(WindowWidth);
-    const float windowHeight = static_cast<float>(WindowHeight);
-    float width = windowWidth;
-    float height = width / LoginPictureWidthPerHeight;
-    if (height < windowHeight)
-    {
-        height = windowHeight;
-        width = height * LoginPictureWidthPerHeight;
-    }
-    const float left = (windowWidth - width) * 0.5f;
-    const float top = (windowHeight - height) * LoginPictureTopCutShare;
-    const float halfWidth = width * 0.5f;
-    BeginBitmap();
-    RenderBitmap(LoginPictureLeftTexture, left, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
-    RenderBitmap(LoginPictureRightTexture, left + halfWidth, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
-    EndBitmap();
-}
-
-bool IsDrawnOverLoginPicture(int type)
-{
-    // The scene's whirlpools (90, 86) and meteor fall (89), and the dragon its load adds.
-    return type == 90 || type == 86 || type == 89 || type == MODEL_DRAGON;
-}
-
-float GetLoginPictureFieldOfView()
-{
-    // The picture shows the 1024 x 688 view of the world over a 35 degree vertical field of view; as the window covers
-    // it (RenderLoginPicture), the window's height shows this share of the picture's height.
-    if (WindowWidth == 0 || WindowHeight == 0)
-    {
-        return 35.f;
-    }
-    const float windowWidth = static_cast<float>(WindowWidth);
-    const float windowHeight = static_cast<float>(WindowHeight);
-    const float pictureHeight = std::max(windowWidth / LoginPictureWidthPerHeight, windowHeight);
-    const float halfVertical = atanf(tanf(17.5f * DegreesToRadians) * windowHeight / pictureHeight);
-    return 2.f * halfVertical / DegreesToRadians;
 }
 
 void UpdateDebugCamera()

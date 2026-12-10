@@ -1,7 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "Scenes/ClassicScenes.h"
 #include "Render/Terrain/TerrainFileFormat.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
@@ -3699,8 +3698,7 @@ void UpdateObjectVisual(OBJECT* o)
         switch (o->Type)
         {
         case 84:
-            // The picture of the classic login scene has its mist painted in already.
-            if (rand_fps_check(5) && !Scenes::Classic::HasLoginPicture())
+            if (rand_fps_check(5))
                 CreateParticle(BITMAP_CLOUD, o->Position, o->Angle, Light, 10, o->Scale, o);
             break;
         case 90:
@@ -4000,12 +3998,8 @@ void RenderObjects()
     g_ObjectThumbnail.ProcessPendingRequests();
 #endif
 
-    // Over the picture of the classic login scene only what moves is drawn: the dragon, the whirlpool, the meteors.
-    const bool loginPicture = Scenes::Classic::HasLoginPicture();
     for (const OBJECT* o : s_objectsToDraw)
     {
-        if (loginPicture && !Scenes::Classic::IsDrawnOverLoginPicture(o->Type))
-            continue;
         RenderObject(o);
         RenderObjectVisual(o);
     }
@@ -4115,9 +4109,6 @@ ShadowPass::~ShadowPass()
 
 bool DrawsShadow(const OBJECT* o)
 {
-    // Over the picture of the classic login scene there is no ground to cast a shadow on.
-    if (Scenes::Classic::HasLoginPicture())
-        return false;
     return o->EnableShadow || s_shadowPass;
 }
 

@@ -1893,10 +1893,7 @@ extern int SelectWall;
 bool RenderTerrainTile(float xf, float yf, int xi, int yi, float lodf, int lodi, bool Flag)
 {
     TerrainIndex1 = TERRAIN_INDEX(xi, yi);
-    // The classic login scene draws its whole terrain: its attribute file marks most of it as having no ground, which
-    // the season 2 client drew all the same (the grass before the castle, the cliff).
-    if ((TerrainWall[TerrainIndex1] & TW_NOGROUND) == TW_NOGROUND && !Flag && gMapManager.WorldActive != WD_55LOGINSCENE)
-        return false;
+    if ((TerrainWall[TerrainIndex1] & TW_NOGROUND) == TW_NOGROUND && !Flag) return false;
 
     TerrainIndex2 = TERRAIN_INDEX(xi + lodi, yi);
     TerrainIndex3 = TERRAIN_INDEX(xi + lodi, yi + lodi);
