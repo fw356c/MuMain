@@ -1,6 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Scenes/ClassicScenes.h"
 #include "Render/Terrain/TerrainFileFormat.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
@@ -3698,7 +3699,8 @@ void UpdateObjectVisual(OBJECT* o)
         switch (o->Type)
         {
         case 84:
-            if (rand_fps_check(5))
+            // The picture of the classic login scene has its mist painted in already.
+            if (rand_fps_check(5) && !Scenes::Classic::HasLoginPicture())
                 CreateParticle(BITMAP_CLOUD, o->Position, o->Angle, Light, 10, o->Scale, o);
             break;
         case 90:

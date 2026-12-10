@@ -409,7 +409,11 @@ void CreateLogInScene()
     // of season 6.
     if (classicScene)
     {
-        CreateClassicLoginHero();
+        // The picture of the classic scene shows its Dark Lord already.
+        if (!Scenes::Classic::HasLoginPicture())
+        {
+            CreateClassicLoginHero();
+        }
     }
     else if (ex700Scene)
     {
@@ -571,13 +575,22 @@ bool NewRenderLogInScene(HDC hDC)
     FogEnable = !classicScene;
 
     mu::GetRenderer().SetClearColor(0.f, 0.f, 0.f, 1.f);
-    Scenes::Classic::RenderBackdrop();
+    // The classic scene as one picture, when it has one, in place of the 3D world (the picture holds the MU logo too).
+    const bool loginPicture = Scenes::Classic::HasLoginPicture();
+    if (loginPicture)
+    {
+        Scenes::Classic::RenderLoginPicture();
+    }
+    else
+    {
+        Scenes::Classic::RenderBackdrop();
+    }
 
     const auto viewport = UI::Scaling::FullReferenceViewport();
     BeginOpengl(viewport.x, viewport.y, viewport.width, viewport.height);
     Scenes::Lighting::SubmitSceneLighting();
 
-    if (!g_CreditWin.IsVisible())
+    if (!g_CreditWin.IsVisible() && !loginPicture)
     {
         {
             FRAME_PROFILE(Terrain);
@@ -619,7 +632,7 @@ bool NewRenderLogInScene(HDC hDC)
     BeginBitmap();
 
     // The MU logo fades in over the camera walk of season 6, and over the classic scene as in the original client.
-    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || classicScene;
+    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || (classicScene && !loginPicture);
     if (tourMode)
     {
         g_fMULogoAlpha += 0.02f;

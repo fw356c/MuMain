@@ -45,6 +45,11 @@ void GetCharacterSceneCamera(float position[3], float angle[3]);
 void LoadBackdrop();
 void RenderBackdrop();
 
+// The classic login scene as one picture, when Data\Logo\Classic\LoginScene01/02 (its left and right halves, of the
+// season 2 client's 1024 x 688 view of the world) are there: drawn over the whole window in place of the 3D world.
+[[nodiscard]] bool HasLoginPicture();
+void RenderLoginPicture();
+
 // With [LOGIN] ClassicSceneCameraDebug=1: moves the camera of the current classic scene by the keyboard, and draws its
 // values on the screen.
 void UpdateDebugCamera();

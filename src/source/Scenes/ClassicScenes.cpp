@@ -91,6 +91,17 @@ constexpr float BackdropWidthPerHeight = 2.f;
 
 int g_backdropWorld = -1;
 
+// ---- The login scene as one picture (BITMAP_LOG_IN + 18 and + 19).
+constexpr const wchar_t* LoginPictureLeft = L"Logo\\Classic\\LoginScene01.jpg";
+constexpr const wchar_t* LoginPictureRight = L"Logo\\Classic\\LoginScene02.jpg";
+constexpr int LoginPictureLeftTexture = BITMAP_LOG_IN + 18;
+constexpr int LoginPictureRightTexture = BITMAP_LOG_IN + 19;
+// The picture's shape: the 1024 x 688 of the season 2 client's view of the world.
+constexpr float LoginPictureWidthPerHeight = 1024.f / 688.f;
+// The share of what a wider window cuts of the picture's height that it cuts at the top.
+constexpr float LoginPictureTopCutShare = 0.15f;
+bool g_loginPicture = false;
+
 // Whether the packed file of a texture path ("Logo\\X.jpg" is Data\\Logo\\X.OZJ) is there.
 bool TextureFileExists(const wchar_t* path)
 {
@@ -259,6 +270,16 @@ float GetFieldOfView(bool keepHorizontal)
 void LoadBackdrop()
 {
     g_backdropWorld = -1;
+    g_loginPicture = false;
+    if (gMapManager.WorldActive == WD_55LOGINSCENE && TextureFileExists(LoginPictureLeft)
+        && TextureFileExists(LoginPictureRight)
+        && LoadBitmap(LoginPictureLeft, LoginPictureLeftTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false)
+        && LoadBitmap(LoginPictureRight, LoginPictureRightTexture, GL_LINEAR, GL_CLAMP_TO_EDGE, false))
+    {
+        g_loginPicture = true;
+        g_ErrorReport.Write(L"> Classic login scene picture: %ls, %ls\r\n", LoginPictureLeft, LoginPictureRight);
+    }
+
     const int world = gMapManager.WorldActive;
     const BackdropFiles* first = nullptr;
     const BackdropFiles* last = nullptr;
@@ -306,6 +327,38 @@ void RenderBackdrop()
     BeginBitmap();
     RenderBitmap(BackdropLeftTexture, left, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     RenderBitmap(BackdropRightTexture, left + halfWidth, 0.f, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
+    EndBitmap();
+}
+
+bool HasLoginPicture()
+{
+    return g_loginPicture && gMapManager.WorldActive == WD_55LOGINSCENE;
+}
+
+void RenderLoginPicture()
+{
+    if (!HasLoginPicture() || WindowWidth == 0 || WindowHeight == 0)
+    {
+        return;
+    }
+
+    // The picture covers the whole window at its own shape, cut at the sides of a narrower window and, of a wider one,
+    // mostly at the bottom, so that the MU logo at its top stays whole.
+    const float windowWidth = static_cast<float>(WindowWidth);
+    const float windowHeight = static_cast<float>(WindowHeight);
+    float width = windowWidth;
+    float height = width / LoginPictureWidthPerHeight;
+    if (height < windowHeight)
+    {
+        height = windowHeight;
+        width = height * LoginPictureWidthPerHeight;
+    }
+    const float left = (windowWidth - width) * 0.5f;
+    const float top = (windowHeight - height) * LoginPictureTopCutShare;
+    const float halfWidth = width * 0.5f;
+    BeginBitmap();
+    RenderBitmap(LoginPictureLeftTexture, left, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
+    RenderBitmap(LoginPictureRightTexture, left + halfWidth, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     EndBitmap();
 }
 
