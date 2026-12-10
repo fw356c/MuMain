@@ -236,19 +236,23 @@ static void InterpolateCameraMovement()
  */
 namespace
 {
-// The Dark Lord of the classic login scene stands on the ledge before the rock of the cliff, between it and the camera,
-// looking at the castle (terrain tiles of the scene's object file, encterrain56.obj).
-constexpr float ClassicLoginCliffX = 107.5f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 135.9f * TERRAIN_SCALE;
+// The Dark Lord of the classic login scene stands on a rock ledge at the left edge, before the rock of the cliff,
+// looking at the castle, framed as in the original client (terrain tiles of the scene's object file, encterrain56.obj).
+// The ledge is a rock of the scene's own models (object 1) added for it.
+constexpr int ClassicLoginLedgeType = 1;
+constexpr float ClassicLoginLedgeX = 115.65f * TERRAIN_SCALE;
+constexpr float ClassicLoginLedgeY = 133.29f * TERRAIN_SCALE;
+constexpr float ClassicLoginLedgeZ = 330.f;
+constexpr float ClassicLoginLedgeAngle = 40.f;
+constexpr float ClassicLoginCliffX = 115.5f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 133.4f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffZ = 750.f;
 constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
 constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
 
 // How far the classic login scene is drawn: the castle stands about 9000 units from the camera, the whirlpool farther.
 constexpr float ClassicLoginViewFar = 13000.f;
 
-// The camera sways slowly from side to side, so the scene isn't still (not while it's moved by the debug keys).
-constexpr float ClassicLoginSwayDegrees = 3.f;
-constexpr float ClassicLoginSwaySecondsPerCycle = 40.f;
 
 void MoveClassicLoginCamera()
 {
@@ -256,12 +260,6 @@ void MoveClassicLoginCamera()
     vec3_t position;
     vec3_t angle;
     Scenes::Classic::GetLoginCamera(position, angle);
-    if (!GameConfig::GetInstance().GetClassicSceneCameraDebug())
-    {
-        angle[2] += sinf(static_cast<float>(WorldTime) / 1000.f * 2.f * Q_PI / ClassicLoginSwaySecondsPerCycle)
-                    * ClassicLoginSwayDegrees;
-    }
-
     vec3_t noOffset = {0.f, 0.f, 0.f};
     g_Camera.FOV = Scenes::Classic::GetFieldOfView(true);
     MoveCharacterCamera(position, noOffset, angle);
@@ -310,7 +308,14 @@ void CreateClassicLoginHero()
 {
     const float facing = Scenes::Classic::GetFacingAngle(ClassicLoginCliffX, ClassicLoginCliffY, ClassicLoginCastleX,
                                                          ClassicLoginCastleY);
+    // The rock ledge the Dark Lord stands on, at the left edge before the cliff's rock, as in the original client.
+    vec3_t ledgePosition = {ClassicLoginLedgeX, ClassicLoginLedgeY, ClassicLoginLedgeZ};
+    vec3_t ledgeAngle = {0.f, 0.f, ClassicLoginLedgeAngle};
+    CreateObject(ClassicLoginLedgeType, ledgePosition, ledgeAngle, 1.f);
+
     CHARACTER* darkLord = CreateHero(0, CLASS_DARK_LORD, 0, ClassicLoginCliffX, ClassicLoginCliffY, facing);
+    // He stands on the top of the ledge, above the terrain there.
+    darkLord->Object.Position[2] = ClassicLoginCliffZ;
     CreateMount(MODEL_DARK_HORSE, darkLord->Object.Position, &darkLord->Object);
 }
 } // namespace

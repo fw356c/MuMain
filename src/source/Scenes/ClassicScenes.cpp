@@ -36,10 +36,10 @@ struct CameraPose
     float yaw = 0.f;
 };
 
-// ---- The login scene of world 56, framed like the original client (season 3 episode 1): the rock of the cliff at the
-// left edge with the Dark Lord before it, the castle's gargoyle tower at the right and the whirlpool above it, the red
-// sky (Logo\Login_Back01/02) behind.
-constexpr CameraPose LoginCamera = {12368.f, 12326.f, 560.f, -98.f, -31.5f};
+// ---- The login scene of world 56, solved by comparing the rendered scene with screenshots of the 1.02c client: the
+// cliff's rock at the left edge with the Dark Lord on a ledge before it, the castle's gargoyle tower at the right and the
+// whirlpool above it. The camera stands still, as in that client.
+constexpr CameraPose LoginCamera = {13043.f, 12326.f, 680.f, -95.5f, -35.f};
 
 // ---- The character scene of world 55, as the 1.02c client shows it: two winged statues, at (120.3, 159.3) and
 // (125.8, 159.1), with the glowing cascade at (118.7, 162.0) behind and between them. The characters stand in a row
