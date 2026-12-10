@@ -134,6 +134,9 @@ enum INTERFACE_LIST
     // CItemBankWindow (UI/Inventory/ItemBankWindow.h) -- the item bank of a custom extension of the
     // server. Same reasoning as INTERFACE_CREDITS above.
     INTERFACE_ITEM_BANK,
+    // CRouletteWindow (UI/Events/RouletteWindow.h) -- the roulette of a custom extension of the server.
+    // Same reasoning as INTERFACE_CREDITS above.
+    INTERFACE_ROULETTE,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

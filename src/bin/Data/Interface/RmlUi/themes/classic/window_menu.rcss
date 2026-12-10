@@ -3,18 +3,19 @@
    0.8 inside a 1-unit black frame, 004c2420) and each entry on a 0.97 text plate (Message_box,
    213x64, squashed to the row) lit warm under the mouse as 0.97 lit its plates. The S6 frame
    pieces, lines and arrows are not drawn. Reference px relative to the menu's top-left, at the
-   original's (528, 284) on the HUD board (window_menu.rml). */
+   original's (528, 218) on the HUD board (window_menu.rml). */
 
 @spritesheet classic-wmenu-plate-sheet { src: ../../../Classic/Message_box.jpg; classic-wmenu-plate: 0px 0px 213px 64px; }
 
 #screen { pointer-events: none; }
 
+/* Above the bar's right dragon (from y 387), which the classic HUD draws over the windows. */
 #panel {
 	position: absolute;
 	left: 528px;
-	top: 284px;
+	top: 218px;
 	width: 112px;
-	height: 146px;
+	height: 166px;
 	font-family: "token(font-body)";
 	pointer-events: auto;
 }
@@ -24,7 +25,7 @@
 	left: 0;
 	top: 0;
 	width: 112px;
-	height: 146px;
+	height: 166px;
 	box-sizing: border-box;
 	border-width: 1px;
 	border-color: #000000;
@@ -33,7 +34,7 @@
 #frame_up, .frame-middle, #frame_down, .line, .arrow { display: none; }
 .frame-middles, .lines { position: static; }
 
-/* Six plates 96x18 from y 13, every 20, the label centred on each; white, yellow under the mouse
+/* Seven plates 96x18 from y 13, every 20, the label centred on each; white, yellow under the mouse
    as legacy's. */
 #rows { position: absolute; left: 0; top: 13px; width: 112px; }
 .menu-row {

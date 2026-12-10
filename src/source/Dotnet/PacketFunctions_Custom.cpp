@@ -120,3 +120,27 @@ void PacketFunctions_ChatServer_Custom::SendChatMessageExt(BYTE senderIndex, con
 
     dotnet_SendChatMessageExt(this->GetHandle(), senderIndex, MU_C16(message));
 }
+
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendRouletteOpenFn)(int32_t);
+
+void PacketFunctions_ClientToServer_Custom::SendRouletteOpen()
+{
+    // A library from before the packet lacks it; the roulette then doesn't open or spin.
+    static const SendRouletteOpenFn dotnet_SendRouletteOpen = LoadManagedSymbol<SendRouletteOpenFn>("ConnectionManager_SendRouletteOpen");
+    if (dotnet_SendRouletteOpen)
+    {
+        dotnet_SendRouletteOpen(this->GetHandle());
+    }
+}
+
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendRouletteSpinFn)(int32_t);
+
+void PacketFunctions_ClientToServer_Custom::SendRouletteSpin()
+{
+    // A library from before the packet lacks it; the roulette then doesn't open or spin.
+    static const SendRouletteSpinFn dotnet_SendRouletteSpin = LoadManagedSymbol<SendRouletteSpinFn>("ConnectionManager_SendRouletteSpin");
+    if (dotnet_SendRouletteSpin)
+    {
+        dotnet_SendRouletteSpin(this->GetHandle());
+    }
+}

@@ -1,0 +1,18 @@
+/* Season 2: the box at the left end of the bar (x 8 to 57) is the button of the window menu (U),
+   labelled like the bar's other plates; the MU Helper bar shows the map and the coordinates. */
+#coords { left: 0dp; top: 26dp; width: 66dp; height: 16dp; pointer-events: auto; cursor: pointer; }
+#menu_box_label {
+	position: absolute;
+	left: 0dp;
+	top: 3dp;
+	width: 66dp;
+	font-size: 10dp;
+	line-height: 10dp;
+	text-align: center;
+	color: #e6d7a8;
+	font-weight: bold;
+	font-effect: outline(1px #000000);
+	white-space: nowrap;
+	pointer-events: none;
+}
+#coords:hover #menu_box_label { color: #ffff00; }

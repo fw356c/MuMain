@@ -9192,4 +9192,37 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="JewelBankBack" xml:space="preserve">
     <value>Voltar</value>
   </data>
+  <data name="Roulette" xml:space="preserve">
+    <value>Roleta</value>
+  </data>
+  <data name="RouletteBalanceULs" xml:space="preserve">
+    <value>Saldo: %u %ls</value>
+  </data>
+  <data name="RouletteSpinULs" xml:space="preserve">
+    <value>Girar (%u %ls)</value>
+  </data>
+  <data name="RouletteClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="RouletteYouWonLs" xml:space="preserve">
+    <value>Você ganhou: %ls!</value>
+  </data>
+  <data name="RouletteNotEnoughLs" xml:space="preserve">
+    <value>%ls insuficiente para girar.</value>
+  </data>
+  <data name="RouletteInventoryFull" xml:space="preserve">
+    <value>Seu inventário está cheio.</value>
+  </data>
+  <data name="RouletteUnavailable" xml:space="preserve">
+    <value>A roleta não pode ser girada agora.</value>
+  </data>
+  <data name="RouletteWCoinC" xml:space="preserve">
+    <value>WCoin (C)</value>
+  </data>
+  <data name="RouletteWCoinP" xml:space="preserve">
+    <value>WCoin (P)</value>
+  </data>
+  <data name="RouletteGoblinPoints" xml:space="preserve">
+    <value>Goblin Points</value>
+  </data>
 </root>

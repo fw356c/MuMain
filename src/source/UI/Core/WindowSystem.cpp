@@ -105,6 +105,7 @@ CSystem::CSystem()
     m_pNewLuckyCoinRegistration = nullptr;
     m_pNewExchangeLuckyCoinWindow = nullptr;
     m_pItemBankWindow = nullptr;
+    m_pRouletteWindow = nullptr;
     m_pNewDuelWatchWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
@@ -478,6 +479,10 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pItemBankWindow->Create(m_pNewUIMng) == false)
         return false;
 
+    m_pRouletteWindow = new CRouletteWindow;
+    if (m_pRouletteWindow->Create(m_pNewUIMng) == false)
+        return false;
+
     m_pNewDuelWatchWindow = new CDuelWatchWindow;
     if (m_pNewDuelWatchWindow->Create(m_pNewUIMng) == false)
         return false;
@@ -701,6 +706,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewLuckyCoinRegistration);
     SAFE_DELETE(m_pNewExchangeLuckyCoinWindow);
     SAFE_DELETE(m_pItemBankWindow);
+    SAFE_DELETE(m_pRouletteWindow);
     SAFE_DELETE(m_pNewDuelWatchWindow);
     SAFE_DELETE(m_pNewDuelWindow);
     SAFE_DELETE(m_pNewDuelWatchMainFrameWindow);
@@ -1055,6 +1061,11 @@ void CSystem::Show(DWORD dwKey)
     {
         HideAllGroupA();
         g_pExchangeLuckyCoinWindow->OpenningProcess();
+    }
+    else if (dwKey == INTERFACE_ROULETTE)
+    {
+        // Over the world; the inventory closes, so that it doesn't show the prize before the reel stops.
+        HideAllGroupA();
     }
     else if (dwKey == INTERFACE_ITEM_BANK)
     {
@@ -1450,6 +1461,10 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_ITEM_BANK)
     {
         m_pItemBankWindow->ClosingProcess();
+    }
+    else if (dwKey == INTERFACE_ROULETTE)
+    {
+        m_pRouletteWindow->ClosingProcess();
     }
     else if (dwKey == INTERFACE_EXCHANGE_LUCKYCOIN)
     {
@@ -2344,6 +2359,11 @@ CExchangeLuckyCoin* CSystem::GetUI_pNewExchangeLuckyCoin() const
 CItemBankWindow* CSystem::GetUI_pItemBank() const
 {
     return m_pItemBankWindow;
+}
+
+CRouletteWindow* CSystem::GetUI_pRoulette() const
+{
+    return m_pRouletteWindow;
 }
 
 CMiniMap* CSystem::GetUI_pNewUIMiniMap() const

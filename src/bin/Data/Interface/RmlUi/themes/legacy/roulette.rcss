@@ -1,0 +1,109 @@
+/* The roulette (roulette.rml, CRouletteWindow): the message-box fill in a gold frame, the title, the
+   balance, the reel's window with its marker, the line of the result and the newui_btn_empty
+   (108 x 29) buttons. Each cell wears the colour of its prize's rarity, as a case does: common
+   grey, uncommon blue, rare purple, epic pink, legendary gold. Reference px inside #panel, which
+   sits on the 640 x 480 stage. */
+
+@spritesheet rl-back-sheet { src: "../../../newui_msgbox_back.jpg"; rl-back: 0px 0px 222px 250px; }
+@spritesheet rl-btn-sheet
+{
+	src: "../../../newui_btn_empty.tga";
+	rl-btn-up: 0px 0px 108px 29px;
+	rl-btn-over: 0px 29px 108px 29px;
+	rl-btn-down: 0px 58px 108px 29px;
+}
+
+#panel {
+	position: absolute;
+	left: 70px;
+	top: 104px;
+	width: 500px;
+	height: 244px;
+	font-family: "token(font-body)";
+	pointer-events: auto;
+}
+#rl_frame {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 500px;
+	height: 244px;
+	box-sizing: border-box;
+	decorator: image(rl-back);
+	border: 1px #8c7346;
+	pointer-events: none;
+}
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
+#rl_title { position: absolute; left: 0; top: 10px; width: 500px; height: 16px; color: #ffa538; }
+#rl_balance { position: absolute; left: 0; top: 30px; width: 500px; height: 14px; color: #ffc832; }
+
+/* Five cells of 88 wide; the reel runs left under the marker in the middle. The reel is in the
+   window's flow, moved by a transform, so that the window clips it. */
+#rl_window {
+	position: absolute;
+	left: 30px;
+	top: 52px;
+	width: 440px;
+	height: 112px;
+	overflow: hidden;
+	background-color: #000000c8;
+	border: 1px #5a4a2a;
+	pointer-events: none;
+}
+#rl_reel { position: relative; top: 4px; height: 104px; width: 5280px; display: flex; flex-direction: row; flex-wrap: nowrap; }
+.rl-cell {
+	display: block;
+	flex: 0 0 auto;
+	position: relative;
+	width: 84px;
+	height: 104px;
+	margin: 0 2px;
+	/* The border inside the 84: a cell and its margins are the 88 C++ runs the reel by. */
+	box-sizing: border-box;
+	background-color: #1e1e1ef0;
+	border: 1px #3c3c3c;
+}
+.rl-glow { position: absolute; left: 0; top: 0; width: 84px; height: 70px; decorator: linear-gradient(to bottom, transparent 0%, #b0c3d930 100%); }
+.rl-icon { position: absolute; left: 12px; top: 4px; width: 60px; height: 60px; }
+.rl-name { position: absolute; left: 0; top: 74px; width: 84px; height: 14px; color: #dcdcdc; }
+.rl-bar { position: absolute; left: 0; bottom: 0; width: 84px; height: 4px; background-color: #b0c3d9; }
+
+.rl-cell[rarity="1"] .rl-bar { background-color: #4b69ff; }
+.rl-cell[rarity="2"] .rl-bar { background-color: #8847ff; }
+.rl-cell[rarity="3"] .rl-bar { background-color: #d32ce6; }
+.rl-cell[rarity="4"] .rl-bar { background-color: #e4ae39; }
+.rl-cell[rarity="1"] .rl-glow { decorator: linear-gradient(to bottom, transparent 0%, #4b69ff40 100%); }
+.rl-cell[rarity="2"] .rl-glow { decorator: linear-gradient(to bottom, transparent 0%, #8847ff48 100%); }
+.rl-cell[rarity="3"] .rl-glow { decorator: linear-gradient(to bottom, transparent 0%, #d32ce650 100%); }
+.rl-cell[rarity="4"] .rl-glow { decorator: linear-gradient(to bottom, transparent 0%, #e4ae3960 100%); }
+.rl-cell[rarity="3"] { border-color: #6a2a72; }
+.rl-cell[rarity="4"] { border-color: #8a6a24; }
+
+/* The 3D items, over the cells and clipped to the window by the image's own box. */
+#rl_icons { position: absolute; left: 0; top: 0; width: 440px; height: 112px; pointer-events: none; }
+#rl_marker { position: absolute; left: 219px; top: 0; width: 2px; height: 112px; background-color: #ffd24a; }
+
+#rl_result { position: absolute; left: 0; top: 174px; width: 500px; height: 16px; color: #ffffff; }
+#rl_result[rarity="0"] { color: #b0c3d9; }
+#rl_result[rarity="1"] { color: #6b89ff; }
+#rl_result[rarity="2"] { color: #a877ff; }
+#rl_result[rarity="3"] { color: #e85cf6; }
+#rl_result[rarity="4"] { color: #f4c459; }
+#rl_result[rarity="9"] { color: #ff5050; }
+
+.rl-btn {
+	position: absolute;
+	top: 202px;
+	width: 108px;
+	height: 29px;
+	decorator: image(rl-btn-up);
+	color: #ffd24a;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.rl-btn:hover { decorator: image(rl-btn-over); }
+.rl-btn:active { decorator: image(rl-btn-down); }
+.rl-btn.disabled { color: #787878; pointer-events: none; cursor: default; }
+#rl_spin { left: 132px; }
+#rl_close { left: 260px; }

@@ -12,6 +12,8 @@
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
 
+#include "UI/Events/RouletteWindow.h"
+
 #include <RmlUi/Core/ElementDocument.h>
 
 using namespace SEASON3B;
@@ -22,7 +24,7 @@ namespace
 // The row labels, top to bottom (CWindowMenu::MenuEntry order).
 const wchar_t* const* const kMenuLabels[] = {
     &I18N::Game::SystemEsc, &I18N::Game::HelpF1, &I18N::Game::GuildG,
-    &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB,
+    &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB, &I18N::Game::Roulette,
 };
 static_assert(std::size(kMenuLabels) == CWindowMenu::MENU_MAX_INDEX, "one label per menu row");
 
@@ -153,6 +155,10 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
             g_pNewUISystem->Show(mu::ui::window::INTERFACE_GENSRANKING);
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
         }
+        break;
+    case MENU_ROULETTE:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        UI::Roulette::RequestOpen();
         break;
     default:
         break;

@@ -149,6 +149,7 @@ using namespace mu::ui::window;
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
 #include "UI/Inventory/ItemBankWindow.h"
+#include "UI/Events/RouletteWindow.h"
 #include "Scenes/ClassicScenes.h"
 
 #define MAX_DEBUG_MAX 10
@@ -6462,7 +6463,11 @@ void ReceiveGetItem(std::span<const BYTE> ReceiveBuffer)
 
             wchar_t szMessage[128];
             mu_swprintf(szMessage, L"%ls %ls", szItem, I18N::Game::Obtained);
-            UI::Chat::PostSystem(szMessage, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            // A prize of the roulette shows when its reel stops, not before.
+            if (!UI::Roulette::DeferWhileSpinning(szMessage))
+            {
+                UI::Chat::PostSystem(szMessage, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            }
 
             int Type = pickedItem->Type;
             if (GameLogic::Items::IsJewelItem(pickedItem))
@@ -14355,6 +14360,16 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
         {
             UI::JewelBank::ReceiveBalances(received_span);
+        }
+        break;
+    case 0xFB: // the roulette, a custom extension of the server
+        if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
+        {
+            UI::Roulette::ReceiveInformation(received_span);
+        }
+        else if (bIsC1C3 && Size > 3 && ReceiveBuffer[3] == 0x01)
+        {
+            UI::Roulette::ReceiveResult(received_span);
         }
         break;
 #ifdef ASG_ADD_GENS_SYSTEM

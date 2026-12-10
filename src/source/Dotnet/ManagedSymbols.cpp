@@ -31,6 +31,8 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     {"ConnectionManager_SendJewelBankOpen", true},
     {"ConnectionManager_SendJewelBankDeposit", true},
     {"ConnectionManager_SendJewelBankWithdraw", true},
+    {"ConnectionManager_SendRouletteOpen", true},
+    {"ConnectionManager_SendRouletteSpin", true},
     {"ConnectionManager_SendAuthenticateExt"},
     {"ConnectionManager_SendChatMessageExt"},
 };

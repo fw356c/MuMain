@@ -27,6 +27,8 @@ public:
         MENU_MOVE,
         MENU_MINIMAP,
         MENU_GENS,
+        // The roulette, a custom extension of the server (UI/Events/RouletteWindow.h).
+        MENU_ROULETTE,
         MENU_MAX_INDEX,
     };
 

@@ -1,0 +1,52 @@
+<rml>
+<head>
+	<title>Roulette (CRouletteWindow)</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="roulette.rcss"/>
+</head>
+<body data-model="roulette">
+	<!-- The roulette (CRouletteWindow, UI/Events/RouletteWindow.h), a custom extension of the server:
+	     a reel of prizes runs under the marker and stops on the prize the server drew, as a case
+	     opens. Centred on the reference screen (.stage); the panel lays out in reference px and its
+	     text is .sharp-text at the native size. C++ gives the cells, the reel's offset and the
+	     texts; the theme places them and colours each cell by its rarity. The 3D items are drawn
+	     live into #rl_icons, at each .rl-icon box, and clipped to the reel's window. -->
+	<div id="stage" class="stage">
+		<div id="panel">
+			<div id="rl_frame"></div>
+			<div id="rl_title">
+				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+			</div>
+			<div id="rl_balance">
+				<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{balance_line}}</span>
+			</div>
+
+			<div id="rl_window">
+				<div id="rl_reel" data-style-transform="reel_transform">
+					<div class="rl-cell" data-for="c : cells" data-attr-rarity="c.rarity">
+						<div class="rl-glow"></div>
+						<div class="rl-icon"></div>
+						<div class="rl-name">
+							<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{c.name}}</span>
+						</div>
+						<div class="rl-bar"></div>
+					</div>
+				</div>
+				<img id="rl_icons"/>
+				<div id="rl_marker"></div>
+			</div>
+
+			<div id="rl_result" data-attr-rarity="result_rarity">
+				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{result_line}}</span>
+			</div>
+
+			<div id="rl_spin" class="rl-btn" data-class-disabled="!can_spin" data-event-click="roulette_spin">
+				<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{spin_label}}</span>
+			</div>
+			<div id="rl_close" class="rl-btn" data-event-click="roulette_close">
+				<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{close_label}}</span>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

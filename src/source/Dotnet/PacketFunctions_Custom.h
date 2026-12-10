@@ -90,6 +90,16 @@ public:
     /// <param name="count">The number of jewels.</param>
     /// <param name="asPacks">Whether the jewels are withdrawn as packs.</param>
     void SendJewelBankWithdraw(BYTE jewelId, uint16_t count, bool asPacks);
+
+    /// <summary>
+    /// Sends a RouletteOpenRequest (C1 FB 00) of the custom roulette extension of the server.
+    /// </summary>
+    void SendRouletteOpen();
+
+    /// <summary>
+    /// Sends a RouletteSpinRequest (C1 FB 01) of the custom roulette extension of the server.
+    /// </summary>
+    void SendRouletteSpin();
 };
 
 /// <summary>
