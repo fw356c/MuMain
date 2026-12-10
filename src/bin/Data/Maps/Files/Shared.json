@@ -652,6 +652,7 @@
   "Data/Interface/RmlUi/slide_notice.rml",
   "Data/Interface/RmlUi/sys_menu.rml",
   "Data/Interface/RmlUi/system_log.rml",
+  "Data/Interface/RmlUi/themes/classic/item_bank.rcss",
   "Data/Interface/RmlUi/themes/classic/README.md",
   "Data/Interface/RmlUi/themes/classic/battle_soccer_score.rcss",
   "Data/Interface/RmlUi/themes/classic/blood_castle_enter.rcss",

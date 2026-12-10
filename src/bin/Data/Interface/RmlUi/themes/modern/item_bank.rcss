@@ -53,3 +53,10 @@
 
 /* The live 3D items: one image over the whole panel, under nothing that takes the pointer. */
 #ib_icons { position: absolute; left: 0; top: 0; width: 190px; height: 429px; pointer-events: none; }
+
+/* The scrollbar in the panel's reference px: base.rcss sizes it in dp for unscaled panes, which the
+   panel's scale (--root-scale) would enlarge a second time, making it twice as wide at full HD. */
+#ib_list scrollbarvertical { width: 11px; }
+#ib_list scrollbarvertical sliderbar { height: 22px; }
+#ib_list scrollbarvertical sliderarrowdec,
+#ib_list scrollbarvertical sliderarrowinc { height: 3px; }

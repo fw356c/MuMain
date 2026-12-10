@@ -1,0 +1,70 @@
+/* Classic theme for the item bank (item_bank.rml, CItemBankWindow), legacy's with the classic scrollbar: the docked frame (docked_panel_frame.rcss, linked
+   first) with the newui_item_back01 top; on the list page one row per item between the title and
+   the bottom bar, scrolling when they don't fit; on the item page its icon, its balance and the
+   newui_btn_empty (108 x 29) buttons. Coordinates are reference px inside #panel. */
+
+@spritesheet ib-btn-sheet
+{
+	src: "../../../newui_btn_empty.tga";
+	ib-btn-up: 0px 0px 108px 29px;
+	ib-btn-over: 0px 29px 108px 29px;
+	ib-btn-down: 0px 58px 108px 29px;
+}
+
+.frame-top { decorator: image(docked-bg-top-b); }
+#panel { pointer-events: auto; }
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
+
+#ib_title { position: absolute; left: 0; top: 11px; width: 190px; height: 16px; color: #ffa538; }
+
+/* The list, between the top of the frame and its bottom bar; the scrollbar takes its own lane on
+   the right, so the rows never sit under its thumb. */
+#ib_list { position: absolute; left: 12px; top: 42px; width: 166px; height: 334px; }
+/* As wide as the pane leaves next to its scrollbar, whose width is the theme's. */
+.ib-row {
+	display: block;
+	position: relative;
+	height: 38px;
+	margin-right: 3px;
+	margin-bottom: 4px;
+	background-color: #000000a0;
+	border: 1px #5a5a5a;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.ib-row:hover { border-color: #c8a050; background-color: #281e0aa0; }
+.ib-row .ib-icon { position: absolute; left: 1px; top: 1px; width: 36px; height: 36px; }
+.ib-name { position: absolute; left: 40px; top: 5px; width: 104px; height: 14px; color: #ffffff; }
+.ib-count { position: absolute; left: 40px; top: 21px; width: 104px; height: 14px; color: #ffc832; }
+
+#ib_detail { position: absolute; left: 0; top: 0; width: 190px; height: 429px; }
+#ib_detail_icon { position: absolute; left: 70px; top: 40px; width: 50px; height: 50px; }
+#ib_detail_line { position: absolute; left: 0; top: 98px; width: 190px; height: 16px; color: #5ae65a; }
+.ib-buttons { position: absolute; left: 41px; top: 124px; width: 108px; }
+.ib-btn {
+	display: block;
+	position: relative;
+	width: 108px;
+	height: 29px;
+	margin-bottom: 2px;
+	decorator: image(ib-btn-up);
+	color: #ffd24a;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.ib-btn:hover { decorator: image(ib-btn-over); }
+.ib-btn:active { decorator: image(ib-btn-down); }
+.ib-btn.checked { color: #5ae65a; }
+
+/* The live 3D items: one image over the whole panel, under nothing that takes the pointer. */
+#ib_icons { position: absolute; left: 0; top: 0; width: 190px; height: 429px; pointer-events: none; }
+
+/* The classic scrollbar (docked_panel_frame.rcss: arrows at both ends, a thumb between two lines) in
+   the panel's reference px: it sizes itself in dp for unscaled panes, which the panel's scale
+   (--root-scale) would enlarge a second time, making it twice as wide at full HD. */
+#ib_list scrollbarvertical { width: 11px; }
+#ib_list scrollbarvertical slidertrack { border-left-width: 1px; border-right-width: 1px; }
+#ib_list scrollbarvertical sliderbar { min-height: 6px; margin: 0 1px; }
+#ib_list scrollbarvertical sliderarrowdec,
+#ib_list scrollbarvertical sliderarrowinc { height: 11px; }
