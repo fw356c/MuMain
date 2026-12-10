@@ -244,11 +244,9 @@ constexpr float ClassicLoginLedgeX = 115.65f * TERRAIN_SCALE;
 constexpr float ClassicLoginLedgeY = 133.29f * TERRAIN_SCALE;
 constexpr float ClassicLoginLedgeZ = 330.f;
 constexpr float ClassicLoginLedgeAngle = 40.f;
-constexpr float ClassicLoginCliffX = 115.5f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffY = 133.4f * TERRAIN_SCALE;
-constexpr float ClassicLoginCliffZ = 750.f;
-constexpr float ClassicLoginCastleX = 87.f * TERRAIN_SCALE;
-constexpr float ClassicLoginCastleY = 205.f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffX = 116.75f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffY = 132.57f * TERRAIN_SCALE;
+constexpr float ClassicLoginCliffZ = 695.f;
 
 // How far the classic login scene is drawn: the castle stands about 9000 units from the camera, the whirlpool farther.
 constexpr float ClassicLoginViewFar = 13000.f;
@@ -261,7 +259,8 @@ void MoveClassicLoginCamera()
     vec3_t angle;
     Scenes::Classic::GetLoginCamera(position, angle);
     vec3_t noOffset = {0.f, 0.f, 0.f};
-    g_Camera.FOV = Scenes::Classic::GetFieldOfView(true);
+    g_Camera.FOV = Scenes::Classic::HasLoginPicture() ? Scenes::Classic::GetLoginPictureFieldOfView()
+                                                      : Scenes::Classic::GetFieldOfView(true);
     MoveCharacterCamera(position, noOffset, angle);
 }
 
@@ -306,8 +305,13 @@ void MoveEx700LoginCamera()
 // already dresses for it (dark master set, soleil scepter, raven, cape of lord and dark horse).
 void CreateClassicLoginHero()
 {
-    const float facing = Scenes::Classic::GetFacingAngle(ClassicLoginCliffX, ClassicLoginCliffY, ClassicLoginCastleX,
-                                                         ClassicLoginCastleY);
+    // He is seen from the side, facing the right of the screen, towards the castle, as in the original client.
+    vec3_t cameraPosition;
+    vec3_t cameraAngle;
+    Scenes::Classic::GetLoginCamera(cameraPosition, cameraAngle);
+    const float yaw = cameraAngle[2] * Q_PI / 180.f;
+    const float facing = Scenes::Classic::GetFacingAngle(ClassicLoginCliffX, ClassicLoginCliffY,
+                                                         ClassicLoginCliffX + cosf(yaw), ClassicLoginCliffY - sinf(yaw));
     // The rock ledge the Dark Lord stands on, at the left edge before the cliff's rock, as in the original client.
     vec3_t ledgePosition = {ClassicLoginLedgeX, ClassicLoginLedgeY, ClassicLoginLedgeZ};
     vec3_t ledgeAngle = {0.f, 0.f, ClassicLoginLedgeAngle};
@@ -409,11 +413,7 @@ void CreateLogInScene()
     // of season 6.
     if (classicScene)
     {
-        // The picture of the classic scene shows its Dark Lord already.
-        if (!Scenes::Classic::HasLoginPicture())
-        {
-            CreateClassicLoginHero();
-        }
+        CreateClassicLoginHero();
     }
     else if (ex700Scene)
     {
@@ -575,7 +575,7 @@ bool NewRenderLogInScene(HDC hDC)
     FogEnable = !classicScene;
 
     mu::GetRenderer().SetClearColor(0.f, 0.f, 0.f, 1.f);
-    // The classic scene as one picture, when it has one, in place of the 3D world (the picture holds the MU logo too).
+    // The landscape of the classic scene as one picture, when it has one, in place of the terrain and the still objects.
     const bool loginPicture = Scenes::Classic::HasLoginPicture();
     if (loginPicture)
     {
@@ -590,8 +590,10 @@ bool NewRenderLogInScene(HDC hDC)
     BeginOpengl(viewport.x, viewport.y, viewport.width, viewport.height);
     Scenes::Lighting::SubmitSceneLighting();
 
-    if (!g_CreditWin.IsVisible() && !loginPicture)
+    if (!g_CreditWin.IsVisible())
     {
+        // Over the picture, the terrain is the picture's.
+        if (!loginPicture)
         {
             FRAME_PROFILE(Terrain);
             RenderTerrain(false);
@@ -632,7 +634,7 @@ bool NewRenderLogInScene(HDC hDC)
     BeginBitmap();
 
     // The MU logo fades in over the camera walk of season 6, and over the classic scene as in the original client.
-    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || (classicScene && !loginPicture);
+    const bool tourMode = CCameraMove::GetInstancePtr()->IsTourMode() || classicScene;
     if (tourMode)
     {
         g_fMULogoAlpha += 0.02f;

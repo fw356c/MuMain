@@ -98,8 +98,8 @@ constexpr int LoginPictureLeftTexture = BITMAP_LOG_IN + 18;
 constexpr int LoginPictureRightTexture = BITMAP_LOG_IN + 19;
 // The picture's shape: the 1024 x 688 of the season 2 client's view of the world.
 constexpr float LoginPictureWidthPerHeight = 1024.f / 688.f;
-// The share of what a wider window cuts of the picture's height that it cuts at the top.
-constexpr float LoginPictureTopCutShare = 0.15f;
+// The share of what a wider window cuts of the picture's height that it cuts at the top: half, as the 3D view.
+constexpr float LoginPictureTopCutShare = 0.5f;
 bool g_loginPicture = false;
 
 // Whether the packed file of a texture path ("Logo\\X.jpg" is Data\\Logo\\X.OZJ) is there.
@@ -342,8 +342,8 @@ void RenderLoginPicture()
         return;
     }
 
-    // The picture covers the whole window at its own shape, cut at the sides of a narrower window and, of a wider one,
-    // mostly at the bottom, so that the MU logo at its top stays whole.
+    // The picture covers the whole window at its own shape, cut at the sides of a narrower window and at the top and
+    // bottom of a wider one, its middle in the window's middle, as the 3D world drawn over it (GetLoginPictureFieldOfView).
     const float windowWidth = static_cast<float>(WindowWidth);
     const float windowHeight = static_cast<float>(WindowHeight);
     float width = windowWidth;
@@ -360,6 +360,27 @@ void RenderLoginPicture()
     RenderBitmap(LoginPictureLeftTexture, left, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     RenderBitmap(LoginPictureRightTexture, left + halfWidth, top, halfWidth, height, 0.f, 0.f, 1.f, 1.f, false, false);
     EndBitmap();
+}
+
+bool IsDrawnOverLoginPicture(int type)
+{
+    // The scene's whirlpools (90, 86) and meteor fall (89), and the dragon its load adds.
+    return type == 90 || type == 86 || type == 89 || type == MODEL_DRAGON;
+}
+
+float GetLoginPictureFieldOfView()
+{
+    // The picture shows the 1024 x 688 view of the world over a 35 degree vertical field of view; as the window covers
+    // it (RenderLoginPicture), the window's height shows this share of the picture's height.
+    if (WindowWidth == 0 || WindowHeight == 0)
+    {
+        return 35.f;
+    }
+    const float windowWidth = static_cast<float>(WindowWidth);
+    const float windowHeight = static_cast<float>(WindowHeight);
+    const float pictureHeight = std::max(windowWidth / LoginPictureWidthPerHeight, windowHeight);
+    const float halfVertical = atanf(tanf(17.5f * DegreesToRadians) * windowHeight / pictureHeight);
+    return 2.f * halfVertical / DegreesToRadians;
 }
 
 void UpdateDebugCamera()

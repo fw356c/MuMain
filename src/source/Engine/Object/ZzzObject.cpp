@@ -4000,8 +4000,12 @@ void RenderObjects()
     g_ObjectThumbnail.ProcessPendingRequests();
 #endif
 
+    // Over the picture of the classic login scene only what moves is drawn: the dragon, the whirlpool, the meteors.
+    const bool loginPicture = Scenes::Classic::HasLoginPicture();
     for (const OBJECT* o : s_objectsToDraw)
     {
+        if (loginPicture && !Scenes::Classic::IsDrawnOverLoginPicture(o->Type))
+            continue;
         RenderObject(o);
         RenderObjectVisual(o);
     }
@@ -4111,6 +4115,9 @@ ShadowPass::~ShadowPass()
 
 bool DrawsShadow(const OBJECT* o)
 {
+    // Over the picture of the classic login scene there is no ground to cast a shadow on.
+    if (Scenes::Classic::HasLoginPicture())
+        return false;
     return o->EnableShadow || s_shadowPass;
 }
 

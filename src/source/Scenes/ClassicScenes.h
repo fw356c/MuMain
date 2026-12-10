@@ -45,10 +45,18 @@ void GetCharacterSceneCamera(float position[3], float angle[3]);
 void LoadBackdrop();
 void RenderBackdrop();
 
-// The classic login scene as one picture, when Data\Logo\Classic\LoginScene01/02 (its left and right halves, of the
+// The landscape of the classic login scene as one picture, when Data\Logo\Classic\LoginScene01/02 (its left and right
+// halves, of the season 2 client's 1024 x 688 view of the world) are there: drawn over the whole window in place of the
+// terrain and the still objects; what moves (the Dark Lord, the dragon, the whirlpool, the meteors, the effects) is drawn
+// over it in 3D.
 // season 2 client's 1024 x 688 view of the world) are there: drawn over the whole window in place of the 3D world.
 [[nodiscard]] bool HasLoginPicture();
 void RenderLoginPicture();
+// Whether a map object of the login scene moves, and so is drawn over its picture: the dragon, the whirlpool, the
+// meteors.
+[[nodiscard]] bool IsDrawnOverLoginPicture(int type);
+// The vertical field of view that lays the 3D world over the login picture as the window shows it.
+[[nodiscard]] float GetLoginPictureFieldOfView();
 
 // With [LOGIN] ClassicSceneCameraDebug=1: moves the camera of the current classic scene by the keyboard, and draws its
 // values on the screen.
