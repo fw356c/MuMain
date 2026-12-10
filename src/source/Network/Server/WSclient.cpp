@@ -148,7 +148,7 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
-#include "UI/Inventory/JewelBankMenu.h"
+#include "UI/Inventory/ItemBankWindow.h"
 #include "Scenes/ClassicScenes.h"
 
 #define MAX_DEBUG_MAX 10

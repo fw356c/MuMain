@@ -3,7 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/HUD/HotKey.h"
-#include "UI/Inventory/JewelBankMenu.h"
+#include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowCommon.h" // ShowSystemMenuDialog
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -266,8 +266,9 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     }
     else if (mu::ui::window::IsPress('J') == true)
     {
-        // The jewel bank, a custom extension of the server: its menu and the inventory open together.
-        UI::JewelBank::RequestOpen();
+        // The item bank, a custom extension of the server: it opens next to the inventory, and J
+        // again closes it.
+        UI::JewelBank::Toggle();
         PlayBuffer(SOUND_CLICK01);
         return false;
     }

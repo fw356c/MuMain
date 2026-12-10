@@ -9751,30 +9751,30 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Buff countdown</value>
   </data>
   <data name="JewelBank" xml:space="preserve">
-    <value>Jewel Bank</value>
+    <value>Item Bank</value>
   </data>
-  <data name="JewelBankChooseAJewel" xml:space="preserve">
-    <value>Choose a jewel.</value>
+  <data name="JewelBankCountU" xml:space="preserve">
+    <value>x%05u</value>
   </data>
-  <data name="JewelBankBalanceLsU" xml:space="preserve">
-    <value>%ls: %u</value>
-  </data>
-  <data name="JewelBankInTheBankU" xml:space="preserve">
-    <value>In the bank: %u</value>
-  </data>
-  <data name="JewelBankDepositAll" xml:space="preserve">
-    <value>Deposit all of the inventory</value>
+  <data name="JewelBankBalanceULs" xml:space="preserve">
+    <value>%u x %ls</value>
   </data>
   <data name="JewelBankWithdrawU" xml:space="preserve">
     <value>Withdraw %u</value>
   </data>
-  <data name="JewelBankWithdrawUAsPacks" xml:space="preserve">
-    <value>Withdraw %u as packs</value>
+  <data name="JewelBankWithdrawMax" xml:space="preserve">
+    <value>Withdraw max</value>
+  </data>
+  <data name="JewelBankDepositAll" xml:space="preserve">
+    <value>Deposit all</value>
+  </data>
+  <data name="JewelBankAsPacksOff" xml:space="preserve">
+    <value>As packs: no</value>
+  </data>
+  <data name="JewelBankAsPacksOn" xml:space="preserve">
+    <value>As packs: yes</value>
   </data>
   <data name="JewelBankBack" xml:space="preserve">
     <value>Back</value>
-  </data>
-  <data name="JewelBankClose" xml:space="preserve">
-    <value>Close</value>
   </data>
 </root>

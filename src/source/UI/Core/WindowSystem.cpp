@@ -104,6 +104,7 @@ CSystem::CSystem()
     m_pNewGoldBowmanLena = nullptr;
     m_pNewLuckyCoinRegistration = nullptr;
     m_pNewExchangeLuckyCoinWindow = nullptr;
+    m_pItemBankWindow = nullptr;
     m_pNewDuelWatchWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
@@ -473,6 +474,10 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pNewExchangeLuckyCoinWindow->Create(m_pNewUIMng) == false)
         return false;
 
+    m_pItemBankWindow = new CItemBankWindow;
+    if (m_pItemBankWindow->Create(m_pNewUIMng) == false)
+        return false;
+
     m_pNewDuelWatchWindow = new CDuelWatchWindow;
     if (m_pNewDuelWatchWindow->Create(m_pNewUIMng) == false)
         return false;
@@ -595,6 +600,7 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_PURCHASESHOP_INVENTORY, "purchase_shop", m_pNewPurchaseShopInventory, "purchase_shop.rml");
     slot(INTERFACE_LUCKYCOIN_REGISTRATION, "lucky_coin_registration", m_pNewLuckyCoinRegistration, "lucky_coin_registration.rml");
     slot(INTERFACE_EXCHANGE_LUCKYCOIN, "lucky_coin_exchange", m_pNewExchangeLuckyCoinWindow, "lucky_coin_exchange.rml");
+    slot(INTERFACE_ITEM_BANK, "item_bank", m_pItemBankWindow, "item_bank.rml");
     slot(INTERFACE_LUCKYITEMWND, "lucky_item", m_pNewUILuckyItemWnd, "lucky_item.rml");
     slot(INTERFACE_GENSRANKING, "gens_ranking", m_pNewGensRanking, "gens_ranking.rml");
     slot(INTERFACE_MOVEMAP, "move_map", m_pNewMoveCommandWindow, "move_command.rml");
@@ -694,6 +700,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewGoldBowmanLena);
     SAFE_DELETE(m_pNewLuckyCoinRegistration);
     SAFE_DELETE(m_pNewExchangeLuckyCoinWindow);
+    SAFE_DELETE(m_pItemBankWindow);
     SAFE_DELETE(m_pNewDuelWatchWindow);
     SAFE_DELETE(m_pNewDuelWindow);
     SAFE_DELETE(m_pNewDuelWatchMainFrameWindow);
@@ -1048,6 +1055,13 @@ void CSystem::Show(DWORD dwKey)
     {
         HideAllGroupA();
         g_pExchangeLuckyCoinWindow->OpenningProcess();
+    }
+    else if (dwKey == INTERFACE_ITEM_BANK)
+    {
+        // Next to the inventory, from which it deposits and into which it withdraws.
+        HideAllGroupA();
+        m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY);
+        g_pMainFrame->SetBtnState(MAINFRAME_BTN_MYINVEN, true);
     }
     else if (dwKey == INTERFACE_DUELWATCH)
     {
@@ -1433,6 +1447,10 @@ void CSystem::Hide(DWORD dwKey)
             m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
         }
     }
+    else if (dwKey == INTERFACE_ITEM_BANK)
+    {
+        m_pItemBankWindow->ClosingProcess();
+    }
     else if (dwKey == INTERFACE_EXCHANGE_LUCKYCOIN)
     {
         m_pNewExchangeLuckyCoinWindow->ClosingProcess();
@@ -1589,6 +1607,7 @@ void CSystem::HideAllGroupA()
         INTERFACE_UNITEDMARKETPLACE_NPC_JULIA,
 
         mu::ui::window::INTERFACE_LUCKYITEMWND,
+        INTERFACE_ITEM_BANK,
 
         0,
     };
@@ -2320,6 +2339,11 @@ CRegistrationLuckyCoin* CSystem::GetUI_pNewLuckyCoinRegistration() const
 CExchangeLuckyCoin* CSystem::GetUI_pNewExchangeLuckyCoin() const
 {
     return m_pNewExchangeLuckyCoinWindow;
+}
+
+CItemBankWindow* CSystem::GetUI_pItemBank() const
+{
+    return m_pItemBankWindow;
 }
 
 CMiniMap* CSystem::GetUI_pNewUIMiniMap() const

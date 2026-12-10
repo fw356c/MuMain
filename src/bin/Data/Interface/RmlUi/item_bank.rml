@@ -1,0 +1,57 @@
+<rml>
+<head>
+	<title>Item bank (CItemBankWindow)</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="item_bank.rcss"/>
+</head>
+<body>
+	<!-- The item bank (CItemBankWindow, UI/Inventory/ItemBankWindow.h), docked right next to the
+	     inventory. The workspace slot places #panel and sets its scale and --root-scale; the panel
+	     lays out in reference px and its text is .sharp-text at the native size.
+
+	     Two pages: the list of the items the server keeps for the account, and the page of one
+	     item with its withdraw and deposit buttons. C++ gives the rows, the buttons and the texts;
+	     the theme places them. The 3D items are drawn live into #ib_icons, at each .ib-icon box. -->
+	<div id="panel" data-model="item_bank">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<div id="ib_title">
+			<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+		</div>
+
+		<!-- The list page: one row per item, the icon left, its name and its balance right. -->
+		<div id="ib_list" class="scroll-pane" data-if="!detail_open">
+			<div class="ib-row" data-for="row : rows" data-event-click="itembank_select(row.index)">
+				<div class="ib-icon"></div>
+				<div class="ib-name">
+					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{row.name}}</span>
+				</div>
+				<div class="ib-count">
+					<span class="sharp-text" data-style-font-size="bold_text_px + 'px'">{{row.count}}</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- The page of one item. -->
+		<div id="ib_detail" data-if="detail_open">
+			<div class="ib-icon" id="ib_detail_icon"></div>
+			<div id="ib_detail_line">
+				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{detail_line}}</span>
+			</div>
+			<div class="ib-buttons">
+				<div class="ib-btn" data-for="b : buttons" data-class-checked="b.checked"
+				     data-event-click="itembank_press(b.action)">
+					<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{b.label}}</span>
+				</div>
+			</div>
+		</div>
+
+		<img id="ib_icons"/>
+		<div id="frame_corner_close" data-event-click="window_close"></div>
+	</div>
+</body>
+</rml>

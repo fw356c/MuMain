@@ -79,6 +79,7 @@
 					<div class="slot" data-window="purchase_shop"></div>
 					<div class="slot" data-window="lucky_coin_registration"></div>
 					<div class="slot" data-window="lucky_coin_exchange"></div>
+					<div class="slot" data-window="item_bank"></div>
 					<div class="slot" data-window="lucky_item"></div>
 				</div>
 				<!-- Fills from the left edge. Not data-covers-world: the original centred nothing around

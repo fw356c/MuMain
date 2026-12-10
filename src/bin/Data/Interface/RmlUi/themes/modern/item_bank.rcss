@@ -1,0 +1,54 @@
+/* Modern theme for the item bank (item_bank.rml, CItemBankWindow): docked_panel_frame.rcss's forged
+   panel (linked first); on the list page one row per item between the title and
+   the bottom bar, scrolling when they don't fit; on the item page its icon, its balance and the
+   modern buttons. The geometry is the legacy one. Coordinates are reference px inside #panel. */
+
+#panel { pointer-events: auto; }
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
+
+#ib_title { position: absolute; left: 0; top: 11px; width: 190px; height: 16px; color: token(text-warm); }
+
+/* The list, between the top of the frame and its bottom bar; the spare lane on its right is the
+   scrollbar's (a full-width row would sit under the thumb and swallow its drag). */
+#ib_list { position: absolute; left: 12px; top: 42px; width: 166px; height: 334px; }
+.ib-row {
+	display: block;
+	position: relative;
+	width: 146px;
+	height: 38px;
+	margin-bottom: 4px;
+	background-color: token(surface-recessed);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.ib-row:hover { border-color: token(accent-steel-hover); }
+.ib-row .ib-icon { position: absolute; left: 1px; top: 1px; width: 36px; height: 36px; }
+.ib-name { position: absolute; left: 40px; top: 5px; width: 104px; height: 14px; color: token(text-primary); }
+.ib-count { position: absolute; left: 40px; top: 21px; width: 104px; height: 14px; color: token(text-warm); }
+
+#ib_detail { position: absolute; left: 0; top: 0; width: 190px; height: 429px; }
+#ib_detail_icon { position: absolute; left: 70px; top: 40px; width: 50px; height: 50px; }
+#ib_detail_line { position: absolute; left: 0; top: 98px; width: 190px; height: 16px; color: #5ae65a; }
+.ib-buttons { position: absolute; left: 41px; top: 124px; width: 108px; }
+.ib-btn {
+	display: block;
+	position: relative;
+	width: 108px;
+	height: 29px;
+	margin-bottom: 2px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	color: token(text-primary);
+	pointer-events: auto;
+	cursor: pointer;
+}
+.ib-btn:hover { border-color: token(accent-steel-hover); }
+.ib-btn:active { background-color: token(surface-recessed); }
+.ib-btn.checked { color: #5ae65a; }
+
+/* The live 3D items: one image over the whole panel, under nothing that takes the pointer. */
+#ib_icons { position: absolute; left: 0; top: 0; width: 190px; height: 429px; pointer-events: none; }

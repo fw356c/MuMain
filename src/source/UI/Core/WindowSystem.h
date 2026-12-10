@@ -62,6 +62,7 @@
 #include "UI/Events/GoldBowmanLena.h"
 #include "UI/Events/RegistrationLuckyCoin.h"
 #include "UI/Events/ExchangeLuckyCoin.h"
+#include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Combat/DuelWatchWindow.h"
 #include "UI/Combat/DuelWatchMainFrameWindow.h"
 #include "UI/Combat/DuelWatchUserListWindow.h"
@@ -211,6 +212,7 @@ namespace mu::ui::window
         CGoldBowmanLena* m_pNewGoldBowmanLena;
         CRegistrationLuckyCoin* m_pNewLuckyCoinRegistration;
         CExchangeLuckyCoin* m_pNewExchangeLuckyCoinWindow;
+        CItemBankWindow* m_pItemBankWindow;
         CDuelWatchWindow* m_pNewDuelWatchWindow;
         CDuelWatchMainFrameWindow* m_pNewDuelWatchMainFrameWindow;
         CDuelWatchUserListWindow* m_pNewDuelWatchUserListWindow;
@@ -298,6 +300,7 @@ namespace mu::ui::window
         CGoldBowmanLena* GetUI_pNewGoldBowmanLena() const;
         CRegistrationLuckyCoin* GetUI_pNewLuckyCoinRegistration() const;
         CExchangeLuckyCoin* GetUI_pNewExchangeLuckyCoin() const;
+        CItemBankWindow* GetUI_pItemBank() const;
         CDuelWatchWindow* GetUI_pNewDuelWatch() const;
         CDuelWatchMainFrameWindow* GetUI_pNewDuelWatchMainFrame() const;
         CDuelWatchUserListWindow* GetUI_pNewDuelWatchUserList() const;
@@ -386,6 +389,7 @@ namespace mu::ui::window
 #define g_pGoldBowmanLenaInterface mu::ui::window::CSystem::GetInstance()->GetUI_pNewGoldBowmanLena()
 #define g_pLuckyCoinRegistration mu::ui::window::CSystem::GetInstance()->GetUI_pNewLuckyCoinRegistration()
 #define g_pExchangeLuckyCoinWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewExchangeLuckyCoin()
+#define g_pItemBankWindow mu::ui::window::CSystem::GetInstance()->GetUI_pItemBank()
 #define g_pDuelWatchWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatch()
 #define g_pDuelWatchMainFrameWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchMainFrame()
 #define g_pDuelWatchUserList mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchUserList()

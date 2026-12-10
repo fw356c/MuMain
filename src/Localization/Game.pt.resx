@@ -9166,30 +9166,30 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>s</value>
   </data>
   <data name="JewelBank" xml:space="preserve">
-    <value>Baú de Joias</value>
+    <value>Banco de Itens</value>
   </data>
-  <data name="JewelBankChooseAJewel" xml:space="preserve">
-    <value>Escolha uma joia.</value>
+  <data name="JewelBankCountU" xml:space="preserve">
+    <value>x%05u</value>
   </data>
-  <data name="JewelBankBalanceLsU" xml:space="preserve">
-    <value>%ls: %u</value>
-  </data>
-  <data name="JewelBankInTheBankU" xml:space="preserve">
-    <value>No baú: %u</value>
-  </data>
-  <data name="JewelBankDepositAll" xml:space="preserve">
-    <value>Depositar todas do inventário</value>
+  <data name="JewelBankBalanceULs" xml:space="preserve">
+    <value>%u x %ls</value>
   </data>
   <data name="JewelBankWithdrawU" xml:space="preserve">
     <value>Sacar %u</value>
   </data>
-  <data name="JewelBankWithdrawUAsPacks" xml:space="preserve">
-    <value>Sacar %u em packs</value>
+  <data name="JewelBankWithdrawMax" xml:space="preserve">
+    <value>Sacar máximo</value>
+  </data>
+  <data name="JewelBankDepositAll" xml:space="preserve">
+    <value>Depositar tudo</value>
+  </data>
+  <data name="JewelBankAsPacksOff" xml:space="preserve">
+    <value>Em pacotes: não</value>
+  </data>
+  <data name="JewelBankAsPacksOn" xml:space="preserve">
+    <value>Em pacotes: sim</value>
   </data>
   <data name="JewelBankBack" xml:space="preserve">
     <value>Voltar</value>
-  </data>
-  <data name="JewelBankClose" xml:space="preserve">
-    <value>Fechar</value>
   </data>
 </root>
