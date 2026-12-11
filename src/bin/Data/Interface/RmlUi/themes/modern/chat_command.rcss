@@ -116,3 +116,15 @@
 .cc-row.cc-command .cc-cell { left: 6px; top: 2px; width: calc(134px * var(--root-scale)); }
 .cc-row.cc-command:hover .cc-cell { color: rgb(255, 240, 200); }
 .cc-row.cc-command.favourite { border-color: rgb(200, 160, 70); }
+
+/* The commands' scrollbar (chat_command.rml's #cc_scroll): base.rcss's flat rail and thumb, drag
+   or click to move, right of the rows, which give it room. */
+.cc-rows { width: 128px; }
+.cc-row.cc-command .cc-cell { width: calc(116px * var(--root-scale)); }
+.cc-scroll { position: absolute; left: 156px; top: 36px; width: 8px; height: 292px; }
+.cc-scroll-bar { position: absolute; left: 0; top: 0; width: 8px; height: 292px; pointer-events: auto; drag: drag; cursor: pointer; }
+.cc-scroll-track { position: absolute; left: 0; top: 0; width: 8px; height: 292px; background-color: token(metal-rail-dark); pointer-events: none; }
+.cc-scroll-rail { position: absolute; left: 0; top: 0; width: 8px; height: 262px; pointer-events: none; }
+.cc-scroll-thumb { position: absolute; left: 0; width: 8px; height: 30px; background-color: token(metal-edge); pointer-events: none; }
+.cc-scroll-bar:hover .cc-scroll-thumb { background-color: token(metal-highlight); }
+.cc-scroll-up, .cc-scroll-down { display: none; }

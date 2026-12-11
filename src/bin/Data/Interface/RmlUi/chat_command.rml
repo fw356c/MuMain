@@ -1,4 +1,5 @@
 <rml>
+	<!-- bound-geometry: the scrollbar thumb's place is the scroll position, which C++ keeps -->
 <head>
 	<title>Chat Commands</title>
 	<link type="text/rcss" href="base.rcss"/>
@@ -34,6 +35,21 @@
 				<span class="sharp-text cc-cell"
 				      data-style-font-size="r.text_px + 'px'">{{r.text}}</span>
 			</div>
+		</div>
+
+		<!-- The commands' scrollbar, while they don't all fit: C++ keeps the position (the wheel, the
+		     arrow keys); a click or a drag on the rail moves it there, the arrows (where the theme
+		     draws them) a row. The thumb's place on the rail is the position, a percentage. -->
+		<div id="cc_scroll" class="cc-scroll" data-if="page == 0 && scroll_shown">
+			<div class="cc-scroll-bar" data-event-mousedown="chat_command_scroll_to"
+			     data-event-drag="chat_command_scroll_to">
+				<div class="cc-scroll-track"></div>
+				<div id="cc_scroll_rail" class="cc-scroll-rail">
+					<div class="cc-scroll-thumb" data-style-top="scroll_thumb_top"></div>
+				</div>
+			</div>
+			<div class="cc-scroll-up" data-event-click="chat_command_scroll(-1)"></div>
+			<div class="cc-scroll-down" data-event-click="chat_command_scroll(1)"></div>
 		</div>
 
 		<div class="cc-page" data-if="page == 1">

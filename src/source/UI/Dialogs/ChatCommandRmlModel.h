@@ -90,5 +90,10 @@ struct ChatCommandRmlModel
     // CButton::Render(): 29 / 2 - h / 2 whole units down, the native line height in physical px.
     float labelLinePx = 0.f;
     Rml::String exitTooltip;
+
+    // The commands' scrollbar: shown while they don't all fit; the thumb's top on its rail, a
+    // percentage ("0%" to "100%").
+    bool scrollShown = false;
+    Rml::String scrollThumbTop = "0%";
 };
 } // namespace mu::ui::window

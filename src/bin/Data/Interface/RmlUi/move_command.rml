@@ -2,6 +2,7 @@
 <head>
 	<title>Warp List</title>
 	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="wide_panel_frame.rcss"/>
 	<link type="text/rcss" href="move_command.rcss"/>
 </head>
 <body>
@@ -18,6 +19,14 @@
 	     real size, so a row is as tall as its text, as the original's were. Column positions
 	     inside those boxes are percentages, so they stay put at every scale. -->
 	<div id="panel" data-model="move_command">
+		<!-- The frame of the docked windows (wide_panel_frame.rcss), where the theme draws one. -->
+		<div class="wf-piece wf-fill"></div>
+		<div class="wf-piece wf-top"></div>
+		<div class="wf-piece wf-left"></div>
+		<div class="wf-piece wf-right"></div>
+		<div class="wf-piece wf-bottom"></div>
+		<div id="frame_corner_close" data-event-click="movecommand_close"></div>
+
 
 		<span class="counter-scaled" id="title"
 		      data-style-font-size="text_px + 'px'">{{title_text}}</span>

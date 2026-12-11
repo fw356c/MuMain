@@ -170,3 +170,24 @@
 #list scrollbarvertical sliderarrowinc { decorator: image(mc-scroll-down); }
 #list scrollbarvertical sliderarrowdec:active,
 #list scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
+
+/* --- Framed ----------------------------------------------------------------------------------- */
+/* The docked windows' frame (wide_panel_frame.rcss) inside the slot, below the MU Helper bar and
+   inset from the screen's edge, with the frame's own close button; the list runs between the
+   frame's top and bottom. Season 2 has no Gens, so there is no battle zone column; the other three
+   spread over the row. */
+#panel { background-color: transparent; pointer-events: none; }
+.wf-fill { left: 4px; top: 32px; width: 222px; height: 392px; pointer-events: auto; }
+.wf-top { left: 4px; top: 32px; width: 222px; height: 64px; }
+.wf-bottom { left: 4px; top: 379px; width: 222px; height: 45px; }
+.wf-left { left: 4px; top: 96px; width: 21px; height: 283px; }
+.wf-right { left: 205px; top: 96px; width: 21px; height: 283px; }
+#frame_corner_close { top: 33px; right: 7px; }
+#title { top: 44px; }
+#head { left: 22px; top: 70px; width: calc(169px * var(--root-scale)); }
+#list_box { left: 22px; right: 22px; top: 88px; bottom: 30px; }
+#close_bar { display: none; }
+.col-strife { display: none; }
+.col-map    { left: 23.7%; }
+.col-level  { left: 55.3%; }
+.col-zen    { left: 81.6%; }

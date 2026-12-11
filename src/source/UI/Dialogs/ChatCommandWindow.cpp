@@ -27,6 +27,7 @@
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
+#include <cmath>
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -579,6 +580,35 @@ bool mu::ui::window::CChatCommandWindow::UpdateMouseEvent()
     return false;
 }
 
+void mu::ui::window::CChatCommandWindow::ScrollBy(int rows)
+{
+    const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
+    if (hiddenRows <= 0)
+        return;
+
+    m_scrollOffset = std::max(0, std::min(m_scrollOffset + rows, hiddenRows));
+}
+
+void mu::ui::window::CChatCommandWindow::ScrollToPointer(float mouseY)
+{
+    const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
+    Rml::ElementDocument* document = m_RmlView.Document();
+    Rml::Element* rail = document != nullptr ? document->GetElementById("cc_scroll_rail") : nullptr;
+    if (hiddenRows <= 0 || rail == nullptr)
+        return;
+
+    // RmlUi gives the events of a scaled panel its own, unscaled coordinates (RmlDraggable.cpp), so
+    // the rail is taken where it is laid out, not where it is drawn. The rail is where the thumb's
+    // top can be; the pointer's place on it is the position.
+    const float top = rail->GetAbsoluteOffset(Rml::BoxArea::Border).y;
+    const float height = rail->GetBox().GetSize(Rml::BoxArea::Border).y;
+    if (height <= 0.f)
+        return;
+
+    const float fraction = std::clamp((mouseY - top) / height, 0.f, 1.f);
+    m_scrollOffset = static_cast<int>(std::lround(fraction * static_cast<float>(hiddenRows)));
+}
+
 void mu::ui::window::CChatCommandWindow::HandleHit(ChatCommandAction action, int index)
 {
     // The document only holds the visible rows of the command and template lists.
@@ -795,6 +825,19 @@ void mu::ui::window::CChatCommandWindow::BindRmlModel(Rml::DataModelConstructor&
     commandRow.RegisterMember("favourite", &ChatCommandRow::favourite);
     c.RegisterArray<std::vector<ChatCommandRow>>();
     c.Bind("command_rows", &model.commandRows);
+    c.Bind("scroll_shown", &model.scrollShown);
+    c.Bind("scroll_thumb_top", &model.scrollThumbTop);
+    c.BindEventCallback("chat_command_scroll",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                            {
+                                ScrollBy(arguments[0].Get<int>(0));
+                            }
+                        });
+    c.BindEventCallback("chat_command_scroll_to",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        { ScrollToPointer(event.GetParameter<float>("mouse_y", 0.f)); });
     auto parameter = c.RegisterStruct<ChatCommandParameterRow>();
     parameter.RegisterMember("label", &ChatCommandParameterRow::label);
     parameter.RegisterMember("label_text_px", &ChatCommandParameterRow::labelTextPx);
@@ -1009,6 +1052,11 @@ void mu::ui::window::CChatCommandWindow::SyncContent()
 
     ChatCommandRmlModel& model = m_RmlView.GetModel();
     SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::page, "page", static_cast<int>(m_page));
+    const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
+    SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::scrollShown, "scroll_shown", m_page == PAGE_COMMANDS && hiddenRows > 0);
+    const float thumbTop = hiddenRows > 0 ? 100.f * static_cast<float>(m_scrollOffset) / static_cast<float>(hiddenRows) : 0.f;
+    SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::scrollThumbTop, "scroll_thumb_top",
+              Rml::String(std::to_string(static_cast<int>(thumbTop)) + "%"));
     SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::title, "title", std::move(title));
     SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::emptyMessage, "empty_message", std::move(emptyMessage));
     SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::favouriteAction, "favourite_action", std::move(favouriteAction));
