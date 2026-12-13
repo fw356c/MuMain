@@ -1509,9 +1509,14 @@ void ReceiveRevival(const BYTE* ReceiveBuffer)
     }
 
     CharacterMachine->Gold = Data->Gold;
+    // Entering the world (also with another character of the account) starts a new view. The pets and mounts of
+    // the former characters go too: the hero keeps its key across the characters of the account, so the clearing
+    // after this, which spares the hero's key, kept the former character's pet (e.g. a Pet Panda) following the
+    // new one. The inventory which follows creates the pets and mounts of the character which enters.
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
     {
         CHARACTER* c = &CharactersClient[i];
+        DeleteCharacterCompanions(c);
         c->Object.Live = false;
     }
 
