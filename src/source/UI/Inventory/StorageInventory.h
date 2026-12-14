@@ -1,4 +1,4 @@
-//*****************************************************************************
+﻿//*****************************************************************************
 // File: NewUIStorageInventory.h
 //*****************************************************************************
 
@@ -29,6 +29,10 @@ namespace mu::ui::window
         CInventoryCtrl* m_pNewInventoryCtrl;
 
         bool					m_bLock;
+        // The pages of the vault (the custom vault pages extension of the server); one page without it.
+        BYTE					m_vaultPage = 1;
+        BYTE					m_vaultPageCount = 1;
+        BYTE					m_vaultUsablePageCount = 1;
         bool					m_bCorrectPassword;
 
         bool					m_bItemAutoMove;
@@ -54,6 +58,11 @@ namespace mu::ui::window
             Rml::String zenTier; // UI::RmlBridge::GoldTierKey() of the amount, legacy only
             Rml::String feeLabel;
             Rml::String feeValue;
+
+            bool pagesVisible = false; // the arrows of the vault pages
+            bool prevPageEnabled = false;
+            bool nextPageEnabled = false;
+            bool pageWithdrawOnly = false;
 
             bool expandVisible = false;
             Rml::String expandTooltip;
@@ -102,6 +111,11 @@ namespace mu::ui::window
         int FindEmptySlot(ITEM* pItemObj);
 
         bool IsStorageLocked() { return m_bLock; }
+
+        /// <summary>
+        /// Shows the opened page of the vault and the page count (VaultPageInformation, C1 FD 00).
+        /// </summary>
+        void SetVaultPages(BYTE page, BYTE pageCount, BYTE usablePageCount);
         bool IsCorrectPassword() { return m_bCorrectPassword; }
         bool IsItemAutoMove() { return m_bItemAutoMove; }
 

@@ -155,3 +155,25 @@
 /* The grid's clicks are native (CInventoryCtrl), so the placed panel takes no pointer events; its
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
+
+/* The arrows of the vault pages (the custom vault pages extension of the server), beside the title. */
+.stor-page {
+	position: absolute;
+	top: 14px;
+	width: 14px;
+	height: 14px;
+	cursor: pointer;
+	pointer-events: auto;
+	color: #dcdcdc;
+	font-size: 12px;
+	text-align: center;
+	background-color: rgba(255, 255, 255, 20);
+	border-radius: 3px;
+}
+.stor-page-prev { left: 14px; }
+.stor-page-next { right: 34px; }
+.stor-page:hover { background-color: rgba(255, 255, 255, 60); }
+.stor-page.disabled { opacity: 0.3; cursor: auto; }
+
+/* A page of the vault above the page count of the account: items can only be withdrawn. */
+#title.withdraw-only { color: rgb(255, 170, 60); }

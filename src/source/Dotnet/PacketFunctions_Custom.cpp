@@ -1,4 +1,4 @@
-// <copyright file="PacketFunctions.cpp" company="MUnique">
+﻿// <copyright file="PacketFunctions.cpp" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -155,5 +155,17 @@ void PacketFunctions_ClientToServer_Custom::SendInvasionStatusRequest()
     if (dotnet_SendInvasionStatusRequest)
     {
         dotnet_SendInvasionStatusRequest(this->GetHandle());
+    }
+}
+
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendVaultPageChangeFn)(int32_t, BYTE);
+
+void PacketFunctions_ClientToServer_Custom::SendVaultPageChange(BYTE page)
+{
+    // A library from before the packet lacks it; the vault then stays at its first page.
+    static const SendVaultPageChangeFn dotnet_SendVaultPageChange = LoadManagedSymbol<SendVaultPageChangeFn>("ConnectionManager_SendVaultPageChange");
+    if (dotnet_SendVaultPageChange)
+    {
+        dotnet_SendVaultPageChange(this->GetHandle(), page);
     }
 }

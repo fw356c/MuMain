@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <cstdint>
 #include <span>
@@ -29,4 +29,8 @@ enum class VaultStatus
 };
 
 void VaultStatusChanged(VaultStatus status);
+
+// The opened page of the vault and the page count (VaultPageInformation, C1 FD 00, the custom vault pages
+// extension of the server).
+void VaultPagesChanged(BYTE page, BYTE pageCount, BYTE usablePageCount);
 }

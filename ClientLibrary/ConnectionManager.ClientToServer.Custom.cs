@@ -324,4 +324,40 @@ public unsafe partial class ConnectionManager
             ManagedLog.Write(ManagedLog.Level.Error, $"NET: Jewel bank request staging failed, handle={handle}: {ex}");
         }
     }
+
+    /// <summary>
+    /// Sends a VaultPageChangeRequest (C1 FD 00) of the custom vault pages extension of the server.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <param name="page">The number of the page, starting at 1.</param>
+    /// <remarks>
+    /// Written by hand, because the packet is a custom extension which isn't part of the OpenMU packets package.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendVaultPageChange")]
+    public static void SendVaultPageChange(int handle, byte page)
+    {
+        if (!Connections.TryGetValue(handle, out var connection))
+        {
+            return;
+        }
+
+        try
+        {
+            connection.CreateAndSend(pipeWriter =>
+            {
+                const int length = 5;
+                var packet = pipeWriter.GetSpan(length)[..length];
+                packet[0] = 0xC1;
+                packet[1] = length;
+                packet[2] = 0xFD;
+                packet[3] = 0x00;
+                packet[4] = page;
+                return length;
+            });
+        }
+        catch (Exception ex)
+        {
+            ManagedLog.Write(ManagedLog.Level.Error, $"NET: Vault page request staging failed, handle={handle}: {ex}");
+        }
+    }
 }

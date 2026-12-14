@@ -1,4 +1,4 @@
-// <copyright file="PacketFunctions.h" company="MUnique">
+﻿// <copyright file="PacketFunctions.h" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -105,6 +105,12 @@ public:
     /// Sends an InvasionStatusRequest (C1 FC 00) of the custom invasion status extension of the server.
     /// </summary>
     void SendInvasionStatusRequest();
+
+    /// <summary>
+    /// Sends a VaultPageChangeRequest (C1 FD 00) of the custom vault pages extension of the server.
+    /// </summary>
+    /// <param name="page">The number of the page, starting at 1.</param>
+    void SendVaultPageChange(BYTE page);
 };
 
 /// <summary>

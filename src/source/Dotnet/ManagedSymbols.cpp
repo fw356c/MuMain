@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "ManagedSymbols.h"
 
@@ -34,6 +34,7 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     {"ConnectionManager_SendRouletteOpen", true},
     {"ConnectionManager_SendRouletteSpin", true},
     {"ConnectionManager_SendInvasionStatusRequest", true},
+    {"ConnectionManager_SendVaultPageChange", true},
     {"ConnectionManager_SendAuthenticateExt"},
     {"ConnectionManager_SendChatMessageExt"},
 };

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "App/Control/ControlCommands.h"
 
 #include "Core/Text/Utf8.h"
@@ -107,6 +107,9 @@ constexpr NamedElement Buttons[] = {
     {"character.stat.command", mu::ui::window::INTERFACE_CHARACTER, "#btn_stat_cmd"},
     {"npc_shop.repair", mu::ui::window::INTERFACE_NPCSHOP, "#btn_repair"},
     {"npc_shop.repair_all", mu::ui::window::INTERFACE_NPCSHOP, "#btn_repair_all"},
+    // The arrows of the vault pages, shown while the server offers more than one page.
+    {"storage.page_prev", mu::ui::window::INTERFACE_STORAGE, "#page_prev"},
+    {"storage.page_next", mu::ui::window::INTERFACE_STORAGE, "#page_next"},
 };
 
 struct NamedCommand

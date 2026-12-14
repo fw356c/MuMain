@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "UI/Inventory/StorageUpdates.h"
 
@@ -42,5 +42,10 @@ void VaultItemPlaced(int slot, std::span<const std::uint8_t> itemData)
 void VaultStatusChanged(VaultStatus status)
 {
     g_pStorageInventory->ProcessToReceiveStorageStatus(status);
+}
+
+void VaultPagesChanged(BYTE page, BYTE pageCount, BYTE usablePageCount)
+{
+    g_pStorageInventory->SetVaultPages(page, pageCount, usablePageCount);
 }
 }

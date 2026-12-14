@@ -1,9 +1,11 @@
-//*****************************************************************************
+﻿//*****************************************************************************
 // File: NewUIStorageInventory.cpp
 //*****************************************************************************
 
 #include "stdafx.h"
 #include "UI/Inventory/StorageInventory.h"
+
+#include <algorithm>
 #include "I18N/All.h"
 
 #include "Audio/DSPlaySound.h"
@@ -234,6 +236,11 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
     c.Bind("fee_label", &model.feeLabel);
     c.Bind("fee_value", &model.feeValue);
 
+    c.Bind("pages_visible", &model.pagesVisible);
+    c.Bind("prev_page_enabled", &model.prevPageEnabled);
+    c.Bind("next_page_enabled", &model.nextPageEnabled);
+    c.Bind("page_withdraw_only", &model.pageWithdrawOnly);
+
     c.Bind("expand_visible", &model.expandVisible);
     c.Bind("expand_tooltip", &model.expandTooltip);
 
@@ -367,6 +374,22 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
             else
                 ShowStorageLockPinDialog();
         });
+    // The arrows of the vault pages: the server opens the page and sends its items. Not while an item is
+    // held, which would be dropped on the other page.
+    auto switchPage = [this](int delta)
+    {
+        const int page = static_cast<int>(m_vaultPage) + delta;
+        if (page < 1 || page > m_vaultPageCount || CInventoryCtrl::GetPickedItem() != nullptr)
+        {
+            return;
+        }
+
+        SocketClient->ToGameServer()->SendVaultPageChange(static_cast<BYTE>(page));
+    };
+    c.BindEventCallback("storage_page_prev",
+        [switchPage](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { switchPage(-1); });
+    c.BindEventCallback("storage_page_next",
+        [switchPage](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { switchPage(1); });
     c.BindEventCallback("storage_expand_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
@@ -504,9 +527,21 @@ void CStorageInventory::SyncRmlModel()
 
     // "Storage (open/close)" title text, red when locked.
     wchar_t titleBuf[128];
-    mu_swprintf(titleBuf, L"%ls (%ls)", I18N::Game::Storage, m_bLock ? I18N::Game::Close : I18N::Game::Open);
+    if (m_vaultPageCount > 1)
+    {
+        mu_swprintf(titleBuf, L"%ls %d/%d (%ls)", I18N::Game::Storage, m_vaultPage, m_vaultPageCount,
+                    m_bLock ? I18N::Game::Close : I18N::Game::Open);
+    }
+    else
+    {
+        mu_swprintf(titleBuf, L"%ls (%ls)", I18N::Game::Storage, m_bLock ? I18N::Game::Close : I18N::Game::Open);
+    }
     syncWide(&StorageRmlModel::title, "title", titleBuf);
     syncBool(&StorageRmlModel::titleLocked, "title_locked", m_bLock);
+    syncBool(&StorageRmlModel::pagesVisible, "pages_visible", m_vaultPageCount > 1);
+    syncBool(&StorageRmlModel::prevPageEnabled, "prev_page_enabled", m_vaultPage > 1);
+    syncBool(&StorageRmlModel::nextPageEnabled, "next_page_enabled", m_vaultPage < m_vaultPageCount);
+    syncBool(&StorageRmlModel::pageWithdrawOnly, "page_withdraw_only", m_vaultPage > m_vaultUsablePageCount);
 
     const int nZen = CharacterMachine->StorageGold;
     wchar_t zenBuf[256] = { 0, };
@@ -565,7 +600,17 @@ bool CStorageInventory::ProcessClosing()
     CInventoryCtrl::BackupPickedItem();
     DeleteAllItems();
     SocketClient->ToGameServer()->SendVaultClosed();
+    m_vaultPage = 1;
+    m_vaultPageCount = 1;
+    m_vaultUsablePageCount = 1;
     return true;
+}
+
+void CStorageInventory::SetVaultPages(BYTE page, BYTE pageCount, BYTE usablePageCount)
+{
+    m_vaultPageCount = std::max<BYTE>(pageCount, 1);
+    m_vaultPage = std::clamp<BYTE>(page, 1, m_vaultPageCount);
+    m_vaultUsablePageCount = usablePageCount;
 }
 
 bool CStorageInventory::InsertItem(int nIndex, std::span<const BYTE> pbyItemPacket)

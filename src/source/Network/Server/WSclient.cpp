@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
@@ -14366,6 +14366,12 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)
         {
             UI::JewelBank::ReceiveBalances(received_span);
+        }
+        break;
+    case 0xFD: // the vault pages, a custom extension of the server
+        if (bIsC1C3 && Size >= 7 && ReceiveBuffer[3] == 0x00)
+        {
+            UI::Storage::VaultPagesChanged(ReceiveBuffer[4], ReceiveBuffer[5], ReceiveBuffer[6]);
         }
         break;
     case 0xFC: // the invasion status, a custom extension of the server

@@ -118,3 +118,22 @@
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
 #panel { font-size: calc(var(--text-px, 12px) / var(--root-scale)); }
+
+/* The arrows of the vault pages (the custom vault pages extension of the server), beside the title. */
+@spritesheet stor-page-prev-sheet { src: "../../../newui_arrow(R).tga"; stor-page-prev: 0px 0px 6px 9px; }
+@spritesheet stor-page-next-sheet { src: "../../../newui_arrow(L).tga"; stor-page-next: 0px 0px 6px 9px; }
+.stor-page {
+	position: absolute;
+	top: 10px;
+	width: 12px;
+	height: 18px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.stor-page-prev { left: 28px; decorator: image(stor-page-prev); }
+.stor-page-next { left: 150px; decorator: image(stor-page-next); }
+.stor-page:hover { image-color: rgb(255, 230, 150); }
+.stor-page.disabled { opacity: 0.3; cursor: auto; }
+
+/* A page of the vault above the page count of the account: items can only be withdrawn. */
+#title.withdraw-only { color: rgb(255, 170, 60); }
