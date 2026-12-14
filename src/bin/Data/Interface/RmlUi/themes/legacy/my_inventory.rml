@@ -58,16 +58,16 @@
 		<!-- The wallet: Zen and the coins of the account (CashShopPointInfo) in two rows of two boxes between
 		     the grid and the buttons; the amount of zen is #gold_text below. -->
 		<div id="wallet_zen" class="wallet-box"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">Zen</span></div>
-		<div id="wallet_wcoin_c" class="wallet-box" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">WCoin C</span><span class="wallet-value native-text counter-scaled" data-style-font-size="text_px + 'px'">{{wcoin_c_text}}</span></div>
-		<div id="wallet_wcoin_p" class="wallet-box" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">WCoin P</span><span class="wallet-value native-text counter-scaled" data-style-font-size="text_px + 'px'">{{wcoin_p_text}}</span></div>
-		<div id="wallet_goblin" class="wallet-box" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">Goblin</span><span class="wallet-value native-text counter-scaled" data-style-font-size="text_px + 'px'">{{goblin_points_text}}</span></div>
+		<div id="wallet_wcoin_c" class="wallet-box" data-hint="WCoin (C)" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">WC</span><span class="wallet-value native-text counter-scaled" data-style-font-size="(text_px * 0.9) + 'px'">{{wcoin_c_text}}</span></div>
+		<div id="wallet_wcoin_p" class="wallet-box" data-hint="WCoin (P)" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">WP</span><span class="wallet-value native-text counter-scaled" data-style-font-size="(text_px * 0.9) + 'px'">{{wcoin_p_text}}</span></div>
+		<div id="wallet_goblin" class="wallet-box" data-hint="Goblin Points" data-if="coins_visible"><span class="wallet-label native-text counter-scaled" data-style-font-size="text_px + 'px'">GP</span><span class="wallet-value native-text counter-scaled" data-style-font-size="(text_px * 0.9) + 'px'">{{goblin_points_text}}</span></div>
 		<div id="gold_bg"></div>
 		<span id="gold_text" class="native-text gold-amount counter-scaled"
 		      data-class-gold-base="gold_tier == 'base'"
 		      data-class-gold-hundred-thousand="gold_tier == 'hundred-thousand'"
 		      data-class-gold-million="gold_tier == 'million'"
 		      data-class-gold-ten-million="gold_tier == 'ten-million'"
-		      data-style-font-size="text_px + 'px'">{{gold_text}}</span>
+		      data-style-font-size="(text_px * 0.9) + 'px'">{{gold_text}}</span>
 
 		<div id="btn_exit" class="inv-btn inv-btn-exit" data-event-click="my_inventory_exit_click" data-attr-data-hint="exit_tooltip"></div>
 

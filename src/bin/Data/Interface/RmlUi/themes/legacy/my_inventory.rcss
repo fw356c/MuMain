@@ -192,17 +192,17 @@
 #gold_bg { display: none; }
 .wallet-box {
 	position: absolute;
-	width: 79px;
+	width: 84px;
 	height: 13px;
 	box-sizing: border-box;
 	border-width: 1px;
 	border-color: #4a4a4a;
 	background-color: rgba(0, 0, 0, 190);
-	pointer-events: none;
+	pointer-events: auto;
 }
-#wallet_zen     { left: 15px; top: 362px; }
+#wallet_zen     { left: 11px; top: 362px; }
 #wallet_wcoin_c { left: 96px; top: 362px; }
-#wallet_wcoin_p { left: 15px; top: 377px; }
+#wallet_wcoin_p { left: 11px; top: 377px; }
 #wallet_goblin  { left: 96px; top: 377px; }
 .wallet-label {
 	position: absolute;
