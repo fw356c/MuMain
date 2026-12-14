@@ -160,3 +160,47 @@
 /* The grid's clicks are native (CInventoryCtrl), so the placed panel takes no pointer events; its
    controls take their own. (Legacy's rule, which this copy predated.) */
 #panel.slot-placed { pointer-events: none; }
+#btn_expand.hidden { display: none; }
+
+/* The wallet: Zen | WCoin C over WCoin P | Goblin points, two rows of two boxes between the grid and the
+   buttons (the coins as the server sends them, CashShopPointInfo). The label on the left, the amount on the
+   right; #gold_text is the amount of zen, coloured by its size. */
+#gold_bg { display: none; }
+.wallet-box {
+	position: absolute;
+	width: 79px;
+	height: 14px;
+	box-sizing: border-box;
+	border-width: 1px;
+	border-color: #5a4a2a;
+	background-color: rgba(0, 0, 0, 190);
+	pointer-events: none;
+}
+#wallet_zen     { left: 15px; top: 362px; }
+#wallet_wcoin_c { left: 96px; top: 362px; }
+#wallet_wcoin_p { left: 15px; top: 378px; }
+#wallet_goblin  { left: 96px; top: 378px; }
+.wallet-label {
+	position: absolute;
+	left: 3px;
+	top: 0px;
+	transform-origin: left top;
+	white-space: nowrap;
+	color: #ffdc96;
+	font-weight: bold;
+}
+.wallet-value {
+	position: absolute;
+	right: 3px;
+	top: 0px;
+	transform-origin: right top;
+	white-space: nowrap;
+	color: #ffffff;
+}
+#gold_text {
+	left: auto;
+	right: 98px;
+	top: 362px;
+	transform-origin: right top;
+}
+.bg-bottom { display: none; }

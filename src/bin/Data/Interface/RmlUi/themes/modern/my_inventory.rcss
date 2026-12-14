@@ -195,3 +195,24 @@
 /* The grid's clicks are native (CInventoryCtrl), so the placed panel takes no pointer events; its
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
+
+/* The coins of the account in the place of the expansion button (only shown with inventory extensions):
+   three lines, the label left and the amount right. */
+#coins {
+	position: absolute;
+	left: 138px;
+	bottom: 8px;
+	width: 46px;
+	height: 30px;
+	pointer-events: none;
+}
+.coin-line {
+	display: block;
+	position: relative;
+	height: 10px;
+	font-size: 8px;
+	line-height: 10px;
+	white-space: nowrap;
+}
+.coin-label { position: absolute; left: 0; color: token(accent-gold); font-weight: bold; }
+.coin-value { position: absolute; right: 0; color: token(text-secondary); }

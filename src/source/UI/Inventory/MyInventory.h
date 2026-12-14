@@ -1,4 +1,4 @@
-
+﻿
 #if !defined(AFX_NEWUIMYINVENTORY_H__74DA6D7A_CF5A_46E9_8C72_9D38F0DC95EC__INCLUDED_)
 #define AFX_NEWUIMYINVENTORY_H__74DA6D7A_CF5A_46E9_8C72_9D38F0DC95EC__INCLUDED_
 
@@ -111,6 +111,13 @@ namespace mu::ui::window
 
             Rml::String exitTooltip;
             Rml::String expandTooltip;
+            bool expandVisible = false; // only with inventory extensions
+
+            // The coins of the account (WCoin C, WCoin P, goblin points), where the expansion button would be.
+            bool coinsVisible = true;
+            Rml::String wcoinCText;
+            Rml::String wcoinPText;
+            Rml::String goblinPointsText;
 
             // Set/Socket option header labels. The shared hover tooltip itself is
             // UI::RmlBridge::Tooltip, not part of this model -- see SyncRmlModel().

@@ -38,6 +38,7 @@ extern bool SelectFlag;
 #include "Engine/Object/ZzzInterface.h"
 #include "UI/Scaling/UITransform.h"
 #include "GameLogic/Items/ShopRestrictions.h"
+#include "GameShop/InGameShopSystem.h"
 #include "GameLogic/Items/TradeRestrictions.h"
 
 // RmlUi migration -- see this class's header comment.
@@ -160,6 +161,11 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
 
     c.Bind("exit_tooltip", &model.exitTooltip);
     c.Bind("expand_tooltip", &model.expandTooltip);
+    c.Bind("expand_visible", &model.expandVisible);
+    c.Bind("coins_visible", &model.coinsVisible);
+    c.Bind("wcoin_c_text", &model.wcoinCText);
+    c.Bind("wcoin_p_text", &model.wcoinPText);
+    c.Bind("goblin_points_text", &model.goblinPointsText);
 
     c.Bind("set_option_label", &model.setOptionLabel);
     c.Bind("socket_option_label", &model.socketOptionLabel);
@@ -938,6 +944,21 @@ void CMyInventory::SyncRmlModel()
 
     syncWide(&MyInventoryRmlModel::exitTooltip, "exit_tooltip", I18N::Game::CloseIV);
     syncWide(&MyInventoryRmlModel::expandTooltip, "expand_tooltip", I18N::Game::OpenExpandedInventoryK);
+
+    // The expansion button only with inventory extensions; otherwise the coins of the account in its place,
+    // as the server sends them (CashShopPointInfo, also while the cash shop is inactive).
+    const bool hasExtensions = CharacterAttribute->InventoryExtensions > 0;
+    syncBool(&MyInventoryRmlModel::expandVisible, "expand_visible", hasExtensions);
+    syncBool(&MyInventoryRmlModel::coinsVisible, "coins_visible", !hasExtensions);
+    auto syncCoins = [&](Rml::String MyInventoryRmlModel::* field, const char* boundName, double amount)
+    {
+        wchar_t coinBuf[64] = { 0, };
+        ConvertGold(std::max(amount, 0.0), coinBuf);
+        syncWide(field, boundName, coinBuf);
+    };
+    syncCoins(&MyInventoryRmlModel::wcoinCText, "wcoin_c_text", g_InGameShopSystem->GetCashCreditCard());
+    syncCoins(&MyInventoryRmlModel::wcoinPText, "wcoin_p_text", g_InGameShopSystem->GetCashPrepaid());
+    syncCoins(&MyInventoryRmlModel::goblinPointsText, "goblin_points_text", g_InGameShopSystem->GetTotalMileage());
 
     // Label text is static per-language but still routed through syncWide (change-checked) rather
     // than bound once at Create() time.

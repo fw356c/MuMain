@@ -85,8 +85,16 @@
 			<span class="modern-icon-btn-glyph-px">&#9635;</span>
 		</div>
 
-		<div id="btn_expand" class="modern-icon-btn-px inv-btn-expand" data-event-click="my_inventory_expand_click" data-attr-data-hint="expand_tooltip">
+		<div id="btn_expand" data-class-hidden="!expand_visible" class="modern-icon-btn-px inv-btn-expand" data-event-click="my_inventory_expand_click" data-attr-data-hint="expand_tooltip">
 			<span class="modern-icon-btn-glyph-px">+</span>
+		</div>
+
+		<!-- The coins of the account where the expansion button would be (CashShopPointInfo): WCoin C, WCoin P
+		     and goblin points. -->
+		<div id="coins" data-if="coins_visible">
+			<div class="coin-line"><span class="coin-label">WC</span><span class="coin-value">{{wcoin_c_text}}</span></div>
+			<div class="coin-line"><span class="coin-label">WP</span><span class="coin-value">{{wcoin_p_text}}</span></div>
+			<div class="coin-line"><span class="coin-label">GP</span><span class="coin-value">{{goblin_points_text}}</span></div>
 		</div>
 
 		<!-- Set/Socket option header labels, each spanning half of #panel's width to match the
