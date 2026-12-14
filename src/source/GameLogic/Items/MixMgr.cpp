@@ -108,6 +108,21 @@ const wchar_t* SEASON3A::GetMixRecipeText(int textId)
     return *found->text;
 }
 
+// The server refines any number of gemstones at once, each with the success rate of the refinery; mix.bmd allows
+// one. The window of Elphis takes up to the size of its grid.
+void CMixRecipeMgr::AllowManyGemstones(MIX_RECIPE& recipe)
+{
+    constexpr int MaximumGemstones = 32;
+    for (int i = 0; i < recipe.m_iNumMixSoruces && i < MAX_MIX_SOURCES; ++i)
+    {
+        MIX_RECIPE_ITEM& source = recipe.m_MixSources[i];
+        if (source.m_sTypeMin <= ITEM_GEMSTONE && ITEM_GEMSTONE <= source.m_sTypeMax)
+        {
+            source.m_iCountMax = std::max(source.m_iCountMax, MaximumGemstones);
+        }
+    }
+}
+
 void CMixRecipeMgr::LoadData()
 {
     OpenRecipeFile(L"Data\\Local\\Mix.bmd");
@@ -1255,6 +1270,10 @@ void CMixRecipeMgr::OpenRecipeFile(const wchar_t* szFileName)
                 return;
             }
             BuxConvert(reinterpret_cast<BYTE*>(pMixRecipe.get()), iSize);
+            if (j == MIXTYPE_ELPIS)
+            {
+                AllowManyGemstones(*pMixRecipe);
+            }
             m_MixRecipe[j].AddRecipe(pMixRecipe.release());
         }
     }

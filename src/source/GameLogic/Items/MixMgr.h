@@ -373,6 +373,7 @@ namespace SEASON3A
 
     protected:
         void OpenRecipeFile(const wchar_t* szFileName);	// mix.bmd
+        static void AllowManyGemstones(MIX_RECIPE& recipe);
 
     protected:
         CMixRecipes m_MixRecipe[MAX_MIX_TYPES];
