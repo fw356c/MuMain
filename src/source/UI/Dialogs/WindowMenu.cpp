@@ -1,4 +1,4 @@
-
+﻿
 #include "stdafx.h"
 #include "UI/Dialogs/WindowMenu.h"
 #include "UI/Core/WindowSystem.h"
@@ -15,6 +15,7 @@
 #include "UI/Events/RouletteWindow.h"
 
 #include <RmlUi/Core/ElementDocument.h>
+#include "GameLogic/Character/ServerFeatures.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -24,7 +25,7 @@ namespace
 // The row labels, top to bottom (CWindowMenu::MenuEntry order).
 const wchar_t* const* const kMenuLabels[] = {
     &I18N::Game::SystemEsc, &I18N::Game::HelpF1, &I18N::Game::GuildG,
-    &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB, &I18N::Game::Roulette,
+    &I18N::Game::MoveM,     &I18N::Game::Roulette, &I18N::Game::MapTab, &I18N::Game::GensInfoB,
 };
 static_assert(std::size(kMenuLabels) == CWindowMenu::MENU_MAX_INDEX, "one label per menu row");
 
@@ -150,7 +151,7 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MINI_MAP);
         break;
     case MENU_GENS:
-        if (g_pNewUIGensRanking->SetGensInfo())
+        if (GameLogic::Character::ServerFeatures::HasGens && g_pNewUIGensRanking->SetGensInfo())
         {
             g_pNewUISystem->Show(mu::ui::window::INTERFACE_GENSRANKING);
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
@@ -184,7 +185,12 @@ void mu::ui::window::CWindowMenu::BindRmlModel(Rml::DataModelConstructor& c, Win
 
     model.rows.clear();
     for (int i = 0; i < MENU_MAX_INDEX; ++i)
+    {
+        if (i == MENU_GENS && !GameLogic::Character::ServerFeatures::HasGens)
+            continue;
+
         model.rows.push_back({StringUtils::WideToNarrow(*kMenuLabels[i]), i});
+    }
 }
 
 void mu::ui::window::CWindowMenu::BuildRmlUi()

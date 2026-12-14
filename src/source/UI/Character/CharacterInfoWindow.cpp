@@ -1,4 +1,4 @@
-
+﻿
 #include "stdafx.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/CharacterInfoWindow.h"
@@ -37,6 +37,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
+#include "GameLogic/Character/ServerFeatures.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -311,7 +312,8 @@ void mu::ui::window::CCharacterInfoWindow::OpenningProcess()
 {
     ResetEquipmentLevel();
 
-    const bool masterLevelEnabled = gCharacterManager.IsMasterLevel(Hero->Class) == true;
+    const bool masterLevelEnabled =
+        GameLogic::Character::ServerFeatures::HasMasterSkillTree && gCharacterManager.IsMasterLevel(Hero->Class) == true;
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::masterLevelEnabled, "master_level_enabled",
               masterLevelEnabled);
 
@@ -359,7 +361,7 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickPet()
 
 void mu::ui::window::CCharacterInfoWindow::RmlClickMasterLevel()
 {
-    if (gCharacterManager.IsMasterLevel(Hero->Class))
+    if (GameLogic::Character::ServerFeatures::HasMasterSkillTree && gCharacterManager.IsMasterLevel(Hero->Class))
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
 }
 

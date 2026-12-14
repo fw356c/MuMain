@@ -1,4 +1,4 @@
-
+﻿
 #if !defined(AFX_NEWUIWINDOWMENU_H__26535D16_A947_4BC3_B129_59F0EFFBA04E__INCLUDED_)
 #define AFX_NEWUIWINDOWMENU_H__26535D16_A947_4BC3_B129_59F0EFFBA04E__INCLUDED_
 
@@ -25,10 +25,11 @@ public:
         MENU_HELP,
         MENU_GUILD,
         MENU_MOVE,
-        MENU_MINIMAP,
-        MENU_GENS,
         // The roulette, a custom extension of the server (UI/Events/RouletteWindow.h).
         MENU_ROULETTE,
+        MENU_MINIMAP,
+        // Hidden while the server has no Gens (GameLogic/Character/ServerFeatures.h).
+        MENU_GENS,
         MENU_MAX_INDEX,
     };
 

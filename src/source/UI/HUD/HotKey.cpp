@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "I18N/All.h"
 
@@ -27,6 +27,7 @@
 
 #include "MUHelper/MuHelper.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "GameLogic/Character/ServerFeatures.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -238,7 +239,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     else if (mu::ui::window::IsPress('A'))
     {
         // The Fist Master (CLASS_TEMPLENIGHT) has its master tree too (the window and its data cover it).
-        if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+        if (GameLogic::Character::ServerFeatures::HasMasterSkillTree && gCharacterManager.IsMasterLevel(Hero->Class) == true)
         {
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
         }
@@ -350,7 +351,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (mu::ui::window::IsPress('B'))
+    else if (GameLogic::Character::ServerFeatures::HasGens && mu::ui::window::IsPress('B'))
     {
         if (!g_pNewUIGensRanking->SetGensInfo())
             return false;
