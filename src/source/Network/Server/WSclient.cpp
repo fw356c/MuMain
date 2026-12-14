@@ -1313,6 +1313,11 @@ static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXT
 
     matchEvent::CreateEventMatch(gMapManager.WorldActive);
 
+    // The hero gets a new slot, and the server names it with the same key for every character of the account.
+    // A former character still live in another slot (e.g. one transformed by a ring) would take the messages
+    // about the hero, which go to the first slot with the key, and stay in the world as a still copy.
+    ClearCharacters(-1);
+
     CreateCharacterPointer(c, MODEL_PLAYER, Data->PositionX, Data->PositionY, ((float)Data->Angle - 1.f) * 45.f);
     c->Key = HeroKey;
 
@@ -1509,14 +1514,9 @@ void ReceiveRevival(const BYTE* ReceiveBuffer)
     }
 
     CharacterMachine->Gold = Data->Gold;
-    // Entering the world (also with another character of the account) starts a new view. The pets and mounts of
-    // the former characters go too: the hero keeps its key across the characters of the account, so the clearing
-    // after this, which spares the hero's key, kept the former character's pet (e.g. a Pet Panda) following the
-    // new one. The inventory which follows creates the pets and mounts of the character which enters.
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
     {
         CHARACTER* c = &CharactersClient[i];
-        DeleteCharacterCompanions(c);
         c->Object.Live = false;
     }
 
