@@ -12,15 +12,18 @@
    rather than docked_panel_frame.rcss's shared .gbox-* ones -- only the corner sprites themselves
    (docked-corner-tl/tr/bl/br) come from the partial.
 
-   Text leaves are sized at the native text renderer's physical size and counter-scaled out of
-   #panel's transform from the RML (see character_info.rml's header comment), so no rule here sets
-   a text font-size; transform-origin anchors each leaf to its text alignment.
+   Text leaves are sized at the native text renderer's physical size (#panel's --text-px, the rule
+   below) and counter-scaled out of #panel's transform (see character_info.rml's header comment);
+   transform-origin anchors each leaf to its text alignment.
 
    Attribute extra-line blocks (str/agi/vit/ene) use normal block flow (each line a
    display:block span, line-height 13px) instead of individually positioned lines: the original
    (RenderAttribute()) stacks a variable number of lines per block depending on class/buff state
    at a constant +13px step, which block flow reproduces for free without hand-computing each
    line's own top offset in C++. */
+
+#panel .counter-scaled { font-size: var(--text-px); }
+
 @spritesheet chainfo-textbox-sheet { src: "../../../newui_cha_textbox02.tga"; chainfo-textbox: 0px 0px 170px 21px; }
 @spritesheet chainfo-stat-btn-sheet { src: "../../../newui_chainfo_btn_level.tga"; chainfo-stat-btn: 0px 0px 16px 15px; }
 @spritesheet chainfo-btn-quest-sheet { src: "../../../newui_chainfo_btn_quest.tga"; chainfo-btn-quest: 0px 0px 36px 29px; }

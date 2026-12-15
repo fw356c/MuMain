@@ -39,6 +39,8 @@
 #include <RmlUi/Core/Event.h>
 #include "GameLogic/Character/ServerFeatures.h"
 
+#include <algorithm>
+
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
@@ -551,10 +553,15 @@ void mu::ui::window::CCharacterInfoWindow::BuildSubjectTexts()
         SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::serverNameText, "servername_text", serverTitle);
     }
 
-    const float fAlpha = sinf(WorldTime * 0.001f) + 1.f;
+    // The class and the server take turns under the name, each for half of the original's cycle: one
+    // fades out before the other fades in, so their texts never show over each other (the original
+    // crossfaded them, which mixed up two long texts).
+    const float phase = sinf(WorldTime * 0.001f);
+    constexpr float kFadeSharpness = 2.5f; // full opacity from |phase| 0.4 on: a short fade at each turn
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::classNameOpacity, "classname_opacity",
-              (127 * (2.f - fAlpha)) / 255.f);
-    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::serverNameOpacity, "servername_opacity", (127 * fAlpha) / 255.f);
+              std::clamp(-phase * kFadeSharpness, 0.f, 1.f));
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::serverNameOpacity, "servername_opacity",
+              std::clamp(phase * kFadeSharpness, 0.f, 1.f));
 }
 
 void mu::ui::window::CCharacterInfoWindow::BuildTableTexts()

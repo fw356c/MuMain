@@ -27,6 +27,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Core/Input/ImeInput.h"
 #include <RmlUi/Core/ElementDocument.h>
@@ -503,6 +504,7 @@ void mu::ui::window::CChatInputBox::BindRmlModel(Rml::DataModelConstructor& c, C
     c.Bind("show_system", &model.showSystem);
     c.Bind("show_chat_log", &model.showChatLog);
     c.Bind("show_frame", &model.showFrame);
+    c.Bind("text_px", &model.textPx);
     c.Bind("whisper_send", &model.whisperSend);
     for (size_t i = 0; i < model.buttonHints.size(); ++i)
         c.Bind("hint_" + std::to_string(i), &model.buttonHints[i]);
@@ -611,6 +613,13 @@ void mu::ui::window::CChatInputBox::SyncRmlModel()
     syncBool(&ChatInputRmlModel::whisperSend, "whisper_send", m_bWhisperSend);
     syncBool(&ChatInputRmlModel::showFrame, "show_frame",
              m_pNewUIChatLogWnd && m_pNewUIChatLogWnd->IsShowFrame());
+
+    const float textPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal);
+    if (model.textPx != textPx)
+    {
+        model.textPx = textPx;
+        m_RmlView.MarkDirty("text_px");
+    }
 
     const int typeIndex = GetInputMsgType() - INPUT_CHAT_MESSAGE;
     if (model.inputMsgType != typeIndex)

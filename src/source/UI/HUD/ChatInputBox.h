@@ -36,6 +36,8 @@ namespace mu::ui::window
         bool showChatLog = true;
         bool showFrame = false;
         bool whisperSend = true;
+        // The native text size, the chat log's too (text_px): a theme may size the fields from it.
+        float textPx = 0.f;
 
         // The buttons' hints, in the button row's order.
         std::array<Rml::String, 10> buttonHints;

@@ -1,7 +1,9 @@
 /* Classic (0.97) chat input: the box 0.97 opened with Enter (004be4f0) -- dialogue1 + dialogue2
    (133x29 each, drawn 134 wide), 268x29, centred above the bar by the classic workspace.rcss; the message field
    at (5, 7), 180 wide, and the whisper target at (190, 7), 50 wide (0.97's 191 and 376 in the
-   640x480 frame). 0.97 has no chat-type or filter buttons: party and guild chat took a prefix. */
+   640x480 frame). 0.97 has no chat-type or filter buttons: party and guild chat took a prefix.
+   The fields type at the chat log's text size (--text-px, the native size), so what is typed
+   reads like the messages above it at every resolution. */
 
 @spritesheet classic-chat-left-sheet  { src: ../../../Classic/Dialogue1.jpg; classic-chat-left:  0px 0px 133px 29px; }
 @spritesheet classic-chat-right-sheet { src: ../../../Classic/Dialogue2.jpg; classic-chat-right: 0px 0px 133px 29px; }
@@ -42,7 +44,7 @@
 	top: 7dp;
 	width: 180dp;
 	height: 14dp;
-	font-size: 11dp;
+	font-size: var(--text-px, 11dp);
 	color: rgb(255, 230, 210);
 	background-color: transparent;
 	border: 0 transparent;
@@ -53,7 +55,7 @@
 	top: 7dp;
 	width: 50dp;
 	height: 14dp;
-	font-size: 11dp;
+	font-size: var(--text-px, 11dp);
 	color: rgb(200, 200, 200);
 	background-color: transparent;
 	border: 0 transparent;
