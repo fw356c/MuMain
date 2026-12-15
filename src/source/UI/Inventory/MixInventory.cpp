@@ -1037,7 +1037,10 @@ bool CMixInventory::AcceptsHeldItem(CPickedItem* pPickedItem)
 bool CMixInventory::AutoMoveItem(CInventoryCtrl* srcCtrl, STORAGE_TYPE srcType,
     CInventoryCtrl* dstCtrl, STORAGE_TYPE dstType, bool requireMixSource)
 {
-    if (GetMixState() != MIX_READY)
+    // Items go into the craft box only while it's ready for a mix; they come out of it after a mix, too
+    // (the results), as dragging them out does. Nothing moves while a mix is requested.
+    const int mixState = GetMixState();
+    if (mixState == MIX_REQUESTED || (requireMixSource && mixState != MIX_READY))
         return false;
 
     return UI::Items::Placement::AutoMoveItemAtCursor(
