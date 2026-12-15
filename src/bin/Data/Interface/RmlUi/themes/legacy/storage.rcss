@@ -120,20 +120,34 @@
 #panel { font-size: calc(var(--text-px, 12px) / var(--root-scale)); }
 
 /* The arrows of the vault pages (the custom vault pages extension of the server), beside the title. */
-@spritesheet stor-page-prev-sheet { src: "../../../newui_arrow(R).tga"; stor-page-prev: 0px 0px 6px 9px; }
-@spritesheet stor-page-next-sheet { src: "../../../newui_arrow(L).tga"; stor-page-next: 0px 0px 6px 9px; }
+@spritesheet stor-page-prev-sheet
+{
+	src: "../../../InGameShop/IGS_Storage_Page_Left.tga";
+	stor-page-prev: 0px 0px 20px 22px;
+	stor-page-prev-over: 0px 22px 20px 22px;
+	stor-page-prev-off: 0px 44px 20px 22px;
+}
+@spritesheet stor-page-next-sheet
+{
+	src: "../../../InGameShop/IGS_Storage_Page_Right.tga";
+	stor-page-next: 0px 0px 20px 22px;
+	stor-page-next-over: 0px 22px 20px 22px;
+	stor-page-next-off: 0px 44px 20px 22px;
+}
 .stor-page {
 	position: absolute;
-	top: 10px;
-	width: 12px;
-	height: 18px;
+	top: 9px;
+	width: 15px;
+	height: 16.5px;
 	cursor: pointer;
 	pointer-events: auto;
 }
-.stor-page-prev { left: 28px; decorator: image(stor-page-prev); }
-.stor-page-next { left: 150px; decorator: image(stor-page-next); }
-.stor-page:hover { image-color: rgb(255, 230, 150); }
-.stor-page.disabled { opacity: 0.3; cursor: auto; }
+.stor-page-prev { left: 24px; decorator: image(stor-page-prev); }
+.stor-page-next { left: 151px; decorator: image(stor-page-next); }
+.stor-page-prev:hover { decorator: image(stor-page-prev-over); }
+.stor-page-next:hover { decorator: image(stor-page-next-over); }
+.stor-page-prev.disabled { decorator: image(stor-page-prev-off); cursor: auto; }
+.stor-page-next.disabled { decorator: image(stor-page-next-off); cursor: auto; }
 
 /* A page of the vault above the page count of the account: items can only be withdrawn. */
 #title.withdraw-only { color: rgb(255, 170, 60); }
