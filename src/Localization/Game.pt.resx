@@ -1315,7 +1315,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>[Aviso para membros da guilda] %s</value>
   </data>
   <data name="Welcome to" xml:space="preserve">
-    <value>Bem-vindo ao %s</value>
+    <value>Bem-vindo a %s</value>
   </data>
   <data name="Of" xml:space="preserve">
     <value>De</value>
