@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -40,7 +40,7 @@
     <value>Se precisar de um guia detalhado do continente de Mu, visite http://muonline.webzen.net</value>
   </data>
   <data name="Text_50" xml:space="preserve">
-    <value>Dizem que o 'Pergaminho do Imperador', que fala de Muren, o primeiro imperador de MU, foi visto nos arredores da Torre Perdida, de Atlans e da Masmorra.</value>
+    <value>Dizem que o 'Pergaminho do Imperador', que fala de Muren, o primeiro imperador de MU, foi visto nos arredores da Lost Tower, de Atlans e da Masmorra.</value>
   </data>
   <data name="Answer_50_Slot_0" xml:space="preserve">
     <value>Eu não sabia que tal coisa existia...</value>
@@ -52,7 +52,7 @@
     <value>Voltarei com 1.000.000 de Zens.</value>
   </data>
   <data name="Text_52" xml:space="preserve">
-    <value>Dizem que o 'Pergaminho do Imperador', que fala de Muren, o primeiro imperador de MU, foi visto nos arredores da Torre Perdida, de Atlans e da Masmorra.</value>
+    <value>Dizem que o 'Pergaminho do Imperador', que fala de Muren, o primeiro imperador de MU, foi visto nos arredores da Lost Tower, de Atlans e da Masmorra.</value>
   </data>
   <data name="Answer_52_Slot_0" xml:space="preserve">
     <value>Conte-me mais.</value>
@@ -115,7 +115,7 @@
     <value>Foi isso o que aconteceu...</value>
   </data>
   <data name="Text_60" xml:space="preserve">
-    <value>Se você leu o 'Pergaminho do Imperador', procure pela 'Espada quebrada' que os antigos cavaleiros negros usaram na comemoração da paz. Pelo que ouvi dizer, alguns cavaleiros negros a encontraram em Atlans, na Torre Perdida e Tarkan.</value>
+    <value>Se você leu o 'Pergaminho do Imperador', procure pela 'Espada quebrada' que os antigos cavaleiros negros usaram na comemoração da paz. Pelo que ouvi dizer, alguns cavaleiros negros a encontraram em Atlans, na Lost Tower e Tarkan.</value>
   </data>
   <data name="Answer_60_Slot_0" xml:space="preserve">
     <value>Vou encontrá-la.</value>
@@ -220,7 +220,7 @@
     <value>Conte-me mais.</value>
   </data>
   <data name="Text_77" xml:space="preserve">
-    <value>Alguns dos elfos aventureiros disse que eles foram vistos na Torre Perdida, Atlans e Tarkan.</value>
+    <value>Alguns dos elfos aventureiros disse que eles foram vistos na Lost Tower, Atlans e Tarkan.</value>
   </data>
   <data name="Answer_77_Slot_0" xml:space="preserve">
     <value>Vou procurá-lo!</value>
@@ -259,7 +259,7 @@
     <value>Continue.</value>
   </data>
   <data name="Text_82" xml:space="preserve">
-    <value>Vá encontrar a 'Alma do Mago'. De acordo com os antigos magos negros, ela foi vista pela última vez na Torre Perdida, Atlans e Tarkan.</value>
+    <value>Vá encontrar a 'Alma do Mago'. De acordo com os antigos magos negros, ela foi vista pela última vez na Lost Tower, Atlans e Tarkan.</value>
   </data>
   <data name="Answer_82_Slot_0" xml:space="preserve">
     <value>Vou procurá-la.</value>
@@ -283,7 +283,7 @@
     <value>Negar o pedido</value>
   </data>
   <data name="Text_92" xml:space="preserve">
-    <value>Ouvi dizer que o Abismo do Olho foi encontrado nos arredores de Atlance, Torre Perdida e Tarkan. Volte com o Abismo do Olho assim que encontrá-lo.</value>
+    <value>Ouvi dizer que o Abismo do Olho foi encontrado nos arredores de Atlance, Lost Tower e Tarkan. Volte com o Abismo do Olho assim que encontrá-lo.</value>
   </data>
   <data name="Answer_92_Slot_0" xml:space="preserve">
     <value>Termine de contar a história</value>
@@ -370,7 +370,7 @@
     <value>Agora que o 'Anel da Glória' foi encontrado, você conseguirá crescer ainda mais como guerreiro.</value>
   </data>
   <data name="Answer_112_Slot_0" xml:space="preserve">
-    <value>Sinto minha habilidade aumentando!</value>
+    <value>Sinto minha skill aumentando!</value>
   </data>
   <data name="Text_113" xml:space="preserve">
     <value>Você crescerá e se transformará em um ser muito maior do que antes. Use seu poder pela paz de nosso império.</value>
@@ -403,7 +403,7 @@
     <value>Retornarei quando estiver pronto.</value>
   </data>
   <data name="Text_118" xml:space="preserve">
-    <value>Você precisa oferecer 3.000.000 de zens para os Deuses para santificar esta missão. Seu zen não é suficiente</value>
+    <value>Você precisa oferecer 3.000.000 de zens para os Deuses para santificar esta quest. Seu Zen não é suficiente</value>
   </data>
   <data name="Answer_118_Slot_0" xml:space="preserve">
     <value>Voltarei com 3.000.000 de Zens.</value>
@@ -442,7 +442,7 @@
     <value>Agora que o 'Anel da Glória' foi encontrado, você conseguirá crescer ainda mais como guerreiro.</value>
   </data>
   <data name="Answer_134_Slot_0" xml:space="preserve">
-    <value>Sinto minha habilidade aumentando!</value>
+    <value>Sinto minha skill aumentando!</value>
   </data>
   <data name="Text_135" xml:space="preserve">
     <value>Se quiser adquirir novo poder, escute cuidadosamente. A 'Pedra Negra', que dizem que dá aos guerreiros novo poder, foi encontrada no continente de Mu.</value>
@@ -451,13 +451,13 @@
     <value>Gostaria de saber mais.</value>
   </data>
   <data name="Text_136" xml:space="preserve">
-    <value>Com a 'Pedra Negra', você poderá dominar uma nova habilidade. Não será uma tarefa fácil, mas, como você conseguiu adquirir o 'Anel da Glória', é possível que consiga.</value>
+    <value>Com a 'Pedra Negra', você poderá dominar uma nova skill. Não será uma tarefa fácil, mas, como você conseguiu adquirir o 'Anel da Glória', é possível que consiga.</value>
   </data>
   <data name="Answer_136_Slot_0" xml:space="preserve">
     <value>O que preciso fazer?</value>
   </data>
   <data name="Text_137" xml:space="preserve">
-    <value>Dizem que a pedra pode ser encontrada em Tarkan e Icarus. Tenha cuidado com os monstros. Aqueles monstros que possuem a pedra só reagirão àqueles que tenham uma habilidade especial.</value>
+    <value>Dizem que a pedra pode ser encontrada em Tarkan e Icarus. Tenha cuidado com os monstros. Aqueles monstros que possuem a pedra só reagirão àqueles que tenham uma skill especial.</value>
   </data>
   <data name="Answer_137_Slot_0" xml:space="preserve">
     <value>Repita a história novamente.</value>
@@ -481,7 +481,7 @@
     <value>Conte-me mais.</value>
   </data>
   <data name="Text_140" xml:space="preserve">
-    <value>Benelope descende de um cavaleiro. Depois de sua derrota na Guerra, ele treinou novas habilidades de luta e de magia. Estas habilidades têm sido silenciosamente passadas para guerreiros com sangue de um cavaleiro para lutar contra a poderosa força de Kundun.</value>
+    <value>Benelope descende de um cavaleiro. Depois de sua derrota na Guerra, ele treinou novas skills de luta e de magia. Estas skills têm sido silenciosamente passadas para guerreiros com sangue de um cavaleiro para lutar contra a poderosa força de Kundun.</value>
   </data>
   <data name="Answer_140_Slot_0" xml:space="preserve">
     <value>Então...</value>
@@ -511,13 +511,13 @@
     <value>Voltarei quando estiver mais forte.</value>
   </data>
   <data name="Text_145" xml:space="preserve">
-    <value>Lugard, o Deus da Luz, solicitou um favor de você. No entanto, você ainda não está qualificado. Volte quando tiver terminado a missão anterior.</value>
+    <value>Lugard, o Deus da Luz, solicitou um favor de você. No entanto, você ainda não está qualificado. Volte quando tiver terminado a quest anterior.</value>
   </data>
   <data name="Answer_145_Slot_0" xml:space="preserve">
     <value>Voltarei quando a tiver terminado.</value>
   </data>
   <data name="Text_146" xml:space="preserve">
-    <value>Você não tem Zens suficientes. Você pode pedir esta missão oferecendo 5.000.000 de Zens para Lugard.</value>
+    <value>Você não tem Zens suficientes. Você pode pedir esta quest oferecendo 5.000.000 de Zens para Lugard.</value>
   </data>
   <data name="Answer_146_Slot_0" xml:space="preserve">
     <value>Voltarei quando estiver pronto.</value>
@@ -535,13 +535,13 @@
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_149" xml:space="preserve">
-    <value>Entendemos que um exército de Balgass está se aproximando do Continente de MU através da Fortaleza do Uivo do Lobo, mas ainda não houve uma interpretação exata da história completa.</value>
+    <value>Entendemos que um exército de Balgass está se aproximando do Continente de MU através da Fortaleza do Crywolf, mas ainda não houve uma interpretação exata da história completa.</value>
   </data>
   <data name="Answer_149_Slot_0" xml:space="preserve">
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_150" xml:space="preserve">
-    <value>Estamos tentando entender o significado da confiança de Lugar em nós, mas ainda estamos lutando com nossa habilidade inadequada.</value>
+    <value>Estamos tentando entender o significado da confiança de Lugar em nós, mas ainda estamos lutando com nossa skill inadequada.</value>
   </data>
   <data name="Answer_150_Slot_0" xml:space="preserve">
     <value>Continuar ouvindo.</value>
@@ -559,7 +559,7 @@
     <value>Negar o pedido</value>
   </data>
   <data name="Text_152" xml:space="preserve">
-    <value>Para que possa nos ajudar, você precisará se opor ao exército de Balgass. Antes de começar, preciso verificar se é forte o suficiente para a missão.</value>
+    <value>Para que possa nos ajudar, você precisará se opor ao exército de Balgass. Antes de começar, preciso verificar se é forte o suficiente para a quest.</value>
   </data>
   <data name="Answer_152_Slot_0" xml:space="preserve">
     <value>Continuar ouvindo.</value>
@@ -589,7 +589,7 @@
     <value>Termine de contar a história</value>
   </data>
   <data name="Text_157" xml:space="preserve">
-    <value>Você não tem dinheiro suficiente. Ofereça 7.000.000 de Zens a Lugard para pedir esta missão.</value>
+    <value>Você não tem dinheiro suficiente. Ofereça 7.000.000 de Zens a Lugard para pedir esta quest.</value>
   </data>
   <data name="Answer_157_Slot_0" xml:space="preserve">
     <value>Voltarei quando estiver pronto.</value>
@@ -613,7 +613,7 @@
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_161" xml:space="preserve">
-    <value>Felizmente, a guarda de Lugar pode ajudar a encontrar o caminho para o Quartel de Balgass. Entre na área, destrua os soldados e obtenha informações precisas. Você traria os dados apropriados?</value>
+    <value>Felizmente, a guarda de Lugar pode ajudar a encontrar o caminho para o Balgass' Barrack. Entre na área, destrua os soldados e obtenha informações precisas. Você traria os dados apropriados?</value>
   </data>
   <data name="Answer_161_Slot_0" xml:space="preserve">
     <value>Ouvir novamente.</value>
@@ -625,13 +625,13 @@
     <value>Negar o pedido</value>
   </data>
   <data name="Text_162" xml:space="preserve">
-    <value>Vá para o cemitério ao norte da área Uivo do Lobo e encontre o refúgio dos soldados do Quartel de Balgass. A bênção de Lugar permitiu que tenham inteligência. Ele chama a si mesmo de Guarda Lobisomem.</value>
+    <value>Vá para o cemitério ao norte da área Crywolf e encontre o refúgio dos soldados do Balgass' Barrack. A bênção de Lugar permitiu que tenham inteligência. Ele chama a si mesmo de Werewolf Guardsman.</value>
   </data>
   <data name="Answer_162_Slot_0" xml:space="preserve">
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_163" xml:space="preserve">
-    <value>Ele o levará ao Quartel de Balgass. Entre na área e destrua pelo menos 10 monstros no Quartel.</value>
+    <value>Ele o levará ao Balgass' Barrack. Entre na área e destrua pelo menos 10 monstros no Quartel.</value>
   </data>
   <data name="Answer_163_Slot_0" xml:space="preserve">
     <value>Termine de contar a história</value>
@@ -643,19 +643,19 @@
     <value>Continue falando.</value>
   </data>
   <data name="Text_165" xml:space="preserve">
-    <value>Você trouxe grande ajuda para a construção da paz do Continente de MU e Uivo do Lobo com as informações e todos os monstros destruídos.</value>
+    <value>Você trouxe grande ajuda para a construção da paz do Continente de MU e Crywolf com as informações e todos os monstros destruídos.</value>
   </data>
   <data name="Answer_165_Slot_0" xml:space="preserve">
     <value>Termine de contar a história</value>
   </data>
   <data name="Text_166" xml:space="preserve">
-    <value>Você ainda não está qualificado. Visite o Guarda de Segurança Mallon e volte quando estiver totalmente qualificado para a missão.</value>
+    <value>Você ainda não está qualificado. Visite o Guarda de Segurança Mallon e volte quando estiver totalmente qualificado para a quest.</value>
   </data>
   <data name="Answer_166_Slot_0" xml:space="preserve">
     <value>Termine a história.</value>
   </data>
   <data name="Text_167" xml:space="preserve">
-    <value>Você não tem dinheiro suficiente. Ofereça 10.000.000 de Zens a Lugard para pedir esta missão.</value>
+    <value>Você não tem dinheiro suficiente. Ofereça 10.000.000 de Zens a Lugard para pedir esta quest.</value>
   </data>
   <data name="Answer_167_Slot_0" xml:space="preserve">
     <value>Voltarei quando estiver pronto.</value>
@@ -673,13 +673,13 @@
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_170" xml:space="preserve">
-    <value>Para seguir a missão confiada por Lugar, a localização exata de Balgass deverá ser encontrada e o exército em treinamento deverá ser destruído.</value>
+    <value>Para seguir a quest confiada por Lugar, a localização exata de Balgass deverá ser encontrada e o exército em treinamento deverá ser destruído.</value>
   </data>
   <data name="Answer_170_Slot_0" xml:space="preserve">
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_171" xml:space="preserve">
-    <value>A missão final a realizar depois da missão de Lugar inclui um teste enorme e difícil. Ainda está interessado?</value>
+    <value>A quest final a realizar depois da quest de Lugar inclui um teste enorme e difícil. Ainda está interessado?</value>
   </data>
   <data name="Answer_171_Slot_0" xml:space="preserve">
     <value>Ouvir novamente.</value>
@@ -691,7 +691,7 @@
     <value>Negar o pedido</value>
   </data>
   <data name="Text_172" xml:space="preserve">
-    <value>Entre pela porta na borda ao norte do Quartel de Balgass; Teremos o local pronto com antecedência.</value>
+    <value>Entre pela porta na borda ao norte do Balgass' Barrack; Teremos o local pronto com antecedência.</value>
   </data>
   <data name="Answer_172_Slot_0" xml:space="preserve">
     <value>Termine de contar a história</value>
@@ -703,9 +703,12 @@
     <value>Continuar ouvindo.</value>
   </data>
   <data name="Text_174" xml:space="preserve">
-    <value>Seu trabalho duro ajudou a manter a paz no Continente de MU e Uivo do Lobo contra a nova ameaça de Balgass. Agradeço muito sua ajuda.</value>
+    <value>Seu trabalho duro ajudou a manter a paz no Continente de MU e Crywolf contra a nova ameaça de Balgass. Agradeço muito sua ajuda.</value>
   </data>
   <data name="Answer_174_Slot_0" xml:space="preserve">
     <value>Termine de contar a história</value>
+  </data>
+  <data name="Text_0" xml:space="preserve">
+    <value>Opa! Precisa de alguma coisa?</value>
   </data>
 </root>
