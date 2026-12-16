@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -260,7 +260,7 @@
     <value>Habilidade de Corte de Poder (Mana:%d)</value>
   </data>
   <data name="Combo" xml:space="preserve">
-    <value>Combinação</value>
+    <value>Combo</value>
   </data>
   <data name="Zen" xml:space="preserve">
     <value>zen</value>
@@ -524,7 +524,7 @@
     <value>Deixar</value>
   </data>
   <data name="Party" xml:space="preserve">
-    <value>Festa</value>
+    <value>Grupo</value>
   </data>
   <data name="Type /party with the mouse cursor on" xml:space="preserve">
     <value>Digite /party com o cursor do mouse</value>
@@ -8215,19 +8215,19 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Caça</value>
   </data>
   <data name="Obtaining" xml:space="preserve">
-    <value>Obtenção</value>
+    <value>Coleta</value>
   </data>
   <data name="Setting" xml:space="preserve">
-    <value>Contexto</value>
+    <value>Config.</value>
   </data>
   <data name="Save Setting" xml:space="preserve">
-    <value>Salvar configuração</value>
+    <value>Salvar</value>
   </data>
   <data name="Initialization" xml:space="preserve">
     <value>Inicialização</value>
   </data>
   <data name="Add" xml:space="preserve">
-    <value>Adicionar</value>
+    <value>Incluir</value>
   </data>
   <data name="Potion" xml:space="preserve">
     <value>Poção</value>
@@ -8242,13 +8242,13 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Atraso</value>
   </data>
   <data name="Con" xml:space="preserve">
-    <value>Contra</value>
+    <value>Cond</value>
   </data>
   <data name="Buff Duration" xml:space="preserve">
-    <value>Duração do bônus</value>
+    <value>Duração do buff</value>
   </data>
   <data name="Use Dark Spirits" xml:space="preserve">
-    <value>Use espíritos sombrios</value>
+    <value>Usar Dark Spirit</value>
   </data>
   <data name="Auto Heal" xml:space="preserve">
     <value>Cura automática</value>
@@ -8257,43 +8257,43 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Drenar Vida</value>
   </data>
   <data name="Repair Item" xml:space="preserve">
-    <value>Item de reparo</value>
+    <value>Reparar itens</value>
   </data>
   <data name="Pick All Near Items" xml:space="preserve">
-    <value>Escolha todos os itens próximos</value>
+    <value>Pegar todos os itens próximos</value>
   </data>
   <data name="Pick Selected Items" xml:space="preserve">
-    <value>Escolha os itens selecionados</value>
+    <value>Pegar itens selecionados</value>
   </data>
   <data name="Jewel/Gem" xml:space="preserve">
     <value>Joia/Gema</value>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Definir item</value>
+    <value>Item set</value>
   </data>
   <data name="Excellent Item" xml:space="preserve">
-    <value>Excelente artigo</value>
+    <value>Item excelente</value>
   </data>
   <data name="Add Extra Item" xml:space="preserve">
-    <value>Adicionar item extra</value>
+    <value>Pegar item extra</value>
   </data>
   <data name="Range" xml:space="preserve">
-    <value>Faixa</value>
+    <value>Alcance</value>
   </data>
   <data name="Distance" xml:space="preserve">
-    <value>Distância</value>
+    <value>Dist.</value>
   </data>
   <data name="Min" xml:space="preserve">
     <value>Mínimo</value>
   </data>
   <data name="Basic Skill" xml:space="preserve">
-    <value>Habilidade Básica</value>
+    <value>Básica</value>
   </data>
   <data name="Activation Skill 1" xml:space="preserve">
-    <value>Habilidade de ativação 1</value>
+    <value>Skill 1</value>
   </data>
   <data name="Activation Skill 2" xml:space="preserve">
-    <value>Habilidade de ativação 2</value>
+    <value>Skill 2</value>
   </data>
   <data name="Cease Attack" xml:space="preserve">
     <value>Cessar Ataque</value>
@@ -8308,10 +8308,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Ajudante oficial do MU</value>
   </data>
   <data name="Used Extension function" xml:space="preserve">
-    <value>Função de extensão usada</value>
+    <value>Extensões em uso</value>
   </data>
   <data name="No Extension Function Being Used" xml:space="preserve">
-    <value>Nenhuma função de extensão sendo usada</value>
+    <value>Nenhuma extensão em uso</value>
   </data>
   <data name="Preference of Party Heal" xml:space="preserve">
     <value>Preferência de Party Heal</value>
@@ -8458,13 +8458,13 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>O MU Helper oficial está fechado devido ao excesso de hora(s) %d</value>
   </data>
   <data name="Other Settings" xml:space="preserve">
-    <value>Outras configurações</value>
+    <value>Outros</value>
   </data>
   <data name="Auto accept - Friend" xml:space="preserve">
-    <value>Aceitação automática - Amigo</value>
+    <value>Aceitar amigo (auto)</value>
   </data>
   <data name="Auto accept - Guild Member" xml:space="preserve">
-    <value>Aceitação automática - Membro da Guilda</value>
+    <value>Aceitar guilda (auto)</value>
   </data>
   <data name="PVP Counterattack" xml:space="preserve">
     <value>Contra-ataque PVP</value>
@@ -8866,7 +8866,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Ingrediente de asas de monstro</value>
   </data>
   <data name="Socket items" xml:space="preserve">
-    <value>Itens de soquete</value>
+    <value>Itens socket</value>
   </data>
   <data name="Socket items hint" xml:space="preserve">
     <value>Recolhe os itens com pelo menos esta quantidade de soquetes (1-5).</value>
@@ -9236,5 +9236,17 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="InvasionStatusNone" xml:space="preserve">
     <value>Nenhuma invasão ativa.</value>
+  </data>
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>Usar ataque básico</value>
+  </data>
+  <data name="LoginRememberUsername" xml:space="preserve">
+    <value>Lembrar conta</value>
+  </data>
+  <data name="LoginRememberPassword" xml:space="preserve">
+    <value>Lembrar senha</value>
+  </data>
+  <data name="LoginTrustWarning" xml:space="preserve">
+    <value>Só salve a senha em um PC de confiança.</value>
   </data>
 </root>
