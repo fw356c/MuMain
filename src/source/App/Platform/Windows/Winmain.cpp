@@ -2101,7 +2101,13 @@ static void LogUiLanguageChange(void* /*context*/) noexcept
     Core::Log::ReadingLanguage::Write(CurrentReadingLanguage());
 }
 
-// The connect server: the command line's (a launcher passes one) or else config.ini's.
+#ifdef MU_BUILTIN_SERVER_HOST
+constexpr const wchar_t* ConnectServerSourceOfBuild = L"the build";
+#else
+constexpr const wchar_t* ConnectServerSourceOfBuild = L"config.ini";
+#endif
+
+// The connect server: the command line's (a launcher passes one), else the build's (MU_BUILTIN_SERVER) or config.ini's.
 static void SelectConnectServer(wchar_t* commandLine)
 {
     WORD port;
@@ -2119,7 +2125,7 @@ static void SelectConnectServer(wchar_t* commandLine)
     }
     g_ErrorReport.Write(L"> Server = %hs, from %ls.\r\n",
                         Network::DescribeEndpointForLog(mu_wchar_to_utf8(szServerIpAddress), g_ServerPort).c_str(),
-                        fromCommandLine ? L"the command line" : L"config.ini");
+                        fromCommandLine ? L"the command line" : ConnectServerSourceOfBuild);
 
     static const std::wstring relay = GameConfig::GetInstance().GetRelay();
     SetConnectionRelay(MU_C16(relay.c_str()));

@@ -114,10 +114,16 @@ void GameConfig::Load()
     m_encryptedUsername = ReadString(CfgSectionLogin, CfgKeyEncryptedUsername, CfgDefaultEncryptedUsername);
     m_encryptedPassword = ReadString(CfgSectionLogin, CfgKeyEncryptedPassword, CfgDefaultEncryptedPassword);
 
+#ifdef MU_BUILTIN_SERVER_HOST
+    // A player build for one server (MU_BUILTIN_SERVER): its address isn't in config.ini, so it isn't shown in plain text.
+    m_serverIP = MU_BUILTIN_SERVER_HOST;
+    m_serverPort = MU_BUILTIN_SERVER_PORT;
+#else
     m_serverIP = GameConfigValidation::ValidateServerIP(
         ReadString(CfgSectionConnectionSettings, CfgKeyServerIP, CfgDefaultServerIP), CfgDefaultServerIP);
     m_serverPort = GameConfigValidation::ValidateServerPort(
         ReadInt(CfgSectionConnectionSettings, CfgKeyServerPort, CfgDefaultServerPort), CfgDefaultServerPort);
+#endif
     const std::wstring relay = ReadString(CfgSectionConnectionSettings, CfgKeyRelay, CfgDefaultRelay);
     m_relay = GameConfigValidation::ValidateRelay(relay);
     if (m_relay.empty() && !GameConfigValidation::ValidateServerIP(relay, L"").empty())
@@ -177,8 +183,14 @@ void GameConfig::Save()
     WriteString(CfgSectionLogin, CfgKeyEncryptedUsername, m_encryptedUsername);
     WriteString(CfgSectionLogin, CfgKeyEncryptedPassword, m_encryptedPassword);
 
+#ifdef MU_BUILTIN_SERVER_HOST
+    // Also takes out the address an earlier build wrote.
+    RemoveObsoleteKey(CfgSectionConnectionSettings, CfgKeyServerIP);
+    RemoveObsoleteKey(CfgSectionConnectionSettings, CfgKeyServerPort);
+#else
     WriteString(CfgSectionConnectionSettings, CfgKeyServerIP, m_serverIP);
     WriteInt(CfgSectionConnectionSettings, CfgKeyServerPort, m_serverPort);
+#endif
     WriteString(CfgSectionConnectionSettings, CfgKeyRelay, m_relay);
 
     WriteStringList(L"ChatCommands", L"Favourite", m_chatCommandFavourites);

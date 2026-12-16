@@ -8,6 +8,11 @@ name: Season 2 Windows build
 # client changes is ready: a build takes about 25 minutes.
 on:
   workflow_dispatch:
+    inputs:
+      server:
+        description: 'Connect server built into the client, host:port (empty: from config.ini)'
+        required: false
+        default: ''
 
 concurrency:
   group: season2-windows-${{ github.ref }}
@@ -93,6 +98,9 @@ jobs:
           restore-keys: vcpkg-windows-x64-v2-
 
       - name: Configure CMake
+        env:
+          # An input, through the environment rather than into the script.
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
         run: >
           python scripts/ci_warnings.py report
           cmake --preset windows-x64
@@ -112,6 +120,7 @@ jobs:
           -DDXC_EXE=C:/vcpkg/installed/x64-windows/tools/directx-dxc/dxc.exe
           -DMU_COPY_RUNTIME_ASSETS=OFF
           -DBUILD_TESTING=OFF
+          "-DMU_BUILTIN_SERVER=$env:MU_BUILTIN_SERVER"
 
       - name: Build
         run: >

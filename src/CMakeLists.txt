@@ -405,6 +405,24 @@ if(MSVC)
   target_compile_options(MuClient PRIVATE $<$<CONFIG:Release>:/Z7>)
 endif()
 target_compile_definitions(MuClient PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE)
+
+# A player build for one server: "host:port" of its connect server, built into the client instead of config.ini's
+# ServerIP/ServerPort, so the address isn't in a plain text file next to it. Empty: config.ini, as before.
+set(MU_BUILTIN_SERVER "" CACHE STRING "host:port of the connect server built into the client, instead of config.ini's")
+if(MU_BUILTIN_SERVER)
+  if(NOT MU_BUILTIN_SERVER MATCHES "^([A-Za-z0-9.-]+):([0-9]+)$")
+    message(FATAL_ERROR "MU_BUILTIN_SERVER must be host:port, e.g. 203.0.113.10:44405")
+  endif()
+  set(_mu_builtin_server_host "${CMAKE_MATCH_1}")
+  set(_mu_builtin_server_port "${CMAKE_MATCH_2}")
+  if(_mu_builtin_server_port LESS 1 OR _mu_builtin_server_port GREATER 65535)
+    message(FATAL_ERROR "MU_BUILTIN_SERVER: the port must be 1 to 65535")
+  endif()
+  target_compile_definitions(MuClient PRIVATE
+    "MU_BUILTIN_SERVER_HOST=L\"${_mu_builtin_server_host}\""
+    MU_BUILTIN_SERVER_PORT=${_mu_builtin_server_port})
+  message(STATUS "Connect server built in, config.ini's ServerIP/ServerPort are ignored")
+endif()
 target_link_libraries(MuClient PUBLIC SDL3::SDL3 glm::glm spdlog::spdlog)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND MU_LINK_SDL_PLATFORM_BACKENDS)
   # SDL dlopen()s libvulkan.so.1 even with this option. Linking the loader into Main (below)
