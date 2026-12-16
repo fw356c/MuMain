@@ -146,10 +146,10 @@ foreach(required_text IN ITEMS
     require_text(config_source "${required_text}" "GameConfig.cpp must persist VSync through")
 endforeach()
 
-# Translated item names ([UI] TranslateItemNames, on by default): saved with the other [UI] keys
+# Translated item names ([UI] TranslateItemNames, off by default: players know the English names): saved with the other [UI] keys
 # and given to the item data handler at start-up.
-require_text(config_constants "CfgDefaultTranslateItemNames = true;"
-    "GameConfigConstants.h must turn translated item names on by default")
+require_text(config_constants "CfgDefaultTranslateItemNames = false;"
+    "GameConfigConstants.h must leave translated item names off by default")
 foreach(required_text IN ITEMS
         "m_translateItemNames = ReadBool(CfgSectionUI, CfgKeyTranslateItemNames, CfgDefaultTranslateItemNames);"
         "WriteBool(CfgSectionUI, CfgKeyTranslateItemNames, m_translateItemNames);")

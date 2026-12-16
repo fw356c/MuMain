@@ -107,7 +107,7 @@
     <value>Lost Tower</value>
   </data>
   <data name="A place of exile" xml:space="preserve">
-    <value>Um lugar de exílio</value>
+    <value>Exile</value>
   </data>
   <data name="Arena" xml:space="preserve">
     <value>Arena</value>
@@ -2506,7 +2506,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Quest: concluída</value>
   </data>
   <data name="Warp Command Window" xml:space="preserve">
-    <value>Janela de warp</value>
+    <value>Move</value>
   </data>
   <data name="Map" xml:space="preserve">
     <value>Mapa</value>

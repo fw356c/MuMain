@@ -149,7 +149,8 @@ namespace CfgDefaults
 
     // I18N locale code; "en" is the default the resx generator falls back to.
     inline constexpr wchar_t CfgDefaultUILocale[] = L"en";
-    inline constexpr bool CfgDefaultTranslateItemNames = true;
+    // Item and monster names stay English by default, as players know them; the option translates them.
+    inline constexpr bool CfgDefaultTranslateItemNames = false;
 
     // UI font family name. Empty = each platform's built-in default (Tahoma on
     // Windows, fontconfig "sans-serif" on Linux), so the look is unchanged until
