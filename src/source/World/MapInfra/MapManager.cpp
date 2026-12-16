@@ -35,6 +35,8 @@
 #include <memory>
 #include <optional>
 
+static bool IsEdgeToEdgeBackdrop(int filesFolder, int model);
+
 CMapManager gMapManager;
 
 CMapManager::CMapManager() // OK
@@ -842,7 +844,7 @@ void CMapManager::LoadWorldObjects(int first, int last)
         mu_swprintf(DirName, L"Object%d\\", iMapWorld);
         for (i = first; i < last; i++)
         {
-            gLoadData.OpenTexture(i, DirName);
+            gLoadData.OpenTexture(i, DirName, IsEdgeToEdgeBackdrop(iMapWorld, i) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
         }
 
         // The tweaks below need every object loaded.
@@ -932,6 +934,28 @@ int CMapManager::GetLoadedWorld(int serverMap)
 constexpr int Ex700LoginSceneFolder = 95;
 // The folder number of the classic login scene files (Data\\World96, Data\\Object96).
 constexpr int ClassicLoginSceneFolder = 96;
+
+// Whether a model of the world is a piece of the classic login scene's backdrop, the picture behind the castle which
+// is cut into textures laid edge to edge (K_Back01 to K_Back08). Their textures don't repeat: a filtered sampler which
+// wraps around mixes in the opposite edge of each piece, a line along every seam (Enhanced look, with mipmaps).
+static bool IsEdgeToEdgeBackdrop(int filesFolder, int model)
+{
+    if (filesFolder != ClassicLoginSceneFolder)
+    {
+        return false;
+    }
+
+    const BMD& bmd = Models[model];
+    for (int mesh = 0; mesh < bmd.NumMeshs; mesh++)
+    {
+        if (std::string_view(bmd.Textures[mesh].FileName).starts_with("K_Back"))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 int CMapManager::GetFilesFolder(int serverMap)
 {
