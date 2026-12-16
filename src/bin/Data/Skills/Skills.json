@@ -6,7 +6,7 @@
       "displayName": {
         "en": "Poison",
         "es": "Veneno",
-        "pt": "Veneno"
+        "pt": "Poison"
       },
       "requirements": {
         "energy": 140
@@ -26,7 +26,7 @@
       "displayName": {
         "en": "Meteorite",
         "es": "Meteorito",
-        "pt": "Meteorito"
+        "pt": "Meteorite"
       },
       "requirements": {
         "energy": 104
@@ -46,7 +46,7 @@
       "displayName": {
         "en": "Lightning",
         "es": "Relámpago",
-        "pt": "Raio"
+        "pt": "Lightning"
       },
       "requirements": {
         "energy": 72
@@ -65,7 +65,7 @@
       "displayName": {
         "en": "Fire Ball",
         "es": "Bola de Fuego",
-        "pt": "Bola de fogo"
+        "pt": "Fire Ball"
       },
       "requirements": {
         "energy": 40
@@ -85,7 +85,7 @@
       "displayName": {
         "en": "Flame",
         "es": "Llama",
-        "pt": "Chama"
+        "pt": "Flame"
       },
       "requirements": {
         "energy": 160
@@ -104,7 +104,7 @@
       "displayName": {
         "en": "Teleport",
         "es": "Telepuerto",
-        "pt": "Teletransporte"
+        "pt": "Teleport"
       },
       "requirements": {
         "energy": 88
@@ -120,7 +120,7 @@
       "displayName": {
         "en": "Ice",
         "es": "Hielo",
-        "pt": "Gelo"
+        "pt": "Ice"
       },
       "requirements": {
         "energy": 120
@@ -159,7 +159,7 @@
       "displayName": {
         "en": "Evil Spirit",
         "es": "Espíritu Maligno",
-        "pt": "Espírito maligno"
+        "pt": "Evil Spirit"
       },
       "requirements": {
         "energy": 220
@@ -177,7 +177,7 @@
       "displayName": {
         "en": "Hellfire",
         "es": "Fuego infernal",
-        "pt": "Fogo do inferno"
+        "pt": "Hellfire"
       },
       "requirements": {
         "energy": 260
@@ -195,7 +195,7 @@
       "displayName": {
         "en": "Power Wave",
         "es": "Onda de Poder",
-        "pt": "Onda de poder"
+        "pt": "Power Wave"
       },
       "requirements": {
         "energy": 56
@@ -214,7 +214,7 @@
       "displayName": {
         "en": "Aqua Beam",
         "es": "Columna de Agua",
-        "pt": "Raio de água"
+        "pt": "Aqua Beam"
       },
       "requirements": {
         "energy": 345
@@ -233,7 +233,7 @@
       "displayName": {
         "en": "Cometfall",
         "es": "Caída de Cometa",
-        "pt": "Queda do cometa"
+        "pt": "Cometfall"
       },
       "requirements": {
         "energy": 500
@@ -269,7 +269,7 @@
       "displayName": {
         "en": "Teleport Ally",
         "es": "Telepuerto Aliado",
-        "pt": "Teletransportar aliado"
+        "pt": "Teleport Ally"
       },
       "requirements": {
         "energy": 644
@@ -286,7 +286,7 @@
       "displayName": {
         "en": "Soul Barrier",
         "es": "Barrera de Almas",
-        "pt": "Barreira da alma"
+        "pt": "Soul Barrier"
       },
       "requirements": {
         "energy": 408
@@ -305,7 +305,7 @@
       "displayName": {
         "en": "Energy Ball",
         "es": "Bola de Energía",
-        "pt": "Bola de energia"
+        "pt": "Energy Ball"
       },
       "damage": 3,
       "mana": 1,
@@ -320,7 +320,7 @@
       "displayName": {
         "en": "Defense",
         "es": "Defensa",
-        "pt": "Defesa"
+        "pt": "Defense"
       },
       "mana": 30,
       "classRequirements": {
@@ -334,7 +334,7 @@
       "displayName": {
         "en": "Falling Slash",
         "es": "Azote descendente",
-        "pt": "Golpe em queda"
+        "pt": "Falling Slash"
       },
       "mana": 9,
       "distance": 3,
@@ -350,7 +350,7 @@
       "displayName": {
         "en": "Lunge",
         "es": "Arremetida",
-        "pt": "Impulso"
+        "pt": "Lunge"
       },
       "mana": 9,
       "distance": 2,
@@ -365,7 +365,7 @@
       "displayName": {
         "en": "Uppercut",
         "es": "Gancho ascendente",
-        "pt": "Gancho"
+        "pt": "Uppercut"
       },
       "mana": 8,
       "distance": 2,
@@ -380,7 +380,7 @@
       "displayName": {
         "en": "Cyclone",
         "es": "Ciclón",
-        "pt": "Ciclone"
+        "pt": "Cyclone"
       },
       "mana": 9,
       "distance": 2,
@@ -395,7 +395,7 @@
       "displayName": {
         "en": "Slash",
         "es": "Azote",
-        "pt": "Golpe"
+        "pt": "Slash"
       },
       "mana": 10,
       "distance": 2,
@@ -410,7 +410,7 @@
       "displayName": {
         "en": "Triple Shot",
         "es": "Disparo Triple",
-        "pt": "Tiro triplo"
+        "pt": "Triple Shot"
       },
       "mana": 5,
       "distance": 6,
@@ -423,7 +423,7 @@
       "displayName": {
         "en": "Heal",
         "es": "Curar",
-        "pt": "Cura"
+        "pt": "Heal"
       },
       "requirements": {
         "energy": 52
@@ -440,7 +440,7 @@
       "displayName": {
         "en": "Greater Defense",
         "es": "Mayor Defensa",
-        "pt": "Maior defesa"
+        "pt": "Greater Defense"
       },
       "requirements": {
         "energy": 72
@@ -458,7 +458,7 @@
       "displayName": {
         "en": "Greater Damage",
         "es": "Mayor Daño",
-        "pt": "Maior dano"
+        "pt": "Greater Damage"
       },
       "requirements": {
         "energy": 92
@@ -476,7 +476,7 @@
       "displayName": {
         "en": "Summon Goblin",
         "es": "Invocar Duende",
-        "pt": "Invocar Goblin"
+        "pt": "Summon Goblin"
       },
       "requirements": {
         "energy": 30
@@ -491,7 +491,7 @@
       "displayName": {
         "en": "Summon Stone Golem",
         "es": "Invocar Gólem de Piedra",
-        "pt": "Invocar Golem de pedra"
+        "pt": "Summon Stone Golem"
       },
       "requirements": {
         "energy": 60
@@ -506,7 +506,7 @@
       "displayName": {
         "en": "Summon Assassin",
         "es": "Invocar Asesino",
-        "pt": "Invocar Assassino"
+        "pt": "Summon Assassin"
       },
       "requirements": {
         "energy": 90
@@ -521,7 +521,7 @@
       "displayName": {
         "en": "Summon Elite Yeti",
         "es": "Invocar Yeti de Élite",
-        "pt": "Invocar Ieti de elite"
+        "pt": "Summon Elite Yeti"
       },
       "requirements": {
         "energy": 130
@@ -536,7 +536,7 @@
       "displayName": {
         "en": "Summon Dark Knight",
         "es": "Invocar Caballero Oscuro",
-        "pt": "Invocar Cavaleiro negro"
+        "pt": "Summon Dark Knight"
       },
       "requirements": {
         "energy": 170
@@ -551,7 +551,7 @@
       "displayName": {
         "en": "Summon Bali",
         "es": "Invocar Bali",
-        "pt": "Invocar Bali"
+        "pt": "Summon Bali"
       },
       "requirements": {
         "energy": 210
@@ -566,7 +566,7 @@
       "displayName": {
         "en": "Summon Soldier",
         "es": "Invocar Soldado",
-        "pt": "Invocar Soldado"
+        "pt": "Summon Soldier"
       },
       "requirements": {
         "energy": 300
@@ -581,7 +581,7 @@
       "displayName": {
         "en": "Decay",
         "es": "Decadencia",
-        "pt": "Apodrecimento"
+        "pt": "Decay"
       },
       "requirements": {
         "energy": 953
@@ -601,7 +601,7 @@
       "displayName": {
         "en": "Ice Storm",
         "es": "Tormenta de Hielo",
-        "pt": "Tempestade de gelo"
+        "pt": "Ice Storm"
       },
       "requirements": {
         "energy": 849
@@ -636,7 +636,7 @@
       "displayName": {
         "en": "Twisting Slash",
         "es": "Azote Tornado",
-        "pt": "Golpe com torção"
+        "pt": "Twisting Slash"
       },
       "mana": 10,
       "abilityGauge": 10,
@@ -652,7 +652,7 @@
       "displayName": {
         "en": "Rageful Blow",
         "es": "Golpe Furioso",
-        "pt": "Golpe raivoso"
+        "pt": "Rageful Blow"
       },
       "damage": 60,
       "mana": 25,
@@ -668,7 +668,7 @@
       "displayName": {
         "en": "Death Stab",
         "es": "Puñalada de la Muerte",
-        "pt": "Facada da morte"
+        "pt": "Death Stab"
       },
       "damage": 70,
       "mana": 15,
@@ -684,7 +684,7 @@
       "displayName": {
         "en": "Crescent Moon Slash",
         "es": "Azote de Medialuna",
-        "pt": "Golpe da lua crescente"
+        "pt": "Crescent Moon Slash"
       },
       "damage": 90,
       "mana": 22,
@@ -698,7 +698,7 @@
       "number": 45,
       "displayName": {
         "en": "Lance",
-        "pt": "Lança"
+        "pt": "Lance"
       },
       "damage": 90,
       "mana": 150,
@@ -714,7 +714,7 @@
       "displayName": {
         "en": "Starfall",
         "es": "Caída de Estrella",
-        "pt": "Chuva de estrelas"
+        "pt": "Starfall"
       },
       "damage": 120,
       "mana": 20,
@@ -729,7 +729,7 @@
       "displayName": {
         "en": "Impale",
         "es": "Atravesar",
-        "pt": "Empalar"
+        "pt": "Impale"
       },
       "damage": 15,
       "mana": 8,
@@ -744,7 +744,7 @@
       "displayName": {
         "en": "Swell Life",
         "es": "Aumentar Vida",
-        "pt": "Expandir vida"
+        "pt": "Swell Life"
       },
       "mana": 22,
       "abilityGauge": 24,
@@ -759,7 +759,7 @@
       "displayName": {
         "en": "Fire Breath",
         "es": "Aliento de Fuego",
-        "pt": "Sopro de fogo"
+        "pt": "Fire Breath"
       },
       "damage": 30,
       "mana": 9,
@@ -773,7 +773,7 @@
       "displayName": {
         "en": "Flame of Evil (Monster)",
         "es": "Llama del Mal (Monstruo)",
-        "pt": "Chama do mal (Monstro)"
+        "pt": "Flame of Evil (Monster)"
       },
       "requirements": {
         "energy": 260
@@ -786,7 +786,7 @@
       "displayName": {
         "en": "Ice Arrow",
         "es": "Flecha de Hielo",
-        "pt": "Flecha de gelo"
+        "pt": "Ice Arrow"
       },
       "damage": 105,
       "mana": 10,
@@ -803,7 +803,7 @@
       "displayName": {
         "en": "Penetration",
         "es": "Penetración",
-        "pt": "Penetração"
+        "pt": "Penetration"
       },
       "damage": 70,
       "mana": 7,
@@ -819,7 +819,7 @@
       "displayName": {
         "en": "Fire Slash",
         "es": "Azote de Fuego",
-        "pt": "Golpe de fogo"
+        "pt": "Fire Slash"
       },
       "damage": 80,
       "mana": 15,
@@ -836,7 +836,7 @@
       "displayName": {
         "en": "Power Slash",
         "es": "Azote de Poder",
-        "pt": "Golpe poderoso"
+        "pt": "Power Slash"
       },
       "requirements": {
         "energy": 100
@@ -852,7 +852,7 @@
       "displayName": {
         "en": "Spiral Slash",
         "es": "Azote en Espiral",
-        "pt": "Golpe em espiral"
+        "pt": "Spiral Slash"
       },
       "damage": 75,
       "mana": 20,
@@ -867,7 +867,7 @@
       "displayName": {
         "en": "Force",
         "es": "Fuerza",
-        "pt": "Força"
+        "pt": "Force"
       },
       "damage": 10,
       "mana": 10,
@@ -881,7 +881,7 @@
       "displayName": {
         "en": "Fire Burst",
         "es": "Explosión de Fuego",
-        "pt": "Explosão de fogo"
+        "pt": "Fire Burst"
       },
       "requirements": {
         "energy": 79
@@ -898,7 +898,7 @@
       "displayName": {
         "en": "Earthshake",
         "es": "Sismo",
-        "pt": "Terremoto"
+        "pt": "Earthshake"
       },
       "damage": 150,
       "abilityGauge": 50,
@@ -914,7 +914,7 @@
       "displayName": {
         "en": "Summon",
         "es": "Invocar",
-        "pt": "Invocar"
+        "pt": "Summon"
       },
       "requirements": {
         "leadership": 400,
@@ -932,7 +932,7 @@
       "displayName": {
         "en": "Increase Critical Damage",
         "es": "Incremento Daño Crítico",
-        "pt": "Aumentar dano crítico"
+        "pt": "Increase Critical Damage"
       },
       "requirements": {
         "leadership": 300,
@@ -951,7 +951,7 @@
       "displayName": {
         "en": "Electric Spike",
         "es": "Descarga Eléctrica",
-        "pt": "Ponta elétrica"
+        "pt": "Electric Spike"
       },
       "requirements": {
         "leadership": 340,
@@ -970,7 +970,7 @@
       "displayName": {
         "en": "Force Wave",
         "es": "Onda de Fuerza",
-        "pt": "Onda de força"
+        "pt": "Force Wave"
       },
       "damage": 50,
       "mana": 10,
@@ -984,7 +984,7 @@
       "displayName": {
         "en": "Stun",
         "es": "Aturdir",
-        "pt": "Atordoamento"
+        "pt": "Stun"
       },
       "mana": 70,
       "abilityGauge": 50,
@@ -1006,7 +1006,7 @@
       "displayName": {
         "en": "Cancel Stun",
         "es": "Cancelar Aturdir",
-        "pt": "Cancelar atordoamento"
+        "pt": "Cancel Stun"
       },
       "mana": 25,
       "abilityGauge": 30,
@@ -1026,7 +1026,7 @@
       "displayName": {
         "en": "Swell Mana",
         "es": "Aumentar Maná",
-        "pt": "Expandir mana"
+        "pt": "Swell Mana"
       },
       "mana": 35,
       "abilityGauge": 30,
@@ -1048,7 +1048,7 @@
       "displayName": {
         "en": "Invisibility",
         "es": "Invisibilidad",
-        "pt": "Invisibilidade"
+        "pt": "Invisibility"
       },
       "mana": 80,
       "abilityGauge": 60,
@@ -1068,7 +1068,7 @@
       "displayName": {
         "en": "Cancel Invisibility",
         "es": "Cancelar Invisibilidad",
-        "pt": "Cancelar invisibilidade"
+        "pt": "Cancel Invisibility"
       },
       "mana": 40,
       "abilityGauge": 30,
@@ -1088,7 +1088,7 @@
       "displayName": {
         "en": "Abolish Magic",
         "es": "Abolir Magia",
-        "pt": "Abolir magia"
+        "pt": "Abolish Magic"
       },
       "mana": 90,
       "abilityGauge": 70,
@@ -1103,7 +1103,7 @@
       "displayName": {
         "en": "Mana Rays",
         "es": "Rayos de Maná",
-        "pt": "Raios de mana"
+        "pt": "Mana Rays"
       },
       "damage": 85,
       "mana": 130,
@@ -1118,7 +1118,7 @@
       "displayName": {
         "en": "Fire Blast",
         "es": "Ráfaga de Fuego",
-        "pt": "Explosão de fogo"
+        "pt": "Fire Burst"
       },
       "damage": 150,
       "mana": 30,
@@ -1133,7 +1133,7 @@
       "displayName": {
         "en": "Plasma Storm",
         "es": "Tormenta de Plasma",
-        "pt": "Tempestade de plasma"
+        "pt": "Plasma Storm"
       },
       "damage": 60,
       "mana": 50,
@@ -1155,7 +1155,7 @@
       "displayName": {
         "en": "Infinity Arrow",
         "es": "Flecha Infinita",
-        "pt": "Flecha do infinito"
+        "pt": "Infinity Arrow"
       },
       "mana": 50,
       "abilityGauge": 10,
@@ -1172,7 +1172,7 @@
       "displayName": {
         "en": "Fire Scream",
         "es": "Alarido de Fuego",
-        "pt": "Grito de fogo"
+        "pt": "Fire Scream"
       },
       "requirements": {
         "leadership": 70,
@@ -1191,7 +1191,7 @@
       "displayName": {
         "en": "Explosion",
         "es": "Explosión",
-        "pt": "Explosão"
+        "pt": "Explosion"
       },
       "distance": 2,
       "classRequirements": {
@@ -1203,7 +1203,7 @@
       "displayName": {
         "en": "Summon Monster",
         "es": "Invocar Monstruo",
-        "pt": "Invocar monstro"
+        "pt": "Summon Monster"
       },
       "requirements": {
         "energy": 90
@@ -1215,7 +1215,7 @@
       "displayName": {
         "en": "Magic Attack Immunity",
         "es": "Inmunidad de Ataque Mágico",
-        "pt": "Imunidade a ataque de magia"
+        "pt": "Magic Attack Immunity"
       },
       "requirements": {
         "energy": 90
@@ -1227,7 +1227,7 @@
       "displayName": {
         "en": "Physical Attack Immunity",
         "es": "Inmunidad de Ataque Físico",
-        "pt": "Imunidade a ataque físico"
+        "pt": "Physical Attack Immunity"
       },
       "requirements": {
         "energy": 90
@@ -1239,7 +1239,7 @@
       "displayName": {
         "en": "Potion of Bless",
         "es": "Pócima de Bendición",
-        "pt": "Poção da bênção"
+        "pt": "Potion of Bless"
       },
       "requirements": {
         "energy": 90
@@ -1251,7 +1251,7 @@
       "displayName": {
         "en": "Potion of Soul",
         "es": "Pócima de Almas",
-        "pt": "Poção da alma"
+        "pt": "Potion of Soul"
       },
       "requirements": {
         "energy": 90
@@ -1263,7 +1263,7 @@
       "displayName": {
         "en": "Spell of Protection",
         "es": "Hechizo de Protección",
-        "pt": "Magia de proteção"
+        "pt": "Spell of Protection"
       },
       "mana": 30,
       "killCount": 5,
@@ -1283,7 +1283,7 @@
       "displayName": {
         "en": "Spell of Restriction",
         "es": "Hechizo de Restricción",
-        "pt": "Magia de restrição"
+        "pt": "Spell of Restriction"
       },
       "mana": 30,
       "distance": 3,
@@ -1304,7 +1304,7 @@
       "displayName": {
         "en": "Spell of Pursuit",
         "es": "Hechizo de Persecución",
-        "pt": "Magia da perseguição"
+        "pt": "Spell of Pursuit"
       },
       "mana": 30,
       "killCount": 10,
@@ -1323,7 +1323,7 @@
       "displayName": {
         "en": "Shied-Burn",
         "es": "Quemar Escudo",
-        "pt": "Escudo queimado"
+        "pt": "Shied-Burn"
       },
       "mana": 30,
       "distance": 3,
@@ -1343,7 +1343,7 @@
       "displayName": {
         "en": "Drain Life",
         "es": "Drenar Vida",
-        "pt": "Drenar vida"
+        "pt": "Drain Life"
       },
       "requirements": {
         "energy": 150
@@ -1360,7 +1360,7 @@
       "displayName": {
         "en": "Chain Lightning",
         "es": "Relámpago Encadenado",
-        "pt": "Relâmpago em cadeia"
+        "pt": "Chain Lightning"
       },
       "requirements": {
         "energy": 245
@@ -1378,7 +1378,7 @@
       "displayName": {
         "en": "Damage Reflection",
         "es": "Reflejo de Daño",
-        "pt": "Reflexo de dano"
+        "pt": "Damage Reflection"
       },
       "requirements": {
         "energy": 375
@@ -1417,7 +1417,7 @@
       "displayName": {
         "en": "Sleep",
         "es": "Dormir",
-        "pt": "Dormir"
+        "pt": "Sleep"
       },
       "requirements": {
         "energy": 180
@@ -1435,7 +1435,7 @@
       "displayName": {
         "en": "Weakness",
         "es": "Debilidad",
-        "pt": "Fraqueza"
+        "pt": "Weakness"
       },
       "requirements": {
         "energy": 663
@@ -1453,7 +1453,7 @@
       "displayName": {
         "en": "Innovation",
         "es": "Innovación",
-        "pt": "Inovação"
+        "pt": "Innovation"
       },
       "requirements": {
         "energy": 912
@@ -1471,7 +1471,7 @@
       "displayName": {
         "en": "Explosion",
         "es": "Explosión",
-        "pt": "Explosão"
+        "pt": "Explosion"
       },
       "requirements": {
         "energy": 220
@@ -1510,7 +1510,7 @@
       "displayName": {
         "en": "Pollution",
         "es": "Contaminación",
-        "pt": "Poluição"
+        "pt": "Pollution"
       },
       "requirements": {
         "energy": 411
@@ -1530,7 +1530,7 @@
       "displayName": {
         "en": "Lightning Shock",
         "es": "Descarga de Relámpagos",
-        "pt": "Choque de relâmpago"
+        "pt": "Lightning Shock"
       },
       "requirements": {
         "energy": 823
@@ -1549,7 +1549,7 @@
       "displayName": {
         "en": "Strike of Destruction",
         "es": "Ataque de Destrucción",
-        "pt": "Golpe da destruição"
+        "pt": "Strike of Destruction"
       },
       "damage": 110,
       "mana": 30,
@@ -1565,7 +1565,7 @@
       "displayName": {
         "en": "Expansion of Wizardry",
         "es": "Expansión de Magia",
-        "pt": "Expansão de magia"
+        "pt": "Expansion of Wizardry"
       },
       "requirements": {
         "energy": 1058
@@ -1584,7 +1584,7 @@
       "displayName": {
         "en": "Recovery",
         "es": "Recuperación",
-        "pt": "Recuperação"
+        "pt": "Recovery"
       },
       "requirements": {
         "energy": 168
@@ -1602,7 +1602,7 @@
       "displayName": {
         "en": "Multi-Shot",
         "es": "Disparo Múltiple",
-        "pt": "Multi-disparo"
+        "pt": "Multi-Shot"
       },
       "damage": 40,
       "mana": 10,
@@ -1617,7 +1617,7 @@
       "displayName": {
         "en": "Flame Strike",
         "es": "Ataque con Llamas",
-        "pt": "Ataque de chama"
+        "pt": "Flame Strike"
       },
       "damage": 140,
       "mana": 20,
@@ -1633,7 +1633,7 @@
       "displayName": {
         "en": "Gigantic Storm",
         "es": "Tormenta Gigantesca",
-        "pt": "Tempestade gigante"
+        "pt": "Gigantic Storm"
       },
       "requirements": {
         "energy": 1058
@@ -1652,7 +1652,7 @@
       "displayName": {
         "en": "Chaotic Diseier",
         "es": "Diseier Caótico",
-        "pt": "Diseier caótico"
+        "pt": "Chaotic Diseier"
       },
       "requirements": {
         "energy": 84
@@ -1670,7 +1670,7 @@
       "displayName": {
         "en": "Doppeganger Self Explosion Skill",
         "es": "Habilidad de Autoexplosión Doppeganger",
-        "pt": "Habilidade de autoexplosão do Doppeganger"
+        "pt": "Doppeganger Self Explosion Skill"
       },
       "damage": 140,
       "mana": 20,
@@ -2180,7 +2180,7 @@
       "displayName": {
         "en": "Wing of Storm Absorption PowUp",
         "es": "Reforzador de Absorción de Ala de Tormenta",
-        "pt": "Reforço de absorção de Asa da tempestade"
+        "pt": "Wing of Storm Absorption PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -2193,7 +2193,7 @@
       "displayName": {
         "en": "Wing of Storm Defense PowUp",
         "es": "Reforzador de Defensa de Ala de Tormenta",
-        "pt": "Reforço de defesa de Asa da tempestade"
+        "pt": "Wing of Storm Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -2223,7 +2223,7 @@
       "displayName": {
         "en": "Wing of Storm Attack PowUp",
         "es": "Reforzador de Ataque de Ala de Tormenta",
-        "pt": "Reforço de ataque de Asa da tempestade"
+        "pt": "Wing of Storm Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -2874,7 +2874,7 @@
       "number": 371,
       "displayName": {
         "en": "Increases chance of ignore Def",
-        "pt": "Increases chance of ignoring enemy's defense"
+        "pt": "Increases chance of ignore Def"
       },
       "damage": 38,
       "classRequirements": {
@@ -2924,7 +2924,7 @@
       "displayName": {
         "en": "Eternal Wings Absorption PowUp",
         "es": "Reforzador de Absorción de Alas Eternas",
-        "pt": "Reforço de absorção de Asas eternas"
+        "pt": "Eternal Wings Absorption PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -2937,7 +2937,7 @@
       "displayName": {
         "en": "Eternal Wings Defense PowUp",
         "es": "Reforzador de Defensa de Alas Eternas",
-        "pt": "Reforço de defesa de Asas eternas"
+        "pt": "Eternal Wings Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -2950,7 +2950,7 @@
       "displayName": {
         "en": "Eternal Wings Attack PowUp",
         "es": "Reforzador de Ataque de Alas Eternas",
-        "pt": "Reforço de ataque de Asas eternas"
+        "pt": "Eternal Wings Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -3162,7 +3162,7 @@
       "displayName": {
         "en": "Meteor Strengthener",
         "es": "Reforzador de Meteorito",
-        "pt": "Reforço de Meteoro"
+        "pt": "Meteor Strengthener"
       },
       "requirements": {
         "energy": 104
@@ -3235,7 +3235,7 @@
       "displayName": {
         "en": "Meteor Mastery",
         "es": "Maestría de Meteorito",
-        "pt": "Maestria de Meteoro"
+        "pt": "Meteor Mastery"
       },
       "requirements": {
         "energy": 104
@@ -3254,7 +3254,7 @@
       "displayName": {
         "en": "Nova Cast Strengthener",
         "es": "Reforzador de Lanzamiento de Nova",
-        "pt": "Reforço de Lançamento de nova"
+        "pt": "Nova Cast Strengthener"
       },
       "requirements": {
         "energy": 1052
@@ -3425,7 +3425,7 @@
       "displayName": {
         "en": "Illusion Wings Absorption PowUp",
         "es": "Reforzador de Absorción de Ala de Ilusión",
-        "pt": "Reforço de absorção de Asa da ilusão"
+        "pt": "Illusion Wings Absorption PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -3438,7 +3438,7 @@
       "displayName": {
         "en": "Illusion Wings Defense PowUp",
         "es": "Reforzador de Defensa de Ala de Ilusión",
-        "pt": "Reforço de defesa de Asa da ilusão"
+        "pt": "Illusion Wings Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -3451,7 +3451,7 @@
       "displayName": {
         "en": "Multi-Shot Strengthener",
         "es": "Reforzador de Disparo Múltiple",
-        "pt": "Reforço de Multidisparo"
+        "pt": "Multi-Shot Strengthener"
       },
       "damage": 22,
       "mana": 11,
@@ -3467,7 +3467,7 @@
       "displayName": {
         "en": "Illusion Wings Attack PowUp",
         "es": "Reforzador de Ataque de Ala de Ilusión",
-        "pt": "Reforço de ataque de Asa da ilusão"
+        "pt": "Illusion Wings Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -3756,7 +3756,7 @@
       "displayName": {
         "en": "Multi-Shot Mastery",
         "es": "Maestría de Disparo Múltiple",
-        "pt": "Maestria de Multidisparo"
+        "pt": "Multi-Shot Mastery"
       },
       "damage": 1,
       "mana": 12,
@@ -3807,7 +3807,7 @@
       "displayName": {
         "en": "Poison Arrow Strengthener",
         "es": "Reforzador de Flecha de Veneno",
-        "pt": "Reforço de Flecha envenenada"
+        "pt": "Poison Arrow Strengthener"
       },
       "damage": 22,
       "mana": 24,
@@ -3930,7 +3930,7 @@
       "displayName": {
         "en": "DimensionWings Absorb PowUp",
         "es": "Reforzador de Absorción de Ala de Dimensión",
-        "pt": "Reforço de absorção de Asa da dimensão"
+        "pt": "DimensionWings Absorb PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -3943,7 +3943,7 @@
       "displayName": {
         "en": "DimensionWings Defense PowUp",
         "es": "Reforzador de Defensa de Ala de Dimensión",
-        "pt": "Reforço de defesa de Asa da dimensão"
+        "pt": "DimensionWings Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -3956,7 +3956,7 @@
       "displayName": {
         "en": "DimensionWings Attack PowUp",
         "es": "Reforzador de Ataque de Ala de Dimensión",
-        "pt": "Reforço de ataque de Asa da dimensão"
+        "pt": "DimensionWings Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -4194,7 +4194,7 @@
       "displayName": {
         "en": "Blind Strengthener",
         "es": "Reforzador de Cegar",
-        "pt": "Reforço de Cegueira"
+        "pt": "Blind Strengthener"
       },
       "requirements": {
         "energy": 201
@@ -4341,7 +4341,7 @@
       "displayName": {
         "en": "Wing of Ruin Absorption PowUp",
         "es": "Reforzador de Absorción de Ala de Ruina",
-        "pt": "Reforço de absorção de Asa da dimensão"
+        "pt": "DimensionWings Absorb PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -4354,7 +4354,7 @@
       "displayName": {
         "en": "Wing of Ruin Defense PowUp",
         "es": "Reforzador de Defensa de Ala de Ruina",
-        "pt": "Reforço de defesa de Asa da dimensão"
+        "pt": "DimensionWings Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -4367,7 +4367,7 @@
       "displayName": {
         "en": "Wing of Ruin Attack PowUp",
         "es": "Reforzador de Ataque de Ala de Ruina",
-        "pt": "Reforço de ataque de Asa da dimensão"
+        "pt": "DimensionWings Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -4561,7 +4561,7 @@
       "displayName": {
         "en": "Ice Mastery",
         "es": "Maestría de Hielo",
-        "pt": "Maestria de gelo"
+        "pt": "Ice Mastery"
       },
       "requirements": {
         "energy": 120
@@ -4626,7 +4626,7 @@
       "displayName": {
         "en": "Earth Prison",
         "es": "Prisión de Tierra",
-        "pt": "Prisão da Terra"
+        "pt": "Earth Prison"
       },
       "requirements": {
         "energy": 127
@@ -4647,7 +4647,7 @@
       "displayName": {
         "en": "Gigantic Storm Strengthener",
         "es": "Reforzador de Tormenta Colosal",
-        "pt": "Reforço de Tempestade gigante"
+        "pt": "Gigantic Storm Strengthener"
       },
       "requirements": {
         "energy": 1058
@@ -4667,7 +4667,7 @@
       "displayName": {
         "en": "Earth Prison Strengthener",
         "es": "Reforzador de Prisión de Tierra",
-        "pt": "Reforço de Prisão da Terra"
+        "pt": "Earth Prison Strengthener"
       },
       "requirements": {
         "energy": 127
@@ -4688,7 +4688,7 @@
       "displayName": {
         "en": "Emperor Cape Absorption PowUp",
         "es": "Reforzador de Absorción de la Capa del Emperador",
-        "pt": "Reforço de absorção da Capa do imperador"
+        "pt": "Emperor Cape Absorption PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -4701,7 +4701,7 @@
       "displayName": {
         "en": "Emperor Cape Defense PowUp",
         "es": "Reforzador de Defensa de la Capa del Emperador",
-        "pt": "Reforço de defesa da Capa do imperador"
+        "pt": "Emperor Cape Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -4725,7 +4725,7 @@
       "displayName": {
         "en": "Emperor Cape Attack PowUp",
         "es": "Reforzador de Ataque de la Capa del Emperador",
-        "pt": "Reforço de ataque da Capa do imperador"
+        "pt": "Emperor Cape Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -4946,7 +4946,7 @@
       "displayName": {
         "en": "Iron Defense ",
         "es": "Defensa de hierro",
-        "pt": "Defesa de ferro "
+        "pt": "Iron Defense "
       },
       "damage": 28,
       "mana": 64,
@@ -4999,7 +4999,7 @@
       "displayName": {
         "en": "Iron Defense Strengthener",
         "es": "Reforzador de Defensa de hierro",
-        "pt": "Reforço de Defesa de ferro"
+        "pt": "Iron Defense Strengthener"
       },
       "damage": 3,
       "mana": 70,
@@ -5159,7 +5159,7 @@
       "displayName": {
         "en": "Reigning Cloak Absorption PowUp",
         "es": "Reforzador de Absorción de Camuflaje Reinante",
-        "pt": "Reforço de absorção de Manto reinante"
+        "pt": "Reigning Cloak Absorption PowUp"
       },
       "damage": 38,
       "classRequirements": {
@@ -5172,7 +5172,7 @@
       "displayName": {
         "en": "Reigning Cloak Defense PowUp",
         "es": "Reforzador de Defensa de Camuflaje Reinante",
-        "pt": "Reforço de defesa de Manto reinante"
+        "pt": "Reigning Cloak Defense PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -5185,7 +5185,7 @@
       "displayName": {
         "en": "Reigning Cloak Attack PowUp",
         "es": "Reforzador de Ataque de Camuflaje Reinante",
-        "pt": "Reforço de ataque de Manto reinante"
+        "pt": "Reigning Cloak Attack PowUp"
       },
       "damage": 17,
       "classRequirements": {
@@ -5520,7 +5520,7 @@
       "displayName": {
         "en": "Durability Reduction (1)",
         "es": "Reducción de Durabilidad (1)",
-        "pt": "Redução de durabilidade (1)"
+        "pt": "Durability Reduction (1)"
       },
       "damage": 17,
       "classRequirements": {
@@ -5533,7 +5533,7 @@
       "displayName": {
         "en": "Increase PvP Defense Rate",
         "es": "Incrementar Índice de Defensa PVP",
-        "pt": "Aumentar taxa de defesa pvp"
+        "pt": "Increase PvP Defense Rate"
       },
       "damage": 29,
       "classRequirements": {
@@ -5546,7 +5546,7 @@
       "displayName": {
         "en": "Increase Maximum SD",
         "es": "Incrementar SD Máximo",
-        "pt": "Aumentar SD máximo"
+        "pt": "Increase Maximum SD"
       },
       "damage": 33,
       "classRequirements": {
@@ -5559,7 +5559,7 @@
       "displayName": {
         "en": "Increase Mana Recovery Rate",
         "es": "Incrementar Índice de Recuperación de Mana",
-        "pt": "Aumentar taxa de recuperação de mana"
+        "pt": "Increase Mana Recovery Rate"
       },
       "damage": 7,
       "classRequirements": {
@@ -5572,7 +5572,7 @@
       "displayName": {
         "en": "Increase Poison Resistance",
         "es": "Incrementar Resistencia del Veneno",
-        "pt": "Aumentar resistência a veneno"
+        "pt": "Increase Poison Resistance"
       },
       "damage": 1,
       "classRequirements": {
@@ -5586,7 +5586,7 @@
       "displayName": {
         "en": "Durability Reduction (2)",
         "es": "Reducción de Durabilidad (2)",
-        "pt": "Redução de durabilidade (2)"
+        "pt": "Durability Reduction (2)"
       },
       "damage": 17,
       "classRequirements": {
@@ -5599,7 +5599,7 @@
       "displayName": {
         "en": "Increase SD Recovery Rate",
         "es": "Incrementar Índice de Recuperación de SD",
-        "pt": "Aumentar taxa de recuperação de SD"
+        "pt": "Increase SD Recovery Rate"
       },
       "damage": 1,
       "classRequirements": {
@@ -5612,7 +5612,7 @@
       "displayName": {
         "en": "Increase HP Recovery Rate",
         "es": "Incrementar Índice de Recuperación de HP",
-        "pt": "Aumentar taxa de recuperação de PV"
+        "pt": "Increase HP Recovery Rate"
       },
       "damage": 1,
       "classRequirements": {
@@ -5625,7 +5625,7 @@
       "displayName": {
         "en": "Increase Lightning Resistance",
         "es": "Incrementar Resistencia del Relámpago",
-        "pt": "Aumentar resistência a relâmpago"
+        "pt": "Increase Lightning Resistance"
       },
       "damage": 1,
       "classRequirements": {
@@ -5639,7 +5639,7 @@
       "displayName": {
         "en": "Increases Defense",
         "es": "Aumenta la Defensa",
-        "pt": "Aumenta a defesa"
+        "pt": "Increases Defense"
       },
       "damage": 35,
       "classRequirements": {
@@ -5652,7 +5652,7 @@
       "displayName": {
         "en": "Increases AG Recovery Rate",
         "es": "Aumenta el Índice de Recuperación de AG",
-        "pt": "Aumenta a taxa de recuperação de AG"
+        "pt": "Increases AG Recovery Rate"
       },
       "damage": 1,
       "classRequirements": {
@@ -5665,7 +5665,7 @@
       "displayName": {
         "en": "Increase Ice Resistance",
         "es": "Aumentar Resistencia del Hielo",
-        "pt": "Aumentar Resistência ao gelo"
+        "pt": "Increase Ice Resistance"
       },
       "damage": 1,
       "classRequirements": {
@@ -5679,7 +5679,7 @@
       "displayName": {
         "en": "Durability Reduction(3)",
         "es": "Reducción de Durabilidad (3)",
-        "pt": "Redução de durabilidade (3)"
+        "pt": "Durability Reduction(3)"
       },
       "damage": 17,
       "classRequirements": {
@@ -5692,7 +5692,7 @@
       "displayName": {
         "en": "Increase Defense Success Rate",
         "es": "Incrementar Índice de Éxito de la Defensa",
-        "pt": "Aumentar taxa de sucesso de defesa"
+        "pt": "Increase Defense Success Rate"
       },
       "damage": 1,
       "classRequirements": {
@@ -5705,7 +5705,7 @@
       "displayName": {
         "en": "Cast Invincibility",
         "es": "Lanzar Invencibilidad",
-        "pt": "Lançar Invencibilidade"
+        "pt": "Cast Invincibility"
       },
       "damage": 38,
       "classRequirements": {
@@ -5718,7 +5718,7 @@
       "displayName": {
         "en": "Increase Set Defense",
         "es": "Incrementar Defensa Completa",
-        "pt": "Aumentar defesa de conjunto"
+        "pt": "Increase Set Defense"
       },
       "damage": 3,
       "classRequirements": {
@@ -5731,7 +5731,7 @@
       "displayName": {
         "en": "Vengeance",
         "es": "Venganza",
-        "pt": "Vingança"
+        "pt": "Vengeance"
       },
       "damage": 38,
       "classRequirements": {
@@ -5744,7 +5744,7 @@
       "displayName": {
         "en": "Increase Energy",
         "es": "Incrementar Energía",
-        "pt": "Aumentar energia"
+        "pt": "Increase Energy"
       },
       "damage": 36,
       "classRequirements": {
@@ -5757,7 +5757,7 @@
       "displayName": {
         "en": "Increase HP",
         "es": "Incrementar HP",
-        "pt": "Aumentar PV"
+        "pt": "Increase HP"
       },
       "damage": 36,
       "classRequirements": {
@@ -5770,7 +5770,7 @@
       "displayName": {
         "en": "Increase Agility",
         "es": "Incrementar Agilidad",
-        "pt": "Aumentar agilidade"
+        "pt": "Increase Agility"
       },
       "damage": 36,
       "classRequirements": {
@@ -5783,7 +5783,7 @@
       "displayName": {
         "en": "Increase Strength",
         "es": "Incrementar Fuerza",
-        "pt": "Aumentar força"
+        "pt": "Increase Strength"
       },
       "damage": 36,
       "classRequirements": {
@@ -5796,7 +5796,7 @@
       "displayName": {
         "en": "Increase Attack Success Rate",
         "es": "Incrementar Índice de Éxito de Ataque",
-        "pt": "Aumentar taxa de sucesso de ataque"
+        "pt": "Increase Attack Success Rate"
       },
       "damage": 30,
       "classRequirements": {
@@ -5809,7 +5809,7 @@
       "displayName": {
         "en": "Increase Maximum HP",
         "es": "Incrementar HP Máximo",
-        "pt": "Aumentar PV máximo"
+        "pt": "Increase Maximum HP"
       },
       "damage": 34,
       "classRequirements": {
@@ -5822,7 +5822,7 @@
       "displayName": {
         "en": "Increase Maximum Mana",
         "es": "Incrementar Mana Máximo",
-        "pt": "Aumentar mana máxima"
+        "pt": "Increase Maximum Mana"
       },
       "damage": 34,
       "classRequirements": {
@@ -5835,7 +5835,7 @@
       "displayName": {
         "en": "Increase Maximum AG",
         "es": "Incrementar AG Máximo",
-        "pt": "Aumentar AG máxima"
+        "pt": "Increase Maximum AG"
       },
       "damage": 37,
       "classRequirements": {
@@ -5848,7 +5848,7 @@
       "displayName": {
         "en": "Increase PvP Attack Rate",
         "es": "Incrementar Índice de Ataque PVP",
-        "pt": "Aumentar taxa de ataque pvp"
+        "pt": "Increase PvP Attack Rate"
       },
       "damage": 31,
       "classRequirements": {
@@ -5861,7 +5861,7 @@
       "displayName": {
         "en": "Decrease Mana",
         "es": "Reducir Mana",
-        "pt": "Diminuir mana"
+        "pt": "Decrease Mana"
       },
       "damage": 18,
       "classRequirements": {
@@ -5874,7 +5874,7 @@
       "displayName": {
         "en": "Recover SD from Monster Kills",
         "es": "Recuperar SD al Asesinar de Monstruos",
-        "pt": "Recuperar SD de morte de monstros"
+        "pt": "Recover SD from Monster Kills"
       },
       "damage": 11,
       "classRequirements": {
@@ -5887,7 +5887,7 @@
       "displayName": {
         "en": "Recover HP from Monster Kills",
         "es": "Recuperar HP al Asesinar de Monstruos",
-        "pt": "Recuperar PV de morte de monstros"
+        "pt": "Recover HP from Monster Kills"
       },
       "damage": 6,
       "classRequirements": {
@@ -5900,7 +5900,7 @@
       "displayName": {
         "en": "Increase Minimum Attack Power",
         "es": "Incrementar Poder de Ataque Mínimo",
-        "pt": "Aumentar poder de ataque mínimo"
+        "pt": "Increase Minimum Attack Power"
       },
       "damage": 22,
       "classRequirements": {
@@ -5913,7 +5913,7 @@
       "displayName": {
         "en": "Recover Mana from Monster Kills",
         "es": "Recuperar Mana al Asesinar de Monstruos",
-        "pt": "Recuperar mana de morte de monstros"
+        "pt": "Recover Mana from Monster Kills"
       },
       "damage": 6,
       "classRequirements": {
@@ -5926,7 +5926,7 @@
       "displayName": {
         "en": "Increase Maximum Attack Power",
         "es": "Incrementar Poder de Ataque Máximo",
-        "pt": "Aumentar poder de ataque máximo"
+        "pt": "Increase Maximum Attack Power"
       },
       "damage": 3,
       "classRequirements": {
@@ -5939,7 +5939,7 @@
       "displayName": {
         "en": "Increases Critical Damage Chance",
         "es": "Incrementa la Probabilidad de Daño Crítico",
-        "pt": "Aumenta a chance de dano crítico"
+        "pt": "Increases Critical Damage Chance"
       },
       "damage": 38,
       "classRequirements": {
@@ -5952,7 +5952,7 @@
       "displayName": {
         "en": "Recover Mana Fully",
         "es": "Recuperar Mana Completamente",
-        "pt": "Recuperar mana completamente"
+        "pt": "Recover Mana Fully"
       },
       "damage": 38,
       "classRequirements": {
@@ -5965,7 +5965,7 @@
       "displayName": {
         "en": "Recovers HP Fully",
         "es": "Recupera HP Completamente",
-        "pt": "Recuperar PV completamente"
+        "pt": "Recovers HP Fully"
       },
       "damage": 38,
       "classRequirements": {
@@ -5978,7 +5978,7 @@
       "displayName": {
         "en": "Increase Excellent Damage Chance",
         "es": "Incrementar Probabilidad de Daño Superior",
-        "pt": "Aumentar chance de dano excelente"
+        "pt": "Increase Excellent Damage Chance"
       },
       "damage": 38,
       "classRequirements": {
@@ -5991,7 +5991,7 @@
       "displayName": {
         "en": "Increase Double Damage Chance",
         "es": "Incrementar Probabilidad de Daño Doble",
-        "pt": "Aumentar chance de dobro do dano"
+        "pt": "Increase Double Damage Chance"
       },
       "damage": 38,
       "classRequirements": {
@@ -6004,7 +6004,7 @@
       "displayName": {
         "en": "Increase Ignore Def Chance",
         "es": "Incrementar Probabilidad de Ignorar Defensa Enemiga",
-        "pt": "Aumentar chance de ignorar defesa do inimigo"
+        "pt": "Increase Ignore Def Chance"
       },
       "damage": 38,
       "classRequirements": {
@@ -6017,7 +6017,7 @@
       "displayName": {
         "en": "Recovers SD Fully",
         "es": "Recupera SD Completamente",
-        "pt": "Recuperar SD completamente"
+        "pt": "Recovers SD Fully"
       },
       "damage": 38,
       "classRequirements": {
@@ -6030,7 +6030,7 @@
       "displayName": {
         "en": "Increase Triple Damage Chance",
         "es": "Incrementar Probabilidad de Daño Triple",
-        "pt": "Aumentar chance de triplo do dano"
+        "pt": "Increase Triple Damage Chance"
       },
       "damage": 38,
       "classRequirements": {

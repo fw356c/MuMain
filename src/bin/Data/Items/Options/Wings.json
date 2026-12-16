@@ -9,7 +9,7 @@
         "de": "Elfenflügel",
         "es": "Alas de Elfa",
         "pl": "Skrzydła Elfa",
-        "pt": "Asas do elfo"
+        "pt": "Wings of Elf"
       },
       "openMu": {"id": "00000083-c000-0000-0000-000000000000", "name": "Wings of Elf Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -25,7 +25,7 @@
         "de": "Himmelsflügel",
         "es": "Alas de Cielo",
         "pl": "Skrzydła Niebios",
-        "pt": "Asas do paraíso"
+        "pt": "Wings of Heaven"
       },
       "openMu": {"id": "00000083-c001-0000-0000-000000000000", "name": "Wings of Heaven Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -41,7 +41,7 @@
         "de": "Satansflügel",
         "es": "Alas de Satán",
         "pl": "Skrzydła Szatana",
-        "pt": "Asas de Satã"
+        "pt": "Wings of Satan"
       },
       "openMu": {"id": "00000083-c002-0000-0000-000000000000", "name": "Wings of Satan Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -57,7 +57,7 @@
         "de": "Fluchflügel",
         "es": "Ala de Maldición",
         "pl": "Skrzydło Klątwy",
-        "pt": "Asa da maldição"
+        "pt": "Wing of Curse"
       },
       "openMu": {"id": "00000083-c029-0000-0000-000000000000", "name": "Wings of Curse Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -73,7 +73,7 @@
         "de": "Geisterflügel",
         "es": "Alas de Espíritus",
         "pl": "Skrzydła Duchów",
-        "pt": "Asas dos espíritos"
+        "pt": "Wings of Spirits"
       },
       "openMu": {"id": "00000083-c003-0000-0000-000000000000", "name": "Wings of Spirits Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -90,7 +90,7 @@
         "de": "Seelenflügel",
         "es": "Alas de Alma",
         "pl": "Skrzydła Duszy",
-        "pt": "Asas da alma"
+        "pt": "Wings of Soul"
       },
       "openMu": {"id": "00000083-c004-0000-0000-000000000000", "name": "Wings of Soul Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -107,7 +107,7 @@
         "de": "Drachenflügel",
         "es": "Alas de Dragón",
         "pl": "Skrzydła Smoka",
-        "pt": "Asas do dragão"
+        "pt": "Wings of Dragon"
       },
       "openMu": {"id": "00000083-c005-0000-0000-000000000000", "name": "Wings of Dragon Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -124,7 +124,7 @@
         "de": "Flügel der Dunkelheit",
         "es": "Alas de Oscuridad",
         "pl": "Skrzydła Ciemności",
-        "pt": "Asas da escuridão"
+        "pt": "Wings of Darkness"
       },
       "openMu": {"id": "00000083-c006-0000-0000-000000000000", "name": "Wings of Darkness Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -141,7 +141,7 @@
         "de": "Flügel der Verzweiflung",
         "es": "Viento de Desesperación",
         "pl": "Skrzydło Rozpaczy",
-        "pt": "Asa do desespero"
+        "pt": "Wing of Despair"
       },
       "openMu": {"id": "00000083-c02a-0000-0000-000000000000", "name": "Wings of Despair Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -158,7 +158,7 @@
         "de": "Kämpferumhang",
         "es": "Capa del Guerrero",
         "pl": "Peleryna Wojownika",
-        "pt": "Manto do Guerreiro"
+        "pt": "Cape of Fighter"
       },
       "openMu": {"id": "00000083-c031-0000-0000-000000000000", "name": "Cape of Fighter Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -175,7 +175,7 @@
         "de": "Umhang des Lords",
         "es": "Capa de Señor",
         "pl": "Peleryna Lorda",
-        "pt": "Capa do Lorde"
+        "pt": "Cape of Lord"
       },
       "openMu": {"id": "00000083-d01e-0000-0000-000000000000", "name": "Cape of Lord Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -191,7 +191,7 @@
         "de": "Sturmflügel",
         "es": "Ala de Tormenta",
         "pl": "Skrzydło Burzy",
-        "pt": "Asa da Tempestade"
+        "pt": "Wing of Storm"
       },
       "openMu": {"id": "00000083-c024-0000-0000-000000000000", "name": "Wing of Storm Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -209,7 +209,7 @@
         "de": "Ewigkeitsflügel",
         "es": "Ala de Eternidad",
         "pl": "Skrzydło Wieczności",
-        "pt": "Asa da eternidade"
+        "pt": "Wing of Eternal"
       },
       "openMu": {"id": "00000083-c025-0000-0000-000000000000", "name": "Wing of Eternal Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -227,7 +227,7 @@
         "de": "Illusionsflügel",
         "es": "Ala de Ilusión",
         "pl": "Skrzydło Iluzji",
-        "pt": "Asa da ilusão"
+        "pt": "Wing of Illusion"
       },
       "openMu": {"id": "00000083-c026-0000-0000-000000000000", "name": "Wing of Illusion Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -245,7 +245,7 @@
         "de": "Flügel des Verderbens",
         "es": "Ala de Ruina",
         "pl": "Skrzydło Zagłady",
-        "pt": "Asa da ruína"
+        "pt": "Wing of Ruin"
       },
       "openMu": {"id": "00000083-c027-0000-0000-000000000000", "name": "Wing of Ruin Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -263,7 +263,7 @@
         "de": "Umhang des Imperators",
         "es": "Capa de Emperador",
         "pl": "Peleryna Cesarza",
-        "pt": "Capa do Imperador"
+        "pt": "Cape of Emperor"
       },
       "openMu": {"id": "00000083-c028-0000-0000-000000000000", "name": "Cape of Emperor Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -281,7 +281,7 @@
         "de": "Dimensionsflügel",
         "es": "Ala de Dimensión",
         "pl": "Skrzydło Wymiarów",
-        "pt": "Asa da dimensão"
+        "pt": "Wing of Dimension"
       },
       "openMu": {"id": "00000083-c02b-0000-0000-000000000000", "name": "Wing of Dimension Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
@@ -299,7 +299,7 @@
         "de": "Umhang der Herrschaft",
         "es": "Capa Reinante",
         "pl": "Peleryna Władzy",
-        "pt": "Manto Reinante"
+        "pt": "Cape of Overrule"
       },
       "openMu": {"id": "00000083-c032-0000-0000-000000000000", "name": "Cape of Overrule Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
