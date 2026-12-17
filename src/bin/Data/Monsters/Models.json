@@ -570,7 +570,7 @@
     {
       "slot": "MONSTER_MODEL_CHAOSCASTLE_KNIGHT",
       "file": "Data/Monster/Monster71.bmd",
-      "textureFolders": ["Monster"],
+      "textureFolders": ["Monster", "NPC"],
       "mapTextureFolders": [
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
@@ -581,7 +581,7 @@
     {
       "slot": "MONSTER_MODEL_CHAOSCASTLE_ELF",
       "file": "Data/Monster/Monster72.bmd",
-      "textureFolders": ["Monster"],
+      "textureFolders": ["Monster", "NPC"],
       "mapTextureFolders": [
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
@@ -592,7 +592,7 @@
     {
       "slot": "MONSTER_MODEL_CHAOSCASTLE_WIZARD",
       "file": "Data/Monster/Monster73.bmd",
-      "textureFolders": ["Monster"],
+      "textureFolders": ["Monster", "NPC"],
       "mapTextureFolders": [
         {"maps": [18, 19, 20, 21, 22, 23, 53], "folders": ["NPC"]}
       ],
