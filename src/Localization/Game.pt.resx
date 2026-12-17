@@ -485,13 +485,13 @@
     <value>+Skill</value>
   </data>
   <data name="+Option" xml:space="preserve">
-    <value>+Opção</value>
+    <value>+Option</value>
   </data>
   <data name="+Luck" xml:space="preserve">
-    <value>+Sorte</value>
+    <value>+Luck</value>
   </data>
   <data name="Knight specific skill" xml:space="preserve">
-    <value>Skill exclusiva do cavaleiro</value>
+    <value>Skill exclusiva do Dark Knight</value>
   </data>
   <data name="Guild" xml:space="preserve">
     <value>Guilda</value>
