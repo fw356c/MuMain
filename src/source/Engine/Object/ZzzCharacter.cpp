@@ -13,6 +13,7 @@
 #include <execution>
 #include <optional>
 #include <algorithm>
+#include <cmath>
 #include <span>
 #include <memory>
 #include "Render/Drawing/LegacyCalls.h"
@@ -889,6 +890,16 @@ void SetAttackSpeed()
     {
         AttackSpeed1 = AttackSpeed1 * 0.0017000f;
     }
+    else if (CharacterAttribute->AttackSpeed > 750)
+    {
+        // Above the tuned bands (servers without a speed limit: a Dark Knight with 32767 agility has 2184) the
+        // animation keeps getting faster, ever less so, from the 1.275 of 750 towards 2.025, the top of the bands
+        // (508 * 0.004), instead of jumping to 0.004 per point (8.7 at 2184), which cuts the attacks short.
+        constexpr float TopOfBands = 750 * 0.0017000f;
+        constexpr float MaximumGain = 0.75f;
+        constexpr float GainScale = 1000.0f;
+        AttackSpeed1 = TopOfBands + MaximumGain * (1.0f - std::exp(-(AttackSpeed1 - 750.0f) / GainScale));
+    }
     else
     {
         AttackSpeed1 = AttackSpeed1 * 0.0040000f;
@@ -901,6 +912,14 @@ void SetAttackSpeed()
     else if (CharacterAttribute->MagicSpeed >= 550 && CharacterAttribute->MagicSpeed <= 750)
     {
         MagicSpeed1 = MagicSpeed1 * 0.0017000f;
+    }
+    else if (CharacterAttribute->MagicSpeed > 750)
+    {
+        // The same curve as the attack speed above 750 (see there).
+        constexpr float TopOfBands = 750 * 0.0017000f;
+        constexpr float MaximumGain = 0.75f;
+        constexpr float GainScale = 1000.0f;
+        MagicSpeed1 = TopOfBands + MaximumGain * (1.0f - std::exp(-(MagicSpeed1 - 750.0f) / GainScale));
     }
     else
     {
