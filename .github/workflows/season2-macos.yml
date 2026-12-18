@@ -37,7 +37,8 @@ env:
 jobs:
   macos-player:
     name: macOS arm64 Release (player)
-    runs-on: macos-26
+    # macos-15 (Apple Silicon): macos-26 had no free runners ("capacity constraints") for the first build.
+    runs-on: macos-15
     timeout-minutes: 90
 
     steps:
