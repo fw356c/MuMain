@@ -8,6 +8,11 @@
 name: Season 2 macOS build
 
 on:
+  # A change of this file builds once without a built-in server (and lets GitHub know the workflow, which it needs
+  # before it can be started by hand).
+  push:
+    branches: [season2-custom]
+    paths: ['.github/workflows/season2-macos.yml']
   workflow_dispatch:
     inputs:
       server:
