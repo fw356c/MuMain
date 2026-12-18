@@ -1,8 +1,8 @@
 # Builds the macOS player client (Apple Silicon, editor OFF) of the season2-custom branch and uploads it as a zip
 # with Main.app ready to play: the game data (Data/, fonts/) of the same commit inside the app, next to the binary
 # (the client reads its content from its own folder, Main.app/Contents/MacOS), and the Homebrew libraries it links
-# copied into Main.app/Contents/Frameworks, so the player needs no Homebrew. The app is signed ad hoc only: on the
-# first start macOS asks to allow it (System Settings > Privacy & Security > Open Anyway), or run
+# copied into Main.app/Contents/Frameworks, so the player needs no Homebrew. Only the binaries are signed (ad hoc);
+# a downloaded copy has to be cleared of the quarantine once before the first start:
 #   xattr -dr com.apple.quarantine Main.app
 # Based on the macOS job of fork-ci.yml and the Season 2 Windows build.
 name: Season 2 macOS build
@@ -96,9 +96,8 @@ jobs:
           app="out/build/season2-macos/src/Release/Main.app"
           macos="$app/Contents/MacOS"
           test -x "$macos/Main"
-          # The game data of this commit, where the client reads it.
-          cp -R src/bin/Data src/bin/fonts "$macos/"
-          # Every Homebrew library the binaries link goes into the app, with the paths rewritten to it.
+          # Every Homebrew library the binaries link goes into the app, with the paths rewritten to it (before the
+          # game data is in the app: dylibbundler signs the binaries it changes).
           binaries=()
           while IFS= read -r file; do binaries+=(-x "$file"); done < <(find "$macos" -maxdepth 1 -type f \( -name Main -o -name '*.dylib' \))
           dylibbundler -of -cd -b "${binaries[@]}" -d "$app/Contents/Frameworks" -p @executable_path/../Frameworks/
@@ -107,9 +106,12 @@ jobs:
             echo "A library still points into Homebrew (above)." >&2
             exit 1
           fi
-          # Rewritten binaries need a signature on Apple Silicon: an ad hoc one.
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict "$app"
+          # Each binary gets its own ad hoc signature, which Apple Silicon needs to run it. The bundle as a whole isn't
+          # signed: the client reads its game data from Contents/MacOS, and codesign refuses data there.
+          find "$macos" "$app/Contents/Frameworks" -maxdepth 1 -type f \( -name Main -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
+          find "$macos" "$app/Contents/Frameworks" -maxdepth 1 -type f \( -name Main -o -name '*.dylib' \) -exec codesign --verify {} \;
+          # The game data of this commit, where the client reads it.
+          cp -R src/bin/Data src/bin/fonts "$macos/"
           ditto -c -k --keepParent "$app" MuMain-season2-macos-arm64.zip
 
       - name: Upload app artifact
