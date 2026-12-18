@@ -108,6 +108,8 @@ jobs:
           fi
           # Each binary gets its own ad hoc signature, which Apple Silicon needs to run it. The bundle as a whole isn't
           # signed: the client reads its game data from Contents/MacOS, and codesign refuses data there.
+          # The bundle signature of the build would no longer match the app: away with it.
+          rm -rf "$app/Contents/_CodeSignature"
           find "$macos" "$app/Contents/Frameworks" -maxdepth 1 -type f \( -name Main -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
           find "$macos" "$app/Contents/Frameworks" -maxdepth 1 -type f \( -name Main -o -name '*.dylib' \) -exec codesign --verify {} \;
           # The game data of this commit, where the client reads it.
