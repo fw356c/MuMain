@@ -22,6 +22,41 @@
       "textureFolders": ["Item/Ingameshop"]
     },
     {
+      "name": "customJewelAdditional",
+      "file": "Data/Item/CustomJewel/Jewel04.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelAncient",
+      "file": "Data/Item/CustomJewel/Jewel06.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelExcellent",
+      "file": "Data/Item/CustomJewel/Jewel05.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelFull",
+      "file": "Data/Item/CustomJewel/Jewel07.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelLevel",
+      "file": "Data/Item/CustomJewel/Jewel01.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelLuck",
+      "file": "Data/Item/CustomJewel/Jewel03.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
+      "name": "customJewelSkill",
+      "file": "Data/Item/CustomJewel/Jewel02.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
       "name": "darkLordScroll",
       "file": "Data/Item/skillScroll.bmd",
       "textureFolders": ["Item"]

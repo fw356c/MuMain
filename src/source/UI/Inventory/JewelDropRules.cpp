@@ -18,13 +18,24 @@ constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
 constexpr int BlessMaxTargetLevel = 6;
 constexpr int SoulMaxTargetLevel = 9;
 constexpr int FenrirFullDurability = 255;
+// The custom jewels of the Season 2 server (14/180 to 14/186: level, skill, luck, additional, excellent, ancient,
+// full). The server decides whether one improves the item; the jewel of level stops at +15.
+constexpr int FirstCustomJewel = ITEM_POTION + 180;
+constexpr int LastCustomJewel = ITEM_POTION + 186;
+constexpr int CustomJewelOfLevel = FirstCustomJewel;
+constexpr int CustomJewelMaxTargetLevel = 15;
+
+bool IsCustomJewel(const ITEM* pJewel)
+{
+    return pJewel->Type >= FirstCustomJewel && pJewel->Type <= LastCustomJewel;
+}
 
 bool IsJewelType(const ITEM* pJewel)
 {
     return pJewel->Type == ITEM_JEWEL_OF_BLESS || pJewel->Type == ITEM_JEWEL_OF_SOUL ||
            pJewel->Type == ITEM_JEWEL_OF_LIFE || pJewel->Type == ITEM_JEWEL_OF_HARMONY ||
            GameLogic::Items::IsRefineStone(pJewel) || pJewel->Type == LuckyItemDurabilityPotion ||
-           pJewel->Type == LuckyItemRefinePotion;
+           pJewel->Type == LuckyItemRefinePotion || IsCustomJewel(pJewel);
 }
 
 bool HarmonyAppliesTo(const ITEM* pItem)
@@ -101,7 +112,8 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
         return false;
     }
     if ((pJewel->Type == ITEM_JEWEL_OF_BLESS && pItem->Level >= BlessMaxTargetLevel) ||
-        (pJewel->Type == ITEM_JEWEL_OF_SOUL && pItem->Level >= SoulMaxTargetLevel))
+        (pJewel->Type == ITEM_JEWEL_OF_SOUL && pItem->Level >= SoulMaxTargetLevel) ||
+        (pJewel->Type == CustomJewelOfLevel && pItem->Level >= CustomJewelMaxTargetLevel))
     {
         return false;
     }

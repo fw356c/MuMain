@@ -5519,6 +5519,258 @@
       "width": 1,
       "height": 1,
       "repairable": false
+    },
+    {
+      "number": 180,
+      "name": {
+        "en": "Jewel of Level",
+        "pt": "Jewel of Level"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Raises the level of an item by 1, up to +15",
+            "pt": "Sobe o level do item em 1, até +15"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 181,
+      "name": {
+        "en": "Jewel of Skill",
+        "pt": "Jewel of Skill"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds the skill to an item",
+            "pt": "Adiciona o skill ao item"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 182,
+      "name": {
+        "en": "Jewel of Luck",
+        "pt": "Jewel of Luck"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds luck to an item",
+            "pt": "Adiciona a luck ao item"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 183,
+      "name": {
+        "en": "Jewel of Additional",
+        "pt": "Jewel of Additional"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Raises the additional option of an item, up to +28",
+            "pt": "Sobe a opção adicional do item, até +28"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 184,
+      "name": {
+        "en": "Jewel of Excellent",
+        "pt": "Jewel of Excellent"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds an excellent option to an item",
+            "pt": "Adiciona uma opção excellent ao item"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 185,
+      "name": {
+        "en": "Jewel of Ancient",
+        "pt": "Jewel of Ancient"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Turns an item into an ancient item",
+            "pt": "Transforma o item em ancient"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 186,
+      "name": {
+        "en": "Jewel of Full",
+        "pt": "Jewel of Full"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Makes an item +15 with skill, luck, +28 and full excellent",
+            "pt": "Deixa o item +15, com skill, luck, +28 e full excellent"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the item in the inventory",
+            "pt": "Arraste em cima do item no inventário"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
     }
   ]
 }

@@ -1964,6 +1964,104 @@
         "rotation": [270, 0, -45],
         "scale": 1
       }
+    },
+    {
+      "number": 180,
+      "model": "customJewelLevel",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 181,
+      "model": "customJewelSkill",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 182,
+      "model": "customJewelLuck",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 183,
+      "model": "customJewelAdditional",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 184,
+      "model": "customJewelExcellent",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 185,
+      "model": "customJewelAncient",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
+    },
+    {
+      "number": 186,
+      "model": "customJewelFull",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
     }
   ]
 }

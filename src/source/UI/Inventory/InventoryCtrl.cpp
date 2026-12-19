@@ -1096,6 +1096,11 @@ bool mu::ui::window::CInventoryCtrl::DropActsOn(ITEM* pPickItem, ITEM* pTargetIt
         if (pTargetItem->Jewel_Of_Harmony_Option != 0)
             bSuccess = true;
     }
+    else if (pPickItem->Type >= ITEM_POTION + 180 && pPickItem->Type <= ITEM_POTION + 186)
+    {
+        // The custom jewels of the Season 2 server, with the rules of the drop (JewelDropRules).
+        bSuccess = UI::Inventory::JewelAppliesTo(pPickItem, pTargetItem);
+    }
 
     if (pPickItem->Type == ITEM_JEWEL_OF_BLESS && iType == ITEM_HORN_OF_FENRIR && iDurability != 255)
         bSuccess = true;
