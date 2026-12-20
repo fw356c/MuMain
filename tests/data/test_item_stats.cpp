@@ -273,7 +273,8 @@ TEST_CASE("The items each shipped profile rule gives its profile [data][items]")
         ++counts[static_cast<size_t>(rule)];
     }
     CHECK(counts == expected);
-    CHECK(withoutRule == 330);
+    // 330 of the original client and the eight custom jewels of the Season 2 server.
+    CHECK(withoutRule == 338);
 }
 
 // The fixed excellent bonus of the three chaos weapons is item data.

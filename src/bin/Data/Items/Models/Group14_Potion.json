@@ -2062,6 +2062,20 @@
       "glow": {
         "level": 8
       }
+    },
+    {
+      "number": 187,
+      "model": "customJewelWing",
+      "inventory": {
+        "anchor": [0.5, 0.95],
+        "scale": 0.0035
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 8
+      }
     }
   ]
 }

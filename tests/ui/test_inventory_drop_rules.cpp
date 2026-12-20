@@ -22,6 +22,9 @@ constexpr int LuckyItemDurabilityPotion = ITEM_POTION + 160;
 constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
 constexpr int WornFenrirDurability = 200;
 constexpr int FullFenrirDurability = 255;
+constexpr int CustomJewelOfLevel = ITEM_POTION + 180;
+constexpr int CustomJewelOfFull = ITEM_POTION + 186;
+constexpr int CustomJewelOfWing = ITEM_POTION + 187;
 
 ITEM Item(int type, int level = 0, int durability = 1)
 {
@@ -101,6 +104,38 @@ TEST_CASE("A refining stone acts only on an item with a harmony option [ui][inve
     CHECK_FALSE(JewelAppliesTo(&stone, &sword));
     sword.Jewel_Of_Harmony_Option = 1;
     CHECK(JewelAppliesTo(&stone, &sword));
+}
+
+TEST_CASE("The custom jewels act on gear, the Jewel of Level below +15 [ui][inventory]")
+{
+    ShippedItemsScope items;
+    const ITEM level = Item(CustomJewelOfLevel);
+    const ITEM full = Item(CustomJewelOfFull);
+    const ITEM plusFourteen = Item(ITEM_SHORT_SWORD, 14);
+    const ITEM plusFifteen = Item(ITEM_SHORT_SWORD, 15);
+    const ITEM apple = Item(ITEM_APPLE);
+    CHECK(JewelAppliesTo(&level, &plusFourteen));
+    CHECK_FALSE(JewelAppliesTo(&level, &plusFifteen));
+    CHECK(JewelAppliesTo(&full, &plusFourteen));
+    CHECK_FALSE(JewelAppliesTo(&full, &apple));
+}
+
+TEST_CASE("The Jewel of Wing acts only on wings of the second and third tier and capes [ui][inventory]")
+{
+    ShippedItemsScope items;
+    const ITEM wingJewel = Item(CustomJewelOfWing);
+    const ITEM wingsOfSoul = Item(ITEM_WING + 4);
+    const ITEM wingOfStorm = Item(ITEM_WING + 36);
+    const ITEM capeOfEmperor = Item(ITEM_WING + 40);
+    const ITEM capeOfLord = Item(ITEM_HELPER + 30);
+    const ITEM wingsOfElf = Item(ITEM_WINGS_OF_ELF);
+    const ITEM sword = Item(ITEM_SHORT_SWORD);
+    CHECK(JewelAppliesTo(&wingJewel, &wingsOfSoul));
+    CHECK(JewelAppliesTo(&wingJewel, &wingOfStorm));
+    CHECK(JewelAppliesTo(&wingJewel, &capeOfEmperor));
+    CHECK(JewelAppliesTo(&wingJewel, &capeOfLord));
+    CHECK_FALSE(JewelAppliesTo(&wingJewel, &wingsOfElf));
+    CHECK_FALSE(JewelAppliesTo(&wingJewel, &sword));
 }
 
 TEST_CASE("The preview class of a cell under the held item [ui][inventory]")

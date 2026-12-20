@@ -340,7 +340,8 @@ TEST_CASE("Every model file that several items use is a shared model [data][item
         INFO(shared.name << " " << shared.file);
         CHECK(sharedFiles.insert(shared.file).second);
     }
-    CHECK(ShippedModels().sharedModels.size() == 34);
+    // 34 of the original client and the eight custom jewels of the Season 2 server.
+    CHECK(ShippedModels().sharedModels.size() == 42);
 
     const ItemModelDefinition* parchment = FindModel(ShippedModels().models, 15, 19);
     REQUIRE(parchment != nullptr);

@@ -5546,11 +5546,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5582,11 +5578,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5618,11 +5610,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5638,8 +5626,8 @@
       "description": [
         {
           "text": {
-            "en": "Raises the additional option of an item, up to +28",
-            "pt": "Sobe a opção adicional do item, até +28"
+            "en": "Gives an item the additional option +16 at once",
+            "pt": "Dá ao item a opção adicional +16 de uma vez"
           }
         },
         {
@@ -5654,11 +5642,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5690,11 +5674,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5726,11 +5706,7 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
-        {
-          "style": "jewel"
-        }
-      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,
@@ -5746,8 +5722,8 @@
       "description": [
         {
           "text": {
-            "en": "Makes an item +15 with skill, luck, +28 and full excellent",
-            "pt": "Deixa o item +15, com skill, luck, +28 e full excellent"
+            "en": "Makes an item +15 with skill, luck, +16 and full excellent",
+            "pt": "Deixa o item +15, com skill, luck, +16 e full excellent"
           }
         },
         {
@@ -5762,11 +5738,39 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "sellValue": 20,
+      "repairable": false
+    },
+    {
+      "number": 187,
+      "name": {
+        "en": "Jewel of Wing",
+        "pt": "Jewel of Wing"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
         {
-          "style": "jewel"
+          "text": {
+            "en": "Adds an excellent option to a 2nd or 3rd level wing or a cape",
+            "pt": "Adiciona uma opção excellent a asa de 2º ou 3º nível ou capa"
+          }
+        },
+        {
+          "text": {
+            "en": "Drag it onto the wing in the inventory",
+            "pt": "Arraste em cima da asa no inventário"
+          }
         }
       ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
       "width": 1,
       "height": 1,
       "sellValue": 20,

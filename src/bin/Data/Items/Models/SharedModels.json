@@ -57,6 +57,11 @@
       "textureFolders": ["Item/CustomJewel"]
     },
     {
+      "name": "customJewelWing",
+      "file": "Data/Item/CustomJewel/Jewel08.bmd",
+      "textureFolders": ["Item/CustomJewel"]
+    },
+    {
       "name": "darkLordScroll",
       "file": "Data/Item/skillScroll.bmd",
       "textureFolders": ["Item"]

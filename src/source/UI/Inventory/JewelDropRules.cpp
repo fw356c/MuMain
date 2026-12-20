@@ -21,8 +21,10 @@ constexpr int FenrirFullDurability = 255;
 // The custom jewels of the Season 2 server (14/180 to 14/186: level, skill, luck, additional, excellent, ancient,
 // full). The server decides whether one improves the item; the jewel of level stops at +15.
 constexpr int FirstCustomJewel = ITEM_POTION + 180;
-constexpr int LastCustomJewel = ITEM_POTION + 186;
+constexpr int LastCustomJewel = ITEM_POTION + 187;
 constexpr int CustomJewelOfLevel = FirstCustomJewel;
+// Gives wings of the second and third tier and capes their excellent wing options.
+constexpr int CustomJewelOfWing = FirstCustomJewel + 7;
 constexpr int CustomJewelMaxTargetLevel = 15;
 
 bool IsCustomJewel(const ITEM* pJewel)
@@ -106,6 +108,10 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     if (IsLuckyItemPotion(pJewel))
     {
         return false;
+    }
+    if (pJewel->Type == CustomJewelOfWing)
+    {
+        return GameLogic::Items::IsSecondOrThirdTierWing(pItem);
     }
     if (!IsJewelTarget(pItem))
     {

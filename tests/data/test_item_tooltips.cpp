@@ -231,7 +231,7 @@ TEST_CASE("Every item's tooltip is as recorded [data][items][tooltip]")
                     changedTooltips.emplace_back(key, text);
                 }
             });
-        CHECK(tooltips == 911 * 30 * 16);
+        CHECK(tooltips == 919 * 30 * 16); // 911 items of the original client and the eight custom jewels
     }
     SetItemTooltipTextMeasure(nullptr);
 
