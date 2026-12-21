@@ -1666,6 +1666,70 @@
         "rotation": [90, 0, -45],
         "scale": 0.2
       }
+    },
+    {
+      "number": 200,
+      "file": "Data/Item/WingTalisman3/Storm/amulet_dragon.bmd",
+      "textureFolders": ["Item/WingTalisman3/Storm"],
+      "inventory": {
+        "anchor": [0.5, 0.7],
+        "offset": [0, -0.03],
+        "rotation": [-90, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [0, 0, 90],
+        "scale": 0.5
+      },
+      "renderStyle": "textured"
+    },
+    {
+      "number": 201,
+      "file": "Data/Item/WingTalisman3/Eternal/amulet_soul.bmd",
+      "textureFolders": ["Item/WingTalisman3/Eternal"],
+      "inventory": {
+        "anchor": [0.5, 0.7],
+        "offset": [0, -0.03],
+        "rotation": [-90, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [0, 0, 90],
+        "scale": 0.5
+      },
+      "renderStyle": "textured"
+    },
+    {
+      "number": 202,
+      "file": "Data/Item/WingTalisman3/Illusion/amulet_spirit.bmd",
+      "textureFolders": ["Item/WingTalisman3/Illusion"],
+      "inventory": {
+        "anchor": [0.5, 0.7],
+        "offset": [0, -0.03],
+        "rotation": [-90, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [0, 0, 90],
+        "scale": 0.5
+      },
+      "renderStyle": "textured"
+    },
+    {
+      "number": 203,
+      "file": "Data/Item/WingTalisman3/Ruin/amulet_dark.bmd",
+      "textureFolders": ["Item/WingTalisman3/Ruin"],
+      "inventory": {
+        "anchor": [0.5, 0.7],
+        "offset": [0, -0.03],
+        "rotation": [-90, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [0, 0, 90],
+        "scale": 0.5
+      },
+      "renderStyle": "textured"
     }
   ]
 }

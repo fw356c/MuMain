@@ -7285,6 +7285,158 @@
         "summoner": 1,
         "rageFighter": 1
       }
+    },
+    {
+      "number": 200,
+      "name": {
+        "en": "Talisman of Wing of Storm",
+        "pt": "Talismã da Wing of Storm"
+      },
+      "description": [
+        {
+          "text": {
+            "en": "Put it into the mix of the third wings",
+            "pt": "Coloque no mix das asas de 3º nível"
+          }
+        },
+        {
+          "text": {
+            "en": "and the mix makes the Wing of Storm",
+            "pt": "e o mix faz a Wing of Storm"
+          },
+          "color": "blue"
+        }
+      ],
+      "groundLabels": [{"style": "talismanOfWings"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 201,
+      "name": {
+        "en": "Talisman of Wing of Eternal",
+        "pt": "Talismã da Wing of Eternal"
+      },
+      "description": [
+        {
+          "text": {
+            "en": "Put it into the mix of the third wings",
+            "pt": "Coloque no mix das asas de 3º nível"
+          }
+        },
+        {
+          "text": {
+            "en": "and the mix makes the Wing of Eternal",
+            "pt": "e o mix faz a Wing of Eternal"
+          },
+          "color": "blue"
+        }
+      ],
+      "groundLabels": [{"style": "talismanOfWings"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 202,
+      "name": {
+        "en": "Talisman of Wing of Illusion",
+        "pt": "Talismã da Wing of Illusion"
+      },
+      "description": [
+        {
+          "text": {
+            "en": "Put it into the mix of the third wings",
+            "pt": "Coloque no mix das asas de 3º nível"
+          }
+        },
+        {
+          "text": {
+            "en": "and the mix makes the Wing of Illusion",
+            "pt": "e o mix faz a Wing of Illusion"
+          },
+          "color": "blue"
+        }
+      ],
+      "groundLabels": [{"style": "talismanOfWings"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 203,
+      "name": {
+        "en": "Talisman of Wing of Ruin",
+        "pt": "Talismã da Wing of Ruin"
+      },
+      "description": [
+        {
+          "text": {
+            "en": "Put it into the mix of the third wings",
+            "pt": "Coloque no mix das asas de 3º nível"
+          }
+        },
+        {
+          "text": {
+            "en": "and the mix makes the Wing of Ruin",
+            "pt": "e o mix faz a Wing of Ruin"
+          },
+          "color": "blue"
+        }
+      ],
+      "groundLabels": [{"style": "talismanOfWings"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false,
+      "classRequirements": {
+        "darkWizard": 1,
+        "darkKnight": 1,
+        "fairyElf": 1,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 1,
+        "rageFighter": 1
+      }
     }
   ]
 }
