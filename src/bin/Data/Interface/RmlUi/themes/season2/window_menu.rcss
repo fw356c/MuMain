@@ -21,10 +21,11 @@
 }
 
 /* STANDARD_POS: (640 - 112, 480 - 156 - 40). The frame runs from there to the bottom frame's
-   end at 480 - 50; the whole box claims the cursor, as the modal original did. */
+   end at 480 - 50; the whole box claims the cursor, as the modal original did. Season 2 opens it at the left
+   edge instead, above the Menu button at the bar's left end (main_frame_menu.rcss), which opens it. */
 #panel {
 	position: absolute;
-	left: 528px;
+	left: 0px;
 	top: 284px;
 	width: 112px;
 	height: 146px;

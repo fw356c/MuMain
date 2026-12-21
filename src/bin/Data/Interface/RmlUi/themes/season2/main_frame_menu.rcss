@@ -16,3 +16,9 @@
 	pointer-events: none;
 }
 #coords:hover #menu_box_label { color: #ffff00; }
+
+/* The current life and mana inside their orbs, in the middle: under the orbs, as classic draws them, the life
+   runs into the SD left of it and the mana into the AG right of it once the values have five or six digits. The
+   SD and the AG stay under their columns. */
+#bar_hp .gauge-num { left: -3dp; top: 19dp; }
+#bar_mp .gauge-num { left: -3dp; top: 19dp; }
