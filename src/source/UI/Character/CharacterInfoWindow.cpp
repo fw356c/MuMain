@@ -1636,7 +1636,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     if (iBaseClass == CLASS_KNIGHT)
     {
-        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, 200 + (wEnergy / 10));
+        // The Season 2 server (the MuAegis formulas): 200% + energy / 15, up to 500%.
+        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, (std::min)(200 + (wEnergy / 15), 500));
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
     }
     if (iBaseClass == CLASS_DARK)
@@ -1646,7 +1647,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     }
     if (iBaseClass == CLASS_DARK_LORD)
     {
-        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, 200 + (wEnergy / 20));
+        // The Season 2 server (the MuAegis formulas): 200% + energy / 20, up to 500%.
+        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, (std::min)(200 + (wEnergy / 20), 500));
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
     }
 

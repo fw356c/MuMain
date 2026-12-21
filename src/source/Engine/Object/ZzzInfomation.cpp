@@ -1992,13 +1992,19 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlocking()
 
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
+    // The defense rates of the Season 2 server (the MuAegis formulas): wizard / 6, knight / 5, elf / 4, gladiator / 3,
+    // lord / 5.
     if (CharacterClass == CLASS_ELF || CharacterClass == CLASS_SUMMONER)
     {
         Character.SuccessfulBlocking = Dexterity / 4;
     }
-    else if (CharacterClass == CLASS_DARK_LORD)
+    else if (CharacterClass == CLASS_WIZARD)
     {
-        Character.SuccessfulBlocking = Dexterity / 7;
+        Character.SuccessfulBlocking = Dexterity / 6;
+    }
+    else if (CharacterClass == CLASS_KNIGHT || CharacterClass == CLASS_DARK_LORD)
+    {
+        Character.SuccessfulBlocking = Dexterity / 5;
     }
     else if (CharacterClass == CLASS_RAGEFIGHTER)
     {
@@ -2053,21 +2059,22 @@ void CHARACTER_MACHINE::CalculateDefense()
 
     int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
 
+    // The defenses of the Season 2 server (the MuAegis formulas): wizard / 5, knight / 5, elf / 7, gladiator / 4, lord / 6.
     if (CharacterClass == CLASS_ELF)
     {
-        Character.Defense = Dexterity / 10;
+        Character.Defense = Dexterity / 7;
     }
-    else if (CharacterClass == CLASS_KNIGHT || CharacterClass == CLASS_SUMMONER)
+    else if (CharacterClass == CLASS_SUMMONER)
     {
         Character.Defense = Dexterity / 3;
     }
-    else if (CharacterClass == CLASS_WIZARD)
+    else if (CharacterClass == CLASS_KNIGHT || CharacterClass == CLASS_WIZARD)
     {
-        Character.Defense = Dexterity / 4;
+        Character.Defense = Dexterity / 5;
     }
     else if (CharacterClass == CLASS_DARK_LORD)
     {
-        Character.Defense = Dexterity / 7;
+        Character.Defense = Dexterity / 6;
     }
     else if (CharacterClass == CLASS_RAGEFIGHTER)
     {
@@ -2075,7 +2082,7 @@ void CHARACTER_MACHINE::CalculateDefense()
     }
     else
     {
-        Character.Defense = Dexterity / 5;
+        Character.Defense = Dexterity / 4;
     }
 
     WORD    Defense = 0;
