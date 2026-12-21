@@ -35,7 +35,7 @@
 						<div class="rl-glow"></div>
 						<div class="rl-icon"></div>
 						<div class="rl-name">
-							<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{c.name}}</span>
+							<span class="sharp-text sharp-centre" data-style-font-size="c.name_px + 'px'">{{c.name}}</span>
 						</div>
 						<div class="rl-bar"></div>
 					</div>
@@ -46,7 +46,7 @@
 					<div class="rl-won" data-for="w : won" data-attr-rarity="w.rarity">
 						<div class="rl-won-icon"></div>
 						<div class="rl-won-name">
-							<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{w.name}}</span>
+							<span class="sharp-text sharp-centre" data-style-font-size="w.name_px + 'px'">{{w.name}}</span>
 						</div>
 						<div class="rl-won-bar"></div>
 					</div>

@@ -9,6 +9,7 @@
 #include "GameLogic/Items/CComGem.h"
 #include "I18N/All.h"
 #include "Network/Server/WSclient.h"
+#include "Render/Text/CUIRenderText.h"
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
@@ -159,6 +160,7 @@ void CRouletteWindow::BindModel(Rml::DataModelConstructor& c, RouletteRmlModel& 
     auto cell = c.RegisterStruct<RouletteCellEntry>();
     cell.RegisterMember("name", &RouletteCellEntry::name);
     cell.RegisterMember("rarity", &RouletteCellEntry::rarity);
+    cell.RegisterMember("name_px", &RouletteCellEntry::namePx);
     c.RegisterArray<std::vector<RouletteCellEntry>>();
     c.Bind("cells", &model.cells);
     c.Bind("won", &model.won);
@@ -410,13 +412,15 @@ std::wstring CRouletteWindow::PrizeName(const Prize& prize) const
     }
 
     std::wstring name = GetItemName(prize.group * MAX_ITEM_INDEX + prize.number, prize.level);
-    // A packed jewel says how many jewels it holds: its level is the pack of 10, 20 or 30.
+    // A packed jewel is named by its jewel and how many it holds, its level the pack of 10, 20 or 30: the name of
+    // the bundle is too long for a cell.
     ITEM packed{};
     packed.Type = static_cast<short>(prize.group * MAX_ITEM_INDEX + prize.number);
     packed.Level = prize.level;
     if (const int jewels = COMGEM::CalcCompiledCount(&packed); jewels > 0)
     {
-        name += L" x" + std::to_wstring(jewels);
+        const std::wstring jewel = COMGEM::GetJewelName(COMGEM::Check_Jewel_Com(packed.Type));
+        name = (jewel.empty() ? name : jewel) + L" x" + std::to_wstring(jewels);
     }
     if (prize.count > 1)
     {
@@ -424,6 +428,17 @@ std::wstring CRouletteWindow::PrizeName(const Prize& prize) const
     }
 
     return name;
+}
+
+RouletteCellEntry CRouletteWindow::CellOf(const Prize& prize) const
+{
+    // The name shrinks to fit the 84 wide cell, as RenderText() shrinks a text wider than its box.
+    constexpr float NameBoxWidth = 80.f;
+    const std::wstring name = PrizeName(prize);
+    g_pRenderText->SetFont(g_hFont);
+    const int measured = g_pRenderText->MeasureText(name.c_str(), static_cast<int>(name.size())).cx;
+    return {Narrow(name), prize.rarity,
+            UI::RmlBridge::NativeTextPxInBox(UI::Scaling::FontRole::Normal, static_cast<float>(measured), NameBoxWidth)};
 }
 
 std::wstring CRouletteWindow::CurrencyName() const
@@ -548,7 +563,7 @@ void CRouletteWindow::SyncModel()
     {
         if (prize >= 0 && prize < static_cast<int>(m_Prizes.size()))
         {
-            cells.push_back({Narrow(PrizeName(m_Prizes[prize])), m_Prizes[prize].rarity});
+            cells.push_back(CellOf(m_Prizes[prize]));
         }
     }
 
@@ -564,7 +579,7 @@ void CRouletteWindow::SyncModel()
     {
         for (const int prize : m_WonPrizes)
         {
-            won.push_back({Narrow(PrizeName(m_Prizes[prize])), m_Prizes[prize].rarity});
+            won.push_back(CellOf(m_Prizes[prize]));
         }
     }
 

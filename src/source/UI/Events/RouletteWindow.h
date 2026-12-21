@@ -21,6 +21,7 @@ struct RouletteCellEntry
 {
     Rml::String name;
     int rarity = 0;
+    float namePx = 0.f; // the name's text size, shrunk to fit its cell
 
     bool operator==(const RouletteCellEntry&) const = default;
 };
@@ -112,6 +113,7 @@ private:
     void Stop();
     void SyncModel();
     std::wstring PrizeName(const Prize& prize) const;
+    RouletteCellEntry CellOf(const Prize& prize) const;
     std::wstring CurrencyName() const;
     void RenderItems();
 
