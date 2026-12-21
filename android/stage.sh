@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stages what the APK carries from a CMake build for the android target (docs/build/android/README.md):
 #   <build>/apk/lib/arm64-v8a  libmain.so, libSDL3.so, libMUniqueClientLibrary.so, stripped
-#   <build>/apk/assets         the game's content: Data, fonts, shaders
+#   <build>/apk/assets         the game's content: Data, fonts, shaders, config.ini.template, the icon
 # Usage: android/stage.sh [build-dir]   (default out/build/android-arm64)
 set -euo pipefail
 
@@ -32,6 +32,13 @@ for folder in Data fonts shaders; do
     cp -r "$runtime/$folder" "$stage/assets/"
   elif [[ -d "$repo/src/bin/$folder" ]]; then
     cp -r "$repo/src/bin/$folder" "$stage/assets/"
+  fi
+done
+
+# The shipped defaults of config.ini and the window icon, read as content from the root.
+for file in config.ini.template MuMainIcon.png; do
+  if [[ -f "$runtime/$file" ]]; then
+    cp "$runtime/$file" "$stage/assets/"
   fi
 done
 
