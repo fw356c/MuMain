@@ -227,6 +227,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME wing_talismans_tests
+    SOURCES
+        test_wing_talismans.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/WingTalismans.cpp
+)
+
+mu_add_test(
     NAME zen_amount_tests
     SOURCES
         test_zen_amount.cpp

@@ -13,6 +13,7 @@
 #include "Network/Server/SocketSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/WingTalismans.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 
 #include <algorithm>
@@ -138,6 +139,7 @@ void CMixItem::Reset()
     m_b380AddedItem = FALSE;
     m_bFenrirAddedItem = FALSE;
     m_bIsCharmItem = FALSE;
+    m_iWingTalismanMix = 0;
     m_bIsChaosCharmItem = FALSE;
     m_bIsJewelItem = FALSE;
     m_wHarmonyOption = 0;
@@ -202,6 +204,9 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
 
     if (pItem->Type == ITEM_TALISMAN_OF_CHAOS_ASSEMBLY)
         m_bIsChaosCharmItem = TRUE;
+
+    if (pItem->Type >= ITEM_HELPER && pItem->Type < ITEM_HELPER + MAX_ITEM_INDEX)
+        m_iWingTalismanMix = GameLogic::Items::WingTalismanMix(pItem->Type - ITEM_HELPER);
 
     if (pItem->Type == ITEM_JEWEL_OF_CHAOS
         || pItem->Type == ITEM_PACKED_JEWEL_OF_BLESS
@@ -383,6 +388,13 @@ BOOL CMixRecipes::IsMixSource(ITEM* pItem)
         }
     }
 
+    if (mixitem.m_iWingTalismanMix != 0)
+    {
+        // A talisman of the wings goes into the mix of its wings, one at a time.
+        return g_MixRecipeMgr.GetMixInventoryType() == MIXTYPE_GOBLIN_NORMAL && m_iWingTalismanCount == 0
+            && (GetCurRecipe() == NULL || GetCurRecipe()->m_iMixID == mixitem.m_iWingTalismanMix);
+    }
+
     for (std::vector<MIX_RECIPE*>::iterator iter = m_Recipes.begin(); iter != m_Recipes.end(); ++iter)
     {
         for (int j = 0; j < (*iter)->m_iNumMixSoruces; ++j)
@@ -409,6 +421,7 @@ BOOL CMixRecipes::IsMixSource(ITEM* pItem)
 void CMixRecipes::ClearCheckRecipeResult()
 {
     m_iCurMixIndex = 0;
+    m_iWingTalismanCount = 0;
     m_iMostSimilarMixIndex = 0;
     m_iSuccessRate = 0;
     m_dwRequiredZen = 0;
@@ -433,6 +446,12 @@ void CMixRecipes::ClearCheckRecipeResult()
 int CMixRecipes::CheckRecipe(int iNumMixItems, CMixItem* pMixItems)
 {
     m_iCurMixIndex = 0;
+    m_iWingTalismanCount = 0;
+    for (int i = 0; i < iNumMixItems; ++i)
+    {
+        if (pMixItems[i].m_iWingTalismanMix != 0)
+            m_iWingTalismanCount += pMixItems[i].m_iCount;
+    }
 
     std::vector<MIX_RECIPE*>::iterator iter;
     for (iter = m_Recipes.begin(); iter != m_Recipes.end(); ++iter)
@@ -457,6 +476,11 @@ int CMixRecipes::CheckRecipe(int iNumMixItems, CMixItem* pMixItems)
         }
     }
     return (-1);
+}
+
+bool CMixRecipes::IsTalismanOfRecipe(const CMixItem& rItem, const MIX_RECIPE& rRecipe)
+{
+    return rItem.m_iWingTalismanMix != 0 && rItem.m_iWingTalismanMix == rRecipe.m_iMixID && rItem.m_iTestCount == 1;
 }
 
 BOOL CMixRecipes::CheckRecipeSub(std::vector<MIX_RECIPE*>::iterator iter, int iNumMixItems, CMixItem* pMixItems)
@@ -516,6 +540,7 @@ BOOL CMixRecipes::CheckRecipeSub(std::vector<MIX_RECIPE*>::iterator iter, int iN
             if (pMixItems[i].m_bIsCharmItem && (*iter)->m_bCharmOption == 'A');
             else
                 if (pMixItems[i].m_bIsChaosCharmItem && (*iter)->m_bChaosCharmOption == 'A');
+                else if (IsTalismanOfRecipe(pMixItems[i], **iter));
                 else
                     return FALSE;
         }
@@ -605,6 +630,7 @@ int CMixRecipes::CheckRecipeSimilaritySub(std::vector<MIX_RECIPE*>::iterator ite
             if (pMixItems[i].m_bIsCharmItem && (*iter)->m_bCharmOption == 'A');
             else
                 if (pMixItems[i].m_bIsChaosCharmItem && (*iter)->m_bChaosCharmOption == 'A');
+                else if (IsTalismanOfRecipe(pMixItems[i], **iter));
                 else
                     return 0;
         }

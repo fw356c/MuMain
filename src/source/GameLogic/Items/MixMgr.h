@@ -43,6 +43,7 @@ namespace SEASON3A
         DWORD m_dwMixValue;
         BOOL m_bIsCharmItem;
         BOOL m_bIsChaosCharmItem;
+        int m_iWingTalismanMix; // the mix which takes this talisman of the wings, 0 for other items
         BOOL m_bIsJewelItem;
         BOOL m_b380AddedItem;
         BOOL m_bFenrirAddedItem;
@@ -217,6 +218,7 @@ namespace SEASON3A
 
     protected:
         bool IsOptionItem(MIX_RECIPE_ITEM& rItem) { return (rItem.m_iCountMin == 0); }	// 옵션(안넣어도 되는) 아이템인가
+        static bool IsTalismanOfRecipe(const CMixItem& rItem, const MIX_RECIPE& rRecipe);
         BOOL CheckRecipeSub(std::vector<MIX_RECIPE*>::iterator iter, int iNumMixItems, CMixItem* pMixItems);
         int CheckRecipeSimilaritySub(std::vector<MIX_RECIPE*>::iterator iter, int iNumMixItems, CMixItem* pMixItems);	// 유사도 비교
         bool CheckItem(MIX_RECIPE_ITEM& rItem, CMixItem& rSource);	// 같은 아이템인지 비교
@@ -259,6 +261,7 @@ namespace SEASON3A
         BYTE m_byFirstItemSocketSphereLv[MAX_SOCKETS];
         WORD m_wTotalCharmBonus;
         WORD m_wTotalChaosCharmCount;
+        int m_iWingTalismanCount; // the talismans of the wings in the mix
         int m_iMixSourceTest[MAX_MIX_SOURCES];
         int m_iMostSimilarMixSourceTest[MAX_MIX_SOURCES];
         int m_iMixRateIter;
