@@ -32,10 +32,14 @@ struct RouletteRmlModel
     Rml::String title;
     Rml::String balanceLine;
     Rml::String spinLabel;
+    Rml::String spinManyLabel;
     Rml::String closeLabel;
     Rml::String resultLine;
     int resultRarity = 0; // the rarity of the won prize; 9 for a failure
     bool canSpin = false;
+    bool canSpinMany = false;
+    bool showWon = false; // the prizes of several spins at once, over the reel
+    std::vector<RouletteCellEntry> won;
     Rml::String reelTransform; // how far the reel has run left: translateX(-x px), in reference px
     std::vector<RouletteCellEntry> cells;
 };
@@ -82,6 +86,8 @@ public:
 
     void SetInformation(const Price& price, uint32_t balance, std::vector<Prize> prizes);
     void SetResult(int result, int prizeIndex, uint32_t balance);
+    // The result of several spins at once: the reel stops on the rarest prize, then the window lists all.
+    void SetMultiResult(int result, std::vector<int> prizeIndexes, uint32_t balance);
     // The reel runs: a chat line which tells the prize waits until it stops.
     bool IsSpinning() const { return m_State == State::Spinning || m_State == State::Waiting; }
     void DeferMessage(std::wstring message) { m_DeferredMessages.push_back(std::move(message)); }
@@ -98,6 +104,7 @@ private:
 
     void BindModel(Rml::DataModelConstructor& c, RouletteRmlModel& model);
     void Spin();
+    void SpinMany();
     void BuildIdleReel();
     void BuildReelTo(int prizeIndex);
     int RandomPrizeIndex() const;
@@ -116,6 +123,8 @@ private:
     std::vector<int> m_Reel; // the prize of each cell
     State m_State = State::Idle;
     int m_WonPrize = -1;
+    bool m_Many = false;          // the spin is one of several at once
+    std::vector<int> m_WonPrizes; // the prizes of several spins at once
     int m_FailedResult = 0;
     float m_ReelX = 0.f;
     float m_StartX = 0.f;
@@ -134,6 +143,7 @@ namespace UI::Roulette
 void RequestOpen();
 void ReceiveInformation(std::span<const BYTE> packet);
 void ReceiveResult(std::span<const BYTE> packet);
+void ReceiveMultiResult(std::span<const BYTE> packet);
 // While the reel runs, the line is kept and shown when it stops; otherwise false.
 bool DeferWhileSpinning(const wchar_t* message);
 } // namespace UI::Roulette

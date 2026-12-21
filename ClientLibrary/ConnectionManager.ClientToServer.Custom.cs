@@ -228,6 +228,42 @@ public unsafe partial class ConnectionManager
     }
 
     /// <summary>
+    /// Sends a RouletteMultiSpinRequest (C1 FB 02) of the custom roulette extension of the server: several spins at once.
+    /// </summary>
+    /// <param name="handle">The handle of the connection.</param>
+    /// <param name="count">The number of spins.</param>
+    /// <remarks>
+    /// Written by hand, because the packet is a custom extension which isn't part of the OpenMU packets package.
+    /// </remarks>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SendRouletteMultiSpin")]
+    public static void SendRouletteMultiSpin(int handle, byte count)
+    {
+        if (!Connections.TryGetValue(handle, out var connection))
+        {
+            return;
+        }
+
+        try
+        {
+            connection.CreateAndSend(pipeWriter =>
+            {
+                const int length = 5;
+                var packet = pipeWriter.GetSpan(length)[..length];
+                packet[0] = 0xC1;
+                packet[1] = length;
+                packet[2] = 0xFB;
+                packet[3] = 0x02;
+                packet[4] = count;
+                return length;
+            });
+        }
+        catch (Exception ex)
+        {
+            ManagedLog.Write(ManagedLog.Level.Error, $"NET: Roulette request staging failed, handle={handle}: {ex}");
+        }
+    }
+
+    /// <summary>
     /// Sends a JewelBankOpenRequest (C1 FA 00) of the custom jewel bank extension of the server.
     /// </summary>
     /// <param name="handle">The handle of the connection.</param>

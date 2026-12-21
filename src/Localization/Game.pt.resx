@@ -9201,6 +9201,12 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="RouletteSpinULs" xml:space="preserve">
     <value>Girar (%u %ls)</value>
   </data>
+  <data name="RouletteSpinManyU" xml:space="preserve">
+    <value>Girar x%u</value>
+  </data>
+  <data name="RouletteYouWonManyU" xml:space="preserve">
+    <value>Você ganhou %u prêmios!</value>
+  </data>
   <data name="RouletteClose" xml:space="preserve">
     <value>Fechar</value>
   </data>

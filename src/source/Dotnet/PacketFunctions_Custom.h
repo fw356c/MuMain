@@ -102,6 +102,11 @@ public:
     void SendRouletteSpin();
 
     /// <summary>
+    /// Sends a RouletteMultiSpinRequest (C1 FB 02) of the custom roulette extension of the server: several spins at once.
+    /// </summary>
+    void SendRouletteMultiSpin(BYTE count);
+
+    /// <summary>
     /// Sends an InvasionStatusRequest (C1 FC 00) of the custom invasion status extension of the server.
     /// </summary>
     void SendInvasionStatusRequest();

@@ -40,11 +40,22 @@
 						<div class="rl-bar"></div>
 					</div>
 				</div>
+				<!-- The prizes of several spins at once (the button x10), over the reel once it stopped on the
+				     rarest of them; their 3D items are drawn into #rl_icons at each .rl-won-icon box. -->
+				<div id="rl_won" data-class-hidden="!show_won">
+					<div class="rl-won" data-for="w : won" data-attr-rarity="w.rarity">
+						<div class="rl-won-icon"></div>
+						<div class="rl-won-name">
+							<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{w.name}}</span>
+						</div>
+						<div class="rl-won-bar"></div>
+					</div>
+				</div>
 				<img id="rl_icons"/>
 				<!-- The cells left and right of the middle one are dimmed; the middle one is framed. -->
-				<div id="rl_dim_left"></div>
-				<div id="rl_dim_right"></div>
-				<div id="rl_marker"></div>
+				<div id="rl_dim_left" data-class-hidden="show_won"></div>
+				<div id="rl_dim_right" data-class-hidden="show_won"></div>
+				<div id="rl_marker" data-class-hidden="show_won"></div>
 			</div>
 
 			<div id="rl_result" data-attr-rarity="result_rarity">
@@ -53,6 +64,9 @@
 
 			<div id="rl_spin" class="rl-btn" data-class-disabled="!can_spin" data-event-click="roulette_spin">
 				<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{spin_label}}</span>
+			</div>
+			<div id="rl_spin_many" class="rl-btn" data-class-disabled="!can_spin_many" data-event-click="roulette_spin_many">
+				<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{spin_many_label}}</span>
 			</div>
 			<div id="rl_close" class="rl-btn" data-event-click="roulette_close">
 				<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{close_label}}</span>

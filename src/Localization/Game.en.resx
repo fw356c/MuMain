@@ -9786,6 +9786,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="RouletteSpinULs" xml:space="preserve">
     <value>Spin (%u %ls)</value>
   </data>
+  <data name="RouletteSpinManyU" xml:space="preserve">
+    <value>Spin x%u</value>
+  </data>
+  <data name="RouletteYouWonManyU" xml:space="preserve">
+    <value>You won %u prizes!</value>
+  </data>
   <data name="RouletteClose" xml:space="preserve">
     <value>Close</value>
   </data>

@@ -104,5 +104,31 @@
 .rl-btn:hover { decorator: image(rl-btn-over); }
 .rl-btn:active { decorator: image(rl-btn-down); }
 .rl-btn.disabled { color: #787878; pointer-events: none; cursor: default; }
-#rl_spin { left: 132px; }
-#rl_close { left: 260px; }
+#rl_spin { left: 70px; }
+#rl_spin_many { left: 196px; }
+#rl_close { left: 322px; }
+
+/* The prizes of several spins at once (the button x10): two rows of five entries over the reel, once it stopped on
+   the rarest of them, each with its item, its name and the bar of its rarity. */
+#rl_won { position: absolute; left: 0; top: 0; width: 440px; height: 112px; display: flex; flex-direction: row; flex-wrap: wrap; background-color: #000000e6; pointer-events: none; }
+#rl_won.hidden { display: none; }
+.rl-won {
+	display: block;
+	flex: 0 0 auto;
+	position: relative;
+	width: 84px;
+	height: 52px;
+	margin: 2px 2px;
+	box-sizing: border-box;
+	background-color: #1e1e1ef0;
+	border: 1px #3c3c3c;
+}
+.rl-won-icon { position: absolute; left: 24px; top: 2px; width: 36px; height: 34px; }
+.rl-won-name { position: absolute; left: 0; top: 36px; width: 84px; height: 12px; color: #dcdcdc; }
+.rl-won-bar { position: absolute; left: 0; bottom: 0; width: 84px; height: 3px; background-color: #b0c3d9; }
+.rl-won[rarity="1"] .rl-won-bar { background-color: #4b69ff; }
+.rl-won[rarity="2"] .rl-won-bar { background-color: #8847ff; }
+.rl-won[rarity="3"] .rl-won-bar { background-color: #d32ce6; }
+.rl-won[rarity="4"] .rl-won-bar { background-color: #e4ae39; }
+.rl-won[rarity="3"] { border-color: #6a2a72; }
+.rl-won[rarity="4"] { border-color: #8a6a24; }

@@ -14389,6 +14389,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         {
             UI::Roulette::ReceiveResult(received_span);
         }
+        else if (bIsC1C3 && Size > 3 && ReceiveBuffer[3] == 0x02)
+        {
+            UI::Roulette::ReceiveMultiResult(received_span);
+        }
         break;
 #ifdef ASG_ADD_GENS_SYSTEM
     case 0xF8:

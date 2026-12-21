@@ -39,6 +39,15 @@ constexpr size_t PrizeSize = 6;
 // The layout of C1 FB 01: the header (C1, size, code, sub code), the result, the prize and the balance.
 constexpr size_t ResultSize = 10;
 
+// The layout of C1 FB 02: the header (C1, size, code, sub code), the result, the balance (little endian), the
+// number of prizes, then the index of each won prize.
+constexpr size_t MultiResultBalanceOffset = 5;
+constexpr size_t MultiResultCountOffset = 9;
+constexpr size_t MultiResultFirstPrizeOffset = 10;
+
+// The spins of the button "x10"; the server allows up to its configured maximum, 10 by default.
+constexpr uint32_t SpinsAtOnce = 10;
+
 // The server's results (RouletteSpinResult).
 constexpr int ResultWon = 0;
 constexpr int ResultNotEnough = 1;
@@ -70,6 +79,13 @@ std::wstring Format(const wchar_t* format, uint32_t number, const std::wstring& 
 {
     wchar_t buffer[256]{};
     mu_swprintf_s(buffer, std::size(buffer), format, number, text.c_str());
+    return buffer;
+}
+
+std::wstring Format(const wchar_t* format, uint32_t number)
+{
+    wchar_t buffer[256]{};
+    mu_swprintf_s(buffer, std::size(buffer), format, number);
     return buffer;
 }
 
@@ -130,10 +146,13 @@ void CRouletteWindow::BindModel(Rml::DataModelConstructor& c, RouletteRmlModel& 
     c.Bind("title", &model.title);
     c.Bind("balance_line", &model.balanceLine);
     c.Bind("spin_label", &model.spinLabel);
+    c.Bind("spin_many_label", &model.spinManyLabel);
     c.Bind("close_label", &model.closeLabel);
     c.Bind("result_line", &model.resultLine);
     c.Bind("result_rarity", &model.resultRarity);
     c.Bind("can_spin", &model.canSpin);
+    c.Bind("can_spin_many", &model.canSpinMany);
+    c.Bind("show_won", &model.showWon);
     c.Bind("reel_transform", &model.reelTransform);
 
     auto cell = c.RegisterStruct<RouletteCellEntry>();
@@ -141,8 +160,10 @@ void CRouletteWindow::BindModel(Rml::DataModelConstructor& c, RouletteRmlModel& 
     cell.RegisterMember("rarity", &RouletteCellEntry::rarity);
     c.RegisterArray<std::vector<RouletteCellEntry>>();
     c.Bind("cells", &model.cells);
+    c.Bind("won", &model.won);
 
     c.BindEventCallback("roulette_spin", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { Spin(); });
+    c.BindEventCallback("roulette_spin_many", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { SpinMany(); });
     c.BindEventCallback("roulette_close", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { g_pNewUISystem->Hide(INTERFACE_ROULETTE); });
 }
@@ -156,6 +177,8 @@ void CRouletteWindow::SetInformation(const Price& price, uint32_t balance, std::
     {
         m_State = State::Idle;
         m_WonPrize = -1;
+        m_Many = false;
+        m_WonPrizes.clear();
         m_FailedResult = 0;
         BuildIdleReel();
     }
@@ -169,7 +192,7 @@ void CRouletteWindow::SetInformation(const Price& price, uint32_t balance, std::
 void CRouletteWindow::SetResult(int result, int prizeIndex, uint32_t balance)
 {
     m_Balance = balance;
-    if (m_State != State::Waiting)
+    if (m_State != State::Waiting || m_Many)
     {
         return;
     }
@@ -188,6 +211,59 @@ void CRouletteWindow::SetResult(int result, int prizeIndex, uint32_t balance)
     m_SpinStart = std::chrono::steady_clock::now();
 }
 
+void CRouletteWindow::SetMultiResult(int result, std::vector<int> prizeIndexes, uint32_t balance)
+{
+    m_Balance = balance;
+    if (m_State != State::Waiting || !m_Many)
+    {
+        return;
+    }
+
+    const bool valid = !prizeIndexes.empty()
+                       && std::ranges::all_of(prizeIndexes, [this](int index)
+                                              { return index >= 0 && index < static_cast<int>(m_Prizes.size()); });
+    if (result != ResultWon || !valid)
+    {
+        m_State = State::Idle;
+        m_FailedResult = result == ResultWon ? -1 : result;
+        return;
+    }
+
+    // The reel stops on the rarest prize, the first of them if several are as rare.
+    int best = prizeIndexes.front();
+    for (const int index : prizeIndexes)
+    {
+        if (m_Prizes[index].rarity > m_Prizes[best].rarity)
+        {
+            best = index;
+        }
+    }
+
+    m_WonPrizes = std::move(prizeIndexes);
+    m_WonPrize = best;
+    m_FailedResult = 0;
+    BuildReelTo(best);
+    m_State = State::Spinning;
+    m_SpinStart = std::chrono::steady_clock::now();
+}
+
+void CRouletteWindow::SpinMany()
+{
+    if (m_State == State::Waiting || m_State == State::Spinning || m_Prizes.empty()
+        || m_Balance < static_cast<uint64_t>(m_Price.amount) * SpinsAtOnce || SocketClient == nullptr)
+    {
+        return;
+    }
+
+    PlayBuffer(SOUND_CLICK01);
+    m_State = State::Waiting;
+    m_Many = true;
+    m_WonPrize = -1;
+    m_WonPrizes.clear();
+    m_FailedResult = 0;
+    SocketClient->ToGameServer()->SendRouletteMultiSpin(static_cast<BYTE>(SpinsAtOnce));
+}
+
 void CRouletteWindow::Spin()
 {
     if (m_State == State::Waiting || m_State == State::Spinning || m_Prizes.empty() || m_Balance < m_Price.amount
@@ -198,7 +274,9 @@ void CRouletteWindow::Spin()
 
     PlayBuffer(SOUND_CLICK01);
     m_State = State::Waiting;
+    m_Many = false;
     m_WonPrize = -1;
+    m_WonPrizes.clear();
     m_FailedResult = 0;
     SocketClient->ToGameServer()->SendRouletteSpin();
 }
@@ -318,6 +396,8 @@ void CRouletteWindow::ClosingProcess()
     Stop();
     m_State = State::Idle;
     m_WonPrize = -1;
+    m_Many = false;
+    m_WonPrizes.clear();
     m_FailedResult = 0;
 }
 
@@ -409,16 +489,27 @@ void CRouletteWindow::SyncModel()
               Narrow(Format(I18N::Game::RouletteBalanceULs, m_Balance, currency)));
     SyncField(binder, &RouletteRmlModel::spinLabel, "spin_label",
               Narrow(Format(I18N::Game::RouletteSpinULs, m_Price.amount, currency)));
+    SyncField(binder, &RouletteRmlModel::spinManyLabel, "spin_many_label",
+              Narrow(Format(I18N::Game::RouletteSpinManyU, SpinsAtOnce)));
     SyncField(binder, &RouletteRmlModel::closeLabel, "close_label", Narrow(I18N::Game::RouletteClose));
-    SyncField(binder, &RouletteRmlModel::canSpin, "can_spin",
-              (m_State == State::Idle || m_State == State::Stopped) && !m_Prizes.empty() && m_Balance >= m_Price.amount);
+    const bool ready = (m_State == State::Idle || m_State == State::Stopped) && !m_Prizes.empty();
+    SyncField(binder, &RouletteRmlModel::canSpin, "can_spin", ready && m_Balance >= m_Price.amount);
+    SyncField(binder, &RouletteRmlModel::canSpinMany, "can_spin_many",
+              ready && m_Balance >= static_cast<uint64_t>(m_Price.amount) * SpinsAtOnce);
+    const bool showWon = m_State == State::Stopped && m_Many && !m_WonPrizes.empty();
+    SyncField(binder, &RouletteRmlModel::showWon, "show_won", showWon);
     char transform[64]{};
     std::snprintf(transform, sizeof(transform), "translateX(%.1fpx)", -m_ReelX);
     SyncField(binder, &RouletteRmlModel::reelTransform, "reel_transform", Rml::String(transform));
 
     std::wstring result;
     int resultRarity = 0;
-    if (m_State == State::Stopped && m_WonPrize >= 0)
+    if (showWon)
+    {
+        result = Format(I18N::Game::RouletteYouWonManyU, static_cast<uint32_t>(m_WonPrizes.size()));
+        resultRarity = m_Prizes[m_WonPrize].rarity;
+    }
+    else if (m_State == State::Stopped && m_WonPrize >= 0)
     {
         result = Format(I18N::Game::RouletteYouWonLs, PrizeName(m_Prizes[m_WonPrize]));
         resultRarity = m_Prizes[m_WonPrize].rarity;
@@ -458,6 +549,21 @@ void CRouletteWindow::SyncModel()
         model.cells = std::move(cells);
         binder.MarkDirty("cells");
     }
+
+    std::vector<RouletteCellEntry> won;
+    if (showWon)
+    {
+        for (const int prize : m_WonPrizes)
+        {
+            won.push_back({Narrow(PrizeName(m_Prizes[prize])), m_Prizes[prize].rarity});
+        }
+    }
+
+    if (model.won != won)
+    {
+        model.won = std::move(won);
+        binder.MarkDirty("won");
+    }
 }
 
 void CRouletteWindow::RenderItems()
@@ -488,6 +594,27 @@ void CRouletteWindow::RenderItems()
         || !UI::RmlBridge::DrawnBox(*first, Rml::BoxArea::Border, iconOffset, iconSize)
         || !UI::RmlBridge::DrawnBox(*firstCell, Rml::BoxArea::Border, cellOffset, cellSize))
     {
+        return;
+    }
+
+    if (m_State == State::Stopped && m_Many && !m_WonPrizes.empty())
+    {
+        // The list of the prizes of several spins: each item in its entry's icon box.
+        Rml::ElementList icons;
+        document->QuerySelectorAll(icons, ".rl-won-icon");
+        for (size_t i = 0; i < icons.size() && i < m_WonPrizes.size(); ++i)
+        {
+            Rml::Vector2f offset;
+            Rml::Vector2f size;
+            if (!UI::RmlBridge::DrawnBox(*icons[i], Rml::BoxArea::Border, offset, size))
+            {
+                continue;
+            }
+
+            const Prize& p = m_Prizes[m_WonPrizes[i]];
+            RenderItem3D(offset.x, offset.y, size.x, size.y, p.group * MAX_ITEM_INDEX + p.number, p.level, 0, 0, false);
+        }
+
         return;
     }
 
@@ -564,6 +691,23 @@ void ReceiveResult(std::span<const BYTE> packet)
     }
 
     g_pRouletteWindow->SetResult(packet[4], packet[5], ReadUInt32(packet, 6));
+}
+
+void ReceiveMultiResult(std::span<const BYTE> packet)
+{
+    if (g_pRouletteWindow == nullptr || packet.size() < MultiResultFirstPrizeOffset)
+    {
+        return;
+    }
+
+    std::vector<int> prizes;
+    const size_t count = packet[MultiResultCountOffset];
+    for (size_t i = 0; i < count && MultiResultFirstPrizeOffset + i < packet.size(); ++i)
+    {
+        prizes.push_back(packet[MultiResultFirstPrizeOffset + i]);
+    }
+
+    g_pRouletteWindow->SetMultiResult(packet[4], std::move(prizes), ReadUInt32(packet, MultiResultBalanceOffset));
 }
 
 bool DeferWhileSpinning(const wchar_t* message)

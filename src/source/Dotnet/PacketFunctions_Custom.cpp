@@ -145,6 +145,18 @@ void PacketFunctions_ClientToServer_Custom::SendRouletteSpin()
     }
 }
 
+typedef void(CORECLR_DELEGATE_CALLTYPE* SendRouletteMultiSpinFn)(int32_t, BYTE);
+
+void PacketFunctions_ClientToServer_Custom::SendRouletteMultiSpin(BYTE count)
+{
+    static const SendRouletteMultiSpinFn dotnet_SendRouletteMultiSpin =
+        LoadManagedSymbol<SendRouletteMultiSpinFn>("ConnectionManager_SendRouletteMultiSpin");
+    if (dotnet_SendRouletteMultiSpin)
+    {
+        dotnet_SendRouletteMultiSpin(this->GetHandle(), count);
+    }
+}
+
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendInvasionStatusRequestFn)(int32_t);
 
 void PacketFunctions_ClientToServer_Custom::SendInvasionStatusRequest()
