@@ -6,7 +6,7 @@
 
 set(MU_PLATFORM_SOURCES "posix")
 set(MU_TARGET_ADAPTERS
-  "Core/Platform/Adapters/UserFolderSdl.cpp"
+  "Core/Platform/Adapters/UserFolderAndroid.cpp"
   "Core/Platform/Adapters/UserFilesOnDisk.cpp"
   "Core/Platform/Adapters/CredentialsUnavailable.cpp"
   "GameShop/FileDownloader/Adapters/ShopDownloadUnavailable.cpp"
