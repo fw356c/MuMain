@@ -1,10 +1,38 @@
-# Android (planned)
+# Android
 
-Android is not yet a supported build target. The platform entry seam exists
-(`src/source/App/Platform/`), but there is no `Android/` entry point, no NDK
-toolchain wiring, and the renderer/input layers are not yet validated on
-Android.
+The client builds for Android arm64-v8a (64-bit ARM phones and tablets with Vulkan, Android 7.0 / API 24 and up).
+It is an early port: the game starts, connects and plays with the touch screen acting as the mouse. There are no
+on-screen controls yet (skills, potions, chat), and the interface is the desktop one.
 
-This folder is a placeholder so the build docs can grow per-tool guides
-(Android Studio, Gradle/NDK, command line) once the port begins. See
-[../README.md](../README.md) for the platforms that work today (Linux, Windows).
+## How it is put together
+
+- `cmake/targets/android.cmake` is the target file (see [../README.md](../README.md#targets)). The game builds as
+  `libmain.so` and SDL as `libSDL3.so`, which SDL's `SDLActivity` loads. Crypto++ and libjpeg-turbo are built from
+  source; saved logins and the shop's downloads are unavailable (no OpenSSL or libcurl).
+- The network library (`ClientLibrary`) is compiled with .NET Native AOT for `linux-bionic-arm64`, linked by the
+  NDK's clang, and named `libMUniqueClientLibrary.so` so that Android packs it beside the game.
+- The game's content (`Data/`, `fonts/`, `shaders/`) is in the APK's assets, which SDL's title storage reads.
+- `android/` is the Gradle project: SDL's Java sources (from `src/ThirdParty/SDL/android-project`), the activity
+  `org.mumain.client.MuMainActivity`, and what `android/stage.sh` staged from the CMake build.
+- The log goes to the file in the app's private folder and to logcat: `adb logcat -s MuMain SDL`.
+
+## Building
+
+You need the Android SDK (platform 35, build tools), the NDK 28 (28.2.13676358), Java 17, the .NET 10 SDK, CMake
+and Ninja.
+
+```bash
+cmake -S . -B out/build/android-arm64 -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release \
+  -DENABLE_EDITOR=OFF -DENABLE_CONTROL_SOCKET=OFF -DENABLE_IN_GAME_TESTS=OFF -DBUILD_TESTING=OFF \
+  -DMU_BUILTIN_SERVER=host:port
+cmake --build out/build/android-arm64
+android/stage.sh out/build/android-arm64
+cd android && ./gradlew assembleRelease     # ANDROID_HOME points at the SDK
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`, signed with the SDK's debug key. The
+`Season 2 Android build` workflow does the same on GitHub Actions and uploads the APK.
+
+NDK 27 does not work: its libc++ fails on RmlUi's `std::make_shared` of a `Calculation::Node`.

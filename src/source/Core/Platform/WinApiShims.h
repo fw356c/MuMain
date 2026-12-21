@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdint>
+#include <type_traits>
 #include <cstdio>
 #include <pthread.h>
 #include <cstdlib>
@@ -173,11 +174,19 @@ inline DWORD GetModuleFileNameW(HMODULE /*hModule*/, LPWSTR lpFilename, DWORD nS
 // Process / thread identifiers (Win32). Used only to tag temp file names, so
 // the POSIX pid / thread id serve the same uniqueness purpose.
 inline DWORD GetCurrentProcessId() { return static_cast<DWORD>(::getpid()); }
+// The bits of a pthread_t: a pointer on macOS, an integer on glibc and Android's bionic.
+template <typename Thread> std::uint64_t ThreadIdBits(Thread thread)
+{
+    if constexpr (std::is_pointer_v<Thread>)
+        return reinterpret_cast<std::uintptr_t>(thread);
+    else
+        return static_cast<std::uint64_t>(thread);
+}
 inline DWORD GetCurrentThreadId()
 {
     // pthread_t is 8 bytes on LP64; fold the high half into the low half before
     // truncating so two threads are less likely to collide on the low 32 bits.
-    const std::uint64_t id = reinterpret_cast<std::uintptr_t>(pthread_self());
+    const std::uint64_t id = ThreadIdBits(pthread_self());
     return static_cast<DWORD>(id ^ (id >> 32));
 }
 

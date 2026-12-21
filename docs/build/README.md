@@ -38,7 +38,7 @@ Linux/WSL with MinGW-w64.
 
 ### Planned
 
-`android/` and `iOS/` are placeholders for future ports; the engine is not yet
+`android/` describes the early Android port; `iOS/` is a placeholder for a future one, for which the engine is not yet
 buildable for them. See the per-platform notes when that work lands.
 
 ## Supported targets
@@ -176,7 +176,7 @@ successfully before building or running the tests.
 
 Each target's build choices live in one file, `cmake/targets/<target>.cmake`.
 `src/CMakeLists.txt` picks it from `CMAKE_SYSTEM_NAME` (`windows`, `linux`,
-`macos`; `android`, `web` and `ios` have no file yet) and stops at configure
+`macos`, `android`; `web` and `ios` have no file yet) and stops at configure
 time when it's missing. `MU_TARGET_FILE` points at another file instead.
 
 A target file sets:

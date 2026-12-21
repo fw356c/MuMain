@@ -1,0 +1,93 @@
+# Builds the Android client (arm64-v8a) of the season2-custom branch and uploads the APK as artifact. The APK carries
+# the game data (Data/, fonts/, shaders/) of the same commit; it is signed with a debug key, to be installed directly.
+# How the pieces fit: docs/build/android/README.md.
+name: Season 2 Android build
+
+# Started by hand (Actions > Season 2 Android build > Run workflow, branch season2-custom).
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: 'Connect server built into the client, host:port (empty: from config.ini)'
+        required: false
+        default: ''
+
+concurrency:
+  group: season2-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GIT_CONFIG_COUNT: 2
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+  GIT_CONFIG_KEY_1: advice.detachedHead
+  GIT_CONFIG_VALUE_1: 'false'
+  # The NDK the build is tested with (docs/build/android/README.md).
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  android-arm64:
+    name: Android arm64-v8a Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install the NDK and Ninja
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Configure CMake
+        env:
+          # An input, through the environment rather than into the script.
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+        run: >
+          cmake -S . -B out/build/android-arm64 -G Ninja
+          -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake
+          -DANDROID_ABI=arm64-v8a
+          -DANDROID_PLATFORM=android-24
+          -DCMAKE_BUILD_TYPE=Release
+          -DENABLE_EDITOR=OFF
+          -DENABLE_CONTROL_SOCKET=OFF
+          -DENABLE_IN_GAME_TESTS=OFF
+          -DMU_WARNINGS_AS_ERRORS=OFF
+          -DBUILD_TESTING=OFF
+          "-DMU_BUILTIN_SERVER=$MU_BUILTIN_SERVER"
+
+      - name: Build
+        run: cmake --build out/build/android-arm64
+
+      - name: Stage the APK's libraries and content
+        run: android/stage.sh out/build/android-arm64
+
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease -PmuVersionCode=${{ github.run_number }} -PmuVersionName=0.1.${{ github.run_number }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MuMain-season2-android-arm64
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+          # The APK is mostly compressed content already.
+          compression-level: 0

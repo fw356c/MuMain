@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Where the CMake build for the android target staged what the APK carries: lib/arm64-v8a (libmain.so, libSDL3.so,
+// libMUniqueClientLibrary.so) and assets (Data, fonts, shaders). -PmuStage=<folder> picks another build.
+def stage = file(project.findProperty('muStage') ?: '../../out/build/android-arm64/apk')
+def sdlJava = '../../src/ThirdParty/SDL/android-project/app/src/main/java'
+
+android {
+    namespace = 'org.mumain.client'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.mumain.client'
+        // SDL's GPU device needs Vulkan, which Android has from API 24.
+        minSdk 24
+        targetSdk 35
+        versionCode((project.findProperty('muVersionCode') ?: '1') as int)
+        versionName project.findProperty('muVersionName') ?: '0.1'
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+    signingConfigs {
+        // Builds signed with the SDK's debug key, so the APK installs without a store; a release key comes later.
+        debug {}
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+    sourceSets.main {
+        java.srcDirs += [sdlJava]
+        jniLibs.srcDirs = ["${stage}/lib"]
+        assets.srcDirs = ["${stage}/assets"]
+    }
+    packagingOptions {
+        // SDLActivity loads libmain.so from nativeLibraryDir, so the libraries are extracted at install.
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+    androidResources {
+        // Textures and models are compressed already; storing them keeps the APK quick to read.
+        noCompress += ['ozj', 'ozt', 'bmd', 'ozb', 'jpg', 'png', 'ogg', 'mp3', 'wav']
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
