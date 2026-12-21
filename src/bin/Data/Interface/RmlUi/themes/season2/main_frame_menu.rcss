@@ -1,4 +1,5 @@
-@spritesheet season2-menu-box-sheet { src: ../../../Classic/s1/season2_menu_box_open.jpg; season2-menu-box-open: 0px 0px 53px 19px; }
+@spritesheet season2-menu-box-sheet { src: ../../../Classic/s1/season2_menu_box.jpg; season2-menu-box: 0px 0px 53px 19px; }
+@spritesheet season2-menu-box-open-sheet { src: ../../../Classic/s1/season2_menu_box_open.jpg; season2-menu-box-open: 0px 0px 53px 19px; }
 
 /* Season 2: the box at the left end of the bar (x 8 to 57) is the button of the window menu (U),
    labelled like the bar's other plates; the MU Helper bar shows the map and the coordinates. */
@@ -19,10 +20,11 @@
 }
 #coords:hover #menu_box_label { color: #ffff00; }
 
-/* While the window menu is open, the box is pressed, like the command button above it (#btn_command.open): the
-   command button's pressed art without its scroll, over the box at x 7 to 60, and the label a pixel lower. */
-#menu_box_pressed { position: absolute; left: 7dp; top: 0dp; width: 53dp; height: 19dp; pointer-events: none; }
-#coords.open #menu_box_pressed { decorator: image(season2-menu-box-open); }
+/* The box has the grey of the command button's box above it (the bar art's dark recess otherwise): that box's
+   art without its scroll. While the window menu is open, the box is pressed, like the command button
+   (#btn_command.open): the command button's pressed art without its scroll, and the label a pixel lower. */
+#menu_box_art { position: absolute; left: 6dp; top: 0dp; width: 53dp; height: 19dp; pointer-events: none; decorator: image(season2-menu-box); }
+#coords.open #menu_box_art { left: 7dp; decorator: image(season2-menu-box-open); }
 #coords.open #menu_box_label { top: 4dp; color: #ffff00; }
 
 /* The current life and mana inside their orbs, in the middle: under the orbs, as classic draws them, the life

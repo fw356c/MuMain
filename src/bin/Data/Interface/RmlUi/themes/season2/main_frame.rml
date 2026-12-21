@@ -100,7 +100,7 @@
 	<!-- The box at the bar's left end opens the window menu (U): the MU Helper bar shows the map and
 	     the hero's coordinates in this theme. -->
 	<div id="coords" class="hud-part" data-class-open="window_open" data-event-click="mainframe_window_click" data-attr-data-hint="window_tooltip">
-		<div id="menu_box_pressed"></div>
+		<div id="menu_box_art"></div>
 		<span id="menu_box_label">Menu</span>
 	</div>
 
