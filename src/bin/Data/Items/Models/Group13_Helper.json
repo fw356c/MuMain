@@ -1701,7 +1701,7 @@
     },
     {
       "number": 202,
-      "file": "Data/Item/WingTalisman3/Illusion/amulet_spirit.bmd",
+      "file": "Data/Item/WingTalisman3/Illusion/amulet_soul.bmd",
       "textureFolders": ["Item/WingTalisman3/Illusion"],
       "inventory": {
         "anchor": [0.5, 0.7],
