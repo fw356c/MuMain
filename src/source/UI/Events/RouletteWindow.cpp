@@ -6,6 +6,7 @@
 #include "Core/Utilities/Random.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzInventory.h"
+#include "GameLogic/Items/CComGem.h"
 #include "I18N/All.h"
 #include "Network/Server/WSclient.h"
 #include "UI/Chat/ChatMessages.h"
@@ -409,6 +410,14 @@ std::wstring CRouletteWindow::PrizeName(const Prize& prize) const
     }
 
     std::wstring name = GetItemName(prize.group * MAX_ITEM_INDEX + prize.number, prize.level);
+    // A packed jewel says how many jewels it holds: its level is the pack of 10, 20 or 30.
+    ITEM packed{};
+    packed.Type = static_cast<short>(prize.group * MAX_ITEM_INDEX + prize.number);
+    packed.Level = prize.level;
+    if (const int jewels = COMGEM::CalcCompiledCount(&packed); jewels > 0)
+    {
+        name += L" x" + std::to_wstring(jewels);
+    }
     if (prize.count > 1)
     {
         name = std::to_wstring(prize.count) + L"x " + name;
