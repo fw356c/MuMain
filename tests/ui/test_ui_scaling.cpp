@@ -214,6 +214,54 @@ TEST_CASE("UI scale percent grows the UI only as far as the original screen fits
     config.SetUIScalePercent(previous);
 }
 
+TEST_CASE("a phone's interface keeps its size on the screen at every image quality [ui][scaling][android]")
+{
+    auto& config = GameConfig::GetInstance();
+    const int previousPercent = config.GetUIScalePercent();
+    const float previousContentScale = UI::Scaling::GetWindowContentScale();
+    config.SetUIScalePercent(100);
+
+    // One content unit is the window's share of the 640x480 screen, never below a desktop's 1.
+    CHECK(UI::Scaling::StretchedScreenContentScale(1224, 564) == doctest::Approx(1.175f));
+    CHECK(UI::Scaling::StretchedScreenContentScale(2340, 1080) == doctest::Approx(2.25f));
+    CHECK(UI::Scaling::StretchedScreenContentScale(800, 400) == doctest::Approx(1.0f));
+
+    // The HUD grows on small screens: a 6.4" phone's 2.7" short side by 1.3, a tablet's not at all, at most 1.5.
+    CHECK(UI::Scaling::TouchScreenHudScaleFor(2.7f) == doctest::Approx(3.5f / 2.7f));
+    CHECK(UI::Scaling::TouchScreenHudScaleFor(5.0f) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::TouchScreenHudScaleFor(1.0f) == doctest::Approx(1.5f));
+    CHECK(UI::Scaling::TouchScreenHudScaleFor(0.0f) == doctest::Approx(1.0f));
+
+    UI::Scaling::EnableTouchScreenLayout(1.3f);
+    // A Mi 9T's screen drawn at half, at Automatic and at its own size: every scale is the same share of the height.
+    struct Size
+    {
+        int width;
+        int height;
+    };
+    for (const Size size : {Size{1170, 540}, Size{1452, 670}, Size{2340, 1080}})
+    {
+        CAPTURE(size.height);
+        UI::Scaling::SetWindowContentScale(UI::Scaling::StretchedScreenContentScale(size.width, size.height));
+        const float height = static_cast<float>(size.height);
+        CHECK(UI::Scaling::TypographyScale(size.width, size.height) / height == doctest::Approx(1.0f / 480.0f));
+        CHECK(UI::Scaling::BottomHudScale(size.width, size.height) / height == doctest::Approx(1.3f / 480.0f));
+        // The docks fit between the window's top and the taller HUD.
+        const auto dock = UI::Scaling::DockRightTransform(size.width, size.height);
+        CHECK(dock.scaleX * UI::Scaling::DockLogicalBottom / height ==
+              doctest::Approx(1.0f - 51.0f * 1.3f / 480.0f).epsilon(0.01));
+        CHECK(UI::Scaling::PositionY(dock, 0.0f) >= -0.5f);
+    }
+    // The player's UI scale grows the HUD further, as far as the width holds the original screen.
+    config.SetUIScalePercent(150);
+    UI::Scaling::SetWindowContentScale(UI::Scaling::StretchedScreenContentScale(1452, 670));
+    CHECK(UI::Scaling::BottomHudScale(1452, 670) == doctest::Approx(1452.0f / 640.0f));
+
+    UI::Scaling::DisableTouchScreenLayout();
+    UI::Scaling::SetWindowContentScale(previousContentScale);
+    config.SetUIScalePercent(previousPercent);
+}
+
 TEST_CASE("VSync preference defaults on and remains mutable [config][render]")
 {
     CHECK(CfgDefaults::CfgDefaultVSync);

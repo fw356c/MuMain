@@ -28,6 +28,8 @@
 #if defined(__ANDROID__)
 #include <sched.h>
 #include <unistd.h>
+
+#include "Core/Platform/Android/AndroidScreen.h"
 #endif
 #include <optional>
 #include <utility>
@@ -1152,7 +1154,9 @@ WindowScaleMetrics ReadWindowScaleMetrics()
 #if defined(__ANDROID__)
     // Android's display scale is the screen's density (2.75 on a 1080p phone), while the window is measured in its
     // pixels already: scaling the text by it, as for a desktop's HiDPI monitor, drew it far larger than the windows.
-    metrics.contentScale = 1.0f;
+    // The window is the surface the display stretches to the screen, at the player's image quality: the interface
+    // follows its size, so it keeps its size on the screen at every quality.
+    metrics.contentScale = UI::Scaling::StretchedScreenContentScale(metrics.pixelWidth, metrics.pixelHeight);
 #else
     metrics.contentScale = UI::Scaling::ContentScaleFromMetrics(metrics.displayScale, metrics.pixelDensity);
 #endif
@@ -1724,6 +1728,8 @@ static void FollowWindowPixelSize()
     g_ErrorReport.Write(L"> Window size on Android = %d x %d (was %d x %d).\r\n", width, height, WindowWidth,
                         WindowHeight);
     HandleWindowResize(width, height);
+    // The content scale follows the window's size (ReadWindowScaleMetrics()): text and interface keep their size.
+    HandleContentScaleChange();
 }
 #endif
 
@@ -2405,6 +2411,9 @@ bool StartClient(char* szCmdLine)
     Core::Platform::SetGameWindow(g_sdlWindow);
 #if defined(__ANDROID__)
     KeepToFastestCores();
+    // The HUD grows for fingers on a small screen, before anything lays out the interface.
+    UI::Scaling::EnableTouchScreenLayout(
+        UI::Scaling::TouchScreenHudScaleFor(Core::Platform::Android::ScreenShortSideInches()));
     // Android gives the window the whole screen, whatever size config.ini asked, and reports no resize for it: the
     // game draws at the size the window got.
     if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height) && width > 0 && height > 0)

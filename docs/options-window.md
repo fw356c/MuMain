@@ -77,6 +77,12 @@ shorter than 480 lines (the interface's reference height) on a screen taller tha
 gives more frames per second and saves battery. The choice is saved on the phone (the app's
 settings, not `config.ini`), since the size is needed before the game starts.
 
+The interface keeps its size on the screen at every resolution. On a touch screen the bottom HUD
+grows for fingers by the screen's physical size: 3.5 inches divided by the screen's short side,
+between 1 and 1.5 times (a 6.4" phone's 2.7" short side gives 1.3), and the docked windows fit
+between the top of the screen and the HUD. The **UI Scale** row multiplies that, up to where the
+HUD spans the screen's width.
+
 ## Layout
 
 The window has five tabs:

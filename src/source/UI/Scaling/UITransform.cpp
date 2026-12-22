@@ -27,6 +27,16 @@ constexpr int kFixedFontPointSize = 13;
 constexpr int kMaximumFixedFontPointSize = 18;
 // ponytail: one gameplay window; move scale into a window context if multi-window rendering is added.
 float g_windowContentScale = 1.0f;
+// Off on a desktop; on a touch screen, how much the bottom HUD grows for the screen's physical size
+// (EnableTouchScreenLayout()).
+bool g_touchScreenLayout = false;
+float g_touchScreenHudScale = 1.0f;
+
+// A touch screen's HUD grows to TouchScreenHudScaleFor()'s factor for a screen with this short side
+// and smaller, less on a larger one: a 6.4" phone's short side is about 2.7" (factor 1.3), a 7"
+// tablet's 3.7" (none).
+constexpr float kComfortableShortSideInches = 3.5f;
+constexpr float kMaximumTouchScreenHudScale = 1.5f;
 
 // GameConfig::GetUIScalePercent() is an in-memory singleton read (no disk I/O per call, unlike
 // the SDL queries GetWindowContentScale() caches), so this reads it directly rather than adding a
@@ -75,9 +85,29 @@ float CappedUniformScale(int windowWidth, int windowHeight, float maximumScale)
                               UI::Scaling::ViewportFitScale(windowWidth, windowHeight, maximumScale));
 }
 
-UI::Scaling::Transform DockTransform(int windowWidth, int windowHeight)
+// The bottom HUD on a touch screen: grown for the screen's physical size and the player's UI scale,
+// as far as the window's width holds the original screen. Standing on the window's bottom, it can't
+// be cut off by growing taller than the 640x480 screen's share of the height.
+float TouchScreenHudScale(int windowWidth, float fitScale)
+{
+    const float fitsWidth = static_cast<float>(windowWidth) / kReferenceWidth;
+    return std::min(fitScale * g_touchScreenHudScale * UIScalePercentMultiplier(), std::max(fitScale, fitsWidth));
+}
+
+float DockScale(int windowWidth, int windowHeight)
 {
     const float scale = CappedUniformScale(windowWidth, windowHeight, kMaximumDockScale);
+    if (!g_touchScreenLayout)
+        return scale;
+    // The docks stand on the HUD: a touch screen's taller HUD leaves them less height.
+    const float aboveHud =
+        static_cast<float>(RoundedBottomHudTop(windowWidth, windowHeight)) / UI::Scaling::DockLogicalBottom;
+    return std::min(scale, aboveHud);
+}
+
+UI::Scaling::Transform DockTransform(int windowWidth, int windowHeight)
+{
+    const float scale = DockScale(windowWidth, windowHeight);
     const float offsetY = static_cast<float>(RoundedBottomHudTop(windowWidth, windowHeight))
                           - UI::Scaling::DockLogicalBottom * scale;
     return {scale, scale, 0.0f, offsetY, UI::Scaling::TypographyScale(windowWidth, windowHeight)};
@@ -170,7 +200,10 @@ float UI::Scaling::CompanionRatio(int windowWidth, int windowHeight)
 
 float UI::Scaling::BottomHudScale(int windowWidth, int windowHeight)
 {
-    return WithUIScalePercent(windowWidth, windowHeight, ViewportFitScale(windowWidth, windowHeight, kMaximumHudScale));
+    const float fitScale = ViewportFitScale(windowWidth, windowHeight, kMaximumHudScale);
+    if (g_touchScreenLayout)
+        return TouchScreenHudScale(windowWidth, fitScale);
+    return WithUIScalePercent(windowWidth, windowHeight, fitScale);
 }
 
 UI::Scaling::Transform UI::Scaling::DockRightTransform(int windowWidth, int windowHeight)
@@ -394,6 +427,34 @@ float UI::Scaling::ContentScaleFromMetrics(float displayScale, float pixelDensit
     if (!std::isfinite(displayScale) || !std::isfinite(pixelDensity) || displayScale <= 0.0f || pixelDensity <= 0.0f)
         return 1.0f;
     return displayScale / pixelDensity;
+}
+
+float UI::Scaling::StretchedScreenContentScale(int pixelWidth, int pixelHeight)
+{
+    if (pixelWidth <= 0 || pixelHeight <= 0)
+        return 1.0f;
+    const float fit =
+        std::min(static_cast<float>(pixelWidth) / kReferenceWidth, static_cast<float>(pixelHeight) / kReferenceHeight);
+    return std::max(fit, 1.0f);
+}
+
+float UI::Scaling::TouchScreenHudScaleFor(float screenShortSideInches)
+{
+    if (!std::isfinite(screenShortSideInches) || screenShortSideInches <= 0.0f)
+        return 1.0f;
+    return std::clamp(kComfortableShortSideInches / screenShortSideInches, 1.0f, kMaximumTouchScreenHudScale);
+}
+
+void UI::Scaling::EnableTouchScreenLayout(float hudScale)
+{
+    g_touchScreenLayout = true;
+    g_touchScreenHudScale = std::isfinite(hudScale) && hudScale > 0.0f ? hudScale : 1.0f;
+}
+
+void UI::Scaling::DisableTouchScreenLayout()
+{
+    g_touchScreenLayout = false;
+    g_touchScreenHudScale = 1.0f;
 }
 
 float UI::Scaling::GetWindowContentScale()
