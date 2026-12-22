@@ -58,6 +58,16 @@ namespace mu::ui::window
         // placed it -- so world clicks there don't go through.
         bool IsMouseOverHud() const;
 
+        // Shows the Q/W/E/R slots' item icons in another HUD's document (the touch controls',
+        // which replace the bar; its icons have the bar's ids, item_icon_0..3) instead of the bar's;
+        // null returns them to the bar. The owner clears it before its document goes away.
+        void ShowItemHotKeysIn(Rml::ElementDocument* document);
+        // The stack count of a Q/W/E/R slot's item (0 when unbound or not stacking).
+        int GetItemHotKeyCount(int iHotKey);
+        // The blinking alerts of the Character button (a quest to take) and the Friend button (a
+        // letter or chat), as the bar shows them.
+        bool HasCharacterAlert() const;
+        bool HasFriendAlert() const;
 
         float GetLayerDepth();		// 10.2f
         float GetKeyEventOrder();	// 7.f
@@ -103,6 +113,8 @@ namespace mu::ui::window
 
     private:
         void SyncRmlModel();
+        void SyncGauges();
+        void SyncExperience();
         void BuildRmlUi();
 
     public:
@@ -201,6 +213,9 @@ namespace mu::ui::window
             [this](Rml::DataModelConstructor& c, MainFrameRmlModel& model) { BindRmlModel(c, model); },
             {{"Data/Interface/RmlUi/main_frame.rml"}, {"Data/Interface/RmlUi/main_frame_top.rml"}},
             {.afterReload = [this] { OnRmlReloaded(); }}};
+
+        // ShowItemHotKeysIn(); null while the bar shows its own icons.
+        Rml::ElementDocument* m_pItemHotKeyHost = nullptr;
 
         bool m_bRmlCShopClicked = false;
         bool m_bRmlChaInfoClicked = false;

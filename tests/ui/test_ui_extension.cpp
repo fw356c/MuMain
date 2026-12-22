@@ -19,6 +19,7 @@ public:
 
     bool secondaryButton = true;
     bool hints = true;
+    bool replacesMainHud = false;
     std::span<const UI::RmlBridge::DocumentPlacement> placements;
 
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override
@@ -28,6 +29,10 @@ public:
     [[nodiscard]] bool ShowsHoverHints() const override
     {
         return hints;
+    }
+    [[nodiscard]] bool ReplacesMainHud() const override
+    {
+        return replacesMainHud;
     }
     [[nodiscard]] std::span<const UI::RmlBridge::DocumentPlacement> DocumentPlacements() const override
     {
@@ -73,6 +78,7 @@ TEST_CASE("without UI extensions the UI keeps a mouse's behaviour [ui][ui_extens
     CHECK(mu::ui::UiExtensions().empty());
     CHECK(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton);
     CHECK(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
+    CHECK_FALSE(mu::ui::MainHudReplacedBy(mu::ui::UiExtensions()));
     CHECK(mu::ui::ExtensionPlacementFor("main_frame.rml", mu::ui::UiExtensions()) == nullptr);
     mu::ui::NotifyWindowSystemCreated();
     mu::ui::NotifyHudVisibility(true);
@@ -121,6 +127,19 @@ TEST_CASE("each UI extension can take the right button and hover hints away [ui]
     CHECK(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
     keepsAll.hints = false;
     CHECK_FALSE(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("any UI extension can replace the main HUD with its own [ui][ui_extension]")
+{
+    std::vector<std::string> log;
+    RecordingExtension keeps("keeps", log);
+    RecordingExtension replaces("replaces", log);
+    Unregister unregister{{&keeps, &replaces}};
+    mu::ui::RegisterUiExtension(&keeps);
+    mu::ui::RegisterUiExtension(&replaces);
+    CHECK_FALSE(mu::ui::MainHudReplacedBy(mu::ui::UiExtensions()));
+    replaces.replacesMainHud = true;
+    CHECK(mu::ui::MainHudReplacedBy(mu::ui::UiExtensions()));
 }
 
 TEST_CASE("a UI extension's documents get its placements, the UI's own keep theirs [ui][ui_extension]")

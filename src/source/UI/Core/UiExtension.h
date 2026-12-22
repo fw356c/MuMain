@@ -38,6 +38,12 @@ public:
     {
         return true;
     }
+    // Whether the extension shows what the main HUD (main_frame.rml) shows -- its gauges, item and skill slots,
+    // experience and buttons -- in a HUD of its own, so the main HUD hides and gives its room back. Asked every frame.
+    [[nodiscard]] virtual bool ReplacesMainHud() const
+    {
+        return false;
+    }
     // The RmlUi context exists and the UI's own listeners are installed: the extension adds its own. Called once
     // per context.
     virtual void OnContextReady(Rml::Context& /*context*/) {}
@@ -68,6 +74,8 @@ void UnregisterUiExtension(UiExtension* extension);
 [[nodiscard]] PointerCapabilities PointerCapabilitiesFor(std::span<UiExtension* const> extensions);
 // Whether hover hints show: true unless an extension says no.
 [[nodiscard]] bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions);
+// Whether an extension replaces the main HUD.
+[[nodiscard]] bool MainHudReplacedBy(std::span<UiExtension* const> extensions);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.
 [[nodiscard]] const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                                             std::span<UiExtension* const> extensions);

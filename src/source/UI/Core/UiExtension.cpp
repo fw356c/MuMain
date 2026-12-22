@@ -75,6 +75,11 @@ bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions)
     return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsHoverHints(); });
 }
 
+bool MainHudReplacedBy(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::any_of(extensions, [](const UiExtension* e) { return e->ReplacesMainHud(); });
+}
+
 const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                               std::span<UiExtension* const> extensions)
 {
