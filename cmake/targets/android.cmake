@@ -5,6 +5,9 @@
 # game, so saved logins and the shop's downloads are unavailable; Crypto++ and libjpeg-turbo are built from source.
 
 set(MU_PLATFORM_SOURCES "posix")
+# `char` is unsigned on ARM and signed on x86, where the client grew up: much of its code keeps -1 in a plain char
+# ("no Crywolf result yet", say) and tests it below 0, which never holds on ARM. Signed, as on the desktop.
+add_compile_options(-fsigned-char)
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderAndroid.cpp"
   "Core/Platform/Adapters/UserFilesOnDisk.cpp"
