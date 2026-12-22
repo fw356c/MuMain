@@ -13,8 +13,8 @@ import org.libsdl.app.SDLSurface;
  * the surface's size, so touches are moved from the screen's pixels to the surface's.
  */
 public class MuMainSurface extends SDLSurface {
-    /** The height the game is drawn at, 720p; a screen lower than that is drawn at its own size. */
-    static final int MAXIMUM_HEIGHT = 720;
+    /** The height the game is drawn at, 540p; a screen lower than that is drawn at its own size. */
+    static final int MAXIMUM_HEIGHT = 540;
 
     private final Matrix mScreenToSurface = new Matrix();
     private boolean mScaled;
