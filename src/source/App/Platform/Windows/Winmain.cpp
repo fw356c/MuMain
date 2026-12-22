@@ -1592,6 +1592,12 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
         // Scripted keys keep their own held state (Synthetic::IsKeyHeld).
         if (propagates && !synthetic)
             Core::Input::RecordPressEdge(event);
+#if defined(__ANDROID__)
+        // A phone's keyboard sends each key's press and release at once, so a key a text field took was never
+        // seen held, as a desktop key is for a frame: the login's Enter did nothing. The press counts for the frame.
+        else if (!synthetic)
+            Core::Input::RecordPressEdge(event);
+#endif
 #if !defined(_WIN32)
         // Physical Windows messages already handle these keys; SDL-only paths
         // (and Windows synthetic events below) must handle them here instead.
