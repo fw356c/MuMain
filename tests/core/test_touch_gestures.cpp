@@ -20,6 +20,7 @@ public:
     std::vector<std::string> log;
     bool overUi = false;
     bool overCharacter = false;
+    bool overScrollable = false;
     int zoomSteps = 0;
     float yaw = 0.0f;
     float pitch = 0.0f;
@@ -66,6 +67,10 @@ public:
     bool IsPointerOverCharacter() const override
     {
         return overCharacter;
+    }
+    bool IsPointerOverScrollable() const override
+    {
+        return overScrollable;
     }
 
     // The log without the pointer moves, which every gesture has many of.
@@ -219,12 +224,59 @@ TEST_CASE("A drag on a window presses where the finger landed and follows it")
     double now = RunFrames(recognizer, 0, FrameMs * 3);
     host.log.clear();
     recognizer.FingerMove(First, {160, 100}, now);
+    CHECK(host.log == Log{"press-left"});
+    // The press settles where the finger landed for two frames, then the pointer follows.
+    recognizer.Update(now += FrameMs);
+    CHECK(host.log == Log{"press-left"});
+    recognizer.Update(now += FrameMs);
     CHECK(host.log == Log{"press-left", "move"});
     recognizer.FingerMove(First, {200, 100}, now);
     CHECK(host.log.back() == "move");
     now = RunFrames(recognizer, now, now + FrameMs);
     recognizer.FingerUp(First, {200, 100}, now);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+}
+
+TEST_CASE("A drag on a window that starts at once hovers, presses where it landed, then follows")
+{
+    RecordingHost host;
+    host.overUi = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    recognizer.FingerMove(First, {160, 100}, 1);
+    recognizer.FingerMove(First, {220, 100}, 2);
+    // Only the landing's hover so far.
+    CHECK(host.log == Log{"move"});
+    double now = 2;
+    recognizer.Update(now += FrameMs);
+    CHECK(host.log == Log{"move"});
+    recognizer.Update(now += FrameMs);
+    CHECK(host.log == Log{"move", "press-left"});
+    recognizer.Update(now += FrameMs);
+    CHECK(host.log == Log{"move", "press-left"});
+    recognizer.Update(now += FrameMs);
+    CHECK(host.log == Log{"move", "press-left", "move"});
+    recognizer.FingerUp(First, {220, 100}, now);
+    recognizer.Update(now + FrameMs);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+}
+
+TEST_CASE("A quick drag on a window lifted before the press settled still ends where it was lifted")
+{
+    RecordingHost host;
+    host.overUi = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {160, 100}, now);
+    recognizer.FingerUp(First, {200, 100}, now);
+    host.log.clear();
+    now = RunFrames(recognizer, now, now + FrameMs * 6);
+    // The pointer reaches where the finger lifted, and the button goes up the frame after.
+    CHECK(host.log == Log{"move", "release-left", "leave"});
+    CHECK(recognizer.IsIdle());
 }
 
 TEST_CASE("A drag that starts before the hover frames presses once they passed")
@@ -238,6 +290,54 @@ TEST_CASE("A drag that starts before the hover frames presses once they passed")
     CHECK(host.Buttons().empty());
     RunFrames(recognizer, 1, 1 + FrameMs * 3);
     CHECK(host.Buttons() == Log{"press-left"});
+}
+
+TEST_CASE("One finger dragging on a list that scrolls scrolls it without pressing")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.overScrollable = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {100, 160}, now);
+    CHECK(host.notches > 0);
+    recognizer.FingerMove(First, {100, 40}, now);
+    CHECK(host.notches < 0);
+    now = RunFrames(recognizer, now, now + FrameMs * 3);
+    recognizer.FingerUp(First, {100, 40}, now);
+    RunFrames(recognizer, now, now + FrameMs * 3);
+    CHECK(host.Buttons() == Log{"leave"});
+    CHECK(recognizer.IsIdle());
+}
+
+TEST_CASE("A tap on a list that scrolls still clicks it")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.overScrollable = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    recognizer.FingerUp(First, {102, 101}, 40);
+    RunFrames(recognizer, 40, 40 + FrameMs * 4);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+    CHECK(host.notches == 0);
+}
+
+TEST_CASE("Holding still where a character was turns into the right button after it is gone")
+{
+    RecordingHost host;
+    host.overCharacter = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {300, 300}, 0);
+    double now = RunFrames(recognizer, 0, 200);
+    // The monster died and an item lies where it stood.
+    host.overCharacter = false;
+    now = RunFrames(recognizer, now, 600);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "press-right"});
 }
 
 TEST_CASE("Spreading two fingers zooms in, pinching zooms out")

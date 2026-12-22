@@ -7,6 +7,7 @@
 #include "RmlUiSystemInterface.h"
 #include "Render/RmlUi/RmlAdditiveFillDecorator.h"
 #include "Render/RmlUi/RmlAdditiveImageDecorator.h"
+#include "Render/RmlUi/RmlScrollTarget.h"
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
@@ -364,6 +365,11 @@ void RmlUiRuntime::CancelSyntheticMousePress(unsigned char button, SDL_Window* w
 bool RmlUiRuntime::IsMouseOverUI() const
 {
     return m_Context && m_Context->IsMouseInteracting();
+}
+
+bool RmlUiRuntime::IsPointerOverScrollable() const
+{
+    return m_Context && Render::RmlUi::IsInScrollableArea(m_Context->GetHoverElement());
 }
 
 Rml::Element* RmlUiRuntime::GetFocusedTextField() const

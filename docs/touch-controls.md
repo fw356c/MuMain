@@ -23,13 +23,14 @@ One finger is the mouse pointer.
 | Where | Gesture | Does |
 |---|---|---|
 | A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would: an item grid picks up only an item it saw hovered. Items move as on a PC: tap to pick up, tap where it goes to drop. |
-| A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window). |
+| A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window, dragging an item to another cell or slot). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. |
+| A list or box that scrolls (an options list, an open drop-down, a chat log) | Drag up or down | Scrolls it, as the wheel does; a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
 | A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). |
 | A text field | Tap | Focuses it and opens the phone's keyboard. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
-| A monster or player | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts. On bare ground a hold only walks. |
+| A monster or player | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
 | The world | Two fingers, pinch | Zoom in and out (the wheel's zoom lock does not apply). |
 | The world | Two fingers, twist, or slide up and down together | Switch to the Orbital camera and rotate it. |
 | The world | Two fingers, quick tap | Back to the Default camera's starting view. |

@@ -28,6 +28,14 @@ Point Midpoint(Point a, Point b)
     return {(a.x + b.x) / 2.0f, (a.y + b.y) / 2.0f};
 }
 
+// Whole wheel notches in `carry` window units of travel, taken out of it.
+int TakeNotches(float& carry, float unitsPerNotch)
+{
+    const int notches = static_cast<int>(carry / unitsPerNotch);
+    carry -= static_cast<float>(notches) * unitsPerNotch;
+    return notches;
+}
+
 // The shortest turn from one angle to another, in [-180, 180].
 float WrapDegrees(float degrees)
 {
@@ -147,9 +155,11 @@ void GestureRecognizer::BeginPointer(FingerId finger, Point at, double nowMs)
     m_pointer.current = at;
     m_pointer.downMs = nowMs;
     m_pointer.fingerDown = true;
+    m_pointer.lastScrollY = at.y;
     m_mode = Mode::Pointer;
     m_host.MovePointer(at);
     m_pointer.overUi = m_host.IsPointerOverUi();
+    m_pointer.scrollsOnDrag = m_pointer.overUi && m_host.IsPointerOverScrollable();
 }
 
 void GestureRecognizer::BeginTwoFinger(FingerId second, Point at, double nowMs)
@@ -185,22 +195,34 @@ void GestureRecognizer::MovePointerFinger(Point at)
         m_pointer.moved = true;
 
     // On the world the pointer follows the finger: the hero walks towards it, a held skill aims at it.
-    if (!m_pointer.overUi || m_pointer.held)
+    if (!m_pointer.overUi)
     {
         m_host.MovePointer(at);
         return;
     }
+    // A window drag's pointer stays where the press went down until the press settled there.
+    if (m_pointer.held)
+    {
+        if (IsDragSettled())
+            m_host.MovePointer(at);
+        return;
+    }
     if (!m_pointer.moved)
         return;
+    if (m_pointer.scrollsOnDrag)
+    {
+        ScrollWithFinger(at);
+        return;
+    }
 
-    // A drag on a window: the press goes down where the finger landed, then follows it.
+    // A drag on a window: the press goes down where the finger landed; the pointer follows it once
+    // the press settled (UpdatePointer).
     if (!CanPress())
     {
         m_pointer.dragOwed = true;
         return;
     }
     Press(PointerButton::Left);
-    m_host.MovePointer(at);
 }
 
 void GestureRecognizer::LiftPointerFinger(Point at)
@@ -208,12 +230,24 @@ void GestureRecognizer::LiftPointerFinger(Point at)
     m_pointer.fingerDown = false;
     if (m_pointer.held)
     {
+        if (IsWindowDrag())
+        {
+            m_pointer.current = at;
+            if (IsDragSettled())
+                m_host.MovePointer(at);
+        }
         // A button pressed this frame is released on the next, so the game sees it down once.
-        if (m_pointer.framesSincePress >= 1)
+        if (IsReleaseDue())
         {
             ReleaseHeld();
             FinishPointer();
         }
+        return;
+    }
+    // A drag that scrolled a list ends without clicking it.
+    if (m_pointer.scrolling)
+    {
+        FinishPointer();
         return;
     }
     // Holding still to look at an item ends without clicking it.
@@ -309,11 +343,22 @@ void GestureRecognizer::ApplyScroll(Point mid)
     m_pair.scrollCarry += mid.y - m_pair.lastMidY;
     m_pair.lastMidY = mid.y;
     // Fingers moving down pull the content down, as on a phone: the wheel turned away (up).
-    const int notches = static_cast<int>(m_pair.scrollCarry / m_settings.scrollUnitsPerNotch);
-    if (notches == 0)
+    const int notches = TakeNotches(m_pair.scrollCarry, m_settings.scrollUnitsPerNotch);
+    if (notches != 0)
+        m_host.Scroll(m_pair.scrollAnchor, notches);
+}
+
+void GestureRecognizer::ScrollWithFinger(Point at)
+{
+    m_pointer.scrolling = true;
+    if (m_settings.scrollUnitsPerNotch <= 0.0f)
         return;
-    m_pair.scrollCarry -= static_cast<float>(notches) * m_settings.scrollUnitsPerNotch;
-    m_host.Scroll(m_pair.scrollAnchor, notches);
+    m_pointer.scrollCarry += at.y - m_pointer.lastScrollY;
+    m_pointer.lastScrollY = at.y;
+    // The pointer stays where the finger landed, over the list the wheel scrolls.
+    const int notches = TakeNotches(m_pointer.scrollCarry, m_settings.scrollUnitsPerNotch);
+    if (notches != 0)
+        m_host.Scroll(m_pointer.start, notches);
 }
 
 void GestureRecognizer::UpdatePointer(double nowMs)
@@ -321,12 +366,15 @@ void GestureRecognizer::UpdatePointer(double nowMs)
     ++m_pointer.framesSinceDown;
     if (m_pointer.held)
         ++m_pointer.framesSincePress;
+    // The press of a window drag settled where the finger landed: the pointer catches up with it.
+    if (IsWindowDrag() && m_pointer.framesSincePress == m_settings.dragSettleFrames)
+        m_host.MovePointer(m_pointer.current);
 
     if (!m_pointer.fingerDown)
     {
         if (m_pointer.held)
         {
-            if (m_pointer.framesSincePress >= 1)
+            if (IsReleaseDue())
             {
                 ReleaseHeld();
                 FinishPointer();
@@ -347,7 +395,6 @@ void GestureRecognizer::UpdatePointer(double nowMs)
     {
         m_pointer.dragOwed = false;
         Press(PointerButton::Left);
-        m_host.MovePointer(m_pointer.current);
     }
     // On the world the button goes down once the pointer has rested, and stays down.
     if (!m_pointer.overUi && !m_pointer.held && !m_pointer.holdHandled && CanPress())
@@ -364,8 +411,9 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
 
     if (!m_pointer.overUi)
     {
-        if (m_pointer.held == PointerButton::Left && heldMs >= m_settings.worldRightClickMs &&
-            m_host.IsPointerOverCharacter())
+        if (m_host.IsPointerOverCharacter())
+            m_pointer.sawCharacter = true;
+        if (m_pointer.held == PointerButton::Left && heldMs >= m_settings.worldRightClickMs && m_pointer.sawCharacter)
         {
             m_pointer.holdHandled = true;
             ReleaseHeld();
@@ -413,6 +461,23 @@ void GestureRecognizer::FinishPointer()
 bool GestureRecognizer::CanPress() const
 {
     return m_pointer.framesSinceDown >= m_settings.hoverFrames;
+}
+
+bool GestureRecognizer::IsWindowDrag() const
+{
+    return m_pointer.overUi && m_pointer.moved && m_pointer.held == PointerButton::Left;
+}
+
+bool GestureRecognizer::IsDragSettled() const
+{
+    return !IsWindowDrag() || m_pointer.framesSincePress >= m_settings.dragSettleFrames;
+}
+
+bool GestureRecognizer::IsReleaseDue() const
+{
+    // A drag's pointer reaches the finger on its settle frame; it goes up the frame after.
+    const int framesDown = IsWindowDrag() ? m_settings.dragSettleFrames + 1 : 1;
+    return m_pointer.framesSincePress >= framesDown;
 }
 
 bool GestureRecognizer::HasMovedBeyondSlop(Point at) const
