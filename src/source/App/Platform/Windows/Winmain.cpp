@@ -2076,8 +2076,9 @@ static void KeepToFastestCores()
     std::FILE* file = std::fopen("/proc/cpuinfo", "r");
     if (file == nullptr)
         return;
-    // Cortex-A35, A53, A55, A510 and A520: ARM's efficiency cores.
-    constexpr unsigned EfficiencyParts[] = {0xd04, 0xd03, 0xd05, 0xd46, 0xd80};
+    // Cortex-A35, A53, A55, A510 and A520: ARM's efficiency cores; Qualcomm's Kryo 2xx, 3xx and 4xx Silver, which
+    // the Snapdragons report instead (a Snapdragon 730 has six 0x805 and two 0x804 Gold).
+    constexpr unsigned EfficiencyParts[] = {0xd04, 0xd03, 0xd05, 0xd46, 0xd80, 0x801, 0x803, 0x805};
     cpu_set_t fast;
     CPU_ZERO(&fast);
     int core = -1;
