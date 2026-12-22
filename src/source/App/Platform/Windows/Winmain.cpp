@@ -2303,8 +2303,13 @@ bool StartClient(char* szCmdLine)
 #endif
 
     // Hidden until the first frame is about to draw (IterateClient), so the setup below shows no black window.
+#if defined(__ANDROID__)
+    // A phone has no windows: the game takes the whole screen, under the system bars.
+    const SDL_WindowFlags windowFlags = Core::Platform::BuildSDLWindowFlags(true, false) | SDL_WINDOW_HIDDEN;
+#else
     const SDL_WindowFlags windowFlags =
         Core::Platform::BuildSDLWindowFlags(windowMode != WindowMode::Windowed, false) | SDL_WINDOW_HIDDEN;
+#endif
 
     g_sdlWindow =
         SDL_CreateWindow("MU Online", static_cast<int>(WindowWidth), static_cast<int>(WindowHeight), windowFlags);
@@ -2315,6 +2320,18 @@ bool StartClient(char* szCmdLine)
         return false;
     }
     Core::Platform::SetGameWindow(g_sdlWindow);
+#if defined(__ANDROID__)
+    // Android gives the window the whole screen, whatever size config.ini asked, and reports no resize for it: the
+    // game draws at the size the window got.
+    if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height) && width > 0 && height > 0)
+    {
+        WindowWidth = static_cast<unsigned int>(width);
+        WindowHeight = static_cast<unsigned int>(height);
+        CInput::Instance().SetScreenSize(WindowWidth, WindowHeight);
+        UI::Scaling::SetActiveTransform(UI::Scaling::ScreenOverlayTransform(WindowWidth, WindowHeight));
+        g_ErrorReport.Write(L"> Screen size on Android = %d x %d.\r\n", WindowWidth, WindowHeight);
+    }
+#endif
     // Taken when the window is shown; the first resize event then reports the size it really got.
     RequestFullscreenDisplayMode(g_sdlWindow, WindowDisplay(g_sdlWindow), windowMode, static_cast<int>(WindowWidth),
                                  static_cast<int>(WindowHeight));
