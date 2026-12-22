@@ -32,6 +32,11 @@ automatically returns you to Default.
 | **Mouse wheel** | Zoom in / out (when zoom is unlocked). |
 | **Middle-mouse drag** | Rotate the Orbital camera. |
 
+On a touch screen ([touch controls](touch-controls.md)) two fingers do the same: pinch to zoom
+(not held back by the zoom lock, a pinch is deliberate), twist or slide them up and down to turn
+to the Orbital camera and rotate it, and tap with both to go back to the Default camera's
+starting view.
+
 Tip: F10 is "global" - toggling it once unlocks the wheel for whichever
 camera is active, and it stays unlocked through camera switches until you
 press F10 again.

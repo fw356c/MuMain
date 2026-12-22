@@ -25,6 +25,7 @@ public:
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override;
     [[nodiscard]] bool ShowsHoverHints() const override;
     void OnContextReleasing(Rml::Context& context) override;
+    void OnWindowSystemCreated() override;
     void OnWindowSystemReleased() override;
     void SyncHudVisibility(bool sceneAllowsShow) override;
 

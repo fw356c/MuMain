@@ -2669,6 +2669,14 @@ bool StartClient(char* szCmdLine)
 
     CInput::Instance().Create(g_hWnd, WindowWidth, WindowHeight);
 
+    // Before the window system, whose touch HUD builds when the touch controls are on.
+    if (GameConfigTouch::TouchControlsEnabled())
+    {
+        App::Platform::Touch::Start(g_sdlWindow, [](SDL_Event& event) { HandleClientEvent(event); });
+        g_teardown.Push([] { App::Platform::Touch::Stop(); });
+        g_ErrorReport.Write(L"> Touch controls on.\r\n");
+    }
+
     if (g_pNewUISystem != nullptr)
     {
         g_pNewUISystem->Create();
@@ -2792,12 +2800,6 @@ bool StartClient(char* szCmdLine)
     Core::Input::Synthetic::SetEventDelivery([](SDL_Event& event, bool& propagates)
                                              { return RouteActionInput(event, true, propagates); }, g_sdlWindow);
     g_teardown.Push([] { Core::Input::Synthetic::SetEventDelivery(nullptr, nullptr); });
-    if (GameConfigTouch::TouchControlsEnabled())
-    {
-        App::Platform::Touch::Start(g_sdlWindow, [](SDL_Event& event) { HandleClientEvent(event); });
-        g_teardown.Push([] { App::Platform::Touch::Stop(); });
-        g_ErrorReport.Write(L"> Touch controls on.\r\n");
-    }
 
     g_cpuUsageRecorder = std::thread(RecordCpuUsage);
     g_teardown.Push(

@@ -80,6 +80,13 @@ void TouchHud::OnContextReleasing(Rml::Context& /*context*/)
     m_view.Release();
 }
 
+void TouchHud::OnWindowSystemCreated()
+{
+    // Built with the other HUDs; shown once the scene allows (SyncHudVisibility).
+    if (Core::Input::Touch::IsEnabled())
+        m_view.Ensure();
+}
+
 void TouchHud::OnWindowSystemReleased()
 {
     ReleaseEverything();
@@ -89,7 +96,8 @@ void TouchHud::OnWindowSystemReleased()
 void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
 {
     const bool show = IsTouchHudShowing(sceneAllowsShow);
-    if (show)
+    // Normally built with the window system; this retries a build that found no context then.
+    if (show && !m_view.IsBuilt())
         m_view.Ensure();
 
     Rml::ElementDocument* document = m_view.Document();
