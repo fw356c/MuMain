@@ -26,7 +26,7 @@ One finger is the mouse pointer.
 | A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window, dragging an item to another cell or slot). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. |
 | A list or box that scrolls (an options list, an open drop-down, a chat log) | Drag up or down | Scrolls it, as the wheel does; a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
-| A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). |
+| A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). To only read an item's tooltip, lift before the second: a longer hold uses or equips it. |
 | A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
