@@ -1155,8 +1155,9 @@ WindowScaleMetrics ReadWindowScaleMetrics()
 #if defined(__ANDROID__)
     // Android's display scale is the screen's density (2.75 on a 1080p phone), while the window is measured in its
     // pixels already: scaling the text by it, as for a desktop's HiDPI monitor, drew it far larger than the windows.
-    // The window is the surface the display stretches to the screen, at the player's image quality: the interface
-    // follows its size, so it keeps its size on the screen at every quality.
+    // The window is the surface the display stretches to the screen, at the player's image quality: the interface is
+    // laid out as one desktop window and follows the surface's size, so it keeps its size and proportions on the
+    // screen at every quality.
     metrics.contentScale = UI::Scaling::StretchedScreenContentScale(metrics.pixelWidth, metrics.pixelHeight);
 #else
     metrics.contentScale = UI::Scaling::ContentScaleFromMetrics(metrics.displayScale, metrics.pixelDensity);
@@ -2394,6 +2395,8 @@ bool StartClient(char* szCmdLine)
     Core::Platform::SetGameWindow(g_sdlWindow);
 #if defined(__ANDROID__)
     Core::Platform::Android::KeepToFastestCores();
+    // The window is a picture the display stretches to the screen: the scene windows follow its content scale too.
+    UI::Scaling::EnableStretchedScreen();
     // The HUD grows for fingers on a small screen, before anything lays out the interface: unless the touch controls
     // are on, whose own buttons take the skills and potions and sit beside the HUD at its usual size.
     if (!GameConfigTouch::TouchControlsEnabled())

@@ -221,10 +221,11 @@ TEST_CASE("a phone's interface keeps its size on the screen at every image quali
     const float previousContentScale = UI::Scaling::GetWindowContentScale();
     config.SetUIScalePercent(100);
 
-    // One content unit is the window's share of the 640x480 screen, never below a desktop's 1.
-    CHECK(UI::Scaling::StretchedScreenContentScale(1224, 564) == doctest::Approx(1.175f));
-    CHECK(UI::Scaling::StretchedScreenContentScale(2340, 1080) == doctest::Approx(2.25f));
-    CHECK(UI::Scaling::StretchedScreenContentScale(800, 400) == doctest::Approx(1.0f));
+    // The interface is laid out as a desktop window 1.4 times the 640x480 screen, magnified to the window; the fit's
+    // floor of 1 holds for a window smaller than the original screen.
+    CHECK(UI::Scaling::StretchedScreenContentScale(1224, 564) == doctest::Approx(1.175f / 1.4f));
+    CHECK(UI::Scaling::StretchedScreenContentScale(2340, 1080) == doctest::Approx(2.25f / 1.4f));
+    CHECK(UI::Scaling::StretchedScreenContentScale(800, 400) == doctest::Approx(1.0f / 1.4f));
 
     // The HUD grows on small screens: a 6.4" phone's 2.7" short side by 1.3, a tablet's not at all, at most 1.5.
     CHECK(UI::Scaling::TouchScreenHudScaleFor(2.7f) == doctest::Approx(3.5f / 2.7f));
@@ -232,7 +233,14 @@ TEST_CASE("a phone's interface keeps its size on the screen at every image quali
     CHECK(UI::Scaling::TouchScreenHudScaleFor(1.0f) == doctest::Approx(1.5f));
     CHECK(UI::Scaling::TouchScreenHudScaleFor(0.0f) == doctest::Approx(1.0f));
 
+    // A desktop window of a Mi 9T's Automatic size draws its native text at 13 px: the share of the windows the
+    // phone's text keeps at every quality.
+    UI::Scaling::SetWindowContentScale(1.0f);
+    const float desktopTextShare = UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, 1452, 670) / 670.0f;
+    CHECK(desktopTextShare * 670.0f == doctest::Approx(13.0f));
+
     UI::Scaling::EnableTouchScreenLayout(1.3f);
+    UI::Scaling::EnableStretchedScreen();
     // A Mi 9T's screen drawn at half, at Automatic and at its own size: every scale is the same share of the height.
     struct Size
     {
@@ -251,12 +259,18 @@ TEST_CASE("a phone's interface keeps its size on the screen at every image quali
         CHECK(dock.scaleX * UI::Scaling::DockLogicalBottom / height ==
               doctest::Approx(1.0f - 51.0f * 1.3f / 480.0f).epsilon(0.01));
         CHECK(UI::Scaling::PositionY(dock, 0.0f) >= -0.5f);
+        // The text keeps the desktop window's share (within the font's whole-pixel raster size), and the windows the
+        // original drew at fixed pixels keep theirs.
+        const float textPx = UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, size.width, size.height);
+        CHECK(textPx / height == doctest::Approx(desktopTextShare).epsilon(0.03));
+        CHECK(UI::Scaling::SceneWindowScale(size.width, size.height) / height == doctest::Approx(1.0f / 672.0f));
     }
     // The player's UI scale grows the HUD further, as far as the width holds the original screen.
     config.SetUIScalePercent(150);
     UI::Scaling::SetWindowContentScale(UI::Scaling::StretchedScreenContentScale(1452, 670));
     CHECK(UI::Scaling::BottomHudScale(1452, 670) == doctest::Approx(1452.0f / 640.0f));
 
+    UI::Scaling::DisableStretchedScreen();
     UI::Scaling::DisableTouchScreenLayout();
     UI::Scaling::SetWindowContentScale(previousContentScale);
     config.SetUIScalePercent(previousPercent);
