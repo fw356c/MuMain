@@ -2,6 +2,8 @@
 // Extracted from CameraUtility.cpp
 
 #include "stdafx.h"
+
+#include <algorithm>
 #include "Scenes/ClassicScenes.h"
 #include "Core/Input/KeyState.h"
 
@@ -731,6 +733,8 @@ void DefaultCamera::ResetView()
 
 void DefaultCamera::HandleWheelZoom()
 {
+    StepZoomLevel(CameraManager::Instance().TakeGestureZoom());
+
     extern int MouseWheel;
     if (MouseWheel == 0)
         return;
@@ -749,12 +753,13 @@ void DefaultCamera::HandleWheelZoom()
     // Wheel up (positive ticks) zooms in -> lower index. MouseWheel is
     // already normalized to ticks in Winmain (HIWORD / WHEEL_DELTA), so a
     // fast scroll producing 2+ ticks per frame moves multiple ladder rungs.
-    m_PlayerZoomLevel -= wheel;
+    StepZoomLevel(wheel);
+}
 
-    if (m_PlayerZoomLevel < 0)
-        m_PlayerZoomLevel = 0;
-    if (m_PlayerZoomLevel >= PLAYER_ZOOM_LEVEL_COUNT)
-        m_PlayerZoomLevel = PLAYER_ZOOM_LEVEL_COUNT - 1;
+void DefaultCamera::StepZoomLevel(int steps)
+{
+    // Zooming in is a lower index.
+    m_PlayerZoomLevel = std::clamp(m_PlayerZoomLevel - steps, 0, PLAYER_ZOOM_LEVEL_COUNT - 1);
 }
 
 void DefaultCamera::UpdateCameraDistance()

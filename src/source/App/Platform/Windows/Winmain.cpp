@@ -6,6 +6,9 @@
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
 #include "Core/Input/SyntheticInput.h"
+#include "Core/Input/TouchInput.h"
+#include "App/Platform/TouchPlatform.h"
+#include "Data/GameConfig/TouchControlsSetting.h"
 #include "Core/Platform/ErrorDialog.h"
 #include "Core/Platform/GameWindow.h"
 #include "Core/Platform/Quit.h"
@@ -1619,6 +1622,23 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
     }
 }
 
+// Which mouse a mouse event comes from; the touch controls send theirs as SDL_TOUCH_MOUSEID.
+static SDL_MouseID MouseEventSource(const SDL_Event& event)
+{
+    switch (event.type)
+    {
+    case SDL_EVENT_MOUSE_MOTION:
+        return event.motion.which;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+        return event.button.which;
+    case SDL_EVENT_MOUSE_WHEEL:
+        return event.wheel.which;
+    default:
+        return SDL_TOUCH_MOUSEID;
+    }
+}
+
 namespace
 {
 // What startup set up, undone newest first by ShutdownClient, after a normal quit and after a failed startup alike.
@@ -1656,10 +1676,18 @@ bool HandleClientEvent(SDL_Event& event)
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP:
     {
+        if (MouseEventSource(event) != SDL_TOUCH_MOUSEID)
+            Core::Input::Touch::OnPhysicalMouse();
         bool propagates = true;
         RouteActionInput(event, false, propagates);
         break;
     }
+    case SDL_EVENT_FINGER_DOWN:
+    case SDL_EVENT_FINGER_MOTION:
+    case SDL_EVENT_FINGER_UP:
+    case SDL_EVENT_FINGER_CANCELED:
+        Core::Input::Touch::HandleFingerEvent(event);
+        break;
     case SDL_EVENT_MOUSE_WHEEL:
         if (Core::Input::RouteToUi(event, g_sdlWindow))
         {
@@ -1817,6 +1845,8 @@ bool IterateClient()
 #if defined(__ANDROID__)
             FollowWindowPixelSize();
 #endif
+            // Fingers held or lifted since the last frame press and release the touch pointer's buttons.
+            Core::Input::Touch::BeginFrame();
             // Load work runs here, between frames: a load inside a frame loses what the frame drew before it.
             PrepareSceneBeforeFrame();
             // The first frame has something to draw now.
@@ -2762,6 +2792,12 @@ bool StartClient(char* szCmdLine)
     Core::Input::Synthetic::SetEventDelivery([](SDL_Event& event, bool& propagates)
                                              { return RouteActionInput(event, true, propagates); }, g_sdlWindow);
     g_teardown.Push([] { Core::Input::Synthetic::SetEventDelivery(nullptr, nullptr); });
+    if (GameConfigTouch::TouchControlsEnabled())
+    {
+        App::Platform::Touch::Start(g_sdlWindow, [](SDL_Event& event) { HandleClientEvent(event); });
+        g_teardown.Push([] { App::Platform::Touch::Stop(); });
+        g_ErrorReport.Write(L"> Touch controls on.\r\n");
+    }
 
     g_cpuUsageRecorder = std::thread(RecordCpuUsage);
     g_teardown.Push(
