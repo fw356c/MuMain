@@ -1661,6 +1661,17 @@ bool HandleClientEvent(SDL_Event& event)
     case SDL_EVENT_WINDOW_RESIZED:
         HandleWindowResize(event.window.data1, event.window.data2);
         break;
+#if defined(__ANDROID__)
+    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        // The app draws into a smaller surface than the screen (MuMainSurface.java); when Android applies it, SDL
+        // reports only the pixel size, and the game kept drawing at the old size into a corner until the keyboard's
+        // resize. The window and its pixels have the same size on Android.
+        if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height))
+        {
+            HandleWindowResize(width, height);
+        }
+        break;
+#endif
     case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
         HandleContentScaleChange();
         break;
