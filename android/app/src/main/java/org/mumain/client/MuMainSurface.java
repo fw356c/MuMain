@@ -20,35 +20,33 @@ public class MuMainSurface extends SDLSurface {
 
     private final Matrix mScreenToSurface = new Matrix();
     private boolean mScaled;
+    private int mSurfaceWidth;
+    private int mSurfaceHeight;
 
     public MuMainSurface(Context context) {
         super(context);
-        // The surface takes its size before Android creates it, from the screen in landscape: set once the view
-        // knows its size, it was created at the screen's size and only replaced when something resized it (the
-        // keyboard), so the game drew into a corner of the old one until then.
+        // The surface takes its size once, from the screen in landscape, before Android creates it. Set from the
+        // view's size, it was created at the screen's size and replaced whenever the view resized (the keyboard),
+        // and the game drew into a corner of the other one.
         DisplayMetrics screen = new DisplayMetrics();
         ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(screen);
-        fitSurface(Math.max(screen.widthPixels, screen.heightPixels), Math.min(screen.widthPixels, screen.heightPixels));
+        int width = Math.max(screen.widthPixels, screen.heightPixels);
+        int height = Math.min(screen.widthPixels, screen.heightPixels);
+        if (height > MAXIMUM_HEIGHT) {
+            mSurfaceHeight = MAXIMUM_HEIGHT;
+            mSurfaceWidth = Math.round(width * (float) MAXIMUM_HEIGHT / height);
+            getHolder().setFixedSize(mSurfaceWidth, mSurfaceHeight);
+        }
     }
 
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
-        fitSurface(width, height);
-    }
-
-    /** Draws a view of the size at most {@link #MAXIMUM_HEIGHT} high, and moves touches onto the surface. */
-    private void fitSurface(int width, int height) {
-        if (width <= 0 || height <= 0 || height <= MAXIMUM_HEIGHT) {
-            mScaled = false;
-            getHolder().setSizeFromLayout();
-            return;
+        // The surface keeps its size; only the touches follow the view, which the display stretches it onto.
+        mScaled = mSurfaceWidth > 0 && width > 0 && height > 0;
+        if (mScaled) {
+            mScreenToSurface.setScale((float) mSurfaceWidth / width, (float) mSurfaceHeight / height);
         }
-        int surfaceHeight = MAXIMUM_HEIGHT;
-        int surfaceWidth = Math.round(width * (float) surfaceHeight / height);
-        mScreenToSurface.setScale((float) surfaceWidth / width, (float) surfaceHeight / height);
-        mScaled = true;
-        getHolder().setFixedSize(surfaceWidth, surfaceHeight);
     }
 
     @Override
