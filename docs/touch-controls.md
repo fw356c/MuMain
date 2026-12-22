@@ -65,7 +65,7 @@ line also closes when its keyboard closes, a tap lands outside it or Enter is pr
 written stays open), **MU Helper** (Home: start
 or stop; the lamp is lit and the icon turns to the stop button while it runs), **Item names** (the
 eye: the names of the items on the ground; the lamp is lit while they show) and **More**, which
-opens a small window under the row with **Map** (Tab), **Move** (M), **Party** (P), **Guild** (G),
+opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or Back closes it), **Move** (M), **Party** (P), **Guild** (G),
 **Friends** (F), **Quests** (T), **Helper setup** (Z), **Camera** (reset the view) and **Menu**
 (Esc). A tap on one of them, on another button or anywhere else closes it. These send the PC key,
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
