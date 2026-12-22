@@ -14,6 +14,7 @@
 #include "UI/Core/WindowGeometry.h"
 
 #include "Core/Utilities/StringUtils.h"
+#include "Render/RmlUi/RmlScrollTarget.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlNumericInputFilter.h"
@@ -580,13 +581,15 @@ bool mu::ui::window::CChatCommandWindow::UpdateMouseEvent()
     return false;
 }
 
-void mu::ui::window::CChatCommandWindow::ScrollBy(int rows)
+bool mu::ui::window::CChatCommandWindow::ScrollBy(int rows)
 {
     const auto hiddenRows = GetScrollableRowCount() - GetVisibleRowCount();
     if (hiddenRows <= 0)
-        return;
+        return false;
 
+    const int previous = m_scrollOffset;
     m_scrollOffset = std::max(0, std::min(m_scrollOffset + rows, hiddenRows));
+    return m_scrollOffset != previous;
 }
 
 void mu::ui::window::CChatCommandWindow::ScrollToPointer(float mouseY)
@@ -834,6 +837,14 @@ void mu::ui::window::CChatCommandWindow::BindRmlModel(Rml::DataModelConstructor&
                             {
                                 ScrollBy(arguments[0].Get<int>(0));
                             }
+                        });
+    // A finger dragging the rows (Render/RmlUi/RmlScrollTarget.h): stopping the event tells it the
+    // rows moved, so a drag or a glide past the list's end stops.
+    c.BindEventCallback("chat_command_touch_rows",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            if (ScrollBy(event.GetParameter<int>(Render::RmlUi::TouchRowsParameter, 0)))
+                                event.StopPropagation();
                         });
     c.BindEventCallback("chat_command_scroll_to",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)

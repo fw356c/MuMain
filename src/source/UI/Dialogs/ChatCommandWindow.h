@@ -159,7 +159,8 @@ private:
     // A click RmlUi reported (the original's UpdateMouseEvent() branches), handled in Update().
     void HandleHit(ChatCommandAction action, int index);
     // The commands' scrollbar: a row up or down, or the place of the pointer on its rail.
-    void ScrollBy(int rows);
+    // Scrolls the list by rows; whether it moved (false at its end).
+    bool ScrollBy(int rows);
     void ScrollToPointer(float mouseY);
 
     void BuildRmlUi();

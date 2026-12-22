@@ -28,8 +28,9 @@
 		      data-style-font-size="empty_message.text_px + 'px'">{{empty_message.text}}</span>
 
 		<!-- The commands. A favourite's marker is in the text the command list builds; the colour
-		     that goes with it is this row's class. -->
-		<div class="cc-rows" data-if="page == 0">
+		     that goes with it is this row's class. A finger dragging the rows scrolls them by whole
+		     rows (data-touch-rows, chat_command_touch_rows), as do the saved templates below. -->
+		<div class="cc-rows" data-if="page == 0" data-touch-rows="true" data-event-touchrows="chat_command_touch_rows">
 			<div class="cc-row cc-command" data-for="r, i : command_rows" data-class-favourite="r.favourite"
 			     data-event-click="chat_command_hit(1, i)">
 				<span class="sharp-text cc-cell"
@@ -91,7 +92,7 @@
 
 		<!-- The saved templates: the label runs a row's width less the remove cell, which the
 		     theme sizes. -->
-		<div class="cc-rows" data-if="page == 2">
+		<div class="cc-rows" data-if="page == 2" data-touch-rows="true" data-event-touchrows="chat_command_touch_rows">
 			<div class="cc-row" data-for="r, i : template_rows">
 				<div class="cc-template-hit" data-event-click="chat_command_hit(5, i)"></div>
 				<span class="sharp-text cc-cell cc-template-label"
