@@ -59,13 +59,31 @@ Every change applies at once and stays on the display the game is on. The
 game always uses the size the window really got, so the UI reflows to the
 desktop size in borderless and to the closest real display mode in fullscreen.
 
+## On Android
+
+A phone has no windows or display modes: the Display tab shows one **Resolution** row instead of
+the Resolution and Display mode rows. It sets how sharp the game is drawn, applied at once without
+a restart:
+
+- **Automatic** (the default) picks for the device: the screen's own resolution scaled down to at
+  most 250 pixels per inch (sharper is hard to tell at a phone's distance) and to a pixel budget
+  from the device's memory, a cheap stand-in for its GPU class: 0.6 MP below 3 GB, 0.8 MP at 4 GB,
+  1 MP at 6 GB, 1.4 MP at 8 GB and more. A Mi 9T (2340x1080, 403 ppi, 6 GB) draws at 1452x670.
+- **50 %** to **100 %**: a share of the screen's width and height; 100 % is the screen's own
+  resolution.
+
+The picture always has the screen's shape and is stretched to it by the display, and it is never
+shorter than 480 lines (the interface's reference height) on a screen taller than that. Lower
+gives more frames per second and saves battery. The choice is saved on the phone (the app's
+settings, not `config.ini`), since the size is needed before the game starts.
+
 ## Layout
 
 The window has five tabs:
 
 | Tab | Settings |
 |---|---|
-| Display | Resolution, display mode, VSync, FPS limit, UI scale |
+| Display | Resolution, display mode (on Android: Resolution, the image quality), VSync, FPS limit, UI scale |
 | Graphics | Quality: Enhanced graphics, Enhanced movement, anti-aliasing, anisotropic filtering, render level. Effects: the effect toggles. Shadows: the shadow toggles |
 | Audio | Sound and music volume, whisper sound |
 | Gameplay | Auto attack, slide help |

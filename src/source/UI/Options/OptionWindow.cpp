@@ -21,6 +21,7 @@
 #include "Render/PostProcessing/PlayerStyle.h"
 #include "Render/PostProcessing/PostProcessingSetting.h"
 #include "GameLogic/Buffs/BuffStripTime.h"
+#include "UI/Options/RenderResolutionRow.h"
 #include "UI/Options/TuningRows.h"
 #include "Audio/AudioPlayer.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -423,6 +424,11 @@ void mu::ui::window::COptionWindow::BindRenderOptionModel(Rml::DataModelConstruc
     c.Bind("sharpness_row_label", &model.sharpnessRowLabel);
     c.Bind("sharpness_value_label", &model.sharpnessValueLabel);
     c.Bind("sharpness_tooltip", &model.sharpnessTooltip);
+    c.Bind("render_resolution_shown", &model.renderResolutionShown);
+    c.Bind("render_resolution_labels", &model.renderResolutionLabels);
+    c.Bind("render_resolution_index", &model.renderResolutionIndex);
+    c.Bind("render_resolution_value_label", &model.renderResolutionValueLabel);
+    c.Bind("render_resolution_tooltip", &model.renderResolutionTooltip);
     c.BindEventCallback("option_toggle_edge_smoothing", [this](Rml::DataModelHandle, Rml::Event&,
                                                                const Rml::VariantList&) { RmlToggleEdgeSmoothing(); });
     c.Bind("graphics_quality_labels", &model.graphicsQualityLabels);
@@ -1011,6 +1017,9 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
     case DropdownSharpness:
         RmlSharpnessChanged(optionIndex);
         break;
+    case DropdownRenderResolution:
+        RmlRenderResolutionChanged(optionIndex);
+        break;
     case DropdownWindowMode:
         RmlWindowModeChanged(optionIndex);
         break;
@@ -1572,6 +1581,14 @@ void mu::ui::window::COptionWindow::RmlRenderScaleChanged(int index)
     MuSetRenderScalePreference(s_RenderScaleValues[index]);
 }
 
+void mu::ui::window::COptionWindow::RmlRenderResolutionChanged(int index)
+{
+    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
+    if (m_rmlSyncCount < kRmlSelectSettleFrames)
+        return;
+    UI::Options::RenderResolution::Choose(index);
+}
+
 void mu::ui::window::COptionWindow::RmlSharpnessChanged(int index)
 {
     // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
@@ -1998,6 +2015,36 @@ void mu::ui::window::COptionWindow::SyncWindowModeRow(OptionRmlModel& model)
     }
 }
 
+void mu::ui::window::COptionWindow::SyncRenderResolutionRow(OptionRmlModel& model)
+{
+    if (!UI::Options::RenderResolution::Offered())
+        return;
+    if (!model.renderResolutionShown)
+    {
+        model.renderResolutionShown = true;
+        m_RmlView.MarkDirty("render_resolution_shown");
+    }
+    // Rebuilt when the language changes the "Automatic" entry; the others are numbers.
+    const Rml::String automatic = StringUtils::WideToNarrow(I18N::Game::AutomaticResolution);
+    if (model.renderResolutionLabels.empty() || model.renderResolutionLabels.front() != automatic)
+    {
+        model.renderResolutionLabels = UI::Options::RenderResolution::Labels();
+        m_RmlView.MarkDirty("render_resolution_labels");
+    }
+    const int index = UI::Options::RenderResolution::CurrentIndex();
+    if (model.renderResolutionIndex != index)
+    {
+        model.renderResolutionIndex = index;
+        m_RmlView.MarkDirty("render_resolution_index");
+    }
+    if (model.renderResolutionValueLabel != model.renderResolutionLabels[index])
+    {
+        model.renderResolutionValueLabel = model.renderResolutionLabels[index];
+        m_RmlView.MarkDirty("render_resolution_value_label");
+    }
+    SyncLabel(model.renderResolutionTooltip, "render_resolution_tooltip", I18N::Game::RenderResolutionTooltip);
+}
+
 void mu::ui::window::COptionWindow::SyncLabel(Rml::String& field, const char* fieldName, const wchar_t* text)
 {
     const Rml::String narrow = StringUtils::WideToNarrow(text);
@@ -2228,6 +2275,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.resolutionIndex != m_iResolutionIndex) { model.resolutionIndex = m_iResolutionIndex; m_RmlView.MarkDirty("resolution_index"); }
     syncDropdownValue(model.resolutionValueLabel, "resolution_value_label", model.resolutionLabels, model.resolutionIndex);
     SyncWindowModeRow(model);
+    SyncRenderResolutionRow(model);
 
     if (model.languageLabels.empty())
     {

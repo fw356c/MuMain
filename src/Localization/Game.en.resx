@@ -1492,6 +1492,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Render Scale Tooltip" xml:space="preserve">
     <value>Draws the 3D world at a share of the window's size and upscales it (FSR 1) for more frames per second; the interface stays sharp. Enhanced look only</value>
   </data>
+  <data name="Automatic Resolution" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Render Resolution Tooltip" xml:space="preserve">
+    <value>How sharp the game is drawn: at a share of the screen's resolution, stretched to the screen. Lower gives more frames per second and saves battery; Automatic picks for this device</value>
+  </data>
   <data name="Sharpness" xml:space="preserve">
     <value>Sharpness</value>
   </data>
