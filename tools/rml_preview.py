@@ -328,6 +328,11 @@ class StylesheetConverter:
         text = DECORATOR_RE.sub(lambda m: self.decorator(m.group(1).strip(), directory), text)
         return self.convert_values(text)
 
+    def convert_inline(self, text, directory):
+        """An inline style attribute, a decorator bound with data-style-decorator included."""
+        text = DECORATOR_RE.sub(lambda m: self.decorator(m.group(1).strip(), directory), text)
+        return self.convert_values(text)
+
     def convert_values(self, text):
         """Units, colors and borders of declarations, e.g. of an inline style attribute."""
         text = TOKEN_RE.sub(lambda m: self.token(m.group(1)), text)
@@ -1083,7 +1088,8 @@ def render(document, theme, states, window, ui_scale, out_dir, background):
         root = parse_rml(source)
         apply_template(root, templates)
         body = root.find("body")
-        DocumentRenderer(models, image_url, converter.convert_values).bind(body, dict(models), root)
+        convert_style = lambda text: converter.convert_inline(text, rml_path.parent)
+        DocumentRenderer(models, image_url, convert_style).bind(body, dict(models), root)
         title = root.findtext("head/title") or rml_path.stem
         page = out_dir / f"{state}.html"
         page.write_text(
