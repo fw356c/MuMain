@@ -3,6 +3,7 @@
 
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
+#include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Automation/QuickAttack.h"
@@ -10,6 +11,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/SkillList.h"
 #include "GameLogic/Skills/SkillRoles.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
 
 #include <chrono>
 #include <optional>
@@ -128,6 +130,22 @@ void ResetCamera()
     cameras.SetCameraMode(CameraMode::Default);
     cameras.ResetActiveView();
 }
+
+// The Camera button: back to the starting view when the camera was moved, and from the starting
+// view out to the widest one, so that every tap shows.
+void ToggleCameraView()
+{
+    CameraManager& cameras = CameraManager::Instance();
+    const bool atStartingView =
+        cameras.GetCurrentMode() == CameraMode::Default && g_shCameraLevel == Data::CameraData::DefaultZoomLevel;
+    if (!atStartingView)
+    {
+        ResetCamera();
+        return;
+    }
+    // Zooming out is negative; the ladder stops at its widest rung.
+    cameras.AddGestureZoom(-Data::CameraData::ZoomLevelCount);
+}
 } // namespace
 
 void Press(TouchControl control)
@@ -150,7 +168,7 @@ void Press(TouchControl control)
         g_pNameWindow->ToggleItemNames();
         break;
     case TouchControl::Camera:
-        ResetCamera();
+        ToggleCameraView();
         break;
     case TouchControl::Chat:
         ToggleChat();
