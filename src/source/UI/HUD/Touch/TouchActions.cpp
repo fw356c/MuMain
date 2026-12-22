@@ -7,6 +7,9 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Automation/QuickAttack.h"
+#include "I18N/All.h"
+#include "MUHelper/MuHelper.h"
+#include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/SkillList.h"
@@ -89,8 +92,6 @@ int KeyOf(TouchControl control)
         return 'V';
     case TouchControl::Character:
         return 'C';
-    case TouchControl::Helper:
-        return VK_HOME;
     case TouchControl::Map:
         return VK_TAB;
     case TouchControl::Move:
@@ -110,6 +111,18 @@ int KeyOf(TouchControl control)
     default:
         return 0;
     }
+}
+
+// The MU Helper button starts or stops the helper as Home does. In a safe zone the helper does not
+// start and says nothing (CMuHelper::TriggerStart), so a tap there says why nothing happens.
+void ToggleHelper()
+{
+    if (Hero->SafeZone && !MUHelper::g_MuHelper.IsActive())
+    {
+        g_pSystemLogBox->AddText(I18N::Game::OfficialMUHelperOnlyRunsInFiled, mu::ui::window::TYPE_ERROR_MESSAGE);
+        return;
+    }
+    Core::Input::Touch::PressKey(VK_HOME);
 }
 
 // The chat button opens the chat line as Enter does, and closes it when it is open.
@@ -172,6 +185,9 @@ void Press(TouchControl control)
         break;
     case TouchControl::Chat:
         ToggleChat();
+        break;
+    case TouchControl::Helper:
+        ToggleHelper();
         break;
     default:
         break;

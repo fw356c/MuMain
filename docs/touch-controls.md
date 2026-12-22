@@ -63,7 +63,8 @@ Top right, a row of icons (left of where the party list docks): **Inventory** (V
 (C), **Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
 line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
 written stays open), **MU Helper** (Home: start
-or stop; the lamp is lit and the icon turns to the stop button while it runs), **Item names** (the
+or stop; the lamp is lit and the icon turns to the stop button while it runs; in a town or another
+safe zone it does not start, and a tap says so in the system messages), **Item names** (the
 eye: the names of the items on the ground; the lamp is lit while they show) and **More**, which
 opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or Back closes it), **Move** (M), **Party** (P), **Guild** (G),
 **Friends** (F), **Quests** (T), **Helper setup** (Z), **Camera** (back to the starting view after a zoom or a twist; from the starting view, out to the
