@@ -27,7 +27,7 @@ One finger is the mouse pointer.
 | A list or box that scrolls (an options list, an open drop-down, a chat log) | Drag up or down | Scrolls it, as the wheel does; a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
 | A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). |
-| A text field | Tap | Focuses it and opens the phone's keyboard. |
+| A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
 | A monster or player | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
@@ -60,7 +60,9 @@ is not):
 - **Pick up** (the hand, at the arc's top end): Space, picks up the nearest item.
 
 Top right, a row of icons (left of where the party list docks): **Inventory** (V), **Character**
-(C), **Chat** (Enter: opens the chat line and the phone's keyboard), **MU Helper** (Home: start
+(C), **Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
+line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
+written stays open), **MU Helper** (Home: start
 or stop; the lamp is lit and the icon turns to the stop button while it runs), **Item names** (the
 eye: the names of the items on the ground; the lamp is lit while they show) and **More**, which
 opens a small window under the row with **Map** (Tab), **Move** (M), **Party** (P), **Guild** (G),

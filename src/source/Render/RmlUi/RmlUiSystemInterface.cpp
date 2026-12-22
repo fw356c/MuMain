@@ -71,6 +71,15 @@ void RmlUiSystemInterface::DeactivateKeyboard()
 #endif
 }
 
+bool RmlUiSystemInterface::WasKeyboardClosedBySystem() const
+{
+#if defined(__ANDROID__)
+    return m_TextInputActive && m_Window && !SDL_TextInputActive(m_Window);
+#else
+    return false;
+#endif
+}
+
 void RmlUiSystemInterface::FlushTextInput()
 {
     if (!m_StopTextInputPending) return;

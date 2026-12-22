@@ -87,8 +87,6 @@ int KeyOf(TouchControl control)
         return 'V';
     case TouchControl::Character:
         return 'C';
-    case TouchControl::Chat:
-        return VK_RETURN;
     case TouchControl::Helper:
         return VK_HOME;
     case TouchControl::Map:
@@ -110,6 +108,17 @@ int KeyOf(TouchControl control)
     default:
         return 0;
     }
+}
+
+// The chat button opens the chat line as Enter does, and closes it when it is open.
+void ToggleChat()
+{
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX))
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+        return;
+    }
+    Core::Input::Touch::PressKey(VK_RETURN);
 }
 
 // Back to the original camera at its default distance.
@@ -142,6 +151,9 @@ void Press(TouchControl control)
         break;
     case TouchControl::Camera:
         ResetCamera();
+        break;
+    case TouchControl::Chat:
+        ToggleChat();
         break;
     default:
         break;

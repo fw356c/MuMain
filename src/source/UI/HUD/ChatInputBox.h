@@ -109,6 +109,13 @@ namespace mu::ui::window
         // happen after SyncDocumentVisibility()'s own Show(), which defaults to FocusFlag::Auto and
         // would blur the field again.
         bool m_bFocusPending = false;
+        // One of the fields had the focus last frame (CloseWhenTouchLeftEmptyLine()).
+        bool m_bHadFocus = false;
+
+        // With the touch controls: the empty line closes once its field lost the focus (the phone's
+        // keyboard closed, or a tap outside the bar), and Enter closes it while no field has the focus.
+        void CloseWhenTouchLeftEmptyLine();
+        bool CloseOnTouchEnter();
 
     public:
         CChatInputBox();

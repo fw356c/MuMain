@@ -2,6 +2,7 @@
 #include "UI/Chat/ChatInput.h"
 #include "UI/HUD/ChatInputBox.h"
 #include "Core/Input/SyntheticInput.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 
 #include "Audio/DSPlaySound.h"
@@ -419,6 +420,8 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
         return false;
     }
+    if (CloseOnTouchEnter())
+        return false;
     if (IsVisible() && IsFieldFocused("chat_field"))
     {
         if (mu::ui::window::IsPress(VK_UP) && false == m_vecChatHistory.empty())
@@ -485,6 +488,35 @@ bool mu::ui::window::CChatInputBox::Update()
 {
     BuildRmlUi();
     SyncRmlModel();
+    CloseWhenTouchLeftEmptyLine();
+    return true;
+}
+
+void mu::ui::window::CChatInputBox::CloseWhenTouchLeftEmptyLine()
+{
+    const bool focused = HaveFocus();
+    const bool lostFocus = m_bHadFocus && !focused;
+    m_bHadFocus = focused;
+    if (!lostFocus || !IsVisible() || !Core::Input::Touch::IsEnabled())
+        return;
+    // A tap on one of the bar's own buttons took the focus: the player goes on typing.
+    if (UI::RmlBridge::IsPointerOver(m_RmlView.Document()))
+    {
+        FocusField("chat_field");
+        return;
+    }
+    // A line being written stays, for the player to come back to.
+    if (!m_RmlView.GetModel().chatText.empty())
+        return;
+    g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+}
+
+bool mu::ui::window::CChatInputBox::CloseOnTouchEnter()
+{
+    if (!IsVisible() || HaveFocus() || !Core::Input::Touch::IsEnabled() || !mu::ui::window::IsPress(VK_RETURN))
+        return false;
+    g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+    PlayBuffer(SOUND_CLICK01);
     return true;
 }
 

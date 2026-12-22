@@ -137,6 +137,12 @@ private:
     // Unlinks text fields that documents still remember as focused after the focus moved on, so
     // ElementDocument::Hide() can't hand the keyboard back to one. See the .cpp.
     void ReleaseStrandedFieldFocus();
+    // A finger's press outside the focused text field's window takes the focus from the field, so
+    // the phone's keyboard closes: a mouse keeps typing in a chat line while it clicks the world.
+    void BlurFieldOnTouchOutside(const SDL_Event& press);
+    // The phone closed its keyboard itself (its Back key): the field it typed into lets go of the focus,
+    // or the next press anywhere would open the keyboard again.
+    void BlurFieldOfClosedKeyboard();
     void AfterUpdate(Rml::Context* context);
 
     RmlUiRuntimeHooks m_Hooks;
