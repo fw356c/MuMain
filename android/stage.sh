@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Stages what the APK carries from a CMake build for the android target (docs/build/android/README.md):
-#   <build>/apk/lib/arm64-v8a  libmain.so, libSDL3.so, libMUniqueClientLibrary.so, stripped
+#   <build>/apk/lib/arm64-v8a  libmain.so, libSDL3.so, libMUniqueClientLibrary.so, without debug info but with their
+#                              symbols, so that simpleperf names the functions
 #   <build>/apk/assets         the game's content: Data, fonts, shaders, config.ini.template, the icon
 # Usage: android/stage.sh [build-dir]   (default out/build/android-arm64)
 set -euo pipefail
@@ -23,7 +24,7 @@ for library in libmain.so libSDL3.so libMUniqueClientLibrary.so; do
     echo "stage.sh: $library is missing from $build; build the android target first." >&2
     exit 1
   fi
-  "$strip_tool" --strip-unneeded -o "$stage/lib/arm64-v8a/$library" "$found"
+  "$strip_tool" --strip-debug -o "$stage/lib/arm64-v8a/$library" "$found"
 done
 
 # The content, as the build copied it beside the game; the shop's download cache and per-user files are not content.
