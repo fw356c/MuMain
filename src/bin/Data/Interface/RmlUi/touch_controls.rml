@@ -16,7 +16,7 @@
 	     data-event-click is a mouse's way in, for a desktop. The HUD replaces the PC bar, which hides.
 	     The theme places the groups: the hero's status frame (#status_frame, which the workspace's
 	     touch_status slot places when the theme has one), the menu buttons (#menu_row) with the More
-	     popover under them (#more_panel), the skill list (#skills_panel), the fight buttons
+	     popover under them (#more_panel), the Invasions popover (#invasions_panel), the skill list (#skills_panel), the fight buttons
 	     (#action_cluster), the joystick (#touch_joystick), the back button and the experience bar. -->
 
 	<!-- The experience bar along the bottom edge: progress through the level, and its percentage at
@@ -76,7 +76,7 @@
 
 	<!-- The menu: one icon button per window, its name as the hint. A lamp shows which item names
 	     show (lit: all; .near: the notable and near ones) and whether an invasion runs (Invasions
-	     opens the invasions panel); a blinking one the PC bar's alerts (a quest to take on Character,
+	     opens its popover); a blinking one the PC bar's alerts (a quest to take on Character,
 	     a letter or a chat on More, which holds Friends). The MU Helper starts from the Auto button. -->
 	<div id="menu_row">
 		<div id="touch_inventory" class="touch-btn menu-btn" data-attr-data-hint="label_inventory" data-touch="inventory" data-event-click="touch_click('inventory')">
@@ -93,7 +93,7 @@
 			<div class="menu-icon"></div>
 			<div class="toggle-lamp"></div>
 		</div>
-		<div id="touch_invasions" class="touch-btn menu-btn toggle-btn" data-class-on="invasion_active" data-attr-data-hint="label_invasions" data-touch="invasions" data-event-click="touch_click('invasions')">
+		<div id="touch_invasions" class="touch-btn menu-btn toggle-btn" data-class-on="invasion_active" data-class-open="invasions_open" data-attr-data-hint="label_invasions" data-touch="invasions" data-event-click="touch_click('invasions')">
 			<div class="menu-icon"></div>
 			<div class="toggle-lamp"></div>
 		</div>
@@ -163,8 +163,8 @@
 	</div>
 
 	<!-- The popovers come last, over the buttons they open over. -->
-	<!-- While the More popover or the skill list is open, a tap anywhere else closes it. -->
-	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !skills_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
+	<!-- While the More or Invasions popover or the skill list is open, a tap anywhere else closes it. -->
+	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !invasions_open &amp;&amp; !skills_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
 
 	<!-- What a keyboard opened less often, in a popover by the More button; a row in it closes it.
 	     The .panel-art layers are the theme's window frame, under the rows. -->
@@ -208,6 +208,25 @@
 			<div id="touch_menu" class="touch-btn more-row" data-touch="menu" data-event-click="touch_click('menu')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_menu}}</span>
 			</div>
+		</div>
+	</div>
+
+	<!-- The running invasions, in the More popover's frame under the row: the invasions panel's rows
+	     (CInvasionStatusWindow), each invasion with its living monsters, and while open its monsters
+	     by map. A tap on an invasion opens or closes its monsters; a tap on a monster closes the
+	     popover. As tall as its rows, scrolling past the list's limit. -->
+	<div id="invasions_panel" data-class-hidden="!invasions_open">
+		<div class="panel-art panel-back"></div>
+		<div class="panel-art panel-top"></div>
+		<div class="panel-art panel-middle"></div>
+		<div class="panel-art panel-bottom"></div>
+		<div id="invasions_title">{{label_invasions_title}}</div>
+		<div id="invasion_rows" class="scroll-pane">
+			<div class="invasion-row" data-for="row : invasion_rows" data-class-header="row.header" data-class-expanded="row.expanded" data-class-dead="row.dead" data-event-click="touch_invasion_pick(row.group, row.header)">
+				<span class="invasion-name">{{row.name}}</span>
+				<span class="invasion-count">{{row.count}}</span>
+			</div>
+			<div class="invasion-empty" data-if="invasion_rows.size == 0">{{label_invasions_none}}</div>
 		</div>
 	</div>
 

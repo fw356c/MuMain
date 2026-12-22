@@ -11,7 +11,7 @@
 
 namespace UI::Touch
 {
-// Closes the More popover or the skill list if one is open: false when there was none to close
+// Closes the More popover, the Invasions popover or the skill list if one is open: false when there was none to close
 // (Escape, the phone's Back key or the back button, then go on to the windows).
 bool ClosePopover();
 
@@ -38,7 +38,7 @@ public:
     void OnWindowSystemReleased() override;
     void SyncHudVisibility(bool sceneAllowsShow) override;
 
-    // False when neither the popover nor the skill list was open.
+    // False when none of the popovers nor the skill list was open.
     bool ClosePopover();
 
     // IControlProvider
@@ -56,12 +56,16 @@ private:
     void SyncModel();
     void SyncSkills();
     void SyncSkillList();
+    void SyncInvasions();
     void SyncLabels();
     void ApplyMessageLayout();
     void SetMoreOpen(bool open);
+    void SetInvasionsOpen(bool open);
     void SetSkillsOpen(bool open);
+    void ClosePopovers();
     void OnClick(const Rml::String& controlName);
     void OnSkillPicked(int skillIndex, bool isPet);
+    void OnInvasionPicked(int group, bool header);
     void Act(TouchControl control);
     void SetPressedLook(TouchControl control, bool pressed);
     void ReleaseEverything();

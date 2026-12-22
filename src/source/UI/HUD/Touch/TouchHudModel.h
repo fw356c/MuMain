@@ -2,6 +2,7 @@
 // frame, the potion strip, the experience bar, the skill list and the joystick show.
 #pragma once
 
+#include "UI/Events/InvasionStatusWindow.h"
 #include "UI/HUD/SkillList.h"
 
 #include <RmlUi/Core/Types.h>
@@ -28,6 +29,9 @@ struct TouchHudModel
     // An invasion runs (the Invasions button's lamp).
     bool invasionActive = false;
     bool moreOpen = false;
+    // The Invasions popover under the button, while open: the invasions panel's rows.
+    bool invasionsOpen = false;
+    std::vector<mu::ui::window::InvasionStatusRowEntry> invasionRows;
     // The bar's alerts: a quest to take (Character), a letter or chat (Friends, in More).
     bool characterAlert = false;
     bool friendAlert = false;
@@ -61,6 +65,6 @@ struct TouchHudModel
 
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelRoulette,
-        labelInvasions, labelCamera, labelMenu, labelPick, labelSkills, labelBack;
+        labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera, labelMenu, labelPick, labelSkills, labelBack;
 };
 } // namespace UI::Touch

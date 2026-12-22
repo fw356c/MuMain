@@ -12,7 +12,8 @@
      More. It ends 86dp left of the uncovered world's right edge (--world-right: the screen's edge, or the left
      edge of the windows docked on the right), so the party list docked there keeps its place and
      an open inventory never covers it. More opens a small framed popover under the row, a
-     two-column list of icon and name; the skill list opens in the same place.
+     two-column list of icon and name; the Invasions popover (the running invasions and their
+     monsters alive) and the skill list open in the same place.
    - Bottom right (left of the docked windows too), the fight buttons: the attack button (88dp,
      12.5 mm) in the corner, the skills on hotkeys 1-5 (48dp) on an arc round it, only the hotkeys
      that hold a skill, the Auto button (64dp, the MU Helper) left of the arc, pick-up and the skill
@@ -25,7 +26,7 @@
    - Along the bottom edge, a 4dp experience bar with its percentage over its left end (MAX at the
      last level). */
 
-#menu_row, #more_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
+#menu_row, #more_panel, #invasions_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
 	position: absolute;
 	font-family: "token(font-body)";
 	pointer-events: none;
@@ -143,7 +144,7 @@
 /* Invasions: crossed swords, lit while one runs. */
 #touch_invasions .menu-icon { left: 8dp; top: 8dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
 #touch_invasions.on .menu-icon { image-color: #ffffff; }
-.menu-btn.on {
+.menu-btn.on, #touch_invasions.open {
 	border-color: #ffd23c;
 	box-shadow:
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
@@ -258,6 +259,76 @@
 #touch_command .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
 .more-row .alert-lamp { right: 6dp; top: 6dp; }
+
+/* ---- The Invasions popover: under the row, flush with its right end, in More's frame ---- */
+
+/* As wide as More, as tall as its rows up to More's height; a longer list scrolls. */
+#invasions_panel {
+	right: calc(100% - var(--world-right, 100%) + 86dp);
+	top: 54dp;
+	width: 250dp;
+	min-height: 120dp;
+	pointer-events: auto;
+}
+#invasions_title {
+	position: relative;
+	margin: 14dp 16dp 4dp 16dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #ffa538;
+	pointer-events: none;
+}
+#invasion_rows {
+	position: relative;
+	margin: 0 12dp 18dp 16dp;
+	max-height: 192dp;
+}
+/* An invasion: a tall row to tap, gold, its living monsters of all maps right; its monsters under it,
+   smaller. Those with no monster alive grey. */
+.invasion-row {
+	display: block;
+	position: relative;
+	height: 20dp;
+	margin-right: 4dp;
+	border-radius: 3dp;
+}
+.invasion-row.header { height: 30dp; }
+.invasion-row:active { background-color: rgba(120, 90, 30, 170); }
+.invasion-name {
+	position: absolute;
+	left: 12dp;
+	right: 48dp;
+	top: 0;
+	line-height: 20dp;
+	font-size: 10dp;
+	color: #e8d29a;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+.invasion-count {
+	position: absolute;
+	right: 4dp;
+	top: 0;
+	line-height: 20dp;
+	font-size: 10dp;
+	color: #ffc832;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.invasion-row.header .invasion-name { left: 4dp; line-height: 30dp; font-size: 11dp; font-weight: bold; color: #ffa538; }
+.invasion-row.header .invasion-count { line-height: 30dp; font-size: 11dp; font-weight: bold; }
+.invasion-row.dead .invasion-name, .invasion-row.dead .invasion-count { color: #787878; }
+.invasion-empty {
+	display: block;
+	padding: 10dp 0 6dp 0;
+	text-align: center;
+	font-size: 10.5dp;
+	color: #e8d29a;
+}
 
 /* Behind the popover, the whole screen: a tap there closes it. */
 #touch_dismiss {

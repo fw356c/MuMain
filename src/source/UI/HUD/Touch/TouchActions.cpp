@@ -9,7 +9,6 @@
 #include "GameLogic/Automation/QuickAttack.h"
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
-#include "UI/Events/InvasionStatusWindow.h"
 #include "UI/Events/RouletteWindow.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
@@ -190,9 +189,6 @@ void Press(TouchControl control)
     {
     case TouchControl::Names:
         g_pNameWindow->CycleItemNames();
-        break;
-    case TouchControl::Invasions:
-        UI::InvasionStatus::Toggle();
         break;
     case TouchControl::Roulette:
         UI::Roulette::RequestOpen();

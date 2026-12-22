@@ -122,7 +122,7 @@ bool CInvasionStatusWindow::IsInvasionRunning() const
 void CInvasionStatusWindow::Poll()
 {
     const auto now = std::chrono::steady_clock::now();
-    if (SocketClient == nullptr || now - m_LastRequest < (IsVisible() ? OpenInterval : ClosedInterval))
+    if (SocketClient == nullptr || now - m_LastRequest < (IsVisible() || m_ListedElsewhere ? OpenInterval : ClosedInterval))
     {
         return;
     }
@@ -197,6 +197,17 @@ void CInvasionStatusWindow::SyncModel()
     SyncField(binder, &InvasionStatusRmlModel::title, "title", Narrow(I18N::Game::InvasionStatusTitle));
     SyncField(binder, &InvasionStatusRmlModel::emptyText, "empty_text", Narrow(I18N::Game::InvasionStatusNone));
 
+    std::vector<InvasionStatusRowEntry> rows = CollectRows();
+    InvasionStatusRmlModel& model = binder.GetModel();
+    if (model.rows != rows)
+    {
+        model.rows = std::move(rows);
+        binder.MarkDirty("rows");
+    }
+}
+
+std::vector<InvasionStatusRowEntry> CInvasionStatusWindow::CollectRows()
+{
     // The server sends the entries by invasion.
     std::vector<std::wstring> groups;
     for (const Monsters& monsters : m_Monsters)
@@ -250,12 +261,7 @@ void CInvasionStatusWindow::SyncModel()
         }
     }
 
-    InvasionStatusRmlModel& model = binder.GetModel();
-    if (model.rows != rows)
-    {
-        model.rows = std::move(rows);
-        binder.MarkDirty("rows");
-    }
+    return rows;
 }
 
 namespace UI::InvasionStatus
@@ -271,6 +277,34 @@ void Toggle()
 
     g_pNewUISystem->Show(mu::ui::window::INTERFACE_INVASION_STATUS);
     if (SocketClient != nullptr)
+    {
+        SocketClient->ToGameServer()->SendInvasionStatusRequest();
+    }
+}
+
+std::vector<InvasionStatusRowEntry> Rows()
+{
+    return g_pInvasionStatusWindow != nullptr ? g_pInvasionStatusWindow->CollectRows()
+                                              : std::vector<InvasionStatusRowEntry>();
+}
+
+void ToggleGroup(int group)
+{
+    if (g_pInvasionStatusWindow != nullptr)
+    {
+        g_pInvasionStatusWindow->ToggleGroup(group);
+    }
+}
+
+void SetListedElsewhere(bool listed)
+{
+    if (g_pInvasionStatusWindow == nullptr)
+    {
+        return;
+    }
+
+    g_pInvasionStatusWindow->SetListedElsewhere(listed);
+    if (listed && SocketClient != nullptr)
     {
         SocketClient->ToGameServer()->SendInvasionStatusRequest();
     }

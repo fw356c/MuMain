@@ -31,6 +31,7 @@ namespace UI::Touch
 {
 namespace
 {
+using mu::ui::window::InvasionStatusRowEntry;
 using mu::ui::window::SkillCellEntry;
 
 // The attribute each button names its control in, and the prefix of its id.
@@ -162,8 +163,7 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
             ReleaseEverything();
             ShowItemIconsIn(nullptr);
             // The popovers are not left open for the HUD's next showing.
-            SetMoreOpen(false);
-            SetSkillsOpen(false);
+            ClosePopovers();
         }
         return;
     }
@@ -247,6 +247,15 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     skillCell.RegisterMember("hotkey", &SkillCellEntry::hotkey);
     constructor.RegisterArray<std::vector<SkillCellEntry>>();
 
+    auto invasionRow = constructor.RegisterStruct<InvasionStatusRowEntry>();
+    invasionRow.RegisterMember("name", &InvasionStatusRowEntry::name);
+    invasionRow.RegisterMember("count", &InvasionStatusRowEntry::count);
+    invasionRow.RegisterMember("header", &InvasionStatusRowEntry::header);
+    invasionRow.RegisterMember("expanded", &InvasionStatusRowEntry::expanded);
+    invasionRow.RegisterMember("dead", &InvasionStatusRowEntry::dead);
+    invasionRow.RegisterMember("group", &InvasionStatusRowEntry::group);
+    constructor.RegisterArray<std::vector<InvasionStatusRowEntry>>();
+
     constructor.Bind("attack_icon", &model.attackIcon);
     constructor.Bind("attack_cooldown", &model.attackCooldown);
     constructor.Bind("skill_1_icon", &model.skill1Icon);
@@ -269,6 +278,8 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("names_near", &model.namesNear);
     constructor.Bind("invasion_active", &model.invasionActive);
     constructor.Bind("more_open", &model.moreOpen);
+    constructor.Bind("invasions_open", &model.invasionsOpen);
+    constructor.Bind("invasion_rows", &model.invasionRows);
     constructor.Bind("character_alert", &model.characterAlert);
     constructor.Bind("friend_alert", &model.friendAlert);
     constructor.Bind("skills_open", &model.skillsOpen);
@@ -319,6 +330,13 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
                                       if (arguments.size() >= 2)
                                           OnSkillPicked(arguments[0].Get<int>(), arguments[1].Get<bool>());
                                   });
+    // A tap on a row of the Invasions popover, as on the skill list.
+    constructor.BindEventCallback("touch_invasion_pick",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (arguments.size() >= 2)
+                                          OnInvasionPicked(arguments[0].Get<int>(), arguments[1].Get<bool>());
+                                  });
 }
 
 void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
@@ -340,6 +358,8 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_command", &model.labelCommand);
     constructor.Bind("label_roulette", &model.labelRoulette);
     constructor.Bind("label_invasions", &model.labelInvasions);
+    constructor.Bind("label_invasions_title", &model.labelInvasionsTitle);
+    constructor.Bind("label_invasions_none", &model.labelInvasionsNone);
     constructor.Bind("label_camera", &model.labelCamera);
     constructor.Bind("label_menu", &model.labelMenu);
     constructor.Bind("label_pick", &model.labelPick);
@@ -354,6 +374,7 @@ void TouchHud::SyncModel()
     auto& binder = m_view.Binder();
     SyncSkills();
     SyncSkillList();
+    SyncInvasions();
     Status::Sync(binder);
     m_joystick.Sync(binder);
     SyncField(binder, &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
@@ -425,6 +446,20 @@ void TouchHud::SyncSkillList()
     m_view.MarkDirty("pet_cells");
 }
 
+// The Invasions popover lists the invasions panel's rows (CInvasionStatusWindow), which the server
+// refreshes often while it is open.
+void TouchHud::SyncInvasions()
+{
+    if (!m_view.GetModel().invasionsOpen)
+        return;
+    std::vector<InvasionStatusRowEntry> rows = UI::InvasionStatus::Rows();
+    Model& model = m_view.GetModel();
+    if (model.invasionRows == rows)
+        return;
+    model.invasionRows = std::move(rows);
+    m_view.MarkDirty("invasion_rows");
+}
+
 void TouchHud::SyncLabels()
 {
     auto& binder = m_view.Binder();
@@ -445,6 +480,8 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelCommand, "label_command", Narrow(I18N::Game::TouchCommand));
     SyncField(binder, &Model::labelRoulette, "label_roulette", Narrow(I18N::Game::Roulette));
     SyncField(binder, &Model::labelInvasions, "label_invasions", Narrow(I18N::Game::InvasionStatusButton));
+    SyncField(binder, &Model::labelInvasionsTitle, "label_invasions_title", Narrow(I18N::Game::InvasionStatusTitle));
+    SyncField(binder, &Model::labelInvasionsNone, "label_invasions_none", Narrow(I18N::Game::InvasionStatusNone));
     SyncField(binder, &Model::labelCamera, "label_camera", Narrow(I18N::Game::TouchCamera));
     SyncField(binder, &Model::labelMenu, "label_menu", Narrow(I18N::Game::TouchMenu));
     SyncField(binder, &Model::labelPick, "label_pick", Narrow(I18N::Game::TouchPick));
@@ -472,29 +509,51 @@ void TouchHud::OnSkillPicked(int skillIndex, bool isPet)
         g_pSkillList->OnGridCellClick(skillIndex);
 }
 
+void TouchHud::OnInvasionPicked(int group, bool header)
+{
+    if (!m_view.GetModel().invasionsOpen)
+        return;
+    // An invasion's row opens or closes its monsters, as in the invasions panel; a monster's row is
+    // the choice, which closes the popover.
+    if (!header)
+    {
+        SetInvasionsOpen(false);
+        return;
+    }
+    UI::InvasionStatus::ToggleGroup(group);
+    SyncInvasions();
+}
+
 void TouchHud::Act(TouchControl control)
 {
-    const bool skillsWereOpen = m_view.GetModel().skillsOpen;
+    const Model& model = m_view.GetModel();
+    const bool skillsWereOpen = model.skillsOpen;
+    const bool moreWasOpen = model.moreOpen;
+    const bool invasionsWereOpen = model.invasionsOpen;
     // Back closes an open popover and nothing more, as Escape does.
     if (control == TouchControl::Back && ClosePopover())
         return;
-    if (control == TouchControl::More)
-    {
-        SetSkillsOpen(false);
-        SetMoreOpen(!m_view.GetModel().moreOpen);
-        return;
-    }
     // Any other tap closes the popovers, as a menu closes: a row in one, another button, or the
-    // screen behind them, which does nothing else.
-    SetMoreOpen(false);
-    SetSkillsOpen(false);
-    if (control == TouchControl::Skills)
+    // screen behind them, which does nothing else. The buttons that open one toggle it.
+    ClosePopovers();
+    switch (control)
     {
+    case TouchControl::More:
+        SetMoreOpen(!moreWasOpen);
+        return;
+    case TouchControl::Invasions:
+        SetInvasionsOpen(!invasionsWereOpen);
+        return;
+    case TouchControl::Skills:
         SetSkillsOpen(!skillsWereOpen);
         return;
-    }
-    if (control != TouchControl::Dismiss && control != TouchControl::Joystick)
+    case TouchControl::Dismiss:
+    case TouchControl::Joystick:
+        return;
+    default:
         Actions::Press(control);
+        return;
+    }
 }
 
 bool TouchHud::ClosePopover()
@@ -502,11 +561,17 @@ bool TouchHud::ClosePopover()
     if (VisibleDocument() == nullptr)
         return false;
     const Model& model = m_view.GetModel();
-    if (!model.moreOpen && !model.skillsOpen)
+    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen)
         return false;
-    SetMoreOpen(false);
-    SetSkillsOpen(false);
+    ClosePopovers();
     return true;
+}
+
+void TouchHud::ClosePopovers()
+{
+    SetMoreOpen(false);
+    SetInvasionsOpen(false);
+    SetSkillsOpen(false);
 }
 
 bool ClosePopover()
@@ -517,6 +582,16 @@ bool ClosePopover()
 void TouchHud::SetMoreOpen(bool open)
 {
     SyncField(m_view.Binder(), &Model::moreOpen, "more_open", open);
+}
+
+// While the popover is open the client asks the server for the invasions often, and once on opening.
+void TouchHud::SetInvasionsOpen(bool open)
+{
+    if (m_view.GetModel().invasionsOpen == open)
+        return;
+    UI::InvasionStatus::SetListedElsewhere(open);
+    SyncField(m_view.Binder(), &Model::invasionsOpen, "invasions_open", open);
+    SyncInvasions();
 }
 
 // The PC bar's skill grid opens and closes with the list, so the two never disagree.

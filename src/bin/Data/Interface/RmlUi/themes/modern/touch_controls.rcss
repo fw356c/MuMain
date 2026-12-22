@@ -4,7 +4,7 @@
    panels. The PC bar and its top-right buttons hide with the touch controls, so the menu row keeps
    the corner. */
 
-#menu_row, #more_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
+#menu_row, #more_panel, #invasions_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
 	position: absolute;
 	font-family: "token(font-body)";
 	pointer-events: none;
@@ -118,7 +118,7 @@
 /* Invasions: crossed swords, lit while one runs. */
 #touch_invasions .menu-icon { left: 8dp; top: 8dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
 #touch_invasions.on .menu-icon { image-color: #ffffff; }
-.menu-btn.on {
+.menu-btn.on, #touch_invasions.open {
 	border-color: token(accent-gold);
 	box-shadow:
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
@@ -244,6 +244,76 @@
 #touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
 #touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
 #touch_menu .row-icon { decorator: image(touch-icon-menu); }
+
+/* ---- The Invasions popover: under the row, flush with its right end, in More's frame ---- */
+
+/* As wide as More, as tall as its rows up to More's height; a longer list scrolls. */
+#invasions_panel {
+	right: calc(100% - var(--world-right, 100%) + 86dp);
+	top: 54dp;
+	width: 250dp;
+	min-height: 120dp;
+	pointer-events: auto;
+}
+#invasions_title {
+	position: relative;
+	margin: 14dp 16dp 4dp 16dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: token(accent-gold-hover);
+	pointer-events: none;
+}
+#invasion_rows {
+	position: relative;
+	margin: 0 12dp 18dp 16dp;
+	max-height: 192dp;
+}
+/* An invasion: a tall row to tap, gold, its living monsters of all maps right; its monsters under it,
+   smaller. Those with no monster alive grey. */
+.invasion-row {
+	display: block;
+	position: relative;
+	height: 20dp;
+	margin-right: 4dp;
+	border-radius: 3dp;
+}
+.invasion-row.header { height: 30dp; }
+.invasion-row:active { background-color: rgba(196, 154, 60, 90); }
+.invasion-name {
+	position: absolute;
+	left: 12dp;
+	right: 48dp;
+	top: 0;
+	line-height: 20dp;
+	font-size: 10dp;
+	color: token(text-primary);
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+.invasion-count {
+	position: absolute;
+	right: 4dp;
+	top: 0;
+	line-height: 20dp;
+	font-size: 10dp;
+	color: token(accent-gold-hover);
+	white-space: nowrap;
+	pointer-events: none;
+}
+.invasion-row.header .invasion-name { left: 4dp; line-height: 30dp; font-size: 11dp; font-weight: bold; color: token(accent-gold-hover); }
+.invasion-row.header .invasion-count { line-height: 30dp; font-size: 11dp; font-weight: bold; }
+.invasion-row.dead .invasion-name, .invasion-row.dead .invasion-count { color: #787878; }
+.invasion-empty {
+	display: block;
+	padding: 10dp 0 6dp 0;
+	text-align: center;
+	font-size: 10.5dp;
+	color: token(text-primary);
+}
 
 /* Behind the popover, the whole screen: a tap there closes it. */
 #touch_dismiss {

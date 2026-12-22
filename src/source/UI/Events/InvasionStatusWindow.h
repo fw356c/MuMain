@@ -69,11 +69,18 @@ public:
     // Whether an invasion with living monsters runs, for the button.
     bool IsInvasionRunning() const;
 
+    // The rows of the list: each invasion, its monsters under it while it is open.
+    std::vector<InvasionStatusRowEntry> CollectRows();
+    // Opens or closes an invasion's monsters (a header row's group).
+    void ToggleGroup(int group);
+    // Whether another view lists the invasions (the touch HUD's popover): the client asks as often
+    // as while this window is open.
+    void SetListedElsewhere(bool listed) { m_ListedElsewhere = listed; }
+
 private:
     void BindModel(Rml::DataModelConstructor& c, InvasionStatusRmlModel& model);
     void Poll();
     void SyncModel();
-    void ToggleGroup(int group);
     bool IsExpanded(const std::wstring& invasion, size_t invasionCount) const;
 
     UI::RmlBridge::ThemedView<InvasionStatusRmlModel> m_View;
@@ -83,13 +90,19 @@ private:
     std::map<std::wstring, bool> m_Expanded;
     std::vector<std::wstring> m_Groups; // the invasions of the rows, by their group index
     std::chrono::steady_clock::time_point m_LastRequest{};
+    bool m_ListedElsewhere = false;
 };
 } // namespace mu::ui::window
 
-// The feature operations of the invasion status, for the network and the MU Helper bar.
+// The feature operations of the invasion status, for the network, the MU Helper bar and the touch HUD.
 namespace UI::InvasionStatus
 {
 void Toggle();
 bool IsInvasionRunning();
 void ReceiveStatus(std::span<const BYTE> packet);
+// For a view of its own (the touch HUD's popover): the list's rows, opening or closing an invasion,
+// and whether it shows (while it does, the client asks the server often; opening it asks at once).
+std::vector<mu::ui::window::InvasionStatusRowEntry> Rows();
+void ToggleGroup(int group);
+void SetListedElsewhere(bool listed);
 } // namespace UI::InvasionStatus
