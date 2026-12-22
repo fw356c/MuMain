@@ -37,7 +37,11 @@ Never type the account's password through adb or into the chat: the player types
    Skills button and the potion strip with the potions' pictures and counts.
 5. Each HUD button, one at a time: tap it, wait 1 s, screenshot, close what opened (tap the same button or
    `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Commands and Roulette;
-   no Windows entry), and the Invasions icon (opens the invasions list). With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
+   no Windows entry), and the Invasions icon: it opens a small window under the row, right-aligned
+   with it like More (not the old window at the top left over the status frame), listing the running
+   invasions with their monsters alive, or "Nenhuma invasão ativa."; tapping outside it, tapping a
+   monster row and `KEYCODE_BACK` each close it, screenshot each. With the inventory open, tap Invasions:
+   the window must sit left of the inventory. With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
    the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
    Initialization buttons' labels must show whole.
 6. Item names: in a map with many drops, screenshot (amber lamp: only the notable drops and those near

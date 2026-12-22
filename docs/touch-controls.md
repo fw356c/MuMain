@@ -140,9 +140,8 @@ buttons and the menu row move left of it, so it never covers them.
 **Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
 line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
 written stays open), **Item names** (the eye: which names of the items on the ground show, see
-below), **Invasions** (crossed swords, lit while an invasion runs: opens the list of its monsters
-alive) and **More** (its lamp blinks for a new letter or chat), which opens a small window
-under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
+below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
+lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Commands** (D: trade, party, duel... with the player tapped next),
 **Roulette**, **Camera** (back to the
@@ -150,6 +149,14 @@ starting view after a zoom or a twist; from the starting view, out to the widest
 (Esc). A tap on one of them, on another button or anywhere else closes it. These send the PC key,
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
 nothing while a text field is being typed in.
+
+**Invasions** opens a small window in the same place and the same frame as More: the running
+invasions, each with its monsters alive over those it spawned (`23/40`), and under an open one its
+monsters by map (`Golden Goblin - Noria  6/10`, grey once none is alive), or "No invasion is
+running." With one invasion its monsters show at once; with several, a tap on one opens or closes
+it. A tap on a monster, on another button or anywhere else, or Back, closes it. While it is open
+the list refreshes every two seconds, as the PC's invasions window does. Like the row, it moves
+left of a window docked on the right.
 
 What took the PC bar's place:
 
@@ -167,7 +174,7 @@ What took the PC bar's place:
 
 ## The phone's Back key
 
-Back is Escape: it closes the More popover or the skill list, the full-screen map, the chat line or
+Back is Escape: it closes the More or Invasions popover or the skill list, the full-screen map, the chat line or
 the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same. It never closes the app (use the phone's Home or app
 switcher for that). While the phone's keyboard is open, Back first closes the keyboard, as on any
 Android app.
