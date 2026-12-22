@@ -308,6 +308,22 @@ struct GroundItemLabel
     std::string style;
 };
 GroundItemLabel DescribeGroundItemLabel(const OBJECT* o, const ITEM* ip);
+// A ground label's look in a fixed buffer, for laying out a frame's labels without allocating.
+struct GroundItemLabelLook
+{
+    wchar_t text[80]{};
+    DWORD textColor = 0xFFFFFFFF;
+    DWORD backgroundColor = 0xFF000000;
+    bool bold = false;
+};
+void DescribeGroundItemLabelLook(const OBJECT* o, const ITEM* ip, GroundItemLabelLook& look);
+// Sets the text renderer's font and colours to the label's look (to measure or draw it), and back to the defaults.
+void ApplyGroundItemLabelLook(const GroundItemLabelLook& look);
+void ResetGroundItemLabelLook();
+// A drop worth seeing from afar: one its own item data labels (jewels, wings, seals, quest items...), a set
+// (ancient) or excellent or socket item, +7 or more, or one with a skill, luck or an additional option -- the
+// ground labels' standard rules above the plain level colours. Zen is not.
+bool IsNotableGroundItem(const OBJECT* o, const ITEM* ip);
 void RenderSkillInfo(int sx, int sy, int Type, int SkillNum = 0, int iRenderPoint = STRP_NONE);
 void RequireClass(ITEM_ATTRIBUTE* p);
 unsigned int getGoldColor(DWORD Gold);

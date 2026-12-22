@@ -2925,6 +2925,51 @@ GroundItemLabel DescribeGroundItemLabel(const OBJECT* o, const ITEM* ip)
             descriptor.Style != nullptr ? descriptor.Style->name : std::string()};
 }
 
+void DescribeGroundItemLabelLook(const OBJECT* o, const ITEM* ip, GroundItemLabelLook& look)
+{
+    GroundItemLabelDescriptor descriptor;
+    BuildGroundItemLabelDescriptor(o, ip, descriptor);
+    static_assert(sizeof(look.text) == sizeof(descriptor.Name), "the look holds the whole label");
+    std::memcpy(look.text, descriptor.Name, sizeof(look.text));
+    look.textColor = descriptor.TextColor;
+    look.backgroundColor = descriptor.BgColor;
+    look.bold = descriptor.Bold;
+}
+
+void ApplyGroundItemLabelLook(const GroundItemLabelLook& look)
+{
+    g_pRenderText->SetFont(look.bold ? g_hFontBold : g_hFont);
+    g_pRenderText->SetTextColor(look.textColor);
+    g_pRenderText->SetBgColor(look.backgroundColor);
+}
+
+void ResetGroundItemLabelLook()
+{
+    g_pRenderText->SetTextColor(255, 230, 200, 255);
+    g_pRenderText->SetBgColor(0, 0, 0, 255);
+}
+
+bool IsNotableGroundItem(const OBJECT* o, const ITEM* ip)
+{
+    constexpr int NotableLevel = 7;
+    if (o->Type == MODEL_ZEN)
+        return false;
+    if (const Data::Items::ItemDefinition* definition = g_ItemDatabase.Find(ip->Type))
+    {
+        for (const Data::Items::ItemGroundLabel& label : definition->groundLabels)
+        {
+            if (label.HoldsAt(ip->Level))
+                return true;
+        }
+    }
+    wchar_t setName[64]{};
+    if (g_csItemOption.GetSetItemName(setName, ip->Type, ip->AncientDiscriminator))
+        return true;
+    if (ip->ExcellentFlags != 0 || ip->SocketCount > 0 || ip->Level >= NotableLevel)
+        return true;
+    return ip->HasSkill || ip->HasLuck || GameLogic::Items::HasAdditionalOption(*ip);
+}
+
 void RenderItemName(int i, const OBJECT* o, const ITEM* ip, bool Sort)
 {
     (void)i;

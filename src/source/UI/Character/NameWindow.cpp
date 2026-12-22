@@ -15,6 +15,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "Camera/CameraProjection.h"
 #include "Camera/CameraState.h"
+#include "UI/Character/GroundItemNames.h"
 #include "UI/Combat/MonsterHealthBar.h"
 #include "UI/HUD/HudStatus.h"
 #include "World/GameMaps/GMBattleCastle.h"
@@ -85,8 +86,9 @@ mu::ui::window::CNameWindow::CNameWindow()
 {
     m_pNewUIMng = NULL;
 
-    // Alt shows the names of the items on the ground; a touch screen has no Alt, so they start shown there.
-    m_bShowItemName = Core::Input::Touch::IsEnabled();
+    // Alt shows the names of the items on the ground; a touch screen has no Alt, so the notable ones and those near the
+    // hero start shown there.
+    m_itemNames = Core::Input::Touch::IsEnabled() ? ItemNames::NotableAndNear : ItemNames::Off;
     m_bShowMonsterHealthBar = false;
 }
 
@@ -145,12 +147,28 @@ bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 
 void mu::ui::window::CNameWindow::ToggleItemNames()
 {
-    m_bShowItemName = !m_bShowItemName;
+    m_itemNames = m_itemNames == ItemNames::Off ? ItemNames::All : ItemNames::Off;
+}
+
+void mu::ui::window::CNameWindow::CycleItemNames()
+{
+    switch (m_itemNames)
+    {
+    case ItemNames::NotableAndNear:
+        m_itemNames = ItemNames::All;
+        break;
+    case ItemNames::All:
+        m_itemNames = ItemNames::Off;
+        break;
+    case ItemNames::Off:
+        m_itemNames = ItemNames::NotableAndNear;
+        break;
+    }
 }
 
 bool mu::ui::window::CNameWindow::IsShowingItemNames() const
 {
-    return m_bShowItemName;
+    return m_itemNames != ItemNames::Off;
 }
 
 bool mu::ui::window::CNameWindow::Update()
@@ -305,7 +323,16 @@ void mu::ui::window::CNameWindow::RenderName()
             RenderItemName(SelectedItem, &Items[SelectedItem].Object, &Items[SelectedItem].Item, false);
     }
 
-    if (m_bShowItemName || mu::ui::window::IsRepeat(VK_MENU))
+    const bool altHeld = mu::ui::window::IsRepeat(VK_MENU);
+    // With the touch controls the names are laid out without covering each other, and filtered.
+    if (Core::Input::Touch::IsEnabled() && (m_itemNames != ItemNames::Off || altHeld))
+    {
+        using UI::Character::GroundItemNames::Filter;
+        const bool all = altHeld || m_itemNames == ItemNames::All;
+        UI::Character::GroundItemNames::Render(all ? Filter::All : Filter::NotableAndNear, SelectedItem);
+        return;
+    }
+    if (m_itemNames != ItemNames::Off || altHeld)
     {
 #ifdef _EDITOR
         bool renderLabels = DevEditor_ShouldRenderItemLabels();
