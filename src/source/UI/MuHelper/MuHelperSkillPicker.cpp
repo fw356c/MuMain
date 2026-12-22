@@ -117,8 +117,8 @@ void CMuHelperSkillPicker::PrepareSkillsToRender()
             if (bySkillUseType == SKILL_USE_TYPE_MASTER || bySkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
                 continue;
 
-            if ((m_bFilterByAttackSkills && GameLogic::Skills::Roles::IsAttack(iSkillType))
-                || (m_bFilterByBuffSkills && GameLogic::Skills::Roles::IsBuff(iSkillType)))
+            if ((m_bFilterByAttackSkills && GameLogic::Skills::Roles::IsAttack(iSkillType)) ||
+                (m_bFilterByBuffSkills && GameLogic::Skills::Roles::IsBuff(iSkillType)))
             {
                 m_aiSkillsToRender.push_back(iSkillType);
             }
