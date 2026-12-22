@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/NameWindow.h"
@@ -84,7 +85,8 @@ mu::ui::window::CNameWindow::CNameWindow()
 {
     m_pNewUIMng = NULL;
 
-    m_bShowItemName = false;
+    // Alt shows the names of the items on the ground; a touch screen has no Alt, so they start shown there.
+    m_bShowItemName = Core::Input::Touch::IsEnabled();
     m_bShowMonsterHealthBar = false;
 }
 
@@ -130,7 +132,7 @@ bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 {
     if (mu::ui::window::IsPress(VK_MENU) == true)
     {
-        m_bShowItemName = !m_bShowItemName;
+        ToggleItemNames();
     }
 
     if (mu::ui::window::IsPress(VK_F8) == true)
@@ -139,6 +141,16 @@ bool mu::ui::window::CNameWindow::UpdateKeyEvent()
     }
 
     return true;
+}
+
+void mu::ui::window::CNameWindow::ToggleItemNames()
+{
+    m_bShowItemName = !m_bShowItemName;
+}
+
+bool mu::ui::window::CNameWindow::IsShowingItemNames() const
+{
+    return m_bShowItemName;
 }
 
 bool mu::ui::window::CNameWindow::Update()
