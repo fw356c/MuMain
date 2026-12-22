@@ -28,17 +28,21 @@ Never type the account's password through adb or into the chat: the player types
    Ask the player to type the account and password on the phone and log in, then continue.
 3. Character selection, enter the game: screenshot.
 4. Touch HUD: screenshot of the whole screen in the town. Note every touch button you see. The PC bar
-   (dragons, orbs, Q/W/E/R) must be gone; check the status frame top left (emblem, name, level, four
-   bars with "current / max" that fit), the map's bar under it, the chat and system messages under that,
-   the thin experience bar along the bottom edge with its percentage, the joystick ring bottom left, the
-   back arrow on the left edge, and bottom right the attack button, the skill arc, Auto, pick-up, the
+   (dragons, orbs, Q/W/E/R) and the map's bar (map name, wrench/pause, Invasions) must be gone; check the
+   status frame top left (emblem, name, level, four bars with "current / max" that fit, the map and position
+   under them), the system messages under it (at most three short lines), the chat three lines at the
+   bottom centre, the thin experience bar along the bottom edge with its percentage (EXP MAX at level 400),
+   the joystick ring bottom left, the back arrow in the bottom-left corner, the Invasions icon in the
+   top-right row, and bottom right the attack button, the skill arc, Auto, pick-up, the
    Skills button and the potion strip with the potions' pictures and counts.
 5. Each HUD button, one at a time: tap it, wait 1 s, screenshot, close what opened (tap the same button or
-   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Commands and Windows
-   are new). With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
+   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Commands and Roulette;
+   no Windows entry), and the Invasions icon (opens the invasions list). With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
    the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
    Initialization buttons' labels must show whole.
-6. Item names toggle: tap it twice, a screenshot after each tap.
+6. Item names: in a map with many drops, screenshot (amber lamp: only the notable drops and those near
+   the hero, no names on top of each other); tap it: all names (green lamp), screenshot; tap it: none,
+   screenshot; tap it: back to the first.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
 8. Inventory: open it; drag an item to an empty cell (`swipe`), screenshot; hold an item 0.6 s (tooltip shows
@@ -60,12 +64,14 @@ Never type the account's password through adb or into the chat: the player types
     ended (no walking on by several tiles). Repeat to the right (`RX+120`), to the left and down. A
     plain tap on the ring (`input tap RX RY`) must not move the hero; a tap elsewhere on the ground
     still walks there.
-15. Back arrow (left edge, mid-height): open the inventory, tap the arrow: it closes, screenshot. Tap
+15. Back arrow (bottom-left corner): open the inventory, tap the arrow: it closes, screenshot. Tap
     it again with nothing open: the game menu opens, screenshot; close it.
 16. Auto: in town tap Auto: the system messages say the helper runs only in the field, screenshot.
     In a map with monsters tap it: it lights green with a stop sign and the hero fights, screenshot;
     tap again: it stops.
-17. Status frame: after a fight or a potion, screenshot: the bars and numbers follow life, mana, AG and
+17. Messages: kill monsters at level 400 (or anything that repeats a message): the line shows once with a
+    count `(xN)` and goes after a few seconds; a chat line from another player shows at the bottom centre.
+18. Status frame: after a fight or a potion, screenshot: the bars and numbers follow life, mana, AG and
     SD; the level line shows the level (and master level, resets when the hero has them).
 
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to

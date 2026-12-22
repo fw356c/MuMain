@@ -39,8 +39,8 @@ One finger is the mouse pointer.
 ## The touch HUD
 
 With the touch controls on, the touch HUD replaces the PC bar (gauges, Q/W/E/R slots, skill row,
-experience and the bar's buttons), which hides and gives its room back to the windows; everything
-the bar offered stays on the screen. The HUD shows in the world only, over it and under every
+experience and the bar's buttons) and the MU Helper bar (map, position, helper buttons, invasions),
+which hide and give their room back to the windows; everything they offered stays on the screen. The HUD shows in the world only, over it and under every
 window: a window opened over a button covers it and takes the fingers there. Several buttons can be
 held at once while another finger walks. The buttons are icons from the game's own art; holding
 still over one with a mouse shows its name. The middle of the screen stays free for the hero.
@@ -49,12 +49,22 @@ still over one with a mouse shows its name. The middle of the screen stays free 
 login screen per base class: the phoenix for the Dark Wizard and the Summoner, the lion for the
 Dark Knight and the Rage Fighter, the scrolls for the Elf, the shark for the Magic Gladiator, the
 rider for the Dark Lord), the name, the level line (`Lv 350`, then `ML 37` with a master level and
-`R 12` with resets) and four gauges with "current / max": life (red, green while poisoned), mana
-(blue), AG (gold) and SD (purple). The numbers shrink to fit their bar. The map's bar (map name,
-coordinates, MU Helper buttons) and the chat move under the frame.
+`R 12` with resets), four gauges with "current / max": life (red, green while poisoned), mana
+(blue), AG (gold) and SD (purple), and under them the map and the hero's tile
+(`Kanturu Relics  140, 96`). The numbers shrink to fit their bar.
+
+**Under the status frame, the system messages** as short toasts: at most three lines, each gone six
+seconds after it came, and a message that repeats the newest line counts on it
+(`You already reached maximum master Level. (x6)`) instead of filling the screen.
+
+**At the bottom centre, the chat**: three lines between the joystick and the fight buttons, over the
+experience bar, the chat line under them while typing. The chat's own line count (Options, or a drag
+of its frame) can make it taller again.
 
 **Along the bottom edge, the experience bar**: progress through the level, its percentage at its
-left end (the PC bar showed the tenth reached and the progress within it).
+left end (the PC bar showed the tenth reached and the progress within it); a master class past level
+400 shows its master experience (`Master EXP`), and a hero with nothing left to gain (level 400
+without master levels, as in Season 2) a full bar and `EXP MAX`.
 
 **Bottom left, the joystick**: a thumb that lands anywhere in the bottom-left area holds it; the
 stick's base appears under the thumb and its knob follows it. Pushing past a small dead zone walks
@@ -73,7 +83,8 @@ about 20 degrees, at most every 120 ms, so the walk is smooth and its packets fe
 the walk at the tile being stepped onto and tells the server the hero stops there, as a skill cast
 stops a walk.
 
-**The left edge, mid-height, Back**: a small gold arrow, Escape (see the phone's Back key below).
+**The bottom-left corner, Back**: a small gold arrow under the joystick's ring, Escape (see the
+phone's Back key below).
 
 **Bottom right, for fighting**:
 
@@ -100,11 +111,13 @@ buttons and the menu row move left of it, so it never covers them.
 **Character** (C; an orange lamp blinks when a quest waits, as the PC bar's button blinked),
 **Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
 line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
-written stays open), **Item names** (the eye: the names of the items on the ground; the lamp is lit
-while they show) and **More** (its lamp blinks for a new letter or chat), which opens a small window
+written stays open), **Item names** (the eye: which names of the items on the ground show, see
+below), **Invasions** (crossed swords, lit while an invasion runs: opens the list of its monsters
+alive) and **More** (its lamp blinks for a new letter or chat), which opens a small window
 under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
-**Helper setup** (Z), **Commands** (D), **Windows** (U, the window menu), **Camera** (back to the
+**Helper setup** (Z), **Commands** (D: trade, party, duel... with the player tapped next),
+**Roulette**, **Camera** (back to the
 starting view after a zoom or a twist; from the starting view, out to the widest one) and **Menu**
 (Esc). A tap on one of them, on another button or anywhere else closes it. These send the PC key,
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
@@ -120,7 +133,9 @@ What took the PC bar's place:
 | Skill row 1-5 | The arc round the attack button |
 | Current skill and its skill list (pet commands too) | The attack button and the Skills list |
 | Character, Inventory buttons (and their alerts) | The top-right row |
-| Friend button (and its alert), Party, Guild, Commands, window menu | More |
+| Friend button (and its alert), Party, Guild, Commands | More |
+| The window menu's (U) System, Guild, Move, Map, Roulette | More (Menu is System; Help, a list of PC keys, is left out) |
+| MU Helper bar: map and position, start/stop, setup, invasions | The status frame's place line, Auto, More → Helper setup, Invasions |
 
 ## The phone's Back key
 
@@ -132,7 +147,19 @@ Android app.
 ## Item names
 
 On a PC the names of items on the ground show while Alt toggles them. A phone has no Alt, so with
-the touch controls on they show from the start, and the **Item names** button toggles them.
+the touch controls on they show from the start, and the **Item names** button cycles three states:
+
+- **Notable and near** (the start; amber lamp): the names of the notable drops anywhere on the
+  screen, and of every drop within 3.5 tiles of the hero. Notable is what the ground labels colour
+  above the plain level colours: an item its own data labels (jewels, wings, seals, quest items...),
+  a set (ancient), excellent or socket item, +7 or more, or an item with a skill, luck or an
+  additional option. Zen is not.
+- **All** (green lamp): every drop's name.
+- **Off** (no lamp).
+
+The names never cover each other: notable drops first, then the nearest, each name keeps its place
+or moves up by whole lines until it is clear of the ones placed before it; a name with no room
+within four lines is left out, so a heap of drops shows a short column of names, not a wall.
 
 ## Themes
 
