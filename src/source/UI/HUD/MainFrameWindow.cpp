@@ -41,6 +41,7 @@
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "Core/Utilities/StringUtils.h"
+#include "Core/Input/TouchPointer.h"
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
@@ -84,6 +85,17 @@ namespace
 {
 constexpr float kSkillIconWidth = 20.f;
 constexpr float kSkillIconHeight = 28.f;
+// RmlUi's mouse button numbers, an event's "button" parameter.
+constexpr int kLeftButton = 0;
+constexpr int kRightButton = 1;
+
+// The right button uses the item of a Q/W/E/R slot, as the original's did. A finger has no right
+// button: while one drives the pointer, a tap on the slot uses it too (docs/touch-controls.md); a
+// desktop's left click still does nothing there.
+bool UsesItemHotKey(int button)
+{
+    return button == kRightButton || (button == kLeftButton && Core::Input::Touch::OwnsPointer());
+}
 
 struct SlotBox
 {
@@ -270,11 +282,12 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     // Uses data-event-mouseup, not data-event-click -- RmlUi's Context only dispatches
     // Click for the left button. Mouseup fires for any button; "button" param == 1 means right-click.
     c.BindEventCallback("item_hotkey_rightclick",
-        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
-        {
-            if (event.GetParameter<int>("button", -1) != 1) return;
-            m_ItemHotKey.OnHotkeySlotRightClick(args.empty() ? 0 : args[0].Get<int>());
-        });
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
+                        {
+                            if (!UsesItemHotKey(event.GetParameter<int>("button", -1)))
+                                return;
+                            m_ItemHotKey.OnHotkeySlotRightClick(args.empty() ? 0 : args[0].Get<int>());
+                        });
 
     c.BindEventCallback("mainframe_cshop_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCShop(); });
