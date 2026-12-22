@@ -342,8 +342,11 @@ void HandleFingerEvent(const SDL_Event& event)
 
 void BeginFrame()
 {
-    if (IsEnabled())
-        g_touch.recognizer->Update(NowMs());
+    if (!IsEnabled())
+        return;
+    g_touch.recognizer->Update(NowMs());
+    if (g_touch.provider != nullptr)
+        g_touch.provider->Tick();
 }
 
 void OnPhysicalMouse()

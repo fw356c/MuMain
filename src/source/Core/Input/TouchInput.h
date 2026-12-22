@@ -39,6 +39,8 @@ public:
     virtual void ControlPressed(int control) = 0;
     // `cancelled`: the system took the finger away; the control should not act on the release.
     virtual void ControlReleased(int control, bool cancelled) = 0;
+    // Once a rendered frame, before the game reads its input: controls held down act again.
+    virtual void Tick() {}
 };
 
 void Enable(SDL_Window* window, const Platform& platform);

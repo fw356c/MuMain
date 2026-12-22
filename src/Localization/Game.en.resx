@@ -9828,4 +9828,52 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="InvasionStatusNone" xml:space="preserve">
     <value>No invasion is running.</value>
   </data>
+  <data name="TouchInventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="TouchCharacter" xml:space="preserve">
+    <value>Character</value>
+  </data>
+  <data name="TouchChat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="TouchHelper" xml:space="preserve">
+    <value>MU Helper</value>
+  </data>
+  <data name="TouchNames" xml:space="preserve">
+    <value>Names</value>
+  </data>
+  <data name="TouchMore" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="TouchMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="TouchMove" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="TouchParty" xml:space="preserve">
+    <value>Party</value>
+  </data>
+  <data name="TouchGuild" xml:space="preserve">
+    <value>Guild</value>
+  </data>
+  <data name="TouchFriends" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="TouchQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="TouchHelperConfig" xml:space="preserve">
+    <value>Helper setup</value>
+  </data>
+  <data name="TouchCamera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="TouchMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="TouchPick" xml:space="preserve">
+    <value>Pick up</value>
+  </data>
 </root>

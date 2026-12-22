@@ -844,6 +844,26 @@ void mu::ui::window::CSkillList::OnHotkeySlotClick(int iSlotIndex)
     PlayBuffer(SOUND_CLICK01);
 }
 
+bool mu::ui::window::CSkillList::SelectHotKeySkill(int iHotKey)
+{
+    if (iHotKey < 0 || iHotKey >= SKILLHOTKEY_COUNT || CharacterAttribute->SkillNumber == 0)
+        return false;
+    UseHotKey(iHotKey);
+    return m_iHotKeySkillType[iHotKey] != -1 && Hero->CurrentSkill == m_iHotKeySkillType[iHotKey];
+}
+
+Rml::String mu::ui::window::CSkillList::GetHotKeyIconDecorator(int iHotKey)
+{
+    if (iHotKey < 0 || iHotKey >= SKILLHOTKEY_COUNT || CharacterAttribute->SkillNumber == 0)
+        return "none";
+    const int iSkillIndex = m_iHotKeySkillType[iHotKey];
+    if (iSkillIndex == -1)
+        return "none";
+    if (iSkillIndex >= AT_PET_COMMAND_DEFAULT && iSkillIndex < AT_PET_COMMAND_END && Hero->m_pPet == NULL)
+        return "none";
+    return GetSkillIconDecorator(iSkillIndex);
+}
+
 void mu::ui::window::CSkillList::OnHotkeySlotHover(int iSlotIndex, float slotLeft, float slotTop)
 {
     if (iSlotIndex < 0 || iSlotIndex >= 5)

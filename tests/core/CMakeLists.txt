@@ -234,6 +234,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME touch_controls_tests
+    SOURCES
+        test_touch_controls.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Touch/TouchControl.cpp
+)
+
+mu_add_test(
     NAME touch_gestures_tests
     SOURCES
         test_touch_gestures.cpp
