@@ -9,6 +9,8 @@
 #include "GameLogic/Automation/QuickAttack.h"
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
+#include "UI/Events/InvasionStatusWindow.h"
+#include "UI/Events/RouletteWindow.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -113,8 +115,6 @@ int KeyOf(TouchControl control)
         return 'Z';
     case TouchControl::Command:
         return 'D';
-    case TouchControl::Windows:
-        return 'U';
     case TouchControl::Back:
         return VK_ESCAPE;
     case TouchControl::Menu:
@@ -189,7 +189,13 @@ void Press(TouchControl control)
     switch (control)
     {
     case TouchControl::Names:
-        g_pNameWindow->ToggleItemNames();
+        g_pNameWindow->CycleItemNames();
+        break;
+    case TouchControl::Invasions:
+        UI::InvasionStatus::Toggle();
+        break;
+    case TouchControl::Roulette:
+        UI::Roulette::RequestOpen();
         break;
     case TouchControl::Camera:
         ToggleCameraView();

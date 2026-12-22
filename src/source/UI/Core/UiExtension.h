@@ -38,9 +38,10 @@ public:
     {
         return true;
     }
-    // Whether the extension shows what the main HUD (main_frame.rml) shows -- its gauges, item and skill slots,
-    // experience and buttons -- in a HUD of its own, so the main HUD hides and gives its room back. Asked every frame.
-    [[nodiscard]] virtual bool ReplacesMainHud() const
+    // Whether the extension shows what the PC HUD shows -- the main HUD's (main_frame.rml) gauges, item and skill
+    // slots, experience and buttons, and the MU Helper bar's map, position and buttons -- in a HUD of its own, so
+    // both hide and give their room back. Asked every frame.
+    [[nodiscard]] virtual bool ReplacesPcHud() const
     {
         return false;
     }
@@ -74,8 +75,8 @@ void UnregisterUiExtension(UiExtension* extension);
 [[nodiscard]] PointerCapabilities PointerCapabilitiesFor(std::span<UiExtension* const> extensions);
 // Whether hover hints show: true unless an extension says no.
 [[nodiscard]] bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions);
-// Whether an extension replaces the main HUD.
-[[nodiscard]] bool MainHudReplacedBy(std::span<UiExtension* const> extensions);
+// Whether an extension replaces the PC HUD (the main HUD and the MU Helper bar).
+[[nodiscard]] bool PcHudReplacedBy(std::span<UiExtension* const> extensions);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.
 [[nodiscard]] const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                                             std::span<UiExtension* const> extensions);

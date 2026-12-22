@@ -93,7 +93,10 @@ ExperienceProgress ReadExperienceProgress()
         progress.nextLevelExperience = static_cast<long long>(CharacterAttribute->NextExperience);
     }
 
+    progress.master = master;
     const long long start = LevelStartExperience(level, master);
+    const bool lastNormalLevel = !master && level >= CCharacterManager::MasterExperienceUnlockLevel;
+    progress.atMaximum = lastNormalLevel || progress.nextLevelExperience <= start;
     const long long end = std::max(progress.nextLevelExperience, start);
     const double needed = static_cast<double>(end - start);
     const double reached =

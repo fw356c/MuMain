@@ -4,12 +4,12 @@
    Layout intent (a new component, no original to trace): landscape phones, about 480dp tall and
    1040dp wide on 19.5:9 (a dp is about 0.14 mm there). The HUD replaces the PC bar, which hides;
    the middle of the screen stays free for the hero. The sides keep 10dp clear for rounded corners.
-   - Top left, the hero's status frame (228x66dp; the workspace's touch_status slot places it and
-     moves the map's bar and the chat under it): the class emblem in a round gold rim over the
-     frame's left end, the name and level, life (red) and mana (blue), then AG (gold) and SD
-     (purple) side by side, each with "current / max" shrunk to its bar.
-   - Top right, a row of small framed icon buttons: the windows, the item names and More. It ends
-     86dp left of the uncovered world's right edge (--world-right: the screen's edge, or the left
+   - Top left, the hero's status frame (228x78dp; the workspace's touch_status slot places it and
+     moves the messages under it): the class emblem in a round gold rim over the frame's left end,
+     the name and level, life (red) and mana (blue), then AG (gold) and SD (purple) side by side,
+     each with "current / max" shrunk to its bar, and the map and the hero's tile under them.
+   - Top right, a row of small framed icon buttons: the windows, the item names, the invasions and
+     More. It ends 86dp left of the uncovered world's right edge (--world-right: the screen's edge, or the left
      edge of the windows docked on the right), so the party list docked there keeps its place and
      an open inventory never covers it. More opens a small framed popover under the row, a
      two-column list of icon and name; the skill list opens in the same place.
@@ -19,8 +19,11 @@
      list (40dp) up the right edge, and the potion strip (Q/W/E/R, 40dp each) above them.
    - Bottom left, the joystick: a thumb anywhere in the 330x210dp area becomes the stick's base
      (104dp ring, 44dp knob); at rest the stick shows at its home place, dimmed.
-   - The left edge, at mid-height: a small back arrow (Escape).
-   - Along the bottom edge, a 4dp experience bar with its percentage over its left end. */
+   - The bottom-left corner, under the joystick's ring: a small back arrow (Escape), where nothing
+     else lives (the system messages are short toasts under the status frame, the chat stands at the
+     bottom centre: the workspace's touch-hud layout).
+   - Along the bottom edge, a 4dp experience bar with its percentage over its left end (MAX at the
+     last level). */
 
 #menu_row, #more_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
 	position: absolute;
@@ -38,7 +41,7 @@
 @spritesheet touch-bt02-sheet { src: "../../../partCharge1/newui_menu_Bt02.jpg"; touch-icon-inventory: 5px 53px 20px 20px; }
 @spritesheet touch-bt03-sheet { src: "../../../partCharge1/newui_menu_Bt03.jpg"; touch-icon-friends: 5px 53px 20px 20px; }
 @spritesheet touch-bt04-sheet { src: "../../../partCharge1/newui_menu_Bt04.jpg"; touch-icon-menu: 5px 53px 20px 20px; }
-@spritesheet touch-bt05-sheet { src: "../../../partCharge1/newui_menu_Bt05.jpg"; touch-icon-windows: 5px 53px 20px 20px; }
+@spritesheet touch-bt05-sheet { src: "../../../partCharge1/newui_menu_Bt05.jpg"; touch-icon-roulette: 5px 53px 20px 20px; }
 @spritesheet touch-system-sheet { src: "../../../newui_Bt_Chat_system.jpg"; touch-icon-command: 4px 3px 19px 19px; }
 @spritesheet touch-chat-sheet { src: "../../../newui_Bt_Chat_normal.jpg"; touch-icon-chat: 4px 3px 19px 19px; }
 @spritesheet touch-party-sheet { src: "../../../newui_Bt_Chat_party.jpg"; touch-icon-party: 4px 3px 19px 19px; }
@@ -59,6 +62,7 @@
    the client frames its notices in (m_main, 209x80), stretched to the frame. The class emblems:
    the five cards of the original login screen (Logo/card, 128x128: lion, shark, scrolls, rider,
    phoenix), a card per base class. */
+@spritesheet touch-invasion-sheet { src: "../../../i_attack.tga"; touch-icon-invasions: 0px 0px 13px 13px; }
 @spritesheet touch-back-sheet { src: "../../../Quest_bt_L.tga"; touch-icon-back: 0px 0px 17px 18px; touch-icon-back-lit: 0px 18px 17px 18px; }
 @spritesheet touch-skills-sheet { src: "../../../Skill.jpg"; touch-icon-skills: 0px 0px 64px 72px; }
 @spritesheet touch-status-sheet { src: "../../../m_main.tga"; touch-status-back: 0px 0px 209px 80px; }
@@ -136,6 +140,9 @@
 #touch_more .menu-icon { decorator: image(touch-icon-more); }
 #touch_names .menu-icon { left: 4dp; top: 4dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
 #touch_names.on .menu-icon { image-color: #ffffff; }
+/* Invasions: crossed swords, lit while one runs. */
+#touch_invasions .menu-icon { left: 8dp; top: 8dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
+#touch_invasions.on .menu-icon { image-color: #ffffff; }
 .menu-btn.on {
 	border-color: #ffd23c;
 	box-shadow:
@@ -160,6 +167,11 @@
 .toggle-btn.on .toggle-lamp {
 	background-color: #5fe35a;
 	box-shadow: 0 0 4dp rgba(95, 227, 90, 220);
+}
+/* The item names' default, the notable and near ones only: an amber lamp. */
+.toggle-btn.on.near .toggle-lamp {
+	background-color: #ffb030;
+	box-shadow: 0 0 4dp rgba(255, 176, 48, 220);
 }
 /* An alert (a quest to take, a letter or a chat), as the PC bar's buttons blink: an orange lamp. */
 .alert-lamp {
@@ -244,7 +256,7 @@
 #touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
 #touch_menu .row-icon { decorator: image(touch-icon-menu); }
 #touch_command .row-icon { decorator: image(touch-icon-command); }
-#touch_windows .row-icon { decorator: image(touch-icon-windows); }
+#touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
 .more-row .alert-lamp { right: 6dp; top: 6dp; }
 
 /* Behind the popover, the whole screen: a tap there closes it. */
@@ -542,7 +554,7 @@
 	left: 10dp;
 	top: 6dp;
 	width: 228dp;
-	height: 66dp;
+	height: 78dp;
 	font-family: "token(font-body)";
 }
 #status_frame.workspace-placed { transform-origin: left top; }
@@ -665,6 +677,20 @@
 	font-effect: outline(1dp #000000);
 }
 #status_ag .bar-text, #status_sd .bar-text { font-size: 8dp; line-height: 8dp; }
+/* The map and the hero's tile, a small line under the gauges. */
+#status_place {
+	position: absolute;
+	left: 66dp;
+	top: 62dp;
+	width: 152dp;
+	height: 12dp;
+	line-height: 12dp;
+	font-size: 9.5dp;
+	color: #e8d29a;
+	white-space: nowrap;
+	font-effect: outline(1dp #000000);
+	pointer-events: none;
+}
 
 /* ---- The joystick: bottom left ---- */
 
@@ -723,17 +749,17 @@
 	pointer-events: none;
 }
 
-/* ---- Back: the left edge, mid-height ---- */
+/* ---- Back: the bottom-left corner, under the joystick's ring ---- */
 
+/* Where nothing else lives: the messages stand at the top left and the chat at the bottom centre. */
 #touch_back {
 	position: absolute;
 	left: 10dp;
-	top: 50%;
-	margin-top: -17dp;
+	bottom: 12dp;
 	width: 34dp;
 	height: 34dp;
 	border-radius: 17dp;
-	opacity: 0.7;
+	opacity: 0.75;
 }
 .back-icon {
 	position: absolute;
@@ -767,7 +793,7 @@
 }
 #exp_label {
 	position: absolute;
-	left: 12dp;
+	left: 52dp;
 	bottom: 6dp;
 	font-family: "token(font-body)";
 	font-size: 9dp;

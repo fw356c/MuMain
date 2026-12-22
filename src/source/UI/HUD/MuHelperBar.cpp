@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/HUD/MuHelperBar.h"
 #include "UI/Events/InvasionStatusWindow.h"
+#include "UI/Core/UiExtension.h"
 #include "I18N/All.h"
 
 #include "Audio/DSPlaySound.h"
@@ -189,7 +190,10 @@ float CMuHelperBar::GetLayerDepth()
 
 void CMuHelperBar::SyncDocVisibility(bool sceneAllowsShow)
 {
-    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), IsVisible() && sceneAllowsShow);
+    // Another HUD (the touch controls') may show the map, the position and the invasions itself; its own button
+    // starts the helper. The bar then hides and its slot gives the room back.
+    const bool replaced = mu::ui::PcHudReplacedBy(mu::ui::UiExtensions());
+    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), IsVisible() && sceneAllowsShow && !replaced);
 }
 
 void CMuHelperBar::OpenningProcess()

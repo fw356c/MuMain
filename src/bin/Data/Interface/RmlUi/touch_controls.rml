@@ -42,8 +42,9 @@
 		<div class="back-icon"></div>
 	</div>
 
-	<!-- The hero: the class emblem in a round frame, the name and level, and the life, mana, AG and SD
-	     gauges, each with "current / max" shrunk to fit. -->
+	<!-- The hero: the class emblem in a round frame, the name and level, the life, mana, AG and SD
+	     gauges, each with "current / max" shrunk to fit, and the map and the hero's tile under them
+	     (the MU Helper bar hides with the touch controls). -->
 	<div id="status_frame">
 		<div class="status-art status-back"></div>
 		<div id="status_portrait">
@@ -70,11 +71,13 @@
 			<div class="bar-fill" data-style-width="sd_fraction * 100 + '%'"></div>
 			<span class="bar-text text-fit">{{sd_text}}</span>
 		</div>
+		<span id="status_place" class="text-fit">{{hero_place}}</span>
 	</div>
 
-	<!-- The menu: one icon button per window, its name as the hint. A lamp shows whether the item
-	     names show; a blinking one the PC bar's alerts (a quest to take on Character, a letter or a
-	     chat on More, which holds Friends). The MU Helper starts from the Auto button. -->
+	<!-- The menu: one icon button per window, its name as the hint. A lamp shows which item names
+	     show (lit: all; .near: the notable and near ones) and whether an invasion runs (Invasions
+	     opens the invasions panel); a blinking one the PC bar's alerts (a quest to take on Character,
+	     a letter or a chat on More, which holds Friends). The MU Helper starts from the Auto button. -->
 	<div id="menu_row">
 		<div id="touch_inventory" class="touch-btn menu-btn" data-attr-data-hint="label_inventory" data-touch="inventory" data-event-click="touch_click('inventory')">
 			<div class="menu-icon"></div>
@@ -86,7 +89,11 @@
 		<div id="touch_chat" class="touch-btn menu-btn" data-attr-data-hint="label_chat" data-touch="chat" data-event-click="touch_click('chat')">
 			<div class="menu-icon"></div>
 		</div>
-		<div id="touch_names" class="touch-btn menu-btn toggle-btn" data-class-on="names_on" data-attr-data-hint="label_names" data-touch="names" data-event-click="touch_click('names')">
+		<div id="touch_names" class="touch-btn menu-btn toggle-btn" data-class-on="names_on" data-class-near="names_near" data-attr-data-hint="label_names" data-touch="names" data-event-click="touch_click('names')">
+			<div class="menu-icon"></div>
+			<div class="toggle-lamp"></div>
+		</div>
+		<div id="touch_invasions" class="touch-btn menu-btn toggle-btn" data-class-on="invasion_active" data-attr-data-hint="label_invasions" data-touch="invasions" data-event-click="touch_click('invasions')">
 			<div class="menu-icon"></div>
 			<div class="toggle-lamp"></div>
 		</div>
@@ -192,8 +199,8 @@
 			<div id="touch_command" class="touch-btn more-row" data-touch="command" data-event-click="touch_click('command')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_command}}</span>
 			</div>
-			<div id="touch_windows" class="touch-btn more-row" data-touch="windows" data-event-click="touch_click('windows')">
-				<div class="row-icon"></div><span class="row-label text-fit">{{label_windows}}</span>
+			<div id="touch_roulette" class="touch-btn more-row" data-touch="roulette" data-event-click="touch_click('roulette')">
+				<div class="row-icon"></div><span class="row-label text-fit">{{label_roulette}}</span>
 			</div>
 			<div id="touch_camera" class="touch-btn more-row" data-touch="camera" data-event-click="touch_click('camera')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_camera}}</span>

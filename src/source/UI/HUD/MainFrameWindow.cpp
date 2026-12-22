@@ -932,7 +932,7 @@ void mu::ui::window::CMainFrameWindow::SyncDocVisibility(bool sceneAllowsShow)
 {
     // Another HUD (the touch controls') may show all this instead; the bar then hides and its
     // slot gives the room back to the windows.
-    const bool replaced = mu::ui::MainHudReplacedBy(mu::ui::UiExtensions());
+    const bool replaced = mu::ui::PcHudReplacedBy(mu::ui::UiExtensions());
     const bool show = IsVisible() && sceneAllowsShow && !replaced;
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), show);

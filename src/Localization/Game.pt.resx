@@ -9885,9 +9885,6 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchCommand" xml:space="preserve">
     <value>Comandos</value>
   </data>
-  <data name="TouchWindows" xml:space="preserve">
-    <value>Janelas</value>
-  </data>
   <data name="TouchLevel" xml:space="preserve">
     <value>Nv %d</value>
   </data>
@@ -9899,5 +9896,11 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="TouchExperience" xml:space="preserve">
     <value>EXP %.1f%%</value>
+  </data>
+  <data name="TouchExperienceMax" xml:space="preserve">
+    <value>EXP MÁX</value>
+  </data>
+  <data name="TouchMasterExperience" xml:space="preserve">
+    <value>EXP Master %.1f%%</value>
   </data>
 </root>

@@ -9,6 +9,8 @@
 #include "MUHelper/MuHelper.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Events/InvasionStatusWindow.h"
+#include "UI/HUD/ChatLogWindow.h"
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchActions.h"
@@ -22,6 +24,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <chrono>
 #include <string>
 
 namespace UI::Touch
@@ -43,6 +46,12 @@ constexpr int ExtensionOrder = 100;
 // The status frame's workspace slot (workspace.rml), and the element the workspace places there.
 constexpr const char* StatusSlot = "touch_status";
 constexpr const char* StatusRootId = "status_frame";
+// The workspace's touch layout (workspace.rcss's body.touch-hud).
+constexpr const char* TouchLayoutMode = "touch-hud";
+// The system messages as toasts, and the chat's lines (the fewest the chat box keeps).
+constexpr int ToastLines = 3;
+constexpr auto ToastLifetime = std::chrono::seconds(6);
+constexpr int TouchChatLines = 3;
 
 TouchHud g_touchHud;
 
@@ -90,7 +99,7 @@ bool TouchHud::ShowsHoverHints() const
     return !Core::Input::Touch::OwnsPointer() || Core::Input::Touch::IsInspecting();
 }
 
-bool TouchHud::ReplacesMainHud() const
+bool TouchHud::ReplacesPcHud() const
 {
     return Core::Input::Touch::IsEnabled();
 }
@@ -122,6 +131,20 @@ void TouchHud::Release()
     m_view.Release();
 }
 
+// The chat and the messages around the HUD: the workspace's touch layout (the chat at the bottom centre, the messages
+// under the status frame), the system messages as short toasts, and a short chat.
+void TouchHud::ApplyMessageLayout()
+{
+    UI::Placement::SetWorkspaceMode(TouchLayoutMode, true);
+    if (g_pSystemLogBox != nullptr)
+        g_pSystemLogBox->ShowAsToasts(ToastLines, ToastLifetime);
+    if (g_pChatListBox != nullptr && !m_chatShortened)
+    {
+        g_pChatListBox->SetNumberOfShowingLines(TouchChatLines);
+        m_chatShortened = true;
+    }
+}
+
 void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
 {
     const bool show = IsTouchHudShowing(sceneAllowsShow);
@@ -145,7 +168,10 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
         return;
     }
     if (!wasShown)
+    {
         m_labelsSynced = false;
+        ApplyMessageLayout();
+    }
     Core::Input::Touch::SetControlProvider(this);
     ShowItemIconsIn(document);
     SyncModel();
@@ -240,6 +266,8 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("skill_5_arc", &model.skill5Arc);
     constructor.Bind("helper_active", &model.helperActive);
     constructor.Bind("names_on", &model.namesOn);
+    constructor.Bind("names_near", &model.namesNear);
+    constructor.Bind("invasion_active", &model.invasionActive);
     constructor.Bind("more_open", &model.moreOpen);
     constructor.Bind("character_alert", &model.characterAlert);
     constructor.Bind("friend_alert", &model.friendAlert);
@@ -250,6 +278,7 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("hero_class", &model.heroClass);
     constructor.Bind("hero_name", &model.heroName);
     constructor.Bind("hero_level", &model.heroLevel);
+    constructor.Bind("hero_place", &model.heroPlace);
     constructor.Bind("hp_fraction", &model.hpFraction);
     constructor.Bind("mp_fraction", &model.mpFraction);
     constructor.Bind("ag_fraction", &model.agFraction);
@@ -309,7 +338,8 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_quests", &model.labelQuests);
     constructor.Bind("label_helper_config", &model.labelHelperConfig);
     constructor.Bind("label_command", &model.labelCommand);
-    constructor.Bind("label_windows", &model.labelWindows);
+    constructor.Bind("label_roulette", &model.labelRoulette);
+    constructor.Bind("label_invasions", &model.labelInvasions);
     constructor.Bind("label_camera", &model.labelCamera);
     constructor.Bind("label_menu", &model.labelMenu);
     constructor.Bind("label_pick", &model.labelPick);
@@ -327,7 +357,11 @@ void TouchHud::SyncModel()
     Status::Sync(binder);
     m_joystick.Sync(binder);
     SyncField(binder, &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
-    SyncField(binder, &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
+    using ItemNames = mu::ui::window::CNameWindow::ItemNames;
+    const ItemNames names = g_pNameWindow->GetItemNames();
+    SyncField(binder, &Model::namesOn, "names_on", names != ItemNames::Off);
+    SyncField(binder, &Model::namesNear, "names_near", names == ItemNames::NotableAndNear);
+    SyncField(binder, &Model::invasionActive, "invasion_active", UI::InvasionStatus::IsInvasionRunning());
     if (!m_labelsSynced)
     {
         SyncLabels();
@@ -409,7 +443,8 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelQuests, "label_quests", Narrow(I18N::Game::TouchQuests));
     SyncField(binder, &Model::labelHelperConfig, "label_helper_config", Narrow(I18N::Game::TouchHelperConfig));
     SyncField(binder, &Model::labelCommand, "label_command", Narrow(I18N::Game::TouchCommand));
-    SyncField(binder, &Model::labelWindows, "label_windows", Narrow(I18N::Game::TouchWindows));
+    SyncField(binder, &Model::labelRoulette, "label_roulette", Narrow(I18N::Game::Roulette));
+    SyncField(binder, &Model::labelInvasions, "label_invasions", Narrow(I18N::Game::InvasionStatusButton));
     SyncField(binder, &Model::labelCamera, "label_camera", Narrow(I18N::Game::TouchCamera));
     SyncField(binder, &Model::labelMenu, "label_menu", Narrow(I18N::Game::TouchMenu));
     SyncField(binder, &Model::labelPick, "label_pick", Narrow(I18N::Game::TouchPick));

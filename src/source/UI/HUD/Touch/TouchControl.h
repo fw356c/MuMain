@@ -35,6 +35,8 @@ enum class TouchControl : std::uint8_t
     Character,
     Chat,
     Names,
+    // The running invasions' monsters (the invasions panel); a lamp shows one runs.
+    Invasions,
     More,
     Map,
     Move,
@@ -44,7 +46,7 @@ enum class TouchControl : std::uint8_t
     Quests,
     HelperConfig,
     Command,
-    Windows,
+    Roulette,
     Camera,
     Menu,
     // The whole screen behind the More popover or the skill list while one is open: a tap there

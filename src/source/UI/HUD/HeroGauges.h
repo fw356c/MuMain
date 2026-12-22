@@ -37,6 +37,11 @@ struct ExperienceProgress
     // The experience and the experience of the next level, for the tooltip.
     long long experience = 0;
     long long nextLevelExperience = 0;
+    // The progress is master experience (a master class past the last normal level).
+    bool master = false;
+    // Nothing left to gain: the last normal level reached by a class without master levels (Season 2's
+    // classes), or no next level to reach. The fractions stay as the PC bar always showed them there.
+    bool atMaximum = false;
 };
 
 // The hero's gauges now; current values are clamped to their maximum and never below 0. AG and SD

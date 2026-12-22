@@ -12,6 +12,7 @@
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/Touch/TouchControl.h"
 #include "UI/RmlBridge/RmlSyncField.h"
+#include "World/MapInfra/MapManager.h"
 
 #include <string>
 
@@ -70,6 +71,15 @@ Rml::String LevelLine()
     return line;
 }
 
+// The map and the hero's tile: "Lorencia 146, 127".
+Rml::String PlaceLine()
+{
+    wchar_t text[96] = {};
+    mu_swprintf(text, L"%ls  %d, %d", gMapManager.GetMapName(gMapManager.WorldActive),
+                static_cast<int>(Hero->PositionX), static_cast<int>(Hero->PositionY));
+    return Narrow(text);
+}
+
 Rml::String GaugeText(const UI::Hud::Gauge& gauge)
 {
     return std::to_string(gauge.current) + " / " + std::to_string(gauge.maximum);
@@ -80,6 +90,7 @@ void SyncHero(RmlModelBinder<Model>& binder)
     SyncField(binder, &Model::heroClass, "hero_class", Rml::String(ClassKeyOf(Hero->Class)));
     SyncField(binder, &Model::heroName, "hero_name", Narrow(Hero->ID));
     SyncField(binder, &Model::heroLevel, "hero_level", LevelLine());
+    SyncField(binder, &Model::heroPlace, "hero_place", PlaceLine());
 
     const UI::Hud::HeroGauges gauges = UI::Hud::ReadHeroGauges();
     SyncField(binder, &Model::hpFraction, "hp_fraction", gauges.life.Fraction());
@@ -97,9 +108,15 @@ void SyncHero(RmlModelBinder<Model>& binder)
 void SyncExperience(RmlModelBinder<Model>& binder)
 {
     const UI::Hud::ExperienceProgress progress = UI::Hud::ReadExperienceProgress();
-    SyncField(binder, &Model::expFraction, "exp_fraction", static_cast<float>(progress.levelFraction));
+    // At the last level the bar stays full and says so; a master class shows its master experience.
+    const double fraction = progress.atMaximum ? 1.0 : progress.levelFraction;
+    SyncField(binder, &Model::expFraction, "exp_fraction", static_cast<float>(fraction));
     wchar_t text[32] = {};
-    mu_swprintf(text, I18N::Game::TouchExperience, progress.levelFraction * PercentPerUnit);
+    if (progress.atMaximum)
+        mu_swprintf(text, L"%ls", I18N::Game::TouchExperienceMax);
+    else
+        mu_swprintf(text, progress.master ? I18N::Game::TouchMasterExperience : I18N::Game::TouchExperience,
+                    fraction * PercentPerUnit);
     SyncField(binder, &Model::expText, "exp_text", Narrow(text));
 }
 

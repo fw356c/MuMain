@@ -22,7 +22,11 @@ struct TouchHudModel
     // -1 for a hotkey without one (its button hides).
     int skill1Arc = -1, skill2Arc = -1, skill3Arc = -1, skill4Arc = -1, skill5Arc = -1;
     bool helperActive = false;
+    // The item names: shown at all, and only the notable and near ones (the default) rather than all.
     bool namesOn = false;
+    bool namesNear = false;
+    // An invasion runs (the Invasions button's lamp).
+    bool invasionActive = false;
     bool moreOpen = false;
     // The bar's alerts: a quest to take (Character), a letter or chat (Friends, in More).
     bool characterAlert = false;
@@ -37,6 +41,8 @@ struct TouchHudModel
     // as a fill fraction and "current / max".
     Rml::String heroClass = "wizard";
     Rml::String heroName, heroLevel;
+    // The map and the hero's tile, under the frame ("Lorencia 146, 127").
+    Rml::String heroPlace;
     float hpFraction = 0.f, mpFraction = 0.f, agFraction = 0.f, sdFraction = 0.f;
     Rml::String hpText, mpText, agText, sdText;
     bool poisoned = false;
@@ -54,7 +60,7 @@ struct TouchHudModel
     float stickBaseX = 0.f, stickBaseY = 0.f, stickKnobX = 0.f, stickKnobY = 0.f;
 
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
-        labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelWindows,
-        labelCamera, labelMenu, labelPick, labelSkills, labelBack;
+        labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelRoulette,
+        labelInvasions, labelCamera, labelMenu, labelPick, labelSkills, labelBack;
 };
 } // namespace UI::Touch

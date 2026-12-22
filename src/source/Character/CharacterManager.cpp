@@ -23,7 +23,6 @@ namespace
     };
 
     const wchar_t* const* const kDefaultClassText = &I18N::Game::ErrorCode;
-    constexpr int kMasterExperienceUnlockLevel = 400;
 
     const ClassTextEntry kClassTextEntries[] = {
         {CLASS_WIZARD, &I18N::Game::DarkWizard},
@@ -222,7 +221,7 @@ void CCharacterManager::ForgetHeroMasterLevel()
 
 bool CCharacterManager::IsMasterExperienceActive(const CLASS_TYPE byClass, const int level)
 {
-    return this->IsMasterLevel(byClass) && level >= kMasterExperienceUnlockLevel;
+    return this->IsMasterLevel(byClass) && level >= MasterExperienceUnlockLevel;
 }
 
 const wchar_t* CCharacterManager::GetCharacterClassText(const CLASS_TYPE byCharacterClass)

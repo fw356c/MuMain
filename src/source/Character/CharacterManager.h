@@ -3,6 +3,10 @@
 class CCharacterManager
 {
 public:
+    // The last normal level: a character there gains no more normal experience, and a master class gains master
+    // experience from it on.
+    static constexpr int MasterExperienceUnlockLevel = 400;
+
     CCharacterManager();
     virtual ~CCharacterManager();
     CLASS_TYPE ChangeServerClassTypeToClientClassType(const SERVER_CLASS_TYPE byServerClassType);

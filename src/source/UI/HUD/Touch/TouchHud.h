@@ -32,7 +32,7 @@ public:
     // UiExtension
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override;
     [[nodiscard]] bool ShowsHoverHints() const override;
-    [[nodiscard]] bool ReplacesMainHud() const override;
+    [[nodiscard]] bool ReplacesPcHud() const override;
     void OnContextReleasing(Rml::Context& context) override;
     void OnWindowSystemCreated() override;
     void OnWindowSystemReleased() override;
@@ -57,6 +57,7 @@ private:
     void SyncSkills();
     void SyncSkillList();
     void SyncLabels();
+    void ApplyMessageLayout();
     void SetMoreOpen(bool open);
     void SetSkillsOpen(bool open);
     void OnClick(const Rml::String& controlName);
@@ -75,5 +76,7 @@ private:
     std::array<int, static_cast<std::size_t>(TouchControl::Count)> m_fingersOn{};
     TouchJoystick m_joystick;
     bool m_labelsSynced = false;
+    // The chat was set to the touch layout's few lines once; the player's own setting wins after that.
+    bool m_chatShortened = false;
 };
 } // namespace UI::Touch

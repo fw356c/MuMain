@@ -9894,9 +9894,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchCommand" xml:space="preserve">
     <value>Commands</value>
   </data>
-  <data name="TouchWindows" xml:space="preserve">
-    <value>Windows</value>
-  </data>
   <data name="TouchLevel" xml:space="preserve">
     <value>Lv %d</value>
   </data>
@@ -9908,5 +9905,11 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="TouchExperience" xml:space="preserve">
     <value>EXP %.1f%%</value>
+  </data>
+  <data name="TouchExperienceMax" xml:space="preserve">
+    <value>EXP MAX</value>
+  </data>
+  <data name="TouchMasterExperience" xml:space="preserve">
+    <value>Master EXP %.1f%%</value>
   </data>
 </root>
