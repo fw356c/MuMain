@@ -1145,7 +1145,13 @@ WindowScaleMetrics ReadWindowScaleMetrics()
     SDL_GetWindowSizeInPixels(g_sdlWindow, &metrics.pixelWidth, &metrics.pixelHeight);
     metrics.pixelDensity = SDL_GetWindowPixelDensity(g_sdlWindow);
     metrics.displayScale = SDL_GetWindowDisplayScale(g_sdlWindow);
+#if defined(__ANDROID__)
+    // Android's display scale is the screen's density (2.75 on a 1080p phone), while the window is measured in its
+    // pixels already: scaling the text by it, as for a desktop's HiDPI monitor, drew it far larger than the windows.
+    metrics.contentScale = 1.0f;
+#else
     metrics.contentScale = UI::Scaling::ContentScaleFromMetrics(metrics.displayScale, metrics.pixelDensity);
+#endif
     return metrics;
 }
 
