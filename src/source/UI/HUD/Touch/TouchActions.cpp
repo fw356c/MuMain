@@ -36,9 +36,10 @@ struct HeldAttack
 
 HeldAttack g_held;
 
+// The main scene's windows exist and the hero is in the world.
 bool InWorld()
 {
-    return SceneFlag == MAIN_SCENE && Hero != nullptr;
+    return SceneFlag == MAIN_SCENE && Hero != nullptr && g_pSkillList != nullptr && g_pNameWindow != nullptr;
 }
 
 ActionSkillType CurrentSkill()
