@@ -42,6 +42,11 @@ for file in config.ini.template MuMainIcon.png; do
     cp "$runtime/$file" "$stage/assets/"
   fi
 done
+# A phone's defaults: VSync held the 60 Hz screen's frames to 60, 30 or 20 per second, so a frame a little over 33 ms
+# waited for the next one, 20 fps; without it the game is held to 60 instead, to keep the phone cool.
+if [[ -f "$stage/assets/config.ini.template" ]]; then
+  sed -i -e 's/^VSync=1/VSync=0/' -e 's/^FpsCap=-1/FpsCap=60/' "$stage/assets/config.ini.template"
+fi
 
 # Leftovers of the original client with Korean (CP949) names, which the game never opens and Gradle cannot hash: a
 # backup model and a Windows shortcut.
