@@ -81,7 +81,7 @@ namespace
     {
         return Data::CameraData::CurrentPlayerZoom().levels[level];
     }
-    constexpr int PLAYER_ZOOM_LEVEL_DEFAULT = 3;
+    constexpr int PLAYER_ZOOM_LEVEL_DEFAULT = Data::CameraData::DefaultZoomLevel;
     constexpr int PLAYER_ZOOM_LEVEL_COUNT = Data::CameraData::ZoomLevelCount;
 }
 

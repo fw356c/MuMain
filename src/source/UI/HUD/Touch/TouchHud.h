@@ -9,6 +9,10 @@
 
 namespace UI::Touch
 {
+// Closes the More popover if it is open: false when there was none to close (Escape, the phone's
+// Back key, then goes on to the windows).
+bool ClosePopover();
+
 // The touch controls' on-screen buttons (touch_controls.rml), shown in the world when the touch
 // controls are on: the attack button and the skill buttons around it, picking up, and the buttons
 // that open the windows. The PC HUD stays as it is, its potion and skill slots taking taps; these
@@ -28,6 +32,9 @@ public:
     void OnWindowSystemCreated() override;
     void OnWindowSystemReleased() override;
     void SyncHudVisibility(bool sceneAllowsShow) override;
+
+    // False when the popover was not open.
+    bool ClosePopover();
 
     // IControlProvider
     [[nodiscard]] int ControlAt(float x, float y) override;

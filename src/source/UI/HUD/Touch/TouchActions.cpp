@@ -3,13 +3,18 @@
 
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
+#include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Automation/QuickAttack.h"
+#include "I18N/All.h"
+#include "MUHelper/MuHelper.h"
+#include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/SkillList.h"
 #include "GameLogic/Skills/SkillRoles.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
 
 #include <chrono>
 #include <optional>
@@ -87,10 +92,6 @@ int KeyOf(TouchControl control)
         return 'V';
     case TouchControl::Character:
         return 'C';
-    case TouchControl::Chat:
-        return VK_RETURN;
-    case TouchControl::Helper:
-        return VK_HOME;
     case TouchControl::Map:
         return VK_TAB;
     case TouchControl::Move:
@@ -112,12 +113,51 @@ int KeyOf(TouchControl control)
     }
 }
 
+// The MU Helper button starts or stops the helper as Home does. In a safe zone the helper does not
+// start and says nothing (CMuHelper::TriggerStart), so a tap there says why nothing happens.
+void ToggleHelper()
+{
+    if (Hero->SafeZone && !MUHelper::g_MuHelper.IsActive())
+    {
+        g_pSystemLogBox->AddText(I18N::Game::OfficialMUHelperOnlyRunsInFiled, mu::ui::window::TYPE_ERROR_MESSAGE);
+        return;
+    }
+    Core::Input::Touch::PressKey(VK_HOME);
+}
+
+// The chat button opens the chat line as Enter does, and closes it when it is open.
+void ToggleChat()
+{
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX))
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+        return;
+    }
+    Core::Input::Touch::PressKey(VK_RETURN);
+}
+
 // Back to the original camera at its default distance.
 void ResetCamera()
 {
     CameraManager& cameras = CameraManager::Instance();
     cameras.SetCameraMode(CameraMode::Default);
     cameras.ResetActiveView();
+}
+
+// The Camera button: back to the starting view when the camera was moved, and from the starting
+// view out to the widest one, so that every tap shows.
+void ToggleCameraView()
+{
+    CameraManager& cameras = CameraManager::Instance();
+    const bool atStartingView =
+        cameras.GetCurrentMode() == CameraMode::Default && g_shCameraLevel == Data::CameraData::DefaultZoomLevel;
+    if (!atStartingView)
+    {
+        ResetCamera();
+        return;
+    }
+    // Zooming out is negative; the ladder stops at its widest rung.
+    cameras.AddGestureZoom(-Data::CameraData::ZoomLevelCount);
 }
 } // namespace
 
@@ -141,7 +181,13 @@ void Press(TouchControl control)
         g_pNameWindow->ToggleItemNames();
         break;
     case TouchControl::Camera:
-        ResetCamera();
+        ToggleCameraView();
+        break;
+    case TouchControl::Chat:
+        ToggleChat();
+        break;
+    case TouchControl::Helper:
+        ToggleHelper();
         break;
     default:
         break;

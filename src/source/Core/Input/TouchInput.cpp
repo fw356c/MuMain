@@ -118,6 +118,11 @@ public:
         return m_platform.pointerOverCharacter && m_platform.pointerOverCharacter();
     }
 
+    bool IsPointerOverScrollable() const override
+    {
+        return IsPointerOverScrollableUi();
+    }
+
     void Deliver(SDL_Event event) const
     {
         if (m_platform.deliver)

@@ -37,4 +37,9 @@ namespace Core::Input
     {
         return g_pUiInputConsumer && g_pUiInputConsumer->IsMouseOverUI();
     }
+
+    bool IsPointerOverScrollableUi()
+    {
+        return g_pUiInputConsumer && g_pUiInputConsumer->IsPointerOverScrollable();
+    }
 }

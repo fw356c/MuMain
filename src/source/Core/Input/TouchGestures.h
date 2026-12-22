@@ -3,12 +3,12 @@
 // carries out what it asks of its host (docs/touch-controls.md describes the gestures).
 //
 // One finger is the mouse pointer. On a window (the UI) a tap is a left click, a drag presses at the
-// start and moves, holding still shows what the pointer is over (an item's tooltip) and holding
-// longer is a right click. On the world the left button goes down at once and stays down while the
-// finger does (MU walks towards a held pointer), and holding still on a character turns it into the
-// right button (the selected skill at that character). A second finger turns the pair into a camera
-// gesture (pinch zooms, a twist orbits, a tap of both resets the view) or, when the first finger
-// started on a window, into scrolling.
+// start and moves (on a list that scrolls, it scrolls it instead), holding still shows what the
+// pointer is over (an item's tooltip) and holding longer is a right click. On the world the left
+// button goes down at once and stays down while the finger does (MU walks towards a held pointer),
+// and holding still on a character turns it into the right button (the selected skill at that
+// character). A second finger turns the pair into a camera gesture (pinch zooms, a twist orbits, a
+// tap of both resets the view) or, when the first finger started on a window, into scrolling.
 #pragma once
 
 #include <cstdint>
@@ -53,6 +53,9 @@ public:
     [[nodiscard]] virtual bool IsPointerOverUi() const = 0;
     // Whether the pointer is over a character the right button would aim the skill at.
     [[nodiscard]] virtual bool IsPointerOverCharacter() const = 0;
+    // Asked right after MovePointer on a window: whether the pointer is over a list or box that
+    // scrolls, so that one finger dragging there scrolls it instead of pressing and dragging.
+    [[nodiscard]] virtual bool IsPointerOverScrollable() const = 0;
 };
 
 // Distances are window units, times milliseconds. TouchInput.cpp scales the distances to the
@@ -62,6 +65,10 @@ struct GestureSettings
     // Frames the pointer rests on its target before a press: an item grid picks up only an item it
     // saw hovered, as with a real mouse (SyntheticInput.cpp waits as long).
     int hoverFrames = 2;
+    // Frames a drag on a window keeps the pressed pointer where the finger landed before it follows
+    // the finger: a window that acts on the press (an item grid picking up an item) sees it there,
+    // as with a mouse pressed and then moved.
+    int dragSettleFrames = 2;
     // Travel under which a finger still counts as held still.
     float slop = 14.0f;
     // Holding still on a window this long shows what the pointer is over, and the release that
@@ -142,6 +149,15 @@ private:
         bool tapOwed = false;
         // The finger moved off its start on a window before the press could be sent.
         bool dragOwed = false;
+        // It landed on a window that scrolls: a drag scrolls it rather than pressing.
+        bool scrollsOnDrag = false;
+        // The drag is scrolling; lifting then clicks nothing.
+        bool scrolling = false;
+        float scrollCarry = 0.0f;
+        float lastScrollY = 0.0f;
+        // A character was under the finger while it held still on the world: the hold turns into the
+        // skill at it even if an item took its place (the monster died and dropped it).
+        bool sawCharacter = false;
         std::optional<PointerButton> held;
     };
 
@@ -179,10 +195,17 @@ private:
     void ApplyZoom(float distance);
     void ApplyOrbit(float angle, float midY);
     void ApplyScroll(Point mid);
+    void ScrollWithFinger(Point at);
     void Press(PointerButton button);
     void ReleaseHeld();
     void FinishPointer();
     [[nodiscard]] bool CanPress() const;
+    // A left press on a window that the finger moved from: a drag of a slider, a scroll bar or an item.
+    [[nodiscard]] bool IsWindowDrag() const;
+    // The pointer of a window drag follows the finger once the press settled where it landed.
+    [[nodiscard]] bool IsDragSettled() const;
+    // The held button can go up: the game saw it down, and a drag's pointer reached the finger.
+    [[nodiscard]] bool IsReleaseDue() const;
     [[nodiscard]] bool HasMovedBeyondSlop(Point at) const;
 
     IGestureHost& m_host;

@@ -21,6 +21,8 @@ struct ZoomLevel
 
 // The ladder always has this many rungs: the camera keeps the rung's number.
 constexpr int ZoomLevelCount = 8;
+// The rung the camera starts on and goes back to (F11).
+constexpr int DefaultZoomLevel = 3;
 
 struct PlayerZoom
 {

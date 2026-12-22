@@ -29,6 +29,13 @@ namespace Core::Input
 
         // True while the mouse is hovering/pressed over any element the registered consumer owns.
         virtual bool IsMouseOverUI() const = 0;
+
+        // True while the pointer is over a list or box that scrolls (not its scroll bar): a finger
+        // dragging there scrolls it (Core/Input/TouchGestures.h).
+        virtual bool IsPointerOverScrollable() const
+        {
+            return false;
+        }
     };
 
     // Registers the single active UI input consumer. Set once at startup (RmlUiRuntime::Create())
@@ -44,4 +51,6 @@ namespace Core::Input
 
     // True if the registered UI consumer reports the mouse is over UI. False if none registered.
     bool IsMouseOverUI();
+    // True if the registered UI consumer reports the pointer over a list that scrolls.
+    bool IsPointerOverScrollableUi();
 }

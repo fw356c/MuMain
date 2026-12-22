@@ -15,6 +15,10 @@ void RecordButtonPressEdge(int virtualKey);
 void ClearButtonPressEdge(int virtualKey);
 void ClearPressEdges();
 
+// A phone's Back key (SDL_SCANCODE_AC_BACK) becomes Escape, so it closes what is open and opens the
+// game menu as Escape does on a PC. True if `event` was a press or release of Back.
+bool TranslateBackToEscape(SDL_Event& event);
+
 // Portable replacement for the Win32 "is this key currently down" check
 // (HIBYTE(GetAsyncKeyState(vk)) == 128 / & 0x8000), backed by SDL keyboard
 // state. The argument is a Win32 virtual-key code (VK_*) or an ASCII letter

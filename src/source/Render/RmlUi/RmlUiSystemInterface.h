@@ -41,6 +41,10 @@ public:
     // keyboard closed and opened again as the focus moved from one field to the next.
     void FlushTextInput();
 
+    // A field holds the keyboard, but SDL's text input stopped without it: the phone closed its keyboard
+    // itself (its Back key). Never on a desktop, where only the fields stop it.
+    bool WasKeyboardClosedBySystem() const;
+
 private:
     SDL_Window* m_Window = nullptr;
     bool m_TextInputActive = false;

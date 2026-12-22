@@ -7,6 +7,7 @@
 #include "RmlUiSystemInterface.h"
 #include "Render/RmlUi/RmlAdditiveFillDecorator.h"
 #include "Render/RmlUi/RmlAdditiveImageDecorator.h"
+#include "Render/RmlUi/RmlScrollTarget.h"
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
@@ -251,6 +252,7 @@ void RmlUiRuntime::OnResize(int windowWidth, int windowHeight)
 void RmlUiRuntime::Update()
 {
     if (!m_Context) return;
+    BlurFieldOfClosedKeyboard();
     if (m_SystemInterface)
         m_SystemInterface->FlushTextInput();
     // The windows' sounds are the interface's (Q-SM13).
@@ -299,6 +301,26 @@ void RmlUiRuntime::ReleaseStrandedFieldFocus()
     }
 }
 
+void RmlUiRuntime::BlurFieldOnTouchOutside(const SDL_Event& press)
+{
+    if (press.button.which != SDL_TOUCH_MOUSEID)
+        return;
+    Rml::Element* focused = m_Context->GetFocusElement();
+    if (focused == nullptr || !IsTextEntry(focused))
+        return;
+    const Rml::Element* hover = m_Context->GetHoverElement();
+    if (hover == nullptr || hover->GetOwnerDocument() != focused->GetOwnerDocument())
+        focused->Blur();
+}
+
+void RmlUiRuntime::BlurFieldOfClosedKeyboard()
+{
+    if (!m_SystemInterface || !m_SystemInterface->WasKeyboardClosedBySystem())
+        return;
+    if (Rml::Element* field = GetFocusedTextField())
+        field->Blur();
+}
+
 bool RmlUiRuntime::ProcessSdlEvent(SDL_Event& event, SDL_Window* window)
 {
     if (!m_Context) return true; // nothing to consume it -- let it fall through
@@ -323,6 +345,7 @@ bool RmlUiRuntime::ProcessSdlEvent(SDL_Event& event, SDL_Window* window)
         Rml::Element* focused = m_Context->GetFocusElement();
         if (propagates && focused != nullptr && !IsTextEntry(focused) && TakesKeys(focused))
             focused->Blur();
+        BlurFieldOnTouchOutside(event);
         ReleaseStrandedFieldFocus();
         return propagates;
     }
@@ -364,6 +387,11 @@ void RmlUiRuntime::CancelSyntheticMousePress(unsigned char button, SDL_Window* w
 bool RmlUiRuntime::IsMouseOverUI() const
 {
     return m_Context && m_Context->IsMouseInteracting();
+}
+
+bool RmlUiRuntime::IsPointerOverScrollable() const
+{
+    return m_Context && Render::RmlUi::IsInScrollableArea(m_Context->GetHoverElement());
 }
 
 Rml::Element* RmlUiRuntime::GetFocusedTextField() const

@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "Core/Content/ContentStore.h"
+#include "Core/Input/TouchPointer.h"
 #include "Data/DataHandler/DataFileIO.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "I18N/All.h"
@@ -303,6 +304,14 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
 
     c.BindEventCallback("minimap_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_PendingClose = true; });
+    // A finger's tap anywhere on the map closes it: the map covers the touch controls, and its close
+    // button is small for a finger. A mouse's click on the map does nothing, as in the original.
+    c.BindEventCallback("minimap_tap",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            if (Core::Input::Touch::OwnsPointer())
+                                m_PendingClose = true;
+                        });
 }
 
 void mu::ui::window::CMiniMap::BuildRmlUi()
