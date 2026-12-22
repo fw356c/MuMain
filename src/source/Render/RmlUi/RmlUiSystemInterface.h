@@ -37,7 +37,12 @@ public:
     // (DeactivateKeyboard) -- see this class's own comment above.
     bool IsTextInputActive() const { return m_TextInputActive; }
 
+    // Stops the text input a field gave up during the last frame, unless another field took it: on a phone the
+    // keyboard closed and opened again as the focus moved from one field to the next.
+    void FlushTextInput();
+
 private:
     SDL_Window* m_Window = nullptr;
     bool m_TextInputActive = false;
+    bool m_StopTextInputPending = false;
 };

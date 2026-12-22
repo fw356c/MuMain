@@ -238,6 +238,16 @@ bool CLoginWin::UpdateWhileActive()
     // their theme's click kind (Q-UI1).
     if (CInput::Instance().IsKeyDown(VK_RETURN))
     {
+#if defined(__ANDROID__)
+        // A phone's keyboard covers the password under the account: its Enter goes on to the password, which the
+        // screen then pans to, and logs in from there.
+        if (const Rml::Element* focused = m_RmlView.Document() ? m_RmlView.Document()->GetFocusLeafNode() : nullptr;
+            focused != nullptr && focused->GetId() == "input_account")
+        {
+            FocusPassword();
+            return true;
+        }
+#endif
         PlayKeyClick(".btn-ok");
         SubmitLogin();
         return true;

@@ -53,6 +53,7 @@ void RmlUiSystemInterface::ActivateKeyboard(Rml::Vector2f caret_position, float 
 {
     // RmlUi supplies the caret rectangle in window pixels, as SDL_SetTextInputArea requires.
     m_TextInputActive = true;
+    m_StopTextInputPending = false;
     if (!m_Window) return;
     const SDL_Rect rect = {static_cast<int>(caret_position.x), static_cast<int>(caret_position.y), 1, static_cast<int>(line_height)};
     SDL_SetTextInputArea(m_Window, &rect, 0);
@@ -63,5 +64,17 @@ void RmlUiSystemInterface::DeactivateKeyboard()
 {
     m_TextInputActive = false;
     if (!m_Window) return;
+#if defined(__ANDROID__)
+    m_StopTextInputPending = true;
+#else
     SDL_StopTextInput(m_Window);
+#endif
+}
+
+void RmlUiSystemInterface::FlushTextInput()
+{
+    if (!m_StopTextInputPending) return;
+    m_StopTextInputPending = false;
+    if (m_Window && !m_TextInputActive)
+        SDL_StopTextInput(m_Window);
 }

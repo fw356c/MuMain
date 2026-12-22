@@ -251,6 +251,8 @@ void RmlUiRuntime::OnResize(int windowWidth, int windowHeight)
 void RmlUiRuntime::Update()
 {
     if (!m_Context) return;
+    if (m_SystemInterface)
+        m_SystemInterface->FlushTextInput();
     // The windows' sounds are the interface's (Q-SM13).
     const Audio::ScopedSoundPlace ui(Audio::SoundKind::Interface, -1, nullptr);
     {
