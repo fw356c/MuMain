@@ -69,6 +69,13 @@ opens a small window under the row with **Map** (Tab), **Move** (M), **Party** (
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
 nothing while a text field is being typed in.
 
+## The phone's Back key
+
+Back is Escape: it closes the More popover, the full-screen map, the chat line or the window on top,
+and with nothing open it opens the game menu. It never closes the app (use the phone's Home or app
+switcher for that). While the phone's keyboard is open, Back first closes the keyboard, as on any
+Android app.
+
 ## Item names
 
 On a PC the names of items on the ground show while Alt toggles them. A phone has no Alt, so with

@@ -312,6 +312,19 @@ void TouchHud::Act(TouchControl control)
         Actions::Press(control);
 }
 
+bool TouchHud::ClosePopover()
+{
+    if (VisibleDocument() == nullptr || !m_view.GetModel().moreOpen)
+        return false;
+    SetMoreOpen(false);
+    return true;
+}
+
+bool ClosePopover()
+{
+    return g_touchHud.ClosePopover();
+}
+
 void TouchHud::SetMoreOpen(bool open)
 {
     SyncField(m_view.Binder(), &Model::moreOpen, "more_open", open);

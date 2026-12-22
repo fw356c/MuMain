@@ -7,6 +7,7 @@
 #include "Core/Utilities/TeardownStack.h"
 #include "Core/Input/SyntheticInput.h"
 #include "Core/Input/TouchInput.h"
+#include "UI/HUD/Touch/TouchHud.h"
 #include "App/Platform/TouchPlatform.h"
 #include "Data/GameConfig/TouchControlsSetting.h"
 #include "Core/Platform/ErrorDialog.h"
@@ -1722,6 +1723,12 @@ bool HandleClientEvent(SDL_Event& event)
     case SDL_EVENT_KEY_UP:
     case SDL_EVENT_KEY_DOWN:
     {
+#if defined(__ANDROID__)
+        Core::Input::TranslateBackToEscape(event);
+#endif
+        // Escape closes the touch controls' popover first, as a tap outside it does.
+        if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE && UI::Touch::ClosePopover())
+            break;
         bool propagates = true;
         RouteActionInput(event, false, propagates);
         break;
@@ -2338,6 +2345,11 @@ bool StartClient(char* szCmdLine)
     // SDL_VIDEO_DRIVER in the environment still decides; without X11 the
     // editor stays inside the game window on Wayland.
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
+#endif
+
+#if defined(__ANDROID__)
+    // The phone's Back key reaches the game as a key (it acts as Escape) instead of closing the app.
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
 #endif
 
     // SDL owns the window; SDL_gpu owns the rendering device.

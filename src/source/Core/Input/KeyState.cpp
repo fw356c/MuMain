@@ -114,6 +114,16 @@ void ClearPressEdges()
     g_buttonPressEdges.reset();
 }
 
+bool TranslateBackToEscape(SDL_Event& event)
+{
+    const bool keyEvent = event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP;
+    if (!keyEvent || event.key.scancode != SDL_SCANCODE_AC_BACK)
+        return false;
+    event.key.scancode = SDL_SCANCODE_ESCAPE;
+    event.key.key = SDLK_ESCAPE;
+    return true;
+}
+
 bool IsKeyDown(int virtualKey)
 {
     // A scripted press (control socket) counts as down for the frame it
