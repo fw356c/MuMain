@@ -58,9 +58,16 @@ floor of 1 at the reference size. Native font sizing uses its own role-based gro
 it is not a font size multiplied by the panel transform.
 
 On Android the window is a picture the display stretches to the screen, drawn at the player's
-image quality, so `contentScale` is the window's own fit (`StretchedScreenContentScale()`): no
-ceiling applies, and every scale, native text included, is the same share of the screen at any
-image quality. A touch screen also grows the bottom HUD by a factor from the screen's physical
+image quality. The interface is laid out as a desktop window 1.4 times the reference (a 1452x670
+one, a 6.4" phone's Automatic quality) and magnified to the surface, so `contentScale` is the
+window's fit divided by 1.4 (`StretchedScreenContentScale()`): the panels follow the fit as on a
+desktop, no ceiling applies, and the native text keeps the share of its windows it has on that
+desktop window (13 px at a panel scale of 1.4). Every scale, text included, is then the same
+share of the screen at any image quality. With `contentScale` the fit itself, the text's growth
+rule saw a 640x480 window and drew 11 px per reference pixel, a fifth larger against its boxes
+than on the desktop, which cut and overlapped legacy layouts. The scene windows the original
+drew at fixed pixels (`SceneWindowScale()`) follow the content scale too
+(`EnableStretchedScreen()`). A touch screen also grows the bottom HUD by a factor from the screen's physical
 size (`EnableTouchScreenLayout()`; see [the options window](../options-window.md#on-android)),
 capped where the 640-wide reference spans the window, and shrinks the docks to fit above it.
 

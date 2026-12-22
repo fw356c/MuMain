@@ -38,6 +38,19 @@ float g_touchScreenHudScale = 1.0f;
 constexpr float kComfortableShortSideInches = 3.5f;
 constexpr float kMaximumTouchScreenHudScale = 1.5f;
 
+// A stretched screen (a phone's surface) lays its interface out as a desktop window this many times
+// the original 640x480 screen and magnifies that picture to the surface, so its text has the share of
+// its windows a desktop window of that size gives it (13 px at a panel scale of 1.4; a Mi 9T draws
+// 1452x670 at its Automatic quality). At most the smallest ceiling (MaximumPanelScale), so no ceiling
+// ever holds a phone's interface back.
+constexpr float kStretchedScreenLogicalFit = 1.4f;
+// The window size SceneWindowScale() measures the native text's growth from.
+constexpr int kSceneReferenceWidth = 1024;
+constexpr int kSceneReferenceHeight = 768;
+// Off on a desktop; on a stretched screen SceneWindowScale() follows the content scale
+// (EnableStretchedScreen()).
+bool g_stretchedScreen = false;
+
 // GameConfig::GetUIScalePercent() is an in-memory singleton read (no disk I/O per call, unlike
 // the SDL queries GetWindowContentScale() caches), so this reads it directly rather than adding a
 // second cached global. Applied after the fit scale's own ceiling (WithUIScalePercent()), so it still
@@ -278,10 +291,13 @@ int UI::Scaling::CachedFontPointSize(FontRole role)
 
 int UI::Scaling::FontPointSize(FontRole role, const Transform& transform)
 {
+    return FontPointSizeAt(role, transform.typographyScale / GetWindowContentScale());
+}
+
+int UI::Scaling::FontPointSizeAt(FontRole role, float logicalTypographyScale)
+{
     const FontPointRange range = GetFontPointRange(role);
-    const float typographyScale = transform.typographyScale / GetWindowContentScale();
-    const float growth =
-        std::clamp((typographyScale - 1.0f) / (kMaximumTypographyScale - 1.0f), 0.0f, 1.0f);
+    const float growth = std::clamp((logicalTypographyScale - 1.0f) / (kMaximumTypographyScale - 1.0f), 0.0f, 1.0f);
     const float pointSize = static_cast<float>(range.minimum) +
                             static_cast<float>(range.maximum - range.minimum) * growth;
     return static_cast<int>(std::lround(pointSize));
@@ -373,9 +389,27 @@ float UI::Scaling::FitTextPixelSizeToWidth(float textPx, float measuredWidth, fl
 
 float UI::Scaling::SceneWindowScale(int windowWidth, int windowHeight)
 {
+    if (g_stretchedScreen)
+        return StretchedSceneWindowScale(windowWidth, windowHeight);
     const float textPx = NativeTextPixelSize(FontRole::Normal, windowWidth, windowHeight);
-    const float referenceTextPx = NativeTextPixelSize(FontRole::Normal, 1024, 768);
+    const float referenceTextPx = NativeTextPixelSize(FontRole::Normal, kSceneReferenceWidth, kSceneReferenceHeight);
     return TextGrowthScale(textPx, referenceTextPx);
+}
+
+// A stretched screen's scene windows: as on the desktop window its interface is laid out as, then
+// magnified with it by the content scale, so they keep their share of the screen at any quality. The
+// desktop's floor of 1 applies to that window, not to the surface's pixels.
+float UI::Scaling::StretchedSceneWindowScale(int windowWidth, int windowHeight)
+{
+    const float contentScale = GetWindowContentScale();
+    const float logicalTypography = TypographyScale(windowWidth, windowHeight) / contentScale;
+    // The reference window's typography on a desktop (content scale 1, no ceiling reached at 1.6).
+    const float referenceFit = std::min(static_cast<float>(kSceneReferenceWidth) / kReferenceWidth,
+                                        static_cast<float>(kSceneReferenceHeight) / kReferenceHeight);
+    const float referenceTypography = WithUIScalePercent(kSceneReferenceWidth, kSceneReferenceHeight, referenceFit);
+    const float growth = TextGrowthScale(static_cast<float>(FontPointSizeAt(FontRole::Normal, logicalTypography)),
+                                         static_cast<float>(FontPointSizeAt(FontRole::Normal, referenceTypography)));
+    return contentScale * growth;
 }
 
 float UI::Scaling::TextGrowthScale(float textPx, float referenceTextPx)
@@ -435,7 +469,18 @@ float UI::Scaling::StretchedScreenContentScale(int pixelWidth, int pixelHeight)
         return 1.0f;
     const float fit =
         std::min(static_cast<float>(pixelWidth) / kReferenceWidth, static_cast<float>(pixelHeight) / kReferenceHeight);
-    return std::max(fit, 1.0f);
+    // The fit's own floor of 1 (ViewportFitScale()) included, so the text keeps its share of the panels.
+    return std::max(fit, 1.0f) / kStretchedScreenLogicalFit;
+}
+
+void UI::Scaling::EnableStretchedScreen()
+{
+    g_stretchedScreen = true;
+}
+
+void UI::Scaling::DisableStretchedScreen()
+{
+    g_stretchedScreen = false;
 }
 
 float UI::Scaling::TouchScreenHudScaleFor(float screenShortSideInches)

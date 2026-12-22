@@ -49,4 +49,14 @@ body { --item-cell: 20px; }
 	font-effect: outline(1px #000000);
 }
 
+/* The count's text box: its cell less 2 units, in the counter-scaled layer's physical px. A count
+   wider than that shrinks to fit it (text-fit, RmlNativeTextFit.h), so neighbouring counts never run
+   together; at the usual sizes it already fits and keeps the native size. */
+.item-count-fit {
+	display: block;
+	width: calc((var(--item-cell) - 2px) * var(--root-scale, 1));
+	text-align: right;
+	white-space: nowrap;
+}
+
 .item-view { position: absolute; left: -20px; top: -20px; width: 230px; height: 469px; pointer-events: none; }

@@ -128,6 +128,9 @@ namespace UI::Scaling
     int MaximumFontPointSize(FontRole role);
     int CachedFontPointSize(FontRole role);
     int FontPointSize(FontRole role, const Transform& transform);
+    // The growth rule behind FontPointSize(): the role's point size for a typography scale in content
+    // units (the window's typography scale divided by its content scale).
+    int FontPointSizeAt(FontRole role, float logicalTypographyScale);
     // Physical pixel size the native text renderer draws `role` text at under `transform` -- what a
     // legacy-theme RmlUi text element must use to match it, independent of the panel's own scale.
     float NativeTextPixelSize(FontRole role, const Transform& transform);
@@ -151,7 +154,11 @@ namespace UI::Scaling
     // login/character scene buttons) grows in the legacy theme: as much as the native dialog text
     // (NativeTextPixelSize()) has grown against its size at 1024x768, never
     // below 1 -- the original's own size up to 1280x720, larger only where the text is larger.
+    // On a stretched screen (EnableStretchedScreen()), StretchedSceneWindowScale().
     float SceneWindowScale(int windowWidth, int windowHeight);
+    // A stretched screen's SceneWindowScale(): the desktop's rule for the window its interface is laid
+    // out as (StretchedScreenContentScale()), magnified by the content scale with the rest of it.
+    float StretchedSceneWindowScale(int windowWidth, int windowHeight);
     // The rule behind SceneWindowScale() for any text size: textPx / referenceTextPx, not below 1.
     float TextGrowthScale(float textPx, float referenceTextPx);
     // How the original scaled its character scene button bar (laid out for 800x600): by
@@ -165,11 +172,17 @@ namespace UI::Scaling
                              float boxWidth, float boxHeight);
     float ContentScaleFromMetrics(float displayScale, float pixelDensity);
     // A phone's content scale: its window is a picture the display stretches to the screen, drawn at
-    // the player's image quality, not a desktop window whose pixels are the monitor's. One content
-    // unit is the window's share of the 640x480 screen, so the auto-fit never meets its ceilings and
-    // every scale, native text included, keeps the same size on the screen at any image quality.
-    // Never below 1, as a desktop's: a window smaller than the original screen keeps its floor.
+    // the player's image quality, not a desktop window whose pixels are the monitor's. The interface
+    // is laid out as a desktop window 1.4 times the 640x480 screen (a 1452x670 one) and magnified to
+    // the window: the panels follow the window's fit as on a desktop, and the native text keeps the
+    // share of them it has on that desktop window, so every scale, text included, keeps its size on
+    // the screen at any image quality and no ceiling holds it back. Below 1 where the window is
+    // smaller than that desktop window; the fit's floor of 1 still applies to the panels.
     float StretchedScreenContentScale(int pixelWidth, int pixelHeight);
+    // A stretched screen's scene windows (SceneWindowScale()) follow the content scale too. Off by
+    // default; Android turns it on with its content scale.
+    void EnableStretchedScreen();
+    void DisableStretchedScreen();
     // How much a touch screen's bottom HUD grows for fingers, from the screen's short side in inches:
     // the smaller the screen, the larger, between 1 and 1.5; 1 when the size is unknown.
     float TouchScreenHudScaleFor(float screenShortSideInches);
