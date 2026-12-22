@@ -227,3 +227,11 @@
 	top: 362px;
 	transform-origin: right top;
 }
+/* The amount's text box: from past the "Zen" label to the box's right edge, in the counter-scaled
+   layer's physical px. A larger amount shrinks to fit it (text-fit) instead of running over the label. */
+.gold-amount-fit {
+	display: block;
+	width: calc(54px * var(--root-scale, 1));
+	text-align: right;
+	white-space: nowrap;
+}
