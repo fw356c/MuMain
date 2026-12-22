@@ -63,6 +63,24 @@ REFERENCE_WIDTH, REFERENCE_HEIGHT = 640, 480
 MAXIMUM_PANEL_SCALE = 2.0
 MAXIMUM_TYPOGRAPHY_SCALE = 2.25
 NORMAL_FONT_POINT_RANGE = (11, 16)
+# RmlNativeTextFit.cpp's pass: a "text-fit" element's one-line text shrinks to its content box, down
+# to 1px; a "native-fit" one by one proportional step, not below the normal font's minimum share.
+TEXT_FIT_SCRIPT = """<script>
+document.fonts.ready.then(() => {
+for (const element of document.querySelectorAll('.text-fit, .native-fit')) {
+  const nativePx = parseFloat(getComputedStyle(element.parentElement).fontSize);
+  const box = element.clientWidth;
+  if (!box || element.scrollWidth <= box + 1) continue;
+  if (element.classList.contains('text-fit')) {
+    let px = Math.ceil(nativePx);
+    do { element.style.fontSize = (--px) + 'px'; } while (px > 1 && element.scrollWidth > box + 1);
+  } else {
+    element.style.fontSize = Math.max(nativePx * box / element.scrollWidth, nativePx * 11 / 16) + 'px';
+  }
+}
+});
+</script>
+"""
 # RmlUi's initial font-size, for documents without the native text size.
 RMLUI_DEFAULT_FONT_SIZE = 12
 
@@ -1096,7 +1114,7 @@ def render(document, theme, states, window, ui_scale, out_dir, background):
             "<!doctype html>\n<html><head><meta charset=\"utf-8\">"
             f"<title>{html.escape(title)} ({html.escape(theme)}, {html.escape(state)})</title>"
             "<link rel=\"stylesheet\" href=\"preview.css\"></head>\n"
-            f"{serialize(body)}\n</html>\n", encoding="utf-8")
+            f"{serialize(body)}\n{TEXT_FIT_SCRIPT}</html>\n", encoding="utf-8")
         pages.append(page)
         if missing_names:
             print(f"note: {state}: not in the model, so empty or false: {', '.join(missing_names)}", file=sys.stderr)
