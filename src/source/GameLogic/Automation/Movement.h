@@ -44,4 +44,15 @@ inline constexpr float ArrivalTolerance = 1.5f;
 // Walks towards the map tile, one path per call, exactly as a click there
 // would. Call again on later frames until it reports Arrived.
 MoveResult WalkTo(int tileX, int tileY);
+
+// Keeps the character walking towards the map tile while a stick holds it there, as a held left
+// button walks towards the cursor: it plans a new path (and sends it) when the character stands,
+// when the tile changed and the character is on its planned tile, or when its walk is about to end;
+// otherwise the walk under way goes on. Nothing while the character cannot walk (it attacks, is
+// stunned or asleep, teleports). Call it every frame or so while the stick is held.
+MoveResult SteerTowards(int tileX, int tileY);
+
+// Ends a walk at the tile the character is stepping onto, and tells the server it stops there, as
+// a skill cast stops a walk (a released stick).
+void StopWalking();
 } // namespace GameLogic::Automation

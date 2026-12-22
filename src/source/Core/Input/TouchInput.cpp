@@ -242,11 +242,18 @@ bool TakeControlFinger(SDL_FingerID finger, Point at)
         {
             entry = {finger, control};
             g_touch.provider->ControlPressed(control);
+            g_touch.provider->ControlTouched(control, at.x, at.y);
             return true;
         }
     }
     // Every slot holds a control: the finger does nothing rather than click through.
     return true;
+}
+
+void TouchControlFinger(const ControlFinger& entry, Point at)
+{
+    if (g_touch.provider != nullptr)
+        g_touch.provider->ControlTouched(entry.control, at.x, at.y);
 }
 
 void ReleaseControlFinger(ControlFinger& entry, bool cancelled)
@@ -325,7 +332,9 @@ void HandleFingerEvent(const SDL_Event& event)
             recognizer.FingerDown(finger, at, EventMs(event));
         break;
     case SDL_EVENT_FINGER_MOTION:
-        if (FindControlFinger(finger) == nullptr)
+        if (ControlFinger* entry = FindControlFinger(finger))
+            TouchControlFinger(*entry, at);
+        else
             recognizer.FingerMove(finger, at, EventMs(event));
         break;
     case SDL_EVENT_FINGER_UP:

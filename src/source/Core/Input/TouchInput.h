@@ -37,6 +37,9 @@ public:
     // The control under a window point, or -1 for none.
     [[nodiscard]] virtual int ControlAt(float x, float y) = 0;
     virtual void ControlPressed(int control) = 0;
+    // Where the finger holding a control is, in window points: right after the press, then at
+    // every move (a control that follows the finger, as a stick does).
+    virtual void ControlTouched(int /*control*/, float /*x*/, float /*y*/) {}
     // `cancelled`: the system took the finger away; the control should not act on the release.
     virtual void ControlReleased(int control, bool cancelled) = 0;
     // Once a rendered frame, before the game reads its input: controls held down act again.
