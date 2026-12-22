@@ -23,6 +23,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_android_surface_resolution
+    SOURCES
+        test_android_surface_resolution.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
     NAME test_server_port
     SOURCES
         test_server_port.cpp

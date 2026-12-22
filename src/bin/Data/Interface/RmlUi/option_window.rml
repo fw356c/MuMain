@@ -67,7 +67,20 @@
 		     option_dropdown_option_click(N, it_index) on click. Same shape reused below for FPS
 		     Limit/Anti-aliasing/Anisotropic filtering/UI Theme/UI Scale/Language/Font. Borderless
 		     fullscreen runs at the desktop's resolution, so the Resolution row shows it locked. -->
-		<div class="option-row option-select-row" data-class-locked="resolution_locked">
+		<!-- A phone's Resolution row, the image quality the game is drawn at, in place of the desktop's
+		     Resolution and Display mode rows. -->
+		<div class="option-row option-select-row option-row-tipped" data-if="render_resolution_shown" data-attr-data-hint="render_resolution_tooltip">
+			<span class="option-row-label">{{resolution_row_label}}</span>
+			<div class="option-dropdown">
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(17)">{{render_resolution_value_label}}</div>
+				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 17">
+					<div class="option-dropdown-option" data-for="label : render_resolution_labels"
+					     data-class-selected="it_index == render_resolution_index"
+					     data-event-click="option_dropdown_option_click(17, it_index)">{{label}}</div>
+				</div>
+			</div>
+		</div>
+		<div class="option-row option-select-row" data-if="!render_resolution_shown" data-class-locked="resolution_locked">
 			<span class="option-row-label">{{resolution_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(0)">{{resolution_value_label}}</div>
@@ -78,7 +91,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="window_mode_tooltip">
+		<div class="option-row option-select-row option-row-tipped" data-if="!render_resolution_shown" data-attr-data-hint="window_mode_tooltip">
 			<span class="option-row-label">{{window_mode_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(11)">{{window_mode_value_label}}</div>

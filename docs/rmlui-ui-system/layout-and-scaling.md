@@ -57,6 +57,13 @@ upper fit bound, not the lower bound or a direct user multiplier. The automatic 
 floor of 1 at the reference size. Native font sizing uses its own role-based growth rules;
 it is not a font size multiplied by the panel transform.
 
+On Android the window is a picture the display stretches to the screen, drawn at the player's
+image quality, so `contentScale` is the window's own fit (`StretchedScreenContentScale()`): no
+ceiling applies, and every scale, native text included, is the same share of the screen at any
+image quality. A touch screen also grows the bottom HUD by a factor from the screen's physical
+size (`EnableTouchScreenLayout()`; see [the options window](../options-window.md#on-android)),
+capped where the 640-wide reference spans the window, and shrinks the docks to fit above it.
+
 Resize and display-scale handlers refresh the relevant scale inputs, fonts and placement.
 The shared linear fit supports compatibility comparisons, but does not by itself establish
 pixel-for-pixel parity: theme layout, typography and content scale also affect the result.

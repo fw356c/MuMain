@@ -106,6 +106,7 @@ namespace mu::ui::window
             DropdownStyleWarmth = 14,
             DropdownStyleContrast = 15,
             DropdownBuffCountdown = 16,
+            DropdownRenderResolution = 17,
             DropdownCount
         };
 
@@ -239,6 +240,8 @@ namespace mu::ui::window
         // as `$renderscale` and `$sharpness` change them too.
         void RmlRenderScaleChanged(int index);
         void RmlSharpnessChanged(int index);
+        // A phone's Resolution row: the image quality, applied at once.
+        void RmlRenderResolutionChanged(int index);
         // Interface/UI tab -- Show FPS Counter/Show Debug Info stay ephemeral (SceneManager.h
         // globals, no GameConfig persistence), matching $fpscounter/$details today.
         void RmlToggleShowFpsCounter();
@@ -340,6 +343,13 @@ namespace mu::ui::window
             Rml::String windowModeRowLabel;
             Rml::String windowModeValueLabel;
             Rml::String windowModeTooltip;
+            // A phone's Resolution row (UI::Options::RenderResolution) shows in place of the desktop's
+            // Resolution and Display mode rows.
+            bool renderResolutionShown = false;
+            std::vector<Rml::String> renderResolutionLabels;
+            int renderResolutionIndex = 0;
+            Rml::String renderResolutionValueLabel;
+            Rml::String renderResolutionTooltip;
             std::vector<Rml::String> languageLabels;
             int languageIndex = 0;
             Rml::String languageRowLabel;
@@ -511,6 +521,7 @@ namespace mu::ui::window
         void SyncImpliedEffectRows(OptionRmlModel& model);
         // The Display mode row, and whether the Resolution row is locked by it.
         void SyncWindowModeRow(OptionRmlModel& model);
+        void SyncRenderResolutionRow(OptionRmlModel& model);
         // The model's copy of a UI text, marked dirty when the text changed.
         void SyncLabel(Rml::String& field, const char* fieldName, const wchar_t* text);
         void SyncTuningModel(OptionRmlModel& model);

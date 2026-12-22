@@ -164,6 +164,19 @@ namespace UI::Scaling
     float FontScaleForBounds(FontRole role, const Transform& transform, float measuredWidth, float measuredHeight,
                              float boxWidth, float boxHeight);
     float ContentScaleFromMetrics(float displayScale, float pixelDensity);
+    // A phone's content scale: its window is a picture the display stretches to the screen, drawn at
+    // the player's image quality, not a desktop window whose pixels are the monitor's. One content
+    // unit is the window's share of the 640x480 screen, so the auto-fit never meets its ceilings and
+    // every scale, native text included, keeps the same size on the screen at any image quality.
+    // Never below 1, as a desktop's: a window smaller than the original screen keeps its floor.
+    float StretchedScreenContentScale(int pixelWidth, int pixelHeight);
+    // How much a touch screen's bottom HUD grows for fingers, from the screen's short side in inches:
+    // the smaller the screen, the larger, between 1 and 1.5; 1 when the size is unknown.
+    float TouchScreenHudScaleFor(float screenShortSideInches);
+    // A touch screen's layout: the bottom HUD grows by hudScale on top of the player's UI scale, as
+    // far as the window's width holds the 640x480 screen, and the docks fit above it. Off by default.
+    void EnableTouchScreenLayout(float hudScale);
+    void DisableTouchScreenLayout();
     float GetWindowContentScale();
     void SetWindowContentScale(float contentScale);
     Transform GetActiveTransform();

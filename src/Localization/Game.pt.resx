@@ -9699,6 +9699,12 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Render Scale Tooltip" xml:space="preserve">
     <value>Desenha o mundo 3D numa fração do tamanho da janela e amplia (FSR 1) para ganhar FPS; a interface continua nítida. Só no visual aprimorado</value>
   </data>
+  <data name="Automatic Resolution" xml:space="preserve">
+    <value>Automática</value>
+  </data>
+  <data name="Render Resolution Tooltip" xml:space="preserve">
+    <value>Nitidez com que o jogo é desenhado: numa fração da resolução da tela, esticado até ela. Menor dá mais FPS e poupa bateria; Automática escolhe pelo aparelho</value>
+  </data>
   <data name="Sharpness" xml:space="preserve">
     <value>Nitidez</value>
   </data>
