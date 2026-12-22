@@ -8393,7 +8393,7 @@
     <value>%d級別以下的任何角色都無法運行官方MU Helper。</value>
   </data>
   <data name="Official MU Helper only runs in filed" xml:space="preserve">
-    <value>官方 MU Helper 僅在歸檔中運行</value>
+    <value>官方 MU Helper 僅能在城鎮外使用</value>
   </data>
   <data name="In order to run Official MU Helper, please close Inventory window" xml:space="preserve">
     <value>為了運行官方 MU Helper，請關閉庫存窗口</value>

@@ -8410,7 +8410,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Cualquier personaje por debajo del nivel %d no puede ejecutar Official MU Helper.</value>
   </data>
   <data name="Official MU Helper only runs in filed" xml:space="preserve">
-    <value>El asistente oficial de MU solo se ejecuta en archivos</value>
+    <value>El MU Helper oficial solo funciona fuera de la ciudad</value>
   </data>
   <data name="In order to run Official MU Helper, please close Inventory window" xml:space="preserve">
     <value>Para ejecutar Official MU Helper, cierre la ventana de Inventario</value>

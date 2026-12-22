@@ -8899,7 +8899,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Any characters under level %d can't run Official MU Helper.</value>
   </data>
   <data name="Official MU Helper only runs in filed" xml:space="preserve">
-    <value>Official MU Helper only runs in filed</value>
+    <value>Official MU Helper only runs in the field</value>
   </data>
   <data name="In order to run Official MU Helper, please close Inventory window" xml:space="preserve">
     <value>In order to run Official MU Helper, please close Inventory window</value>

@@ -8393,7 +8393,7 @@
     <value>Karakter apa pun di bawah level %d tidak dapat menjalankan Official MU Helper.</value>
   </data>
   <data name="Official MU Helper only runs in filed" xml:space="preserve">
-    <value>Official MU Helper hanya berjalan di filed</value>
+    <value>MU Helper resmi hanya berjalan di luar kota</value>
   </data>
   <data name="In order to run Official MU Helper, please close Inventory window" xml:space="preserve">
     <value>Untuk menjalankan Official MU Helper, tutup jendela Inventory</value>

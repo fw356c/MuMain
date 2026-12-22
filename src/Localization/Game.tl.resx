@@ -8393,7 +8393,7 @@
     <value>Anumang mga character sa ilalim ng antas na %d ay hindi maaaring magpatakbo ng Opisyal na MU Helper.</value>
   </data>
   <data name="Official MU Helper only runs in filed" xml:space="preserve">
-    <value>Ang opisyal na MU Helper ay tumatakbo lamang sa isinampa</value>
+    <value>Gumagana lang ang opisyal na MU Helper sa labas ng bayan</value>
   </data>
   <data name="In order to run Official MU Helper, please close Inventory window" xml:space="preserve">
     <value>Upang mapatakbo ang Opisyal na Katulong sa MU, mangyaring isara ang window ng Imbentaryo</value>
