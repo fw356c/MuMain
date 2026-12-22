@@ -2,6 +2,7 @@ package org.mumain.client;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.ViewGroup;
 
 import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
@@ -23,7 +24,8 @@ public class MuMainActivity extends SDLActivity {
         }
         mLayout.removeView(mSurface);
         mLayout = new MuMainLayout(this, (MuMainSurface) mSurface);
-        mLayout.addView(mSurface);
+        mLayout.addView(mSurface, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(mLayout);
     }
 

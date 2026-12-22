@@ -44,6 +44,15 @@ public class MuMainSurface extends SDLSurface {
         }
     }
 
+    /**
+     * Always the whole of what the layout gives. A SurfaceView with a fixed size measures to that size when its layout
+     * lets it choose (wrap content), and the 540p picture was drawn unstretched in a corner of the screen.
+     */
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec));
+    }
+
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);

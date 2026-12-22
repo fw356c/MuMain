@@ -1068,12 +1068,6 @@ GLuint CGlobalBitmap::LoadImagePixels(const std::wstring& name, std::span<const 
 
 void CGlobalBitmap::SetTextureFiltering(bool enabled, int anisotropy)
 {
-#if defined(__ANDROID__)
-    // A phone's GPU reads its memory slowly: world textures without mip levels, as the Classic look draws them,
-    // were read whole for every distant pixel. On Android they are always mipmapped, with at most 2x anisotropy.
-    enabled = true;
-    anisotropy = std::min(anisotropy, 2);
-#endif
     m_textureFilteringRequested = enabled;
     m_requestedAnisotropy = anisotropy;
     m_textureFilteringSwitchPending = true;
