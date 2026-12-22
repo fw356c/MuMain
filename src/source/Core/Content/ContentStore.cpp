@@ -129,9 +129,30 @@ std::optional<std::string> Lookup(const Listing& listing, const std::string& key
     return found == listing.end() ? std::nullopt : std::optional<std::string>(found->second);
 }
 
-// The stored spelling of `name` in `folder` (stored spelling), ignoring case. An opened storage's folders are listed
-// once; the working directory's every time, since a test may have moved it.
+std::optional<std::string> FindListed(State& state, const std::string& folder, std::string_view name);
+
+// The stored spelling of `name` in `folder` (stored spelling), ignoring case. A name the listing lacks but which
+// exists as written is taken as written: on Android a relative folder is listed from the app's own storage when that
+// has it, as it has the root, so the APK's Data, fonts and shaders are missing from the root's listing.
 std::optional<std::string> FindStored(State& state, const std::string& folder, std::string_view name)
+{
+    if (std::optional<std::string> listed = FindListed(state, folder, name))
+    {
+        return listed;
+    }
+    const std::string written = Join(folder, name);
+    SDL_PathInfo info{};
+    if (SDL_Storage* const storage = CurrentStorage(state);
+        storage != nullptr && SDL_GetStoragePathInfo(storage, written.c_str(), &info))
+    {
+        return std::string(name);
+    }
+    return std::nullopt;
+}
+
+// The stored spelling of `name` in `folder`, from the folder's listing. An opened storage's folders are listed once;
+// the working directory's every time, since a test may have moved it.
+std::optional<std::string> FindListed(State& state, const std::string& folder, std::string_view name)
 {
     const std::string key = Lower(name);
     if (state.storage == nullptr)
