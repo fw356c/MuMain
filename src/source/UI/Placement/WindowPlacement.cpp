@@ -53,6 +53,16 @@ unsigned int g_lastWidth = 0;
 unsigned int g_lastHeight = 0;
 float g_uncoveredLeft = 0.f;
 float g_uncoveredRight = 0.f;
+// SetWorkspaceMode()'s classes, put back on a rebuilt workspace.
+std::unordered_set<std::string> g_workspaceModes;
+
+void ApplyWorkspaceModes(Rml::ElementDocument* workspace)
+{
+    if (workspace == nullptr)
+        return;
+    for (const std::string& mode : g_workspaceModes)
+        workspace->SetClass(mode, true);
+}
 // A rebuilt workspace has new slots: every window is placed again.
 void OnWorkspaceReloaded()
 {
@@ -71,7 +81,10 @@ UI::RmlBridge::ThemedView<> g_workspaceView{{{"Data/Interface/RmlUi/workspace.rm
 
 Rml::ElementDocument* Workspace()
 {
-    return g_workspaceView.Ensure() ? g_workspaceView.Document() : nullptr;
+    Rml::ElementDocument* workspace = g_workspaceView.Ensure() ? g_workspaceView.Document() : nullptr;
+    // A rebuilt workspace gets its modes back.
+    ApplyWorkspaceModes(workspace);
+    return workspace;
 }
 
 // A name the workspace uses but no window answers to does nothing, so say so once per workspace. Only
@@ -586,6 +599,20 @@ bool InitialPosition(std::string_view slotName, float width, float height, float
         return true;
     }
     return false;
+}
+
+void SetWorkspaceMode(std::string_view mode, bool on)
+{
+    const std::string name(mode);
+    if (on == g_workspaceModes.contains(name))
+        return;
+    if (on)
+        g_workspaceModes.insert(name);
+    else
+        g_workspaceModes.erase(name);
+    if (Rml::ElementDocument* workspace = g_workspaceView.Document())
+        workspace->SetClass(name, on);
+    Invalidate();
 }
 
 float UncoveredWorldLeftIn(const UI::Scaling::Transform& transform)

@@ -237,6 +237,67 @@ TEST_CASE("The touch status frame stands above the MU Helper bar [ui][window-pla
     Rml::SetRenderInterface(nullptr);
 }
 
+// The touch HUD's layout (body.touch-hud): the chat stands at the bottom centre, its input under it while
+// typing, and the system messages start under the header at the left.
+TEST_CASE(
+    "The touch layout puts the chat at the bottom centre and the messages under the header [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    constexpr float Width = 1448.f;
+    constexpr float Height = 668.f;
+    auto* context = Rml::CreateContext("workspace-touch-layout", {static_cast<int>(Width), static_cast<int>(Height)});
+    REQUIRE(context != nullptr);
+    constexpr float Scale = 1.39f;
+    context->SetDensityIndependentPixelRatio(Scale);
+    context->GetRootElement()->SetProperty("--hud-scale", std::to_string(Scale));
+    for (const char* theme : {"legacy", "classic", "modern"})
+    {
+        CAPTURE(theme);
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+        REQUIRE(document != nullptr);
+        document->SetClass("touch-hud", true);
+        const auto openSized = [&](const char* window, float width, float height)
+        {
+            Rml::Element* slot = Slot(document, window);
+            REQUIRE(slot != nullptr);
+            slot->SetClass("open", true);
+            slot->SetProperty(Rml::PropertyId::Width, Rml::Property(width * Scale, Rml::Unit::PX));
+            slot->SetProperty(Rml::PropertyId::Height, Rml::Property(height * Scale, Rml::Unit::PX));
+        };
+        openSized("touch_status", 228.f, 78.f);
+        openSized("chat_log", 281.f, 60.f);
+        openSized("system_log", 281.f, 50.f);
+        document->UpdateDocument();
+        const float header = document->GetElementById("shell_header")->GetBox().GetSize(Rml::BoxArea::Border).y;
+        context->GetRootElement()->SetProperty("--workspace-top", std::to_string(header) + "px");
+        context->Update();
+        document->UpdateDocument();
+
+        Rml::Element* chat = Slot(document, "chat_log");
+        const float chatLeft = chat->GetAbsoluteOffset().x;
+        CHECK(chatLeft + 281.f * Scale / 2.f == doctest::Approx(Width / 2.f).epsilon(0.01));
+        const float chatBottom = chat->GetAbsoluteOffset().y + 60.f * Scale;
+        CHECK(chatBottom == doctest::Approx(Height - 12.f * Scale).epsilon(0.01));
+
+        openSized("chat_input", 281.f, 47.f);
+        document->UpdateDocument();
+        CHECK(Slot(document, "chat_input")->GetAbsoluteOffset().y > chat->GetAbsoluteOffset().y);
+        CHECK(Slot(document, "chat_input")->GetAbsoluteOffset().y + 47.f * Scale <= Height);
+
+        Rml::Element* messages = Slot(document, "system_log");
+        CHECK(messages->GetAbsoluteOffset().x == doctest::Approx(12.f * Scale).epsilon(0.01));
+        CHECK(messages->GetAbsoluteOffset().y == doctest::Approx(header + 4.f * Scale).epsilon(0.01));
+
+        context->UnloadDocument(document);
+        context->Update();
+    }
+    Rml::RemoveContext("workspace-touch-layout");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
 // A theme can remove the original dock height and let one fill-capable window occupy a fraction
 // of the safe area. The service reads this resolved border box and hands it to the window.
 TEST_CASE("A theme-sized slot fills the safe area's height [ui][window-placement]")

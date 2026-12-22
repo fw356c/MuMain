@@ -145,3 +145,25 @@ body {
 .diagnostics-corner { left: 0; top: 0; }
 /* The ping ($ping) in the top-right corner of the content area, below the header. */
 .ping-corner { right: 0; top: 0; }
+
+/* The touch controls' HUD (body.touch-hud, UI::Placement::SetWorkspaceMode): the PC bar is gone, so the
+   chat stands at the bottom centre between the joystick and the fight buttons, a few lines over the
+   experience bar, its input under it while typing; the system messages are short toasts under the
+   status frame, clear of the back button, which sits in the bottom-left corner. */
+body.touch-hud .chat-stack {
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	padding-bottom: 12dp;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+}
+body.touch-hud .chat-stack .slot { position: static; margin: 0; }
+body.touch-hud .system-log-stack {
+	left: 12dp;
+	top: calc(var(--workspace-top, 25dp) + 4dp);
+}

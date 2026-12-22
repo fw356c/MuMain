@@ -1190,6 +1190,18 @@ void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSA
     pvecMsgs->push_back(pMsgText);
 
     m_iCurrentRenderEndLine = pvecMsgs->size() - 1;
+    if (m_toasts)
+        m_toasts->Add(strText, static_cast<int>(MsgType), UI::Hud::MessageToasts::Clock::now());
+}
+
+void mu::ui::window::CSystemLogWindow::ShowAsToasts(int lines, std::chrono::milliseconds lifetime)
+{
+    const bool wanted = lines > 0;
+    if (wanted == (m_toasts != nullptr) && (!wanted || (m_toasts->MaxLines() == lines)))
+        return;
+    m_toasts = wanted ? std::make_unique<UI::Hud::MessageToasts>(lines, lifetime) : nullptr;
+    m_bLinesDirty = true;
+    UI::Placement::Invalidate();
 }
 
 void mu::ui::window::CSystemLogWindow::RemoveFrontLine()
@@ -1220,6 +1232,8 @@ bool mu::ui::window::CSystemLogWindow::UpdateKeyEvent()
 
 bool mu::ui::window::CSystemLogWindow::Update()
 {
+    if (m_toasts && m_toasts->Expire(UI::Hud::MessageToasts::Clock::now()))
+        m_bLinesDirty = true;
     BuildRmlUi();
     SyncRmlModel();
 
@@ -1336,8 +1350,30 @@ void mu::ui::window::CSystemLogWindow::SyncNativeGeometry()
     syncFloat(&SystemLogRmlModel::textPx, "text_px", UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal));
 }
 
+// The toasts' lines, a repeated one with its count ("... (x5)").
+void mu::ui::window::CSystemLogWindow::RebuildToastLines()
+{
+    SystemLogRmlModel& model = m_RmlView.GetModel();
+    model.lines.clear();
+    for (const UI::Hud::ToastLine& toast : m_toasts->Lines())
+    {
+        ChatLogLineEntry entry;
+        entry.kind = (toast.kind == TYPE_SYSTEM_MESSAGE) ? "system" : "error";
+        entry.text = StringUtils::WideToNarrow(toast.text.c_str());
+        if (toast.repeats > 1)
+            entry.text += " (x" + std::to_string(toast.repeats) + ")";
+        model.lines.push_back(std::move(entry));
+    }
+    model.lines.resize(m_toasts->MaxLines());
+}
+
 void mu::ui::window::CSystemLogWindow::RebuildLineModel()
 {
+    if (m_toasts)
+    {
+        RebuildToastLines();
+        return;
+    }
     SystemLogRmlModel& model = m_RmlView.GetModel();
     model.lines.clear();
     model.lines.reserve(m_vecAllMsgs.size());
@@ -1375,6 +1411,8 @@ void mu::ui::window::CSystemLogWindow::ClearAll()
     for (; vi_msg != m_vecAllMsgs.end(); vi_msg++)
         delete (*vi_msg);
     m_vecAllMsgs.clear();
+    if (m_toasts)
+        m_toasts->Clear();
 
     m_iCurrentRenderEndLine = -1;
 }

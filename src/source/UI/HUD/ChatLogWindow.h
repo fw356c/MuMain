@@ -8,9 +8,12 @@
 #include "UI/Chat/MessageType.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "UI/HUD/ChatInputBox.h"
+#include "UI/HUD/MessageToasts.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #pragma warning(disable : 4786)
+#include <chrono>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -370,6 +373,14 @@ namespace mu::ui::window
         float GetKeyEventOrder() override;
 
         bool CheckChatRedundancy(const type_string& strText, int iSearchLine = 1);
+
+        // Shows the messages as short-lived toasts (the touch HUD's, MessageToasts.h): at most `lines` lines, each
+        // gone `lifetime` after it came, repeats counted on one line. Zero lines: the PC's six lasting lines.
+        void ShowAsToasts(int lines, std::chrono::milliseconds lifetime);
+
+    private:
+        void RebuildToastLines();
+        std::unique_ptr<UI::Hud::MessageToasts> m_toasts;
     };
 }
 

@@ -62,5 +62,8 @@ float UncoveredWorldRight();
 // The same edges in `transform`'s units, for a widget that follows them in its own layout.
 float UncoveredWorldLeftIn(const UI::Scaling::Transform& transform);
 float UncoveredWorldRightIn(const UI::Scaling::Transform& transform);
+// A layout mode of the whole workspace, which a theme's workspace.rcss styles as a class on its body (the touch
+// controls' HUD sets "touch-hud": the chat and the messages move where the PC bar was). Kept across theme reloads.
+void SetWorkspaceMode(std::string_view mode, bool on);
 void Release();
 }
