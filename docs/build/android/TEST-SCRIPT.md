@@ -27,15 +27,26 @@ Never type the account's password through adb or into the chat: the player types
 2. Pick the server, tap the account field: screenshot with the keyboard open (the field must stay visible).
    Ask the player to type the account and password on the phone and log in, then continue.
 3. Character selection, enter the game: screenshot.
-4. Touch HUD: screenshot of the whole screen in the town. Note every touch button you see.
+4. Touch HUD: screenshot of the whole screen in the town. Note every touch button you see. The PC bar
+   (dragons, orbs, Q/W/E/R) must be gone; check the status frame top left (emblem, name, level, four
+   bars with "current / max" that fit), the map's bar under it, the chat and system messages under that,
+   the thin experience bar along the bottom edge with its percentage, the joystick ring bottom left, the
+   back arrow on the left edge, and bottom right the attack button, the skill arc, Auto, pick-up, the
+   Skills button and the potion strip with the potions' pictures and counts.
 5. Each HUD button, one at a time: tap it, wait 1 s, screenshot, close what opened (tap the same button or
-   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries.
+   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Commands and Windows
+   are new). With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
+   the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
+   Initialization buttons' labels must show whole.
 6. Item names toggle: tap it twice, a screenshot after each tap.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
 8. Inventory: open it; drag an item to an empty cell (`swipe`), screenshot; hold an item 0.6 s (tooltip shows
    while holding: take the screenshot during a 2000 ms hold from a second terminal, or skip), screenshot.
-9. Potions and skills on the bottom bar: tap a potion slot, screenshot; tap a skill slot, screenshot.
+9. Potions and skills: tap the Q potion of the strip (lose some life first if you can), screenshot: its
+   count drops by one. Tap the Skills button: the list of every learned skill opens, screenshot; tap a
+   skill: the list closes and the attack button shows that skill, screenshot. Open it again and press
+   `KEYCODE_BACK`: only the list closes.
 10. Fight: go to a map with monsters (the "More" → Move list or the player's help), hold the attack button 3 s,
     screenshot during or right after; hold on a monster 2 s, screenshot.
 11. Options (Menu → Options): change "Resolução" to 100 %, screenshot; tap a few buttons to check the taps
@@ -43,9 +54,24 @@ Never type the account's password through adb or into the chat: the player types
 12. Background and back: `adb shell input keyevent KEYCODE_HOME`, wait 5 s, start the game again
     (`adb shell monkey -p org.mumain.client 1`), wait 5 s, screenshot (no black screen).
 13. Chat: tap the chat button, screenshot with the keyboard, type `adb shell input text "teste"`, Enter, screenshot.
+14. Joystick: find the ring bottom left on the screenshot (its centre: RX RY). Drag from the centre up
+    and hold: `adb shell input swipe RX RY RX $((RY-120)) 3000`, screenshot during the hold from a
+    second terminal and right after: the hero walked away from the camera and stopped when the swipe
+    ended (no walking on by several tiles). Repeat to the right (`RX+120`), to the left and down. A
+    plain tap on the ring (`input tap RX RY`) must not move the hero; a tap elsewhere on the ground
+    still walks there.
+15. Back arrow (left edge, mid-height): open the inventory, tap the arrow: it closes, screenshot. Tap
+    it again with nothing open: the game menu opens, screenshot; close it.
+16. Auto: in town tap Auto: the system messages say the helper runs only in the field, screenshot.
+    In a map with monsters tap it: it lights green with a stop sign and the hero fights, screenshot;
+    tap again: it stops.
+17. Status frame: after a fight or a potion, screenshot: the bars and numbers follow life, mana, AG and
+    SD; the level line shows the level (and master level, resets when the hero has them).
 
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
-reset it; ask them how it felt and write it down.
+reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps
+skills and potions; turning the camera and checking that up on the joystick still walks away from the camera;
+ask them how it felt and write it down.
 
 ## Collect
 
