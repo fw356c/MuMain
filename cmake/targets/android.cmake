@@ -8,6 +8,9 @@ set(MU_PLATFORM_SOURCES "posix")
 # `char` is unsigned on ARM and signed on x86, where the client grew up: much of its code keeps -1 in a plain char
 # ("no Crywolf result yet", say) and tests it below 0, which never holds on ARM. Signed, as on the desktop.
 add_compile_options(-fsigned-char)
+# The Classic look only: building the Enhanced look's lighting and HDR pipelines took a phone's driver about a minute
+# at every start (Render/Renderer/MuRendererSDLGpu.cpp).
+add_compile_definitions(MU_CLASSIC_RENDERING_ONLY)
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderAndroid.cpp"
   "Core/Platform/Adapters/UserFilesOnDisk.cpp"

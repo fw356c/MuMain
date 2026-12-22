@@ -7271,6 +7271,15 @@ private:
 
     [[nodiscard]] static SDL_GPUShader* GetFragmentShader(FragmentShader shader)
     {
+#ifdef MU_CLASSIC_RENDERING_ONLY
+        // A target that draws the Classic look only (cmake/targets/android.cmake) builds none of the Enhanced
+        // lighting sets, whose hundreds of pipelines took a phone's driver about a minute to build at start-up.
+        if (shader == FragmentShader::TexturedEnhancedFog || shader == FragmentShader::SkinnedLit ||
+            shader == FragmentShader::WorldLit)
+        {
+            return nullptr;
+        }
+#endif
         switch (shader)
         {
         case FragmentShader::TexturedEnhancedFog:
@@ -7966,6 +7975,10 @@ private:
     static void CreateHdrScenePipelines()
     {
         DestroyHdrScenePipelines();
+#ifdef MU_CLASSIC_RENDERING_ONLY
+        // The HDR scene serves the Enhanced look's post-processing, which this target doesn't draw.
+        return;
+#endif
         const SDL_GPUTextureUsageFlags usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
         const SDL_GPUSampleCount sampleCount = mu::GetSdlGpuSampleCount(s_sampleCount).value_or(SDL_GPU_SAMPLECOUNT_1);
         const auto supported = [&](SDL_GPUTextureFormat format)
