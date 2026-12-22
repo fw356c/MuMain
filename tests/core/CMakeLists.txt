@@ -284,6 +284,16 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME touch_scroll_physics_tests
+    SOURCES
+        test_touch_scroll_physics.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchScrollAxis.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchVelocityTracker.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchFling.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchRowAccumulator.cpp
+)
+
+mu_add_test(
     NAME zen_amount_tests
     SOURCES
         test_zen_amount.cpp
