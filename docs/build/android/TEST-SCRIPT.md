@@ -73,10 +73,22 @@ Never type the account's password through adb or into the chat: the player types
     count `(xN)` and goes after a few seconds; a chat line from another player shows at the bottom centre.
 18. Status frame: after a fight or a potion, screenshot: the bars and numbers follow life, mana, AG and
     SD; the level line shows the level (and master level, resets when the hero has them).
+19. Scrolling like an app (`adb shell input swipe` is a drag; a short duration is a flick). For each list:
+    screenshot, slow drag up by 1/4 of the screen over the list's rows (not its scroll bar) in 1500 ms,
+    screenshot (the rows moved about as far as the finger, nothing was clicked or opened), then a flick
+    up by 1/5 of the screen in 80 ms and a screenshot right away and one 2 s later (it glided on past
+    where the finger stopped, then stopped; at the end of the list it stops there):
+    - More → Move: the map list.
+    - Chat button, then the chat's frame (the chat history, several lines in it): drag down shows older lines.
+    - Menu → Options: the options list, and an open drop-down.
+    - More → Commands: the command list scrolls by whole rows.
+    Then flick a list and tap it at once while it glides: it stops and nothing is clicked; tap a row again:
+    it is clicked. A drag on a scroll bar still moves it. A sideways drag over the Move list scrolls nothing.
 
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
 reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps
 skills and potions; turning the camera and checking that up on the joystick still walks away from the camera;
+scrolling the lists above with a thumb, quick flicks and catching a glide (does it feel like a phone's lists?);
 ask them how it felt and write it down.
 
 ## Collect

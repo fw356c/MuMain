@@ -24,7 +24,7 @@ One finger is the mouse pointer.
 |---|---|---|
 | A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would: an item grid picks up only an item it saw hovered. Items move as on a PC: tap to pick up, tap where it goes to drop. |
 | A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window, dragging an item to another cell or slot). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. |
-| A list or box that scrolls (an options list, an open drop-down, a chat log) | Drag up or down | Scrolls it, as the wheel does; a tap there still clicks. Its scroll bar takes a drag as above. |
+| A list or box that scrolls (an options list, an open drop-down, the chat history, the Move list...) | Drag | The content follows the finger, as a phone's lists do, and glides on after a flick (see Scrolling below); a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
 | A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). To only read an item's tooltip, lift before the second: a longer hold uses or equips it. |
 | A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
@@ -35,6 +35,34 @@ One finger is the mouse pointer.
 | The world | Two fingers, twist, or slide up and down together | Switch to the Orbital camera and rotate it. |
 | The world | Two fingers, quick tap | Back to the Default camera's starting view. |
 | A window | Two fingers, slide up and down | Scroll it, as the wheel does. |
+
+## Scrolling
+
+Every list or box that scrolls is moved by dragging its content, as in a phone app, not only by its
+scroll bar:
+
+- **Follow the finger.** Once the finger has moved past the touch slop (the same short distance that
+  tells a tap from a drag), the content moves exactly as far as the finger does, on screen, also in a
+  window drawn smaller or larger by the UI scale. The few pixels before that move nothing, so the list
+  does not jump when it starts. A drag that scrolled never clicks, presses or picks up what is under it.
+- **Fling.** Lifting the finger while it still moves lets the list glide on at the finger's speed
+  and slow down smoothly (exponential friction, about 0.4 s to lose two thirds of its speed; a flick
+  travels its speed times that). It stops at the list's end, when it is slow, or when a finger lands
+  on the screen; a tap that only stopped a glide clicks nothing. A finger that rested before lifting
+  leaves the list where it is.
+- **Direction.** The drag locks to one direction once it passed the slop. Over a list that scrolls up
+  and down, a drag scrolls it unless it runs clearly sideways (more than about 56 degrees off): that
+  presses and drags what is under the finger instead, an item out of a list for instance. Over content
+  that scrolls both ways, the drag follows the direction it mostly moved in.
+- **A list inside a list.** The innermost list that scrolls in the drag's direction moves: a list
+  inside a scrolling pane scrolls first, and a strip that scrolls only sideways leaves an up and down
+  drag to the pane around it.
+- **Lists that scroll by rows.** A list that shows a fixed number of rows (the chat commands, D, and
+  their saved templates) scrolls one row per row height the finger travels, keeping the part of a row
+  for the next move, and glides the same way.
+- **Scroll bars** stay where they were, show the position, and still take a tap or a drag; the
+  mouse wheel and a real mouse work as before. Two fingers sliding on a window still scroll it as the
+  wheel does.
 
 ## The touch HUD
 
