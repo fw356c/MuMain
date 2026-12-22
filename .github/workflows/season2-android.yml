@@ -48,6 +48,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Gradle's downloads: Maven Central answers too many at once with 429.
+          cache: gradle
 
       - name: Install the NDK and Ninja
         run: |
