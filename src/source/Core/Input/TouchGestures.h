@@ -3,13 +3,18 @@
 // carries out what it asks of its host (docs/touch-controls.md describes the gestures).
 //
 // One finger is the mouse pointer. On a window (the UI) a tap is a left click, a drag presses at the
-// start and moves (on a list that scrolls, it scrolls it instead), holding still shows what the
-// pointer is over (an item's tooltip) and holding longer is a right click. On the world the left
+// start and moves (on a list that scrolls, the list follows the finger instead and glides on after a
+// flick), holding still shows what the pointer is over (an item's tooltip) and holding longer is a
+// right click. On the world the left
 // button goes down at once and stays down while the finger does (MU walks towards a held pointer),
 // and holding still on a character turns it into the right button (the selected skill at that
 // character). A second finger turns the pair into a camera gesture (pinch zooms, a twist orbits, a
 // tap of both resets the view) or, when the first finger started on a window, into scrolling.
 #pragma once
+
+#include "Core/Input/TouchFling.h"
+#include "Core/Input/TouchScrollAxis.h"
+#include "Core/Input/TouchVelocityTracker.h"
 
 #include <cstdint>
 #include <optional>
@@ -53,9 +58,19 @@ public:
     [[nodiscard]] virtual bool IsPointerOverUi() const = 0;
     // Whether the pointer is over a character the right button would aim the skill at.
     [[nodiscard]] virtual bool IsPointerOverCharacter() const = 0;
-    // Asked right after MovePointer on a window: whether the pointer is over a list or box that
-    // scrolls, so that one finger dragging there scrolls it instead of pressing and dragging.
-    [[nodiscard]] virtual bool IsPointerOverScrollable() const = 0;
+    // Asked right after MovePointer on a window: the axes along which a list or box under the
+    // pointer scrolls, so that one finger dragging there scrolls it instead of pressing and dragging.
+    [[nodiscard]] virtual ScrollAxes ScrollableAxesUnderPointer() const = 0;
+
+    // A one-finger drag scrolls, along `axis`, the innermost list or box under `at` (where the finger
+    // landed and the pointer still is) that scrolls that way; false when there is none after all.
+    virtual bool BeginContentScroll(Point at, ScrollAxis axis) = 0;
+    // Moves that content with the finger by `distance` window units along the axis (positive: the
+    // finger moved down or right, so the content does too) and returns how far it really moved: less,
+    // or nothing, at its end.
+    virtual float ScrollContent(float distance) = 0;
+    // The drag and its glide are over.
+    virtual void EndContentScroll() = 0;
 };
 
 // Distances are window units, times milliseconds. TouchInput.cpp scales the distances to the
@@ -88,6 +103,8 @@ struct GestureSettings
     float pitchDegreesPerUnit = 0.25f;
     // Travel of both fingers for one wheel notch when scrolling a window.
     float scrollUnitsPerNotch = 24.0f;
+    // How a list glides on after a flick.
+    FlingSettings fling;
 };
 
 class GestureRecognizer
@@ -112,10 +129,10 @@ public:
 
     // Whether a finger holds still on a window to look at what it is over.
     [[nodiscard]] bool IsInspecting() const;
-    // Whether no finger is down and nothing is waiting for a frame.
+    // Whether no finger is down and nothing is waiting for a frame (a list gliding is).
     [[nodiscard]] bool IsIdle() const
     {
-        return m_mode == Mode::Idle;
+        return m_mode == Mode::Idle && !m_fling.IsActive();
     }
 
 private:
@@ -149,12 +166,14 @@ private:
         bool tapOwed = false;
         // The finger moved off its start on a window before the press could be sent.
         bool dragOwed = false;
-        // It landed on a window that scrolls: a drag scrolls it rather than pressing.
-        bool scrollsOnDrag = false;
-        // The drag is scrolling; lifting then clicks nothing.
-        bool scrolling = false;
-        float scrollCarry = 0.0f;
-        float lastScrollY = 0.0f;
+        // It landed on a window that scrolls along these axes: a drag along one scrolls it rather
+        // than pressing.
+        ScrollAxes scrollAxes;
+        // The drag is scrolling along this axis; lifting then clicks nothing.
+        std::optional<ScrollAxis> scrollAxis;
+        Point lastScrollAt;
+        // It landed while a list was gliding and stopped it: a tap there clicks nothing, as on a phone.
+        bool caughtFling = false;
         // A character was under the finger while it held still on the world: the hold turns into the
         // skill at it even if an item took its place (the monster died and dropped it).
         bool sawCharacter = false;
@@ -186,16 +205,23 @@ private:
 
     void BeginPointer(FingerId finger, Point at, double nowMs);
     void BeginTwoFinger(FingerId second, Point at, double nowMs);
-    void MovePointerFinger(Point at);
+    void MovePointerFinger(Point at, double nowMs);
     void MoveTwoFinger(FingerId finger, Point at);
-    void LiftPointerFinger(Point at);
+    void LiftPointerFinger(Point at, double nowMs);
     void LiftTwoFingerFinger(FingerId finger, double nowMs);
     void UpdatePointer(double nowMs);
     void UpdatePointerHold(double nowMs);
     void ApplyZoom(float distance);
     void ApplyOrbit(float angle, float midY);
     void ApplyScroll(Point mid);
-    void ScrollWithFinger(Point at);
+    // Starts scrolling the content under the finger once a drag passed the slop, if it scrolls that way.
+    bool TryBeginContentScroll(Point at, double nowMs);
+    void ScrollWithFinger(Point at, double nowMs);
+    // The finger that scrolled lifted: the content glides on at its speed, or stops.
+    void ReleaseContentScroll(Point at, double nowMs);
+    void UpdateFling(double nowMs);
+    // Ends the drag's or the glide's scrolling, if any.
+    void StopContentScroll();
     void Press(PointerButton button);
     void ReleaseHeld();
     void FinishPointer();
@@ -214,5 +240,9 @@ private:
     PointerState m_pointer;
     TwoFingerState m_pair;
     FingerId m_drainingFinger = 0;
+    VelocityTracker m_scrollVelocity;
+    Fling m_fling;
+    // The host holds a content scroll open (a drag or its glide).
+    bool m_contentScrollOpen = false;
 };
 } // namespace Core::Input::Touch

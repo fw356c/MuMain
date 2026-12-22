@@ -281,6 +281,9 @@ mu_add_test(
     SOURCES
         test_touch_gestures.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchGestures.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchScrollAxis.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchVelocityTracker.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchFling.cpp
 )
 
 mu_add_test(

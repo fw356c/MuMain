@@ -38,8 +38,24 @@ namespace Core::Input
         return g_pUiInputConsumer && g_pUiInputConsumer->IsMouseOverUI();
     }
 
-    bool IsPointerOverScrollableUi()
+    Touch::ScrollAxes PointerScrollAxesUi()
     {
-        return g_pUiInputConsumer && g_pUiInputConsumer->IsPointerOverScrollable();
+        return g_pUiInputConsumer ? g_pUiInputConsumer->PointerScrollAxes() : Touch::ScrollAxes{};
+    }
+
+    bool BeginPointerScrollUi(float x, float y, Touch::ScrollAxis axis)
+    {
+        return g_pUiInputConsumer && g_pUiInputConsumer->BeginPointerScroll(x, y, axis);
+    }
+
+    float ScrollPointerContentUi(float distance)
+    {
+        return g_pUiInputConsumer ? g_pUiInputConsumer->ScrollPointerContent(distance) : 0.0f;
+    }
+
+    void EndPointerScrollUi()
+    {
+        if (g_pUiInputConsumer)
+            g_pUiInputConsumer->EndPointerScroll();
     }
 }

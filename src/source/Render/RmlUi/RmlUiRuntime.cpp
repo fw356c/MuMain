@@ -206,6 +206,7 @@ void RmlUiRuntime::Destroy()
     if (m_Hooks.beforeDestroy)
         m_Hooks.beforeDestroy();
     Core::Input::Synthetic::CancelDelivery();
+    m_TouchScroller.End();
     Core::Input::SetUiInputConsumer(nullptr);
     mu::GetRenderer().SetPreSubmitCallback(nullptr);
 
@@ -389,9 +390,24 @@ bool RmlUiRuntime::IsMouseOverUI() const
     return m_Context && m_Context->IsMouseInteracting();
 }
 
-bool RmlUiRuntime::IsPointerOverScrollable() const
+Core::Input::Touch::ScrollAxes RmlUiRuntime::PointerScrollAxes() const
 {
-    return m_Context && Render::RmlUi::IsInScrollableArea(m_Context->GetHoverElement());
+    return m_Context ? Render::RmlUi::ScrollableAxes(m_Context->GetHoverElement()) : Core::Input::Touch::ScrollAxes{};
+}
+
+bool RmlUiRuntime::BeginPointerScroll(float x, float y, Core::Input::Touch::ScrollAxis axis)
+{
+    return m_Context && m_TouchScroller.Begin(m_Context->GetHoverElement(), Rml::Vector2f(x, y), axis);
+}
+
+float RmlUiRuntime::ScrollPointerContent(float distance)
+{
+    return m_TouchScroller.ScrollBy(distance);
+}
+
+void RmlUiRuntime::EndPointerScroll()
+{
+    m_TouchScroller.End();
 }
 
 Rml::Element* RmlUiRuntime::GetFocusedTextField() const

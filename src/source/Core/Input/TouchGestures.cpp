@@ -12,6 +12,8 @@ constexpr float HalfTurnDegrees = 180.0f;
 constexpr float FullTurnDegrees = 360.0f;
 // Up or down travel of both fingers, in slops, that starts an orbit without a twist.
 constexpr float PitchStartSlops = 3.0f;
+// A glide that moves the content less than this per frame has reached the content's end.
+constexpr float StalledScrollUnits = 0.01f;
 
 float Distance(Point a, Point b)
 {
@@ -75,11 +77,11 @@ void GestureRecognizer::FingerDown(FingerId finger, Point at, double nowMs)
     }
 }
 
-void GestureRecognizer::FingerMove(FingerId finger, Point at, double /*nowMs*/)
+void GestureRecognizer::FingerMove(FingerId finger, Point at, double nowMs)
 {
     if (m_mode == Mode::Pointer && m_pointer.fingerDown && finger == m_pointer.finger)
     {
-        MovePointerFinger(at);
+        MovePointerFinger(at, nowMs);
         return;
     }
     if (m_mode == Mode::TwoFinger && (finger == m_pair.first || finger == m_pair.second))
@@ -90,7 +92,7 @@ void GestureRecognizer::FingerUp(FingerId finger, Point at, double nowMs)
 {
     if (m_mode == Mode::Pointer && m_pointer.fingerDown && finger == m_pointer.finger)
     {
-        LiftPointerFinger(at);
+        LiftPointerFinger(at, nowMs);
         return;
     }
     if (m_mode == Mode::TwoFinger && (finger == m_pair.first || finger == m_pair.second))
@@ -111,6 +113,7 @@ void GestureRecognizer::FingerCancel(FingerId finger)
 {
     if (m_mode == Mode::Pointer && finger == m_pointer.finger)
     {
+        StopContentScroll();
         ReleaseHeld();
         FinishPointer();
         return;
@@ -128,12 +131,14 @@ void GestureRecognizer::FingerCancel(FingerId finger)
 
 void GestureRecognizer::Update(double nowMs)
 {
+    UpdateFling(nowMs);
     if (m_mode == Mode::Pointer)
         UpdatePointer(nowMs);
 }
 
 void GestureRecognizer::Reset()
 {
+    StopContentScroll();
     if (m_mode == Mode::Pointer)
     {
         ReleaseHeld();
@@ -149,22 +154,28 @@ bool GestureRecognizer::IsInspecting() const
 
 void GestureRecognizer::BeginPointer(FingerId finger, Point at, double nowMs)
 {
+    // A finger landing on a gliding list stops it there.
+    const bool caughtFling = m_fling.IsActive();
+    StopContentScroll();
+
     m_pointer = {};
+    m_pointer.caughtFling = caughtFling;
     m_pointer.finger = finger;
     m_pointer.start = at;
     m_pointer.current = at;
     m_pointer.downMs = nowMs;
     m_pointer.fingerDown = true;
-    m_pointer.lastScrollY = at.y;
     m_mode = Mode::Pointer;
     m_host.MovePointer(at);
     m_pointer.overUi = m_host.IsPointerOverUi();
-    m_pointer.scrollsOnDrag = m_pointer.overUi && m_host.IsPointerOverScrollable();
+    if (m_pointer.overUi)
+        m_pointer.scrollAxes = m_host.ScrollableAxesUnderPointer();
 }
 
 void GestureRecognizer::BeginTwoFinger(FingerId second, Point at, double nowMs)
 {
-    // Whatever the first finger was doing ends without a click.
+    // Whatever the first finger was doing ends without a click; a list it dragged stops.
+    StopContentScroll();
     ReleaseHeld();
 
     m_pair = {};
@@ -188,11 +199,20 @@ void GestureRecognizer::BeginTwoFinger(FingerId second, Point at, double nowMs)
     m_pointer = {};
 }
 
-void GestureRecognizer::MovePointerFinger(Point at)
+void GestureRecognizer::MovePointerFinger(Point at, double nowMs)
 {
     m_pointer.current = at;
+    if (m_pointer.scrollAxis)
+    {
+        ScrollWithFinger(at, nowMs);
+        return;
+    }
     if (!m_pointer.moved && HasMovedBeyondSlop(at))
+    {
         m_pointer.moved = true;
+        if (TryBeginContentScroll(at, nowMs))
+            return;
+    }
 
     // On the world the pointer follows the finger: the hero walks towards it, a held skill aims at it.
     if (!m_pointer.overUi)
@@ -209,11 +229,6 @@ void GestureRecognizer::MovePointerFinger(Point at)
     }
     if (!m_pointer.moved)
         return;
-    if (m_pointer.scrollsOnDrag)
-    {
-        ScrollWithFinger(at);
-        return;
-    }
 
     // A drag on a window: the press goes down where the finger landed; the pointer follows it once
     // the press settled (UpdatePointer).
@@ -225,7 +240,7 @@ void GestureRecognizer::MovePointerFinger(Point at)
     Press(PointerButton::Left);
 }
 
-void GestureRecognizer::LiftPointerFinger(Point at)
+void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
 {
     m_pointer.fingerDown = false;
     if (m_pointer.held)
@@ -244,8 +259,15 @@ void GestureRecognizer::LiftPointerFinger(Point at)
         }
         return;
     }
-    // A drag that scrolled a list ends without clicking it.
-    if (m_pointer.scrolling)
+    // A drag that scrolled a list ends without clicking it; the list glides on.
+    if (m_pointer.scrollAxis)
+    {
+        ReleaseContentScroll(at, nowMs);
+        FinishPointer();
+        return;
+    }
+    // A tap that stopped a gliding list only stopped it.
+    if (m_pointer.caughtFling && !m_pointer.moved)
     {
         FinishPointer();
         return;
@@ -348,17 +370,66 @@ void GestureRecognizer::ApplyScroll(Point mid)
         m_host.Scroll(m_pair.scrollAnchor, notches);
 }
 
-void GestureRecognizer::ScrollWithFinger(Point at)
+bool GestureRecognizer::TryBeginContentScroll(Point at, double nowMs)
 {
-    m_pointer.scrolling = true;
-    if (m_settings.scrollUnitsPerNotch <= 0.0f)
+    if (!m_pointer.overUi || m_pointer.held || !m_pointer.scrollAxes.Any())
+        return false;
+    const std::optional<ScrollAxis> axis =
+        LockScrollAxis(at.x - m_pointer.start.x, at.y - m_pointer.start.y, m_pointer.scrollAxes);
+    if (!axis || !m_host.BeginContentScroll(m_pointer.start, *axis))
+        return false;
+
+    m_contentScrollOpen = true;
+    m_pointer.scrollAxis = axis;
+    m_pointer.dragOwed = false;
+    // The content follows the finger from here on: the slop it travelled first moves nothing, so the
+    // list does not jump when it starts.
+    m_pointer.lastScrollAt = at;
+    m_scrollVelocity.Reset();
+    m_scrollVelocity.Add(nowMs, AlongAxis(at.x, at.y, *axis));
+    return true;
+}
+
+void GestureRecognizer::ScrollWithFinger(Point at, double nowMs)
+{
+    const ScrollAxis axis = *m_pointer.scrollAxis;
+    const float distance = AlongAxis(at.x - m_pointer.lastScrollAt.x, at.y - m_pointer.lastScrollAt.y, axis);
+    m_pointer.lastScrollAt = at;
+    // A finger at rest adds nothing: a lift long after the last move then flings nothing.
+    if (distance == 0.0f)
         return;
-    m_pointer.scrollCarry += at.y - m_pointer.lastScrollY;
-    m_pointer.lastScrollY = at.y;
-    // The pointer stays where the finger landed, over the list the wheel scrolls.
-    const int notches = TakeNotches(m_pointer.scrollCarry, m_settings.scrollUnitsPerNotch);
-    if (notches != 0)
-        m_host.Scroll(m_pointer.start, notches);
+    m_scrollVelocity.Add(nowMs, AlongAxis(at.x, at.y, axis));
+    // The pointer stays where the finger landed; the content moves under it, as far as the finger did.
+    m_host.ScrollContent(distance);
+}
+
+void GestureRecognizer::ReleaseContentScroll(Point at, double nowMs)
+{
+    ScrollWithFinger(at, nowMs);
+    const float velocity = m_scrollVelocity.VelocityAt(nowMs);
+    if (!m_fling.Start(velocity, nowMs, m_settings.fling))
+        StopContentScroll();
+}
+
+void GestureRecognizer::UpdateFling(double nowMs)
+{
+    if (!m_fling.IsActive())
+        return;
+    const float distance = m_fling.Step(nowMs);
+    const float moved = m_host.ScrollContent(distance);
+    // The glide ends when it is slow enough, or at the content's end.
+    const bool stalled = std::fabs(distance) > StalledScrollUnits && std::fabs(moved) < StalledScrollUnits;
+    if (stalled || !m_fling.IsActive())
+        StopContentScroll();
+}
+
+void GestureRecognizer::StopContentScroll()
+{
+    m_fling.Stop();
+    if (!m_contentScrollOpen)
+        return;
+    m_contentScrollOpen = false;
+    m_host.EndContentScroll();
 }
 
 void GestureRecognizer::UpdatePointer(double nowMs)

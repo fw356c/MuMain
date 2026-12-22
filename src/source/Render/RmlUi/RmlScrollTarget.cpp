@@ -11,7 +11,10 @@ namespace Render::RmlUi
 {
 namespace
 {
-// Content taller than its box by less than this many pixels does not count as scrolling.
+using Core::Input::Touch::ScrollAxes;
+using Core::Input::Touch::ScrollAxis;
+
+// Content longer than its box by less than this many pixels does not count as scrolling.
 constexpr float MinimumOverflowPx = 1.0f;
 
 // The parts of a scroll bar or slider: a drag on them moves the bar.
@@ -28,27 +31,57 @@ bool TakesDragItself(const Rml::Element& element)
     }
     if (tag == "input" || tag == "textarea")
         return true;
-    return element.GetComputedValues().drag() != Rml::Style::Drag::None;
+    // `drag: block` (every control, base.rcss) only keeps a press from dragging the window around it:
+    // a drag that starts on a list's row still scrolls the list.
+    const Rml::Style::Drag drag = element.GetComputedValues().drag();
+    return drag != Rml::Style::Drag::None && drag != Rml::Style::Drag::Block;
 }
 
-bool ScrollsVertically(Rml::Element& element)
+bool IsScrollingOverflow(Rml::Style::Overflow overflow)
 {
-    const Rml::Style::Overflow overflow = element.GetComputedValues().overflow_y();
-    if (overflow != Rml::Style::Overflow::Auto && overflow != Rml::Style::Overflow::Scroll)
-        return false;
-    return element.GetScrollHeight() > element.GetClientHeight() + MinimumOverflowPx;
+    return overflow == Rml::Style::Overflow::Auto || overflow == Rml::Style::Overflow::Scroll;
+}
+
+bool ScrollsAlong(Rml::Element& element, ScrollAxis axis)
+{
+    const Rml::ComputedValues& values = element.GetComputedValues();
+    if (axis == ScrollAxis::Vertical)
+        return IsScrollingOverflow(values.overflow_y()) &&
+               element.GetScrollHeight() > element.GetClientHeight() + MinimumOverflowPx;
+    return IsScrollingOverflow(values.overflow_x()) &&
+           element.GetScrollWidth() > element.GetClientWidth() + MinimumOverflowPx;
+}
+
+bool IsRowList(const Rml::Element& element)
+{
+    return element.HasAttribute(TouchRowsAttribute);
 }
 } // namespace
 
-bool IsInScrollableArea(Rml::Element* element)
+ScrollAxes ScrollableAxes(Rml::Element* element)
+{
+    ScrollAxes axes;
+    for (; element != nullptr; element = element->GetParentNode())
+    {
+        if (TakesDragItself(*element))
+            break;
+        axes.vertical = axes.vertical || IsRowList(*element) || ScrollsAlong(*element, ScrollAxis::Vertical);
+        axes.horizontal = axes.horizontal || ScrollsAlong(*element, ScrollAxis::Horizontal);
+    }
+    return axes;
+}
+
+ScrollTarget FindScrollTarget(Rml::Element* element, ScrollAxis axis)
 {
     for (; element != nullptr; element = element->GetParentNode())
     {
         if (TakesDragItself(*element))
-            return false;
-        if (ScrollsVertically(*element))
-            return true;
+            break;
+        if (ScrollsAlong(*element, axis))
+            return {element, false};
+        if (axis == ScrollAxis::Vertical && IsRowList(*element))
+            return {element, true};
     }
-    return false;
+    return {};
 }
 } // namespace Render::RmlUi

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Input/TouchScrollAxis.h"
+
 union SDL_Event;
 struct SDL_Window;
 
@@ -30,12 +32,26 @@ namespace Core::Input
         // True while the mouse is hovering/pressed over any element the registered consumer owns.
         virtual bool IsMouseOverUI() const = 0;
 
-        // True while the pointer is over a list or box that scrolls (not its scroll bar): a finger
-        // dragging there scrolls it (Core/Input/TouchGestures.h).
-        virtual bool IsPointerOverScrollable() const
+        // The axes along which a list or box under the pointer scrolls (not its scroll bar): a finger
+        // dragging there along one of them scrolls it (Core/Input/TouchGestures.h).
+        virtual Touch::ScrollAxes PointerScrollAxes() const
+        {
+            return {};
+        }
+        // A finger's drag starts moving, along `axis`, the innermost list or box under the pointer
+        // that scrolls that way; (x, y) is where the finger landed, in window coordinates. False
+        // when there is none.
+        virtual bool BeginPointerScroll(float /*x*/, float /*y*/, Touch::ScrollAxis /*axis*/)
         {
             return false;
         }
+        // Moves that content with the finger by `distance` window units (positive: down or right)
+        // and returns how far it moved, in the same units.
+        virtual float ScrollPointerContent(float /*distance*/)
+        {
+            return 0.0f;
+        }
+        virtual void EndPointerScroll() {}
     };
 
     // Registers the single active UI input consumer. Set once at startup (RmlUiRuntime::Create())
@@ -51,6 +67,9 @@ namespace Core::Input
 
     // True if the registered UI consumer reports the mouse is over UI. False if none registered.
     bool IsMouseOverUI();
-    // True if the registered UI consumer reports the pointer over a list that scrolls.
-    bool IsPointerOverScrollableUi();
+    // The registered UI consumer's pointer scrolling (IUiInputConsumer); nothing when none is registered.
+    Touch::ScrollAxes PointerScrollAxesUi();
+    bool BeginPointerScrollUi(float x, float y, Touch::ScrollAxis axis);
+    float ScrollPointerContentUi(float distance);
+    void EndPointerScrollUi();
 }

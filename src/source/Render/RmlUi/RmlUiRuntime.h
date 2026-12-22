@@ -2,6 +2,7 @@
 
 #include "stdafx.h"
 #include "Core/Input/UiInputRouter.h"
+#include "Render/RmlUi/RmlTouchScroller.h"
 #include <RmlUi/Core/Context.h>
 #include <functional>
 #include <memory>
@@ -95,7 +96,11 @@ public:
     // and g_pNewUISystem->CheckMouseUse() (mu::ui::window tier) at Input/Selection.cpp's
     // world-pick check.
     bool IsMouseOverUI() const override;
-    bool IsPointerOverScrollable() const override;
+    // A finger dragging a list or box (Core/Input/TouchGestures.h): RmlTouchScroller moves it.
+    Core::Input::Touch::ScrollAxes PointerScrollAxes() const override;
+    bool BeginPointerScroll(float x, float y, Core::Input::Touch::ScrollAxis axis) override;
+    float ScrollPointerContent(float distance) override;
+    void EndPointerScroll() override;
     void CancelSyntheticMousePress(unsigned char button, SDL_Window* window) override;
 
     Rml::Context* GetContext() const { return m_Context; }
@@ -164,5 +169,6 @@ private:
     std::unique_ptr<TextInputMethodEditor_SDL> m_TextInputMethodEditor;
 
     Rml::Context* m_Context = nullptr; // owned by Rml::Core, released via Rml::Shutdown()
+    Render::RmlUi::TouchScroller m_TouchScroller;
     Rml::Context* m_DebugContext = nullptr; // likewise
 };

@@ -118,9 +118,24 @@ public:
         return m_platform.pointerOverCharacter && m_platform.pointerOverCharacter();
     }
 
-    bool IsPointerOverScrollable() const override
+    ScrollAxes ScrollableAxesUnderPointer() const override
     {
-        return IsPointerOverScrollableUi();
+        return PointerScrollAxesUi();
+    }
+
+    bool BeginContentScroll(Point at, ScrollAxis axis) override
+    {
+        return BeginPointerScrollUi(at.x, at.y, axis);
+    }
+
+    float ScrollContent(float distance) override
+    {
+        return ScrollPointerContentUi(distance);
+    }
+
+    void EndContentScroll() override
+    {
+        EndPointerScrollUi();
     }
 
     void Deliver(SDL_Event event) const
@@ -207,6 +222,9 @@ void RefreshSettings()
     GestureSettings settings;
     settings.slop *= scale;
     settings.scrollUnitsPerNotch *= scale;
+    settings.fling.minimumVelocity *= scale;
+    settings.fling.maximumVelocity *= scale;
+    settings.fling.stopVelocity *= scale;
     settings.pitchDegreesPerUnit /= scale;
     g_touch.recognizer->SetSettings(settings);
 }

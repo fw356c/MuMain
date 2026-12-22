@@ -7,6 +7,8 @@
 
 #include "Core/Input/TouchGestures.h"
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -20,7 +22,16 @@ public:
     std::vector<std::string> log;
     bool overUi = false;
     bool overCharacter = false;
-    bool overScrollable = false;
+    ScrollAxes scrollAxes;
+    // The content a drag scrolls: its offset follows the finger (positive when moved down or right)
+    // between the two ends, as a list's scroll position does, inverted.
+    float contentOffset = 0.0f;
+    float contentMin = -10000.0f;
+    float contentMax = 10000.0f;
+    std::optional<ScrollAxis> scrollingAxis;
+    bool acceptsScroll = true;
+    int contentScrollsBegun = 0;
+    int contentScrollsEnded = 0;
     int zoomSteps = 0;
     float yaw = 0.0f;
     float pitch = 0.0f;
@@ -68,9 +79,28 @@ public:
     {
         return overCharacter;
     }
-    bool IsPointerOverScrollable() const override
+    ScrollAxes ScrollableAxesUnderPointer() const override
     {
-        return overScrollable;
+        return scrollAxes;
+    }
+    bool BeginContentScroll(Point, ScrollAxis axis) override
+    {
+        if (!acceptsScroll)
+            return false;
+        scrollingAxis = axis;
+        ++contentScrollsBegun;
+        return true;
+    }
+    float ScrollContent(float distance) override
+    {
+        const float before = contentOffset;
+        contentOffset = std::clamp(contentOffset + distance, contentMin, contentMax);
+        return contentOffset - before;
+    }
+    void EndContentScroll() override
+    {
+        scrollingAxis.reset();
+        ++contentScrollsEnded;
     }
 
     // The log without the pointer moves, which every gesture has many of.
@@ -292,31 +322,211 @@ TEST_CASE("A drag that starts before the hover frames presses once they passed")
     CHECK(host.Buttons() == Log{"press-left"});
 }
 
-TEST_CASE("One finger dragging on a list that scrolls scrolls it without pressing")
+TEST_CASE("One finger dragging on a list that scrolls moves it with the finger without pressing")
 {
     RecordingHost host;
     host.overUi = true;
-    host.overScrollable = true;
+    host.scrollAxes.vertical = true;
     GestureRecognizer recognizer(host);
 
     recognizer.FingerDown(First, {100, 100}, 0);
     double now = RunFrames(recognizer, 0, FrameMs * 3);
-    recognizer.FingerMove(First, {100, 160}, now);
-    CHECK(host.notches > 0);
-    recognizer.FingerMove(First, {100, 40}, now);
-    CHECK(host.notches < 0);
-    now = RunFrames(recognizer, now, now + FrameMs * 3);
-    recognizer.FingerUp(First, {100, 40}, now);
+    // Past the slop: the content starts following from here, without jumping by the slop.
+    recognizer.FingerMove(First, {100, 130}, now);
+    CHECK(host.scrollingAxis == ScrollAxis::Vertical);
+    CHECK(host.contentOffset == doctest::Approx(0.0f));
+    recognizer.FingerMove(First, {100, 160}, now + 1);
+    CHECK(host.contentOffset == doctest::Approx(30.0f));
+    recognizer.FingerMove(First, {103, 40}, now + 2);
+    CHECK(host.contentOffset == doctest::Approx(-90.0f));
+    // The finger rests before lifting: the list stops where it is.
+    now = RunFrames(recognizer, now + 2, now + 2 + FrameMs * 4);
+    recognizer.FingerUp(First, {103, 40}, now);
     RunFrames(recognizer, now, now + FrameMs * 3);
+    CHECK(host.contentOffset == doctest::Approx(-90.0f));
     CHECK(host.Buttons() == Log{"leave"});
+    CHECK(host.contentScrollsEnded == 1);
     CHECK(recognizer.IsIdle());
+}
+
+TEST_CASE("A flick glides on after the finger lifted and slows down")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 300}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 2);
+    // Upwards at 2 units a millisecond.
+    float y = 300.0f;
+    for (int step = 0; step < 6; ++step)
+    {
+        now += 8.0;
+        y -= 16.0f;
+        recognizer.FingerMove(First, {100, y}, now);
+    }
+    recognizer.FingerUp(First, {100, y}, now);
+    const float atLift = host.contentOffset;
+    CHECK(!recognizer.IsIdle());
+
+    now = RunFrames(recognizer, now, now + FrameMs);
+    const float firstFrame = atLift - host.contentOffset;
+    CHECK(firstFrame > 20.0f);
+    now = RunFrames(recognizer, now, now + 300.0);
+    const float before = host.contentOffset;
+    now = RunFrames(recognizer, now, now + FrameMs);
+    CHECK(before - host.contentOffset < firstFrame);
+    CHECK(before - host.contentOffset > 0.0f);
+
+    RunFrames(recognizer, now, now + 5000.0);
+    CHECK(recognizer.IsIdle());
+    CHECK(host.contentScrollsEnded == 1);
+    CHECK(host.Buttons() == Log{"leave"});
+}
+
+TEST_CASE("A glide stops at the end of the content")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    host.contentMin = -150.0f;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 300}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 2);
+    float y = 300.0f;
+    for (int step = 0; step < 6; ++step)
+    {
+        now += 8.0;
+        y -= 16.0f;
+        recognizer.FingerMove(First, {100, y}, now);
+    }
+    recognizer.FingerUp(First, {100, y}, now);
+    RunFrames(recognizer, now, now + FrameMs * 20);
+    CHECK(host.contentOffset == doctest::Approx(-150.0f));
+    CHECK(recognizer.IsIdle());
+}
+
+TEST_CASE("A finger landing on a gliding list stops it, and its tap clicks nothing")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 300}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 2);
+    float y = 300.0f;
+    for (int step = 0; step < 6; ++step)
+    {
+        now += 8.0;
+        y -= 16.0f;
+        recognizer.FingerMove(First, {100, y}, now);
+    }
+    recognizer.FingerUp(First, {100, y}, now);
+    now = RunFrames(recognizer, now, now + FrameMs * 3);
+
+    recognizer.FingerDown(Second, {100, 200}, now);
+    CHECK(host.contentScrollsEnded == 1);
+    const float stoppedAt = host.contentOffset;
+    now = RunFrames(recognizer, now, now + FrameMs * 3);
+    recognizer.FingerUp(Second, {100, 200}, now);
+    RunFrames(recognizer, now, now + FrameMs * 3);
+    CHECK(host.contentOffset == doctest::Approx(stoppedAt));
+    CHECK(host.Buttons() == Log{"leave", "leave"});
+
+    // The next tap clicks again.
+    host.log.clear();
+    recognizer.FingerDown(First, {100, 200}, now + 100);
+    recognizer.FingerUp(First, {100, 200}, now + 140);
+    RunFrames(recognizer, now + 140, now + 140 + FrameMs * 4);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+}
+
+TEST_CASE("A sideways drag over a list that scrolls only up and down presses and drags")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {160, 105}, now);
+    CHECK(host.contentScrollsBegun == 0);
+    CHECK(host.Buttons() == Log{"press-left"});
+}
+
+TEST_CASE("A slanted drag over a list that scrolls only up and down still scrolls it")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {120, 115}, now);
+    CHECK(host.scrollingAxis == ScrollAxis::Vertical);
+    CHECK(host.Buttons().empty());
+}
+
+TEST_CASE("Over content that scrolls both ways the drag locks to the axis it moved along")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes = {true, true};
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {130, 105}, now);
+    CHECK(host.scrollingAxis == ScrollAxis::Horizontal);
+    // Locked: moving up and down afterwards scrolls nothing.
+    recognizer.FingerMove(First, {130, 200}, now + 1);
+    CHECK(host.contentOffset == doctest::Approx(0.0f));
+    recognizer.FingerMove(First, {170, 200}, now + 2);
+    CHECK(host.contentOffset == doctest::Approx(40.0f));
+}
+
+TEST_CASE("A drag over a list the host cannot scroll after all presses and drags")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    host.acceptsScroll = false;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {100, 160}, now);
+    CHECK(host.Buttons() == Log{"press-left"});
+}
+
+TEST_CASE("A second finger stops the list the first one dragged")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.scrollAxes.vertical = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {100, 160}, now);
+    recognizer.FingerMove(First, {100, 190}, now + 8);
+    recognizer.FingerDown(Second, {200, 100}, now + 16);
+    CHECK(host.contentScrollsEnded == 1);
+    recognizer.FingerUp(First, {100, 220}, now + 24);
+    RunFrames(recognizer, now + 24, now + 24 + FrameMs * 10);
+    CHECK(host.contentOffset == doctest::Approx(30.0f));
 }
 
 TEST_CASE("A tap on a list that scrolls still clicks it")
 {
     RecordingHost host;
     host.overUi = true;
-    host.overScrollable = true;
+    host.scrollAxes.vertical = true;
     GestureRecognizer recognizer(host);
 
     recognizer.FingerDown(First, {100, 100}, 0);
@@ -324,6 +534,7 @@ TEST_CASE("A tap on a list that scrolls still clicks it")
     RunFrames(recognizer, 40, 40 + FrameMs * 4);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
     CHECK(host.notches == 0);
+    CHECK(host.contentScrollsBegun == 0);
 }
 
 TEST_CASE("Holding still where a character was turns into the right button after it is gone")
