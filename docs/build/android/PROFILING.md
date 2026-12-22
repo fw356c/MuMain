@@ -37,7 +37,12 @@ telling me in Portuguese what to do on the phone when needed:
    (it holds a folder with MuError.log).
 8. Optionally repeat steps 5 and 6 in a map with many monsters and the MU Helper on, naming the files with a
    "-busy" suffix.
-9. Tell me where perf.txt, perf-threads.txt, perf-callers.txt and MuError.log are, so I can send them to the
+8b. Record where the game thread waits, not only where it works (in Lorencia again):
+   `adb shell simpleperf record --app org.mumain.client -g --trace-offcpu -e cpu-clock --duration 15 -o /data/local/tmp/offcpu.data`
+   `adb shell simpleperf report -i /data/local/tmp/offcpu.data --sort comm,symbol > perf-offcpu.txt`
+   `adb shell simpleperf report -i /data/local/tmp/offcpu.data -g caller --percent-limit 2 > perf-offcpu-callers.txt`
+   (if --trace-offcpu is refused, tell me the message).
+9. Tell me where perf.txt, perf-threads.txt, perf-callers.txt, perf-offcpu*.txt and MuError.log are, so I can send them to the
    developer. Don't send them anywhere yourself.
 ```
 
@@ -54,6 +59,9 @@ adb shell simpleperf record --app org.mumain.client -g --duration 15 -o /data/lo
 adb shell simpleperf report -i /data/local/tmp/perf.data --sort dso,symbol > perf.txt
 adb shell simpleperf report -i /data/local/tmp/perf.data --sort comm,dso > perf-threads.txt
 adb shell simpleperf report -i /data/local/tmp/perf.data -g caller --percent-limit 2 > perf-callers.txt
+adb shell simpleperf record --app org.mumain.client -g --trace-offcpu -e cpu-clock --duration 15 -o /data/local/tmp/offcpu.data
+adb shell simpleperf report -i /data/local/tmp/offcpu.data --sort comm,symbol > perf-offcpu.txt
+adb shell simpleperf report -i /data/local/tmp/offcpu.data -g caller --percent-limit 2 > perf-offcpu-callers.txt
 adb pull /sdcard/Android/data/org.mumain.client/files mumain-files
 ```
 
@@ -65,5 +73,7 @@ adb pull /sdcard/Android/data/org.mumain.client/files mumain-files
   threads.
 - `perf-callers.txt`: the call chains of the hottest functions, so that a hot helper is traced to the part of the
   game that calls it.
+- `perf-offcpu*.txt`: the same with the time each thread spends waiting (sleeping, blocked on the GPU or the
+  screen's queue), which the other reports don't count.
 - A frame that waits for the GPU spends its time in the Vulkan driver (`vulkan.adreno.so`, `libgsl.so`); a frame
   that's busy in the game spends it in `libmain.so`.
