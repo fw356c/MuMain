@@ -20,6 +20,7 @@
 
 // Include SDL3 GPU header only in this file — not exposed to game logic.
 // SDL3 is a required project dependency, so these includes are unconditional.
+#include <atomic>
 #include <optional>
 #include <SDL3/SDL_gpu.h>
 #include <SDL3/SDL.h>
@@ -281,6 +282,57 @@ static Render::Renderer::BitmapGpuResources::Calls BitmapCallsForTarget()
 }
 static Render::Renderer::BitmapGpuResources s_bitmapGpuResources{BitmapCallsForTarget()};
 static SDL_Window* s_window = nullptr;
+
+#if defined(__ANDROID__)
+// The present mode the window's swapchain was last given; a window claimed again gets it back.
+static SDL_GPUPresentMode s_presentMode = SDL_GPU_PRESENTMODE_VSYNC;
+
+// Android destroys the window's surface when the app goes to the background and makes a new one when it comes back.
+// SDL's Vulkan backend kept building the swapchain on the destroyed surface (VK_ERROR_SURFACE_LOST every frame, a
+// black screen for good): the window is claimed again, on its new surface, once SDL holds a new one.
+static void* s_claimedNativeWindow = nullptr;
+// Set when the app comes back to the foreground, by then on a new surface, which Android may place at the old one's
+// address.
+static std::atomic<bool> s_cameToForeground{false};
+
+static bool NoteForeground(void*, SDL_Event* event)
+{
+    if (event->type == SDL_EVENT_DID_ENTER_FOREGROUND)
+        s_cameToForeground = true;
+    return true;
+}
+
+static void* CurrentNativeWindow()
+{
+    return SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, nullptr);
+}
+
+// False while the window has no surface to draw into.
+static bool FollowNativeWindow()
+{
+    void* const nativeWindow = CurrentNativeWindow();
+    if (nativeWindow == nullptr)
+        return false;
+    if (nativeWindow == s_claimedNativeWindow && !s_cameToForeground.exchange(false))
+        return true;
+
+    SDL_WaitForGPUIdle(s_device);
+    SDL_ReleaseWindowFromGPUDevice(s_device, s_window);
+    if (!SDL_ClaimWindowForGPUDevice(s_device, s_window))
+    {
+        mu::log::Get("render")->error("SDL_gpu -- claiming the window's new surface failed: {}", SDL_GetError());
+        return false;
+    }
+    s_claimedNativeWindow = nativeWindow;
+    if (s_presentMode != SDL_GPU_PRESENTMODE_VSYNC &&
+        !SDL_SetGPUSwapchainParameters(s_device, s_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, s_presentMode))
+    {
+        s_presentMode = SDL_GPU_PRESENTMODE_VSYNC;
+    }
+    mu::log::Get("render")->info("SDL_gpu -- the window's new surface claimed");
+    return true;
+}
+#endif
 
 // Uncapped present mode for VSync off: IMMEDIATE when the window supports it, otherwise
 // MAILBOX (also not tied to the display refresh). Vulkan only guarantees VSYNC (FIFO), and
@@ -2226,6 +2278,10 @@ public:
             s_device = nullptr;
             return false;
         }
+#if defined(__ANDROID__)
+        s_claimedNativeWindow = CurrentNativeWindow();
+        SDL_AddEventWatch(NoteForeground, nullptr);
+#endif
 
         // Load real HLSL shader blobs from MU_SHADER_DIR, in the device's shader format.
         if (!LoadShaders())
@@ -2560,6 +2616,13 @@ public:
             FailPendingFrameReadback();
             return;
         }
+#if defined(__ANDROID__)
+        if (!FollowNativeWindow())
+        {
+            FailPendingFrameReadback();
+            return;
+        }
+#endif
 
         if (!s_frameTimingInitialized)
         {
@@ -4852,6 +4915,9 @@ public:
             return false;
         }
 
+#if defined(__ANDROID__)
+        s_presentMode = presentMode;
+#endif
         return true;
     }
 

@@ -11,7 +11,7 @@ import android.view.WindowManager;
 import org.libsdl.app.SDLSurface;
 
 /**
- * SDL's surface, drawn at most {@link #MAXIMUM_HEIGHT} pixels high and stretched to the view by the display hardware:
+ * SDL's surface, drawn with at most {@link #PIXEL_BUDGET} pixels and stretched to the view by the display hardware:
  * a phone's screen has more pixels than its GPU fills fast enough for the game. The surface's size is set once, before
  * Android creates it, and never changes: the game's window and SDL's swapchain have that size from the first frame, and
  * nothing the view goes through (the system bars, the keyboard, a rotation) resizes them. Only the mapping between the
@@ -19,8 +19,11 @@ import org.libsdl.app.SDLSurface;
  * typed, which the game gives in the surface's pixels, onto the view ({@link MuMainLayout}).
  */
 public class MuMainSurface extends SDLSurface {
-    /** The height the game is drawn at, 540p; a screen lower than that is drawn at its own size. */
-    static final int MAXIMUM_HEIGHT = 540;
+    /**
+     * The pixels the game draws per frame, about 1280x540: what a mid-range phone's GPU fills at a playable rate. A
+     * screen with more is drawn at its own shape scaled down to that many pixels; one with fewer at its own size.
+     */
+    static final int PIXEL_BUDGET = 1280 * 540;
 
     private final Matrix mViewToSurface = new Matrix();
     private final Matrix mSurfaceToView = new Matrix();
@@ -37,16 +40,18 @@ public class MuMainSurface extends SDLSurface {
         ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(screen);
         int width = Math.max(screen.widthPixels, screen.heightPixels);
         int height = Math.min(screen.widthPixels, screen.heightPixels);
-        if (height > MAXIMUM_HEIGHT) {
-            mSurfaceHeight = MAXIMUM_HEIGHT;
-            mSurfaceWidth = Math.round(width * (float) MAXIMUM_HEIGHT / height);
+        double scale = Math.sqrt((double) PIXEL_BUDGET / ((double) width * height));
+        if (scale < 1.0) {
+            // Even sizes: some drivers round odd ones.
+            mSurfaceWidth = (int) Math.round(width * scale / 2.0) * 2;
+            mSurfaceHeight = (int) Math.round(height * scale / 2.0) * 2;
             getHolder().setFixedSize(mSurfaceWidth, mSurfaceHeight);
         }
     }
 
     /**
      * Always the whole of what the layout gives. A SurfaceView with a fixed size measures to that size when its layout
-     * lets it choose (wrap content), and the 540p picture was drawn unstretched in a corner of the screen.
+     * lets it choose (wrap content), and the reduced picture was drawn unstretched in a corner of the screen.
      */
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

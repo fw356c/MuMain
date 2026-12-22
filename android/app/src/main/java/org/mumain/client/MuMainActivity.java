@@ -9,7 +9,7 @@ import org.libsdl.app.SDLSurface;
 
 /**
  * The client's activity: SDL's, which loads libSDL3.so and the game, libmain.so. The network library
- * (libMUniqueClientLibrary.so) is loaded by the game itself. The surface is {@link MuMainSurface}, drawn at 540p, in
+ * (libMUniqueClientLibrary.so) is loaded by the game itself. The surface is {@link MuMainSurface}, drawn at a reduced resolution, in
  * {@link MuMainLayout}.
  */
 public class MuMainActivity extends SDLActivity {
