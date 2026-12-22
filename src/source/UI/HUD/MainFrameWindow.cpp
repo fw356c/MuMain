@@ -874,11 +874,6 @@ int mu::ui::window::CMainFrameWindow::GetItemHotKeyLevel(int iHotKey)
     return m_ItemHotKey.GetHotKeyLevel(iHotKey);
 }
 
-int mu::ui::window::CMainFrameWindow::GetItemHotKeyCount(int iHotKey)
-{
-    return m_ItemHotKey.GetSlotItemCount(iHotKey);
-}
-
 void mu::ui::window::CMainFrameWindow::UpdateItemHotKey()
 {
     m_ItemHotKey.UpdateKeyEvent();

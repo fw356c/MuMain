@@ -9,7 +9,6 @@
 #include "MUHelper/MuHelper.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
-#include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -29,6 +28,10 @@ namespace
 constexpr const char* ControlAttribute = "data-touch";
 constexpr const char* ControlIdPrefix = "touch_";
 constexpr const char* PressedClass = "pressed";
+// The icon decorator of a hotkey without a skill (CSkillList::GetHotKeyIconDecorator), and the arc
+// place of its hidden button.
+constexpr const char* NoIcon = "none";
+constexpr int NoArc = -1;
 // After the client's own extensions, which there are none of yet.
 constexpr int ExtensionOrder = 100;
 
@@ -47,11 +50,6 @@ const Registrar g_registrar;
 Rml::String Narrow(const wchar_t* text)
 {
     return StringUtils::WideToNarrow(text);
-}
-
-Rml::String CountText(int count)
-{
-    return count > 0 ? std::to_string(count) : Rml::String();
 }
 
 bool IsTouchHudShowing(bool sceneAllowsShow)
@@ -106,7 +104,11 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
     if (!show)
     {
         if (wasShown)
+        {
             ReleaseEverything();
+            // The popover is not left open for the HUD's next showing.
+            SetMoreOpen(false);
+        }
         return;
     }
     if (!wasShown)
@@ -176,10 +178,11 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("skill_3_selected", &model.skill3Selected);
     constructor.Bind("skill_4_selected", &model.skill4Selected);
     constructor.Bind("skill_5_selected", &model.skill5Selected);
-    constructor.Bind("potion_q_count", &model.potionQCount);
-    constructor.Bind("potion_w_count", &model.potionWCount);
-    constructor.Bind("potion_e_count", &model.potionECount);
-    constructor.Bind("potion_r_count", &model.potionRCount);
+    constructor.Bind("skill_1_arc", &model.skill1Arc);
+    constructor.Bind("skill_2_arc", &model.skill2Arc);
+    constructor.Bind("skill_3_arc", &model.skill3Arc);
+    constructor.Bind("skill_4_arc", &model.skill4Arc);
+    constructor.Bind("skill_5_arc", &model.skill5Arc);
     constructor.Bind("helper_active", &model.helperActive);
     constructor.Bind("names_on", &model.namesOn);
     constructor.Bind("more_open", &model.moreOpen);
@@ -212,10 +215,9 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
 
 void TouchHud::SyncModel()
 {
-    if (Hero == nullptr || g_pSkillList == nullptr || g_pMainFrame == nullptr || g_pNameWindow == nullptr)
+    if (Hero == nullptr || g_pSkillList == nullptr || g_pNameWindow == nullptr)
         return;
     SyncSkills();
-    SyncPotions();
     SyncField(m_view.Binder(), &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
     SyncField(m_view.Binder(), &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
     if (!m_labelsSynced)
@@ -237,41 +239,31 @@ void TouchHud::SyncSkills()
         const char* iconName;
         bool Model::*selected;
         const char* selectedName;
+        int Model::*arc;
+        const char* arcName;
     };
     static constexpr SkillFields Fields[SkillControlCount] = {
-        {&Model::skill1Icon, "skill_1_icon", &Model::skill1Selected, "skill_1_selected"},
-        {&Model::skill2Icon, "skill_2_icon", &Model::skill2Selected, "skill_2_selected"},
-        {&Model::skill3Icon, "skill_3_icon", &Model::skill3Selected, "skill_3_selected"},
-        {&Model::skill4Icon, "skill_4_icon", &Model::skill4Selected, "skill_4_selected"},
-        {&Model::skill5Icon, "skill_5_icon", &Model::skill5Selected, "skill_5_selected"},
+        {&Model::skill1Icon, "skill_1_icon", &Model::skill1Selected, "skill_1_selected", &Model::skill1Arc,
+         "skill_1_arc"},
+        {&Model::skill2Icon, "skill_2_icon", &Model::skill2Selected, "skill_2_selected", &Model::skill2Arc,
+         "skill_2_arc"},
+        {&Model::skill3Icon, "skill_3_icon", &Model::skill3Selected, "skill_3_selected", &Model::skill3Arc,
+         "skill_3_arc"},
+        {&Model::skill4Icon, "skill_4_icon", &Model::skill4Selected, "skill_4_selected", &Model::skill4Arc,
+         "skill_4_arc"},
+        {&Model::skill5Icon, "skill_5_icon", &Model::skill5Selected, "skill_5_selected", &Model::skill5Arc,
+         "skill_5_arc"},
     };
+    int nextArc = 0;
     for (int slot = 0; slot < SkillControlCount; ++slot)
     {
         const int hotKey = slot + 1;
         Rml::String icon = g_pSkillList->GetHotKeyIconDecorator(hotKey);
-        const bool selected = icon != "none" && Hero->CurrentSkill == g_pSkillList->GetHotKey(hotKey);
+        const bool assigned = icon != NoIcon;
+        const bool selected = assigned && Hero->CurrentSkill == g_pSkillList->GetHotKey(hotKey);
         SyncField(binder, Fields[slot].icon, Fields[slot].iconName, std::move(icon));
         SyncField(binder, Fields[slot].selected, Fields[slot].selectedName, selected);
-    }
-}
-
-void TouchHud::SyncPotions()
-{
-    struct PotionField
-    {
-        Rml::String Model::*count;
-        const char* name;
-    };
-    static constexpr PotionField Fields[PotionControlCount] = {
-        {&Model::potionQCount, "potion_q_count"},
-        {&Model::potionWCount, "potion_w_count"},
-        {&Model::potionECount, "potion_e_count"},
-        {&Model::potionRCount, "potion_r_count"},
-    };
-    for (int slot = 0; slot < PotionControlCount; ++slot)
-    {
-        SyncField(m_view.Binder(), Fields[slot].count, Fields[slot].name,
-                  CountText(g_pMainFrame->GetItemHotKeyCount(slot)));
+        SyncField(binder, Fields[slot].arc, Fields[slot].arcName, assigned ? nextArc++ : NoArc);
     }
 }
 
@@ -310,13 +302,19 @@ void TouchHud::Act(TouchControl control)
 {
     if (control == TouchControl::More)
     {
-        SyncField(m_view.Binder(), &Model::moreOpen, "more_open", !m_view.GetModel().moreOpen);
+        SetMoreOpen(!m_view.GetModel().moreOpen);
         return;
     }
-    // A button in the drawer closes it, as a menu does.
-    if (control >= TouchControl::Map && m_view.GetModel().moreOpen)
-        SyncField(m_view.Binder(), &Model::moreOpen, "more_open", false);
-    Actions::Press(control);
+    // Any other tap closes the popover, as a menu closes: a row in it, another button, or the
+    // screen behind it, which does nothing else.
+    SetMoreOpen(false);
+    if (control != TouchControl::Dismiss)
+        Actions::Press(control);
+}
+
+void TouchHud::SetMoreOpen(bool open)
+{
+    SyncField(m_view.Binder(), &Model::moreOpen, "more_open", open);
 }
 
 void TouchHud::SetPressedLook(TouchControl control, bool pressed)

@@ -17,10 +17,6 @@ enum class TouchControl : std::uint8_t
     Skill3,
     Skill4,
     Skill5,
-    PotionQ,
-    PotionW,
-    PotionE,
-    PotionR,
     Pick,
     Inventory,
     Character,
@@ -37,11 +33,12 @@ enum class TouchControl : std::uint8_t
     HelperConfig,
     Camera,
     Menu,
+    // The whole screen behind the More popover while it is open: a tap there closes it.
+    Dismiss,
     Count,
 };
 
 inline constexpr int SkillControlCount = 5;
-inline constexpr int PotionControlCount = 4;
 
 // The data-touch name of a control, and back; empty for an unknown name.
 [[nodiscard]] std::string_view ControlName(TouchControl control);
@@ -53,6 +50,4 @@ inline constexpr int PotionControlCount = 4;
 
 // The skill hotkey (1-5) of a skill control, or -1.
 [[nodiscard]] int SkillHotKeyOf(TouchControl control);
-// The Q/W/E/R slot (0-3) of a potion control, or -1.
-[[nodiscard]] int PotionSlotOf(TouchControl control);
 } // namespace UI::Touch

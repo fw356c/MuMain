@@ -1,5 +1,5 @@
 // What the touch HUD's controls do in the game. Most send the key the PC player presses (V, C,
-// Q/W/E/R, Space, ...), so every rule the key follows still holds (no inventory while a shop
+// Space, ...), so every rule the key follows still holds (no inventory while a shop
 // sells, no chat in Chaos Castle); the attack and skill buttons fight through the automation
 // layer (GameLogic/Automation/QuickAttack.h) while held.
 #pragma once

@@ -1,80 +1,116 @@
-/* Modern theme for touch_controls.rml: the same layout as themes/legacy/touch_controls.rcss (its
-   comment gives the layout intent and the sizes), in this theme's flat steel chrome. */
+/* Modern theme for touch_controls.rml: the same layout and the same game art as
+   themes/legacy/touch_controls.rcss (its comment gives the layout intent and the sizes), in this
+   theme's flat steel chrome: the buttons' frames and the More popover are flat panels. */
 
-#menu_grid, #more_panel, #action_cluster {
+#menu_row, #more_panel, #action_cluster {
 	position: absolute;
 	font-family: "token(font-body)";
 	pointer-events: none;
 }
 
-/* ---- The medallion every button is ---- */
+/* ---- Art ---- */
 
+/* The PC bar's own buttons (newui_menu_Bt01-05, 30x41 frames: normal, lit, pushed), the chat
+   window's (newui_Bt_Chat_*, 27x26: lit, dim), the character window's (36x29: lit, dim), the
+   helper bar's (18x13: normal, lit), and the game's cursors (32x32). The crops keep each icon's
+   own stone square and drop the frame round it; the button draws its own. */
+@spritesheet touch-bt01-sheet { src: "../../../partCharge1/newui_menu_Bt01.jpg"; touch-icon-character: 5px 53px 20px 20px; }
+@spritesheet touch-bt02-sheet { src: "../../../partCharge1/newui_menu_Bt02.jpg"; touch-icon-inventory: 5px 53px 20px 20px; }
+@spritesheet touch-bt03-sheet { src: "../../../partCharge1/newui_menu_Bt03.jpg"; touch-icon-friends: 5px 53px 20px 20px; }
+@spritesheet touch-bt04-sheet { src: "../../../partCharge1/newui_menu_Bt04.jpg"; touch-icon-menu: 5px 53px 20px 20px; }
+@spritesheet touch-chat-sheet { src: "../../../newui_Bt_Chat_normal.jpg"; touch-icon-chat: 4px 3px 19px 19px; }
+@spritesheet touch-party-sheet { src: "../../../newui_Bt_Chat_party.jpg"; touch-icon-party: 4px 3px 19px 19px; }
+@spritesheet touch-guild-sheet { src: "../../../newui_Bt_Chat_guild.jpg"; touch-icon-guild: 4px 3px 19px 19px; }
+@spritesheet touch-more-sheet { src: "../../../newui_chat_btn_size.jpg"; touch-icon-more: 4px 3px 19px 19px; }
+@spritesheet touch-quest-sheet { src: "../../../newui_chainfo_btn_quest.tga"; touch-icon-quests: 7px 3px 22px 22px; }
+@spritesheet touch-pet-sheet { src: "../../../newui_chainfo_btn_pet.tga"; touch-icon-move: 7px 3px 22px 22px; }
+@spritesheet touch-start-sheet { src: "../../../MacroUI/MacroUI_Start.tga"; touch-icon-helper-start: 0px 13px 18px 13px; }
+@spritesheet touch-stop-sheet { src: "../../../MacroUI/MacroUI_Stop.tga"; touch-icon-helper-stop: 0px 13px 18px 13px; }
+@spritesheet touch-setup-sheet { src: "../../../MacroUI/MacroUI_Setup.tga"; touch-icon-helper-setup: 0px 13px 18px 13px; }
+@spritesheet touch-map-sheet { src: "../../../mini_map_ui_cha.tga"; touch-icon-map: 0px 0px 18px 18px; }
+@spritesheet touch-zoom-sheet { src: "../../../b_zoomout01.jpg"; touch-icon-camera: 0px 0px 24px 22px; }
+@spritesheet touch-eye-sheet { src: "../../../CursorEye.tga"; touch-icon-names: 0px 0px 32px 32px; }
+@spritesheet touch-get-sheet { src: "../../../CursorGet.tga"; touch-icon-pick: 0px 0px 32px 32px; }
+@spritesheet touch-sword-sheet { src: "../../../CursorAttack.tga"; touch-icon-attack: 0px 0px 32px 32px; }
+
+/* ---- What every button is ---- */
+
+/* Dark steel in a thin frame; a pressed button lights up and gives a little. */
 .touch-btn {
 	pointer-events: auto;
 	box-sizing: border-box;
-	background-color: rgba(15, 16, 13, 170);
-	border: 2dp token(border-frame);
+	background-color: rgba(15, 16, 13, 185);
+	border: 1dp token(border-frame);
 	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 200),
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 1dp 0 rgba(255, 255, 255, 30),
-		0 2dp 6dp rgba(0, 0, 0, 150);
+		0 1dp 4dp rgba(0, 0, 0, 160);
 	color: token(text-primary);
 	font-effect: shadow(1dp 1dp black);
-	opacity: 0.88;
+	opacity: 0.82;
 	transition: background-color 0.08s quadratic-out;
 }
 .touch-btn.pressed {
-	background-color: rgba(52, 56, 48, 215);
+	background-color: rgba(52, 56, 48, 225);
 	border-color: token(accent-gold-hover);
 	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 200),
-		inset 0 0 12dp rgba(196, 154, 60, 80),
-		0 0 8dp rgba(196, 154, 60, 120);
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
+		inset 0 0 12dp rgba(196, 154, 60, 90),
+		0 0 8dp rgba(196, 154, 60, 130);
 	opacity: 1;
-	transform: scale(0.93);
+	transform: scale(0.92);
 }
 
-.touch-label {
-	display: block;
-	width: 100%;
-	text-align: center;
-	font-size: 10dp;
-	line-height: 12dp;
-	pointer-events: none;
-}
+/* ---- The menu row: top right ---- */
 
-/* ---- Menu buttons: a 3 x 2 grid at the top left ---- */
-
-#menu_grid {
-	left: 44dp;
+/* Under this theme's top-right system buttons (main_frame_top.rcss, 24dp tall). */
+#menu_row {
+	right: 86dp;
 	top: 32dp;
-	width: 204dp;
+	height: 40dp;
 	display: flex;
-	flex-wrap: wrap;
+	flex-direction: row;
 }
 .menu-btn {
 	position: relative;
-	width: 60dp;
-	height: 60dp;
-	margin: 0 8dp 8dp 0;
-	border-radius: 30dp;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	padding: 0 3dp;
+	width: 40dp;
+	height: 40dp;
+	margin-left: 6dp;
+	border-radius: 4dp;
 }
+.menu-icon {
+	position: absolute;
+	left: 6dp;
+	top: 6dp;
+	width: 26dp;
+	height: 26dp;
+	pointer-events: none;
+}
+#touch_inventory .menu-icon { decorator: image(touch-icon-inventory); }
+#touch_character .menu-icon { decorator: image(touch-icon-character); }
+#touch_chat .menu-icon { decorator: image(touch-icon-chat); }
+#touch_more .menu-icon { decorator: image(touch-icon-more); }
+/* The helper's start button while it is stopped, its stop button while it runs. */
+#touch_helper .menu-icon { left: 6dp; top: 10dp; width: 26dp; height: 19dp; decorator: image(touch-icon-helper-start); }
+#touch_helper.on .menu-icon { decorator: image(touch-icon-helper-stop); }
+#touch_names .menu-icon { left: 4dp; top: 4dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
+#touch_names.on .menu-icon { image-color: #ffffff; }
 .menu-btn.on {
 	border-color: token(accent-gold);
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
+		inset 0 0 10dp rgba(196, 154, 60, 70),
+		0 0 6dp rgba(196, 154, 60, 110);
+	opacity: 0.95;
 }
 
-/* The lamp of a toggle: dim red off, lit green on. */
+/* The lamp of a toggle, in its top-right corner: dim red off, lit green on. */
 .toggle-lamp {
 	position: absolute;
-	left: 24dp;
-	top: 5dp;
-	width: 6dp;
-	height: 6dp;
+	right: 3dp;
+	top: 3dp;
+	width: 5dp;
+	height: 5dp;
 	border-radius: 3dp;
 	background-color: #5a1c14;
 	border: 1dp #20100a;
@@ -82,56 +118,135 @@
 }
 .toggle-btn.on .toggle-lamp {
 	background-color: #5fe35a;
-	box-shadow: 0 0 5dp rgba(95, 227, 90, 200);
+	box-shadow: 0 0 4dp rgba(95, 227, 90, 220);
 }
 
-/* The drawer: a framed stone panel beside the grid. */
+/* ---- The More popover: under the row, flush with its right end ---- */
+
 #more_panel {
-	left: 256dp;
-	top: 26dp;
-	width: 216dp;
-	padding: 8dp 0 0 8dp;
+	right: 86dp;
+	top: 78dp;
+	width: 250dp;
+	height: 214dp;
+	pointer-events: auto;
+}
+/* A flat panel: only the back layer shows, framed. */
+.panel-art { display: none; }
+.panel-back {
+	display: block;
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	pointer-events: none;
+	background-color: token(surface-tooltip);
+	border: 1dp token(border-frame);
+	border-radius: 4dp;
+	box-shadow: inset 0 0 0 1dp token(metal-outer), 0 4dp 12dp rgba(0, 0, 0, 170);
+}
+
+#more_rows {
+	position: absolute;
+	left: 14dp;
+	top: 16dp;
+	width: 224dp;
 	display: flex;
 	flex-wrap: wrap;
+}
+/* A row: the icon, then the name. Flat until pressed, so the frame reads as one window. */
+.more-row {
+	position: relative;
+	width: 110dp;
+	height: 36dp;
+	margin: 0 2dp 0 0;
+	background-color: transparent;
+	border-width: 0;
+	border-radius: 3dp;
+	box-shadow: none;
+	opacity: 1;
+}
+.more-row.pressed {
+	background-color: rgba(196, 154, 60, 90);
+	box-shadow: inset 0 0 0 1dp token(accent-gold-hover);
+	transform: none;
+}
+.row-icon {
+	position: absolute;
+	left: 4dp;
+	top: 6dp;
+	width: 24dp;
+	height: 24dp;
+	pointer-events: none;
+}
+.row-label {
+	position: absolute;
+	left: 33dp;
+	top: 0;
+	width: 76dp;
+	height: 36dp;
+	line-height: 36dp;
+	font-size: 10.5dp;
+	color: token(text-primary);
+	white-space: nowrap;
+	pointer-events: none;
+}
+#touch_map .row-icon { left: 7dp; top: 9dp; width: 18dp; height: 18dp; decorator: image(touch-icon-map); }
+#touch_move .row-icon { decorator: image(touch-icon-move); }
+#touch_party .row-icon { decorator: image(touch-icon-party); }
+#touch_guild .row-icon { decorator: image(touch-icon-guild); }
+#touch_friends .row-icon { decorator: image(touch-icon-friends); }
+#touch_quests .row-icon { decorator: image(touch-icon-quests); }
+#touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
+#touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
+#touch_menu .row-icon { decorator: image(touch-icon-menu); }
+
+/* Behind the popover, the whole screen: a tap there closes it. */
+#touch_dismiss {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
 	pointer-events: auto;
-	background-color: token(surface-panel);
-	border: 1dp token(border-frame);
-	border-radius: 6dp;
-	box-shadow: inset 0 0 0 1dp #000000, 0 4dp 12dp rgba(0, 0, 0, 170);
 }
 
-/* ---- Fight buttons: the bottom-right corner ---- */
+/* ---- The fight buttons: bottom right ---- */
 
 #action_cluster {
-	right: 40dp;
+	right: 0;
 	bottom: 0;
-	width: 332dp;
-	height: 380dp;
+	width: 240dp;
+	height: 250dp;
 }
 #action_cluster .touch-btn {
 	position: absolute;
 }
+/* Above the PC bar (51dp) where the screen is too narrow for them beside it. */
+@media (max-width: 1035dp) {
+	#action_cluster { bottom: 50dp; }
+}
 
-/* The attack button: its bottom stays clear of the PC HUD strip. */
+/* The attack button: centre 72dp from the right edge and 82dp from the bottom. */
 #touch_attack {
-	right: 0;
-	bottom: 57dp;
-	width: 120dp;
-	height: 120dp;
-	border-radius: 60dp;
-	border-width: 3dp;
-	background-color: rgba(60, 18, 12, 180);
+	right: 28dp;
+	bottom: 38dp;
+	width: 88dp;
+	height: 88dp;
+	border-radius: 44dp;
+	border: 2dp token(metal-warm-edge);
+	background-color: rgba(46, 12, 8, 190);
 	box-shadow:
-		inset 0 0 0 2dp rgba(0, 0, 0, 210),
+		inset 0 0 0 2dp rgba(0, 0, 0, 220),
 		inset 0 0 18dp rgba(195, 74, 45, 70),
-		0 3dp 10dp rgba(0, 0, 0, 170);
+		0 2dp 8dp rgba(0, 0, 0, 170);
 }
 #attack_face {
 	position: absolute;
-	left: 35dp;
-	top: 26dp;
-	width: 44dp;
-	height: 62dp;
+	left: 22dp;
+	top: 15dp;
+	width: 40dp;
+	height: 54dp;
 	pointer-events: none;
 }
 #attack_cooldown {
@@ -139,88 +254,76 @@
 	left: 0;
 	bottom: 0;
 	width: 100%;
-	background-color: rgba(0, 0, 0, 160);
+	background-color: rgba(0, 0, 0, 170);
 }
-/* No skill learned yet: a plain attack, drawn as an empty gold ring. */
-#touch_attack.empty #attack_face {
-	left: 34dp;
-	top: 34dp;
-	width: 40dp;
-	height: 40dp;
-	border: 3dp token(accent-gold);
-	border-radius: 20dp;
-}
-
-/* Skill hotkeys 1-5 on an arc 146dp round the attack button's centre, from just right of straight
-   up (1, 80 degrees) to just below level on its left (5, 192 degrees), 28 degrees apart so the
-   64dp buttons keep a gap: positions are the centre minus half a button. The lowest stays above
-   the HUD strip. */
-.skill-btn {
-	width: 64dp;
-	height: 64dp;
-	border-radius: 32dp;
-}
-#touch_skill_1 { right: 3dp;   bottom: 229dp; }
-#touch_skill_2 { right: 73dp;  bottom: 224dp; }
-#touch_skill_3 { right: 133dp; bottom: 186dp; }
-#touch_skill_4 { right: 168dp; bottom: 125dp; }
-#touch_skill_5 { right: 171dp; bottom: 55dp; }
-.skill-face {
+/* No skill learned yet: a plain attack, drawn as the game's sword cursor. */
+#attack_plain { display: none; }
+#touch_attack.empty #attack_plain {
+	display: block;
 	position: absolute;
 	left: 18dp;
-	top: 9dp;
-	width: 24dp;
-	height: 34dp;
+	top: 18dp;
+	width: 48dp;
+	height: 48dp;
+	pointer-events: none;
+	decorator: image(touch-icon-attack);
+}
+
+/* The skills on an arc of 106dp round the attack button's centre, 29 degrees apart from straight
+   up (arc0) to below level on its left (arc4): each button's offset is the centre plus the arc
+   point, minus half a button. */
+.skill-btn {
+	width: 48dp;
+	height: 48dp;
+	border-radius: 24dp;
+}
+.skill-btn.arc0 { right: 48dp;  bottom: 164dp; }
+.skill-btn.arc1 { right: 99dp;  bottom: 151dp; }
+.skill-btn.arc2 { right: 138dp; bottom: 114dp; }
+.skill-btn.arc3 { right: 154dp; bottom: 64dp; }
+.skill-btn.arc4 { right: 143dp; bottom: 12dp; }
+.skill-face {
+	position: absolute;
+	left: 13dp;
+	top: 5dp;
+	width: 20dp;
+	height: 28dp;
 	pointer-events: none;
 }
 .skill-key {
 	position: absolute;
 	left: 0;
-	bottom: 2dp;
+	bottom: 1dp;
 	width: 100%;
 	text-align: center;
-	font-size: 10dp;
+	font-size: 9dp;
+	line-height: 10dp;
 	color: token(text-primary);
 	pointer-events: none;
 }
 .skill-btn.selected {
-	border-color: token(accent-gold-hover);
+	border-color: token(accent-gold);
 	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 200),
-		inset 0 0 10dp rgba(196, 154, 60, 70),
-		0 0 8dp rgba(196, 154, 60, 140);
-}
-.skill-btn.empty {
-	opacity: 0.4;
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
+		inset 0 0 10dp rgba(196, 154, 60, 80),
+		0 0 7dp rgba(196, 154, 60, 150);
+	opacity: 0.95;
 }
 
-/* Pick-up and the potions, a row above the arc. */
-.potion-btn {
-	bottom: 312dp;
-	width: 60dp;
-	height: 60dp;
-	border-radius: 30dp;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
+/* Picking up, at the arc's top end, right of the first skill. */
+#touch_pick {
+	right: 18dp;
+	bottom: 126dp;
+	width: 44dp;
+	height: 44dp;
+	border-radius: 22dp;
 }
-#touch_pick     { right: 272dp; }
-#touch_potion_q { right: 204dp; border-color: token(accent-crimson-hover); }
-#touch_potion_w { right: 136dp; border-color: #2f5fa8; }
-#touch_potion_e { right: 68dp;  border-color: #4c8a3a; }
-#touch_potion_r { right: 0;     border-color: token(accent-gold); }
-.potion-key {
-	display: block;
-	font-size: 17dp;
-	line-height: 20dp;
-	font-weight: bold;
+.pick-icon {
+	position: absolute;
+	left: 7dp;
+	top: 7dp;
+	width: 28dp;
+	height: 28dp;
 	pointer-events: none;
-}
-.potion-count {
-	display: block;
-	font-size: 10dp;
-	line-height: 12dp;
-	color: #ffffff;
-	pointer-events: none;
+	decorator: image(touch-icon-pick);
 }

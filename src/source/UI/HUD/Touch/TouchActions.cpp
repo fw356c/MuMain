@@ -11,7 +11,6 @@
 #include "UI/HUD/SkillList.h"
 #include "GameLogic/Skills/SkillRoles.h"
 
-#include <array>
 #include <chrono>
 #include <optional>
 
@@ -24,7 +23,6 @@ using GameLogic::Automation::QuickAttackResult;
 
 // How often a held attack takes its next step; the automation itself waits for walks and swings.
 constexpr auto RepeatInterval = std::chrono::milliseconds(100);
-constexpr std::array<int, PotionControlCount> PotionKeys = {'Q', 'W', 'E', 'R'};
 
 struct HeldAttack
 {
@@ -81,10 +79,6 @@ void StartHeldAttack(TouchControl control)
 // The key the PC player presses for a control, or 0 for a control that is not a key.
 int KeyOf(TouchControl control)
 {
-    const int potionSlot = PotionSlotOf(control);
-    if (potionSlot >= 0)
-        return PotionKeys[potionSlot];
-
     switch (control)
     {
     case TouchControl::Pick:

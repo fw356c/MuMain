@@ -10,9 +10,9 @@
 namespace UI::Touch
 {
 // The touch controls' on-screen buttons (touch_controls.rml), shown in the world when the touch
-// controls are on: the attack button and the skill buttons around it, the potions, picking up,
-// and the buttons that open the windows. The PC HUD stays as it is; these buttons only add what a
-// keyboard and a right button gave (docs/touch-controls.md).
+// controls are on: the attack button and the skill buttons around it, picking up, and the buttons
+// that open the windows. The PC HUD stays as it is, its potion and skill slots taking taps; these
+// buttons only add what a keyboard and a right button gave (docs/touch-controls.md).
 //
 // A UI extension, so the UI asks it at its fixed points (hover hints, HUD visibility) without code
 // of its own for touch, and the touch input's control provider: a finger that lands on one of its
@@ -44,7 +44,9 @@ private:
                     skill5Icon = "none";
         bool skill1Selected = false, skill2Selected = false, skill3Selected = false, skill4Selected = false,
              skill5Selected = false;
-        Rml::String potionQCount, potionWCount, potionECount, potionRCount;
+        // Each hotkey's place on the arc round the attack button, the ones with a skill closing up;
+        // -1 for a hotkey without one (its button hides).
+        int skill1Arc = -1, skill2Arc = -1, skill3Arc = -1, skill4Arc = -1, skill5Arc = -1;
         bool helperActive = false;
         bool namesOn = false;
         bool moreOpen = false;
@@ -56,8 +58,8 @@ private:
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     void SyncModel();
     void SyncSkills();
-    void SyncPotions();
     void SyncLabels();
+    void SetMoreOpen(bool open);
     void OnClick(const Rml::String& controlName);
     void Act(TouchControl control);
     void SetPressedLook(TouchControl control, bool pressed);

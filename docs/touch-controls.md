@@ -39,33 +39,39 @@ One finger is the mouse pointer.
 
 Shown in the world only, over it and under every window: a window opened over a button covers
 it and takes the fingers there. Several buttons can be held at once while another finger walks.
-The PC HUD (gauges, experience, the PC skill row and Q/W/E/R slots) stays where it is: the touch
-buttons only add what a keyboard and a right button gave, so the two never show the same thing
-twice where it matters, and a tap on the PC HUD still works as a click.
+The buttons are icons from the game's own art; holding still over one with a mouse shows its name.
+The left half of the screen stays free for the hero's frame, the target and the chat.
 
-Bottom right, for fighting:
+The PC HUD (gauges, experience, the PC skill row and Q/W/E/R slots) stays where it is and takes
+taps: a tap on a **potion slot** uses its potion (as its key, or the right button on a PC), a tap
+on a **skill slot** selects that skill (as its number key). So the touch buttons don't repeat them;
+they only add what a keyboard and a right button gave.
 
-- **Attack** (the big button, showing the current skill and its cooldown): while held, the hero
-  fights the monster picked last, or else the nearest one within 8 tiles: walks into range and
-  casts the current skill, or attacks plainly when the skill can't be cast (no mana, cooling down,
-  no skill). A buff, heal or defence skill is cast once on the hero instead.
-- **1 to 5** around it: the skills on hotkeys 1-5. A tap selects the skill (as its number key)
-  and attacks with it; holding keeps attacking.
-- **Pegar / Pick up** and **Q W E R** above: Space (pick up the nearest item) and the potion
-  hotkeys, with what is left of each potion.
+Bottom right, for fighting (right of the PC bar where the screen is wide enough, above it where it
+is not):
 
-Top left, the menu: **Inventory** (V), **Character** (C), **Chat** (Enter: opens the chat line and
-the phone's keyboard), **MU Helper** (Home: start or stop, the lamp is lit while it runs),
-**Names** (the names of the items on the ground; the lamp is lit while they show) and **More**,
-a drawer with **Map** (Tab), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F),
-**Quests** (T), **Helper setup** (Z), **Camera** (reset the view) and **Menu** (Esc). These send
-the PC key, so they follow its rules: no inventory while a shop is selling, no chat line in Chaos
-Castle, nothing while a text field is being typed in.
+- **Attack** (the big button in the corner, showing the current skill and its cooldown): while
+  held, the hero fights the monster picked last, or else the nearest one within 8 tiles: walks into
+  range and casts the current skill, or attacks plainly when the skill can't be cast (no mana,
+  cooling down, no skill). A buff, heal or defence skill is cast once on the hero instead.
+- **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show.
+  A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
+- **Pick up** (the hand, at the arc's top end): Space, picks up the nearest item.
+
+Top right, a row of icons (left of where the party list docks): **Inventory** (V), **Character**
+(C), **Chat** (Enter: opens the chat line and the phone's keyboard), **MU Helper** (Home: start
+or stop; the lamp is lit and the icon turns to the stop button while it runs), **Item names** (the
+eye: the names of the items on the ground; the lamp is lit while they show) and **More**, which
+opens a small window under the row with **Map** (Tab), **Move** (M), **Party** (P), **Guild** (G),
+**Friends** (F), **Quests** (T), **Helper setup** (Z), **Camera** (reset the view) and **Menu**
+(Esc). A tap on one of them, on another button or anywhere else closes it. These send the PC key,
+so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
+nothing while a text field is being typed in.
 
 ## Item names
 
 On a PC the names of items on the ground show while Alt toggles them. A phone has no Alt, so with
-the touch controls on they show from the start, and the **Names** button toggles them.
+the touch controls on they show from the start, and the **Item names** button toggles them.
 
 ## Themes
 
