@@ -95,6 +95,8 @@
 .mh-btn-igs { width: 52px; height: 26px; }
 .mh-btn-setting { width: 38px; height: 24px; }
 .mh-btn-label { margin-top: -1px; }
+/* A button label that shrinks to its button (Save, Initialization): one line across the label's box. */
+.mh-fit-line { display: block; width: 100%; white-space: nowrap; text-align: center; }
 .mh-btn-label-igs { width: 52px; height: 26px; line-height: 26px; }
 .mh-btn-label-setting { width: 38px; height: 24px; line-height: 24px; }
 

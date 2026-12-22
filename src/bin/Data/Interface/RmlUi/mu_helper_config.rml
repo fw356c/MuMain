@@ -13,7 +13,9 @@
 	     Three tabs over one staged copy of the bot's settings. Every position is native's own
 	     m_Pos + K from the draw and registration calls it replaces, in reference px under the root
 	     transform; text leaves are .sharp-text layers at the native text size (character_info.rml),
-	     each a .marquee kept to the room native left it (mu_helper_config.rcss).
+	     each a .marquee kept to the room native left it (mu_helper_config.rcss). The Save and
+	     Initialization buttons' labels shrink to their buttons instead (.text-fit), a finger having
+	     no hover to scroll a marquee.
 	     themes/modern/mu_helper_config.rml is this theme's sibling -- keep ids, model fields and
 	     event names in step with it.
 
@@ -132,8 +134,8 @@
 			<span id="extension_none" class="sharp-text mh-text marquee mh-orange" data-style-font-size="text_px + 'px'">{{labels.extension_none}}</span>
 		</div>
 
-		<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_button('save')"></div><span id="btn_save_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'">{{labels.save}}</span>
-		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_button('init')"></div><span id="btn_init_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'">{{labels.init}}</span>
+		<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_button('save')"></div><span id="btn_save_label" class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.save}}</span></span>
+		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_button('init')"></div><span id="btn_init_label" class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.init}}</span></span>
 
 		<div id="btn_exit" data-event-click="muhelper_button('close')" data-attr-data-hint="labels.close_tip"></div>
 		<div id="frame_corner_close" data-event-click="muhelper_button('close')"></div>

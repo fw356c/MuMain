@@ -118,6 +118,8 @@
 .mh-btn-igs:active { decorator: image(mh-igs-down); }
 /* Every labelled native button here set MoveTextPos(0, -1). */
 .mh-btn-label { margin-top: -1px; }
+/* A button label that shrinks to its button (Save, Initialization): one line across the label's box. */
+.mh-fit-line { display: block; width: 100%; white-space: nowrap; text-align: center; }
 
 /* --- Numeric field -----------------------------------------------------------------------------
    MacroUI_InputNumber is 28 wide but native drew it into a 20-wide box -- a crop, like the gauge.

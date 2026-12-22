@@ -190,9 +190,9 @@
 		</div>
 
 		<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_detail_save"></div>
-		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_save_label" data-style-font-size="text_px + 'px'">{{labels.save}}</span>
+		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_save_label" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.save}}</span></span>
 		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_detail_init"></div>
-		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_init_label" data-style-font-size="text_px + 'px'">{{labels.init}}</span>
+		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_init_label" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.init}}</span></span>
 
 		<div id="btn_exit" data-event-click="muhelper_detail_close" data-attr-data-hint="labels.close_tip"></div>
 	</div>
