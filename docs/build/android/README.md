@@ -16,7 +16,7 @@ on-screen controls yet (skills, potions, chat), and the interface is the desktop
   `org.mumain.client.MuMainActivity`, and what `android/stage.sh` staged from the CMake build.
 - `config.ini` and the log are in the app's shared folder, `Android/data/org.mumain.client/files/`, reachable from a
   PC over USB; the log also goes to logcat: `adb logcat -s MuMain SDL`.
-- The app is profileable and keeps its symbols: with the game running,
+- The app is profileable and keeps its symbols ([PROFILING.md](PROFILING.md)): with the game running,
   `adb shell simpleperf record --app org.mumain.client -g --duration 15 -o /data/local/tmp/perf.data` then
   `adb shell simpleperf report -i /data/local/tmp/perf.data --sort dso,symbol` shows where a frame's time goes.
 
