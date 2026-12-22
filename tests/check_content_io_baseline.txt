@@ -1,5 +1,6 @@
 # check_content_io.py: file<TAB>call<TAB>how many it may still have<TAB>why it stays on disk (none: still to move). Lower the count, never raise it.
 src/source/Camera/CameraMove.cpp	fopen	1	writes content (editor: camera walk saver)
+src/source/Core/Platform/Android/AndroidCores.cpp	fopen	1	the system's /proc/cpuinfo, not content
 src/source/Core/Platform/Audio/MiniAudioBackend.cpp	audio file	2	miniaudio opens it through the content file layer
 src/source/Core/Platform/Dpapi.h	fopen	1	platform shim: the Win32/CRT file calls themselves
 src/source/Core/Platform/LocalSocket.cpp	Win32 file	1	control socket file, not content
