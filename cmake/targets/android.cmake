@@ -11,6 +11,10 @@ add_compile_options(-fsigned-char)
 # The Classic look only: building the Enhanced look's lighting and HDR pipelines took a phone's driver about a minute
 # at every start (Render/Renderer/MuRendererSDLGpu.cpp).
 add_compile_definitions(MU_CLASSIC_RENDERING_ONLY)
+# The game is a shared library (libmain.so), whose calls to its own functions went through the PLT, as if another
+# library could replace them: 4% of a frame on a phone. They bind to the game's own functions.
+add_compile_options(-fno-semantic-interposition)
+add_link_options(-Wl,-Bsymbolic-functions)
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderAndroid.cpp"
   "Core/Platform/Adapters/UserFilesOnDisk.cpp"

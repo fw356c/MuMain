@@ -25,6 +25,10 @@
 #include <clocale>
 #include <cstring>
 #include <filesystem>
+#if defined(__ANDROID__)
+#include <sched.h>
+#include <unistd.h>
+#endif
 #include <optional>
 #include <utility>
 #include <vector>
@@ -2063,6 +2067,41 @@ static void WriteStartupDiagnostics(const wchar_t* executableVersion, const WORD
     g_ErrorReport.AddSeparator();
 }
 
+#if defined(__ANDROID__)
+// A phone's processor has fast and slow cores, and Android ran the game's thread, which draws every frame alone, on a
+// slow one or at a low clock: a frame took ~60 ms. The thread keeps to the cores of the highest maximum clock.
+static void KeepToFastestCores()
+{
+    long fastestClock = 0;
+    cpu_set_t fastest;
+    CPU_ZERO(&fastest);
+    const long cores = sysconf(_SC_NPROCESSORS_CONF);
+    for (long core = 0; core < cores && core < CPU_SETSIZE; ++core)
+    {
+        const std::string path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/cpufreq/cpuinfo_max_freq";
+        std::FILE* file = std::fopen(path.c_str(), "r");
+        if (file == nullptr)
+            continue;
+        long clock = 0;
+        const bool read = std::fscanf(file, "%ld", &clock) == 1;
+        std::fclose(file);
+        if (!read)
+            continue;
+        if (clock > fastestClock)
+        {
+            fastestClock = clock;
+            CPU_ZERO(&fastest);
+        }
+        if (clock == fastestClock)
+            CPU_SET(static_cast<int>(core), &fastest);
+    }
+    if (fastestClock == 0 || CPU_COUNT(&fastest) == cores)
+        return;
+    if (sched_setaffinity(0, sizeof(fastest), &fastest) == 0)
+        g_ErrorReport.Write(L"> Game thread on the %d fastest cores (%ld kHz).\r\n", CPU_COUNT(&fastest), fastestClock);
+}
+#endif
+
 // The client folder; empty when it can't be told.
 static std::filesystem::path ClientFolder()
 {
@@ -2338,6 +2377,7 @@ bool StartClient(char* szCmdLine)
     }
     Core::Platform::SetGameWindow(g_sdlWindow);
 #if defined(__ANDROID__)
+    KeepToFastestCores();
     // Android gives the window the whole screen, whatever size config.ini asked, and reports no resize for it: the
     // game draws at the size the window got.
     if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height) && width > 0 && height > 0)
