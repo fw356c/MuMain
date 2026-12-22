@@ -2394,9 +2394,11 @@ bool StartClient(char* szCmdLine)
     Core::Platform::SetGameWindow(g_sdlWindow);
 #if defined(__ANDROID__)
     Core::Platform::Android::KeepToFastestCores();
-    // The HUD grows for fingers on a small screen, before anything lays out the interface.
-    UI::Scaling::EnableTouchScreenLayout(
-        UI::Scaling::TouchScreenHudScaleFor(Core::Platform::Android::ScreenShortSideInches()));
+    // The HUD grows for fingers on a small screen, before anything lays out the interface: unless the touch controls
+    // are on, whose own buttons take the skills and potions and sit beside the HUD at its usual size.
+    if (!GameConfigTouch::TouchControlsEnabled())
+        UI::Scaling::EnableTouchScreenLayout(
+            UI::Scaling::TouchScreenHudScaleFor(Core::Platform::Android::ScreenShortSideInches()));
     // Android gives the window the whole screen, whatever size config.ini asked, and reports no resize for it: the
     // game draws at the size the window got.
     if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height) && width > 0 && height > 0)
