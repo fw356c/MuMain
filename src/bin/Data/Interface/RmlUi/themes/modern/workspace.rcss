@@ -15,6 +15,12 @@ body {
 /* Steady while the MU Helper bar hides for a fourth column of windows, so the docks keep their scale. */
 #shell_header { align-items: flex-start; min-height: 25dp; }
 #shell_header .slot[data-window="top_bar"] { margin-left: auto; }
+/* The touch HUD's status frame (touch_status, only with the touch controls) takes a line of its own
+   above the map's bar, which then moves under it with the chat (its right margin fills the line, so
+   the next slots wrap); without it the header keeps its one line. It keeps clear of the screen's
+   rounded corner. */
+#shell_header { flex-wrap: wrap; }
+#shell_header .slot[data-window="touch_status"] { margin: 6dp 100% 4dp 10dp; }
 #shell_footer { justify-content: center; }
 #shell_left, #shell_right { flex-direction: column; }
 .shell-region[data-participation="overlay"] { position: absolute; }

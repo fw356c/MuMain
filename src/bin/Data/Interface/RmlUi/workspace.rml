@@ -31,6 +31,9 @@
     </div>
 	<div id="workspace_shell">
 		<div id="shell_header" class="region shell-region" data-scale="hud" data-participation="reserve">
+			<!-- The touch HUD's status frame (touch controls only): before the map's bar, which a theme
+			     may put under it. -->
+			<div class="slot" data-window="touch_status"></div>
 			<div class="slot" data-window="mu_helper_bar"></div>
 			<div class="slot" data-window="top_bar"></div>
 		</div>

@@ -190,6 +190,53 @@ TEST_CASE("The header's corners and the docks the content area caps [ui][window-
     Rml::SetRenderInterface(nullptr);
 }
 
+// With the touch controls the touch HUD's status frame takes the header's first line (the corner,
+// clear of its rounding), and the MU Helper bar moves under it; the content area starts below both.
+TEST_CASE("The touch status frame stands above the MU Helper bar [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    auto* context = Rml::CreateContext("workspace-touch-status", {1448, 668});
+    REQUIRE(context != nullptr);
+    constexpr float Scale = 1.39f;
+    context->SetDensityIndependentPixelRatio(Scale);
+    context->GetRootElement()->SetProperty("--hud-scale", std::to_string(Scale));
+    for (const char* theme : {"legacy", "classic", "modern"})
+    {
+        CAPTURE(theme);
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+        REQUIRE(document != nullptr);
+        const auto openSized = [&](const char* window, float width, float height)
+        {
+            Rml::Element* slot = Slot(document, window);
+            REQUIRE(slot != nullptr);
+            slot->SetClass("open", true);
+            slot->SetProperty(Rml::PropertyId::Width, Rml::Property(width * Scale, Rml::Unit::PX));
+            slot->SetProperty(Rml::PropertyId::Height, Rml::Property(height * Scale, Rml::Unit::PX));
+        };
+        openSized("mu_helper_bar", 268.f, 25.f);
+        document->UpdateDocument();
+        CHECK(Slot(document, "mu_helper_bar")->GetAbsoluteOffset().y == doctest::Approx(0.f));
+
+        openSized("touch_status", 228.f, 66.f);
+        document->UpdateDocument();
+        const Rml::Vector2f status = Slot(document, "touch_status")->GetAbsoluteOffset();
+        CHECK(status.x == doctest::Approx(10.f * Scale));
+        CHECK(status.y == doctest::Approx(6.f * Scale));
+        const float barTop = (6.f + 66.f + 4.f) * Scale;
+        CHECK(Slot(document, "mu_helper_bar")->GetAbsoluteOffset().x == doctest::Approx(0.f));
+        CHECK(Slot(document, "mu_helper_bar")->GetAbsoluteOffset().y == doctest::Approx(barTop));
+        CHECK(document->GetElementById("safe_area")->GetAbsoluteOffset().y >= barTop + 25.f * Scale - 0.5f);
+
+        context->UnloadDocument(document);
+        context->Update();
+    }
+    Rml::RemoveContext("workspace-touch-status");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
 // A theme can remove the original dock height and let one fill-capable window occupy a fraction
 // of the safe area. The service reads this resolved border box and hands it to the window.
 TEST_CASE("A theme-sized slot fills the safe area's height [ui][window-placement]")

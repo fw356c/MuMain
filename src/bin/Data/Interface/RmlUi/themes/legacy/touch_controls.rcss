@@ -1,20 +1,28 @@
-/* Legacy theme for touch_controls.rml (also the Season 2 and Classic themes'): the touch controls
-   in the client's own art, see-through enough to keep the world in view.
+/* Legacy theme for touch_controls.rml (also the Season 2 and Classic themes'): the touch HUD in
+   the client's own art, see-through enough to keep the world in view.
 
    Layout intent (a new component, no original to trace): landscape phones, about 480dp tall and
-   1040dp wide on 19.5:9 (a dp is about 0.14 mm there). The left half stays free for the hero's
-   frame, the chat and the target. The PC HUD bar (640dp, centred) keeps its potion and skill slots,
-   which take taps, so nothing here repeats them.
-   - Top right, a row of small framed icon buttons: the windows, the helper, the item names and
-     More. It ends 86dp from the right edge, so the party list docked there keeps its place. More
-     opens a small framed popover under the row, a two-column list of icon and name.
-   - Bottom right, the fight buttons, right of the PC bar where the screen is wide enough
-     (>= 1036dp) and above it where it is not: the attack button (88dp, 12.5 mm) in the corner, the
-     skills on hotkeys 1-5 (48dp) on an arc round it, only the hotkeys that hold a skill, and a
-     small pick-up button (44dp) at the arc's top end. The sides keep about 18dp clear for rounded
-     corners. */
+   1040dp wide on 19.5:9 (a dp is about 0.14 mm there). The HUD replaces the PC bar, which hides;
+   the middle of the screen stays free for the hero. The sides keep 10dp clear for rounded corners.
+   - Top left, the hero's status frame (228x66dp; the workspace's touch_status slot places it and
+     moves the map's bar and the chat under it): the class emblem in a round gold rim over the
+     frame's left end, the name and level, life (red) and mana (blue), then AG (gold) and SD
+     (purple) side by side, each with "current / max" shrunk to its bar.
+   - Top right, a row of small framed icon buttons: the windows, the item names and More. It ends
+     86dp left of the uncovered world's right edge (--world-right: the screen's edge, or the left
+     edge of the windows docked on the right), so the party list docked there keeps its place and
+     an open inventory never covers it. More opens a small framed popover under the row, a
+     two-column list of icon and name; the skill list opens in the same place.
+   - Bottom right (left of the docked windows too), the fight buttons: the attack button (88dp,
+     12.5 mm) in the corner, the skills on hotkeys 1-5 (48dp) on an arc round it, only the hotkeys
+     that hold a skill, the Auto button (64dp, the MU Helper) left of the arc, pick-up and the skill
+     list (40dp) up the right edge, and the potion strip (Q/W/E/R, 40dp each) above them.
+   - Bottom left, the joystick: a thumb anywhere in the 330x210dp area becomes the stick's base
+     (104dp ring, 44dp knob); at rest the stick shows at its home place, dimmed.
+   - The left edge, at mid-height: a small back arrow (Escape).
+   - Along the bottom edge, a 4dp experience bar with its percentage over its left end. */
 
-#menu_row, #more_panel, #action_cluster {
+#menu_row, #more_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
 	position: absolute;
 	font-family: "token(font-body)";
 	pointer-events: none;
@@ -30,6 +38,8 @@
 @spritesheet touch-bt02-sheet { src: "../../../partCharge1/newui_menu_Bt02.jpg"; touch-icon-inventory: 5px 53px 20px 20px; }
 @spritesheet touch-bt03-sheet { src: "../../../partCharge1/newui_menu_Bt03.jpg"; touch-icon-friends: 5px 53px 20px 20px; }
 @spritesheet touch-bt04-sheet { src: "../../../partCharge1/newui_menu_Bt04.jpg"; touch-icon-menu: 5px 53px 20px 20px; }
+@spritesheet touch-bt05-sheet { src: "../../../partCharge1/newui_menu_Bt05.jpg"; touch-icon-windows: 5px 53px 20px 20px; }
+@spritesheet touch-system-sheet { src: "../../../newui_Bt_Chat_system.jpg"; touch-icon-command: 4px 3px 19px 19px; }
 @spritesheet touch-chat-sheet { src: "../../../newui_Bt_Chat_normal.jpg"; touch-icon-chat: 4px 3px 19px 19px; }
 @spritesheet touch-party-sheet { src: "../../../newui_Bt_Chat_party.jpg"; touch-icon-party: 4px 3px 19px 19px; }
 @spritesheet touch-guild-sheet { src: "../../../newui_Bt_Chat_guild.jpg"; touch-icon-guild: 4px 3px 19px 19px; }
@@ -44,6 +54,23 @@
 @spritesheet touch-eye-sheet { src: "../../../CursorEye.tga"; touch-icon-names: 0px 0px 32px 32px; }
 @spritesheet touch-get-sheet { src: "../../../CursorGet.tga"; touch-icon-pick: 0px 0px 32px 32px; }
 @spritesheet touch-sword-sheet { src: "../../../CursorAttack.tga"; touch-icon-attack: 0px 0px 32px 32px; }
+/* The back arrow: the quest window's gold page arrow (17x18: normal, lit). The skill list button:
+   the first four icons of the skill sheet. The status frame: the stone panel with silver scrolls
+   the client frames its notices in (m_main, 209x80), stretched to the frame. The class emblems:
+   the five cards of the original login screen (Logo/card, 128x128: lion, shark, scrolls, rider,
+   phoenix), a card per base class. */
+@spritesheet touch-back-sheet { src: "../../../Quest_bt_L.tga"; touch-icon-back: 0px 0px 17px 18px; touch-icon-back-lit: 0px 18px 17px 18px; }
+@spritesheet touch-skills-sheet { src: "../../../Skill.jpg"; touch-icon-skills: 0px 0px 64px 72px; }
+@spritesheet touch-status-sheet { src: "../../../m_main.tga"; touch-status-back: 0px 0px 209px 80px; }
+@spritesheet touch-card-sheet
+{
+	src: "../../../../Logo/card.jpg";
+	touch-emblem-lion: 3px 3px 37px 58px;
+	touch-emblem-shark: 45px 3px 37px 58px;
+	touch-emblem-scrolls: 86px 3px 38px 58px;
+	touch-emblem-rider: 3px 66px 37px 58px;
+	touch-emblem-phoenix: 45px 66px 37px 58px;
+}
 /* The window frame of the client's message boxes (window_shell.rcss), for the popover, stretched
    to its size: the middle strip is the same all the way down. */
 @spritesheet touch-panel-top-sheet { src: "../../../newui_msgbox_top.tga"; touch-panel-top: 0px 0px 230px 67px; }
@@ -82,7 +109,7 @@
 /* ---- The menu row: top right ---- */
 
 #menu_row {
-	right: 86dp;
+	right: calc(100% - var(--world-right, 100%) + 86dp);
 	top: 8dp;
 	height: 40dp;
 	display: flex;
@@ -107,9 +134,6 @@
 #touch_character .menu-icon { decorator: image(touch-icon-character); }
 #touch_chat .menu-icon { decorator: image(touch-icon-chat); }
 #touch_more .menu-icon { decorator: image(touch-icon-more); }
-/* The helper's start button while it is stopped, its stop button while it runs. */
-#touch_helper .menu-icon { left: 6dp; top: 10dp; width: 26dp; height: 19dp; decorator: image(touch-icon-helper-start); }
-#touch_helper.on .menu-icon { decorator: image(touch-icon-helper-stop); }
 #touch_names .menu-icon { left: 4dp; top: 4dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
 #touch_names.on .menu-icon { image-color: #ffffff; }
 .menu-btn.on {
@@ -137,14 +161,26 @@
 	background-color: #5fe35a;
 	box-shadow: 0 0 4dp rgba(95, 227, 90, 220);
 }
+/* An alert (a quest to take, a letter or a chat), as the PC bar's buttons blink: an orange lamp. */
+.alert-lamp {
+	position: absolute;
+	right: 3dp;
+	top: 3dp;
+	width: 6dp;
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #ffa630;
+	box-shadow: 0 0 5dp rgba(255, 166, 48, 230);
+	pointer-events: none;
+}
 
 /* ---- The More popover: under the row, flush with its right end ---- */
 
 #more_panel {
-	right: 86dp;
+	right: calc(100% - var(--world-right, 100%) + 86dp);
 	top: 54dp;
 	width: 250dp;
-	height: 214dp;
+	height: 250dp;
 	pointer-events: auto;
 }
 .panel-art { position: absolute; left: 0; right: 0; pointer-events: none; }
@@ -207,6 +243,9 @@
 #touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
 #touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
 #touch_menu .row-icon { decorator: image(touch-icon-menu); }
+#touch_command .row-icon { decorator: image(touch-icon-command); }
+#touch_windows .row-icon { decorator: image(touch-icon-windows); }
+.more-row .alert-lamp { right: 6dp; top: 6dp; }
 
 /* Behind the popover, the whole screen: a tap there closes it. */
 #touch_dismiss {
@@ -220,18 +259,16 @@
 
 /* ---- The fight buttons: bottom right ---- */
 
+/* Standing on the experience bar, and left of the windows docked on the right (the uncovered
+   world's right edge, --world-right), so a window never covers it. */
 #action_cluster {
-	right: 0;
-	bottom: 0;
-	width: 240dp;
-	height: 250dp;
+	right: calc(100% - var(--world-right, 100%));
+	bottom: 6dp;
+	width: 280dp;
+	height: 280dp;
 }
 #action_cluster .touch-btn {
 	position: absolute;
-}
-/* Above the PC bar (51dp) where the screen is too narrow for them beside it. */
-@media (max-width: 1035dp) {
-	#action_cluster { bottom: 50dp; }
 }
 
 /* The attack button: centre 72dp from the right edge and 82dp from the bottom. */
@@ -317,20 +354,424 @@
 	opacity: 0.95;
 }
 
-/* Picking up, at the arc's top end, right of the first skill. */
+/* Picking up and the skill list, up the right edge right of the arc's top end. */
 #touch_pick {
-	right: 18dp;
-	bottom: 126dp;
-	width: 44dp;
-	height: 44dp;
-	border-radius: 22dp;
+	right: 6dp;
+	bottom: 134dp;
+	width: 40dp;
+	height: 40dp;
+	border-radius: 20dp;
 }
 .pick-icon {
 	position: absolute;
-	left: 7dp;
-	top: 7dp;
-	width: 28dp;
-	height: 28dp;
+	left: 6dp;
+	top: 6dp;
+	width: 26dp;
+	height: 26dp;
 	pointer-events: none;
 	decorator: image(touch-icon-pick);
+}
+#touch_skills {
+	right: 6dp;
+	bottom: 182dp;
+	width: 40dp;
+	height: 40dp;
+	border-radius: 6dp;
+}
+#touch_skills.on { border-color: #ffd23c; }
+/* Four small skill icons in a square, for "every skill". */
+.skills-icon {
+	position: absolute;
+	left: 7dp;
+	top: 5dp;
+	width: 24dp;
+	height: 28dp;
+	pointer-events: none;
+	decorator: image(touch-icon-skills);
+}
+
+/* ---- Auto: the MU Helper, left of the arc ---- */
+
+/* A big round button, dark until the helper runs, then lit green with its stop sign. */
+#touch_auto {
+	right: 210dp;
+	bottom: 26dp;
+	width: 64dp;
+	height: 64dp;
+	border-radius: 32dp;
+	border: 2dp #b8913f;
+	background-color: rgba(20, 30, 14, 190);
+	box-shadow:
+		inset 0 0 0 2dp rgba(0, 0, 0, 220),
+		inset 0 0 14dp rgba(140, 220, 90, 50),
+		0 2dp 8dp rgba(0, 0, 0, 170);
+}
+#touch_auto.on {
+	border-color: #8cff6a;
+	background-color: rgba(30, 70, 20, 220);
+	box-shadow:
+		inset 0 0 0 2dp rgba(0, 0, 0, 220),
+		inset 0 0 18dp rgba(140, 255, 90, 120),
+		0 0 12dp rgba(120, 255, 80, 170);
+	opacity: 1;
+}
+.auto-icon {
+	position: absolute;
+	left: 20dp;
+	top: 11dp;
+	width: 20dp;
+	height: 15dp;
+	pointer-events: none;
+	decorator: image(touch-icon-helper-start);
+}
+#touch_auto.on .auto-icon { decorator: image(touch-icon-helper-stop); }
+.auto-label {
+	position: absolute;
+	left: 6dp;
+	top: 30dp;
+	width: 48dp;
+	height: 16dp;
+	line-height: 16dp;
+	text-align: center;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #f6dc8c;
+	pointer-events: none;
+}
+#touch_auto.on .auto-label { color: #d8ffc8; }
+
+/* ---- The potion strip: the Q/W/E/R slots, above pick-up ---- */
+
+#potion_strip {
+	right: 6dp;
+	bottom: 232dp;
+	width: 178dp;
+	height: 40dp;
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-end;
+}
+#potion_strip .touch-btn { position: relative; }
+.potion-btn {
+	width: 40dp;
+	height: 40dp;
+	margin-left: 5dp;
+	border-radius: 4dp;
+}
+.potion-btn.empty { opacity: 0.45; }
+/* The item's own picture (a live render the PC bar's item slots draw into it). */
+.potion-icon {
+	position: absolute;
+	left: 4dp;
+	top: 3dp;
+	width: 30dp;
+	height: 32dp;
+	pointer-events: none;
+}
+.potion-key {
+	position: absolute;
+	left: 3dp;
+	top: 1dp;
+	font-size: 8dp;
+	line-height: 9dp;
+	color: #c8b070;
+	pointer-events: none;
+}
+.potion-count {
+	position: absolute;
+	right: 2dp;
+	bottom: 1dp;
+	width: 34dp;
+	height: 11dp;
+	line-height: 11dp;
+	text-align: right;
+	font-size: 10dp;
+	font-weight: bold;
+	color: #ffffff;
+	font-effect: outline(1dp #000000);
+	pointer-events: none;
+}
+
+/* ---- The skill list: under the menu row, where More opens ---- */
+
+/* As tall as its rows (two for most heroes), so it stays clear of the potion strip. */
+#skills_panel {
+	right: calc(100% - var(--world-right, 100%) + 86dp);
+	top: 54dp;
+	width: 336dp;
+	min-height: 120dp;
+	pointer-events: auto;
+}
+#skill_cells {
+	position: relative;
+	margin: 16dp 12dp 14dp 16dp;
+	display: flex;
+	flex-wrap: wrap;
+}
+.skill-cell {
+	position: relative;
+	width: 40dp;
+	height: 44dp;
+	margin: 0 4dp 2dp 0;
+	box-sizing: border-box;
+	border: 1dp #6a5430;
+	border-radius: 3dp;
+	background-color: rgba(0, 0, 0, 120);
+	pointer-events: auto;
+}
+.skill-cell.selected {
+	border-color: #ffd23c;
+	box-shadow: 0 0 6dp rgba(255, 200, 60, 160);
+}
+.skill-cell .skill-face {
+	left: 10dp;
+	top: 6dp;
+}
+.cell-cooldown {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	background-color: rgba(0, 0, 0, 170);
+	pointer-events: none;
+}
+
+/* ---- The hero's status frame: top left ---- */
+
+#status_frame {
+	left: 10dp;
+	top: 6dp;
+	width: 228dp;
+	height: 66dp;
+	font-family: "token(font-body)";
+}
+#status_frame.workspace-placed { transform-origin: left top; }
+.status-art { position: absolute; pointer-events: none; }
+.status-back {
+	left: 24dp;
+	top: 2dp;
+	right: 0;
+	bottom: 0;
+	decorator: image(touch-status-back);
+	opacity: 0.94;
+}
+/* The emblem in a round gold rim over the frame's left end. */
+#status_portrait {
+	position: absolute;
+	left: 0;
+	top: 3dp;
+	width: 60dp;
+	height: 60dp;
+	border-radius: 30dp;
+	background-color: #2a2014;
+	box-shadow: 0 2dp 6dp rgba(0, 0, 0, 200);
+	pointer-events: none;
+}
+#status_emblem {
+	position: absolute;
+	left: 16dp;
+	top: 9dp;
+	width: 28dp;
+	height: 42dp;
+	decorator: image(touch-emblem-phoenix);
+}
+/* A card per base class (the Dark Wizard's and the Summoner's is the phoenix). */
+#status_emblem.knight, #status_emblem.fighter { decorator: image(touch-emblem-lion); }
+#status_emblem.elf { decorator: image(touch-emblem-scrolls); }
+#status_emblem.gladiator { decorator: image(touch-emblem-shark); }
+#status_emblem.lord { decorator: image(touch-emblem-rider); }
+#status_rim {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 60dp;
+	height: 60dp;
+	box-sizing: border-box;
+	border-radius: 30dp;
+	border: 3dp #c9a24a;
+	box-shadow:
+		inset 0 0 0 1dp #5a3c10,
+		inset 0 0 10dp rgba(0, 0, 0, 200),
+		0 0 0 1dp #3a2808;
+}
+#status_head {
+	position: absolute;
+	left: 66dp;
+	top: 8dp;
+	width: 152dp;
+	height: 13dp;
+	pointer-events: none;
+}
+#status_name {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 78dp;
+	height: 13dp;
+	line-height: 13dp;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #f0d48a;
+	white-space: nowrap;
+	font-effect: shadow(1dp 1dp black);
+}
+#status_level {
+	position: absolute;
+	right: 0;
+	top: 0;
+	width: 74dp;
+	height: 13dp;
+	line-height: 13dp;
+	font-size: 10dp;
+	text-align: right;
+	color: #d8d0c0;
+	white-space: nowrap;
+	font-effect: shadow(1dp 1dp black);
+}
+/* A gauge: a sunk dark track in a thin bronze line, the fill, and its numbers over it. */
+.status-bar {
+	position: absolute;
+	box-sizing: border-box;
+	border: 1dp #6a5430;
+	background-color: rgba(0, 0, 0, 190);
+	pointer-events: none;
+}
+#status_hp { left: 64dp; top: 23dp; width: 156dp; height: 12dp; }
+#status_mp { left: 64dp; top: 37dp; width: 156dp; height: 11dp; }
+#status_ag { left: 64dp; top: 50dp; width: 77dp; height: 10dp; }
+#status_sd { left: 143dp; top: 50dp; width: 77dp; height: 10dp; }
+.bar-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+}
+#status_hp .bar-fill { decorator: linear-gradient(to bottom, #ff6a4c 0%, #c4180c 55%, #6e0804 100%); }
+#status_hp .bar-fill.poisoned { decorator: linear-gradient(to bottom, #8cf05a 0%, #2c9c18 55%, #145808 100%); }
+#status_mp .bar-fill { decorator: linear-gradient(to bottom, #6ab4ff 0%, #1c54d8 55%, #0c2470 100%); }
+#status_ag .bar-fill { decorator: linear-gradient(to bottom, #ffe27a 0%, #d89a14 55%, #7a5004 100%); }
+#status_sd .bar-fill { decorator: linear-gradient(to bottom, #e0a0ff 0%, #9a40d8 55%, #4c147a 100%); }
+.bar-text {
+	position: absolute;
+	left: 2dp;
+	top: 0;
+	right: 2dp;
+	height: 100%;
+	text-align: center;
+	font-size: 9dp;
+	line-height: 10dp;
+	color: #ffffff;
+	white-space: nowrap;
+	font-effect: outline(1dp #000000);
+}
+#status_ag .bar-text, #status_sd .bar-text { font-size: 8dp; line-height: 8dp; }
+
+/* ---- The joystick: bottom left ---- */
+
+/* The area a thumb lands in; it draws nothing itself. */
+#touch_joystick {
+	position: absolute;
+	left: 0;
+	bottom: 8dp;
+	width: 330dp;
+	height: 210dp;
+	pointer-events: auto;
+}
+/* A ring of dark glass in a thin gold line, and its knob, a bronze boss. */
+#stick_rest, #stick_base {
+	position: absolute;
+	width: 104dp;
+	height: 104dp;
+	box-sizing: border-box;
+	border-radius: 52dp;
+	border: 2dp rgba(201, 162, 74, 200);
+	background-color: rgba(0, 0, 0, 70);
+	box-shadow: inset 0 0 16dp rgba(255, 210, 120, 40), 0 0 6dp rgba(0, 0, 0, 150);
+	pointer-events: none;
+}
+#stick_rest {
+	left: 62dp;
+	bottom: 44dp;
+	opacity: 0.55;
+}
+#stick_base {
+	margin-left: -52dp;
+	margin-top: -52dp;
+}
+.stick-knob {
+	position: absolute;
+	width: 44dp;
+	height: 44dp;
+	box-sizing: border-box;
+	border-radius: 22dp;
+	border: 2dp #d8b25a;
+	decorator: linear-gradient(to bottom, #6a4c22 0%, #3a2810 100%);
+	box-shadow: 0 2dp 6dp rgba(0, 0, 0, 200), inset 0 1dp 0 rgba(255, 230, 160, 90);
+	pointer-events: none;
+}
+#stick_rest .stick-knob { left: 28dp; top: 28dp; }
+#stick_knob {
+	margin-left: -22dp;
+	margin-top: -22dp;
+}
+#stick_live {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+/* ---- Back: the left edge, mid-height ---- */
+
+#touch_back {
+	position: absolute;
+	left: 10dp;
+	top: 50%;
+	margin-top: -17dp;
+	width: 34dp;
+	height: 34dp;
+	border-radius: 17dp;
+	opacity: 0.7;
+}
+.back-icon {
+	position: absolute;
+	left: 8dp;
+	top: 7dp;
+	width: 17dp;
+	height: 18dp;
+	pointer-events: none;
+	decorator: image(touch-icon-back);
+}
+#touch_back.pressed .back-icon { decorator: image(touch-icon-back-lit); }
+
+/* ---- The experience bar: the bottom edge ---- */
+
+#exp_bar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 4dp;
+	background-color: rgba(0, 0, 0, 170);
+	border-top: 1dp rgba(106, 84, 48, 200);
+	pointer-events: none;
+}
+#exp_fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	decorator: linear-gradient(to bottom, #fff0a0 0%, #e0a820 60%, #8a6408 100%);
+}
+#exp_label {
+	position: absolute;
+	left: 12dp;
+	bottom: 6dp;
+	font-family: "token(font-body)";
+	font-size: 9dp;
+	color: #e8d29a;
+	font-effect: outline(1dp #000000);
+	pointer-events: none;
 }

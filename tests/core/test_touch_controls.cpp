@@ -34,6 +34,16 @@ TEST_CASE("Only the attack and skill buttons repeat while held")
     CHECK_FALSE(RepeatsWhileHeld(TouchControl::Names));
 }
 
+TEST_CASE("Potion buttons map to the Q, W, E and R slots")
+{
+    CHECK(PotionSlotOf(TouchControl::Potion1) == 0);
+    CHECK(PotionSlotOf(TouchControl::Potion4) == 3);
+    CHECK(PotionSlotOf(TouchControl::Skill1) == -1);
+    CHECK(PotionSlotOf(TouchControl::Joystick) == -1);
+    CHECK_FALSE(RepeatsWhileHeld(TouchControl::Potion1));
+    CHECK_FALSE(RepeatsWhileHeld(TouchControl::Joystick));
+}
+
 TEST_CASE("Skill buttons map to their hotkey")
 {
     CHECK(SkillHotKeyOf(TouchControl::Skill1) == 1);
@@ -46,9 +56,10 @@ TEST_CASE("Every button of touch_controls.rml names a known control")
 {
     // The names the document uses, kept in step with it by hand: a renamed button fails here.
     for (const char* name :
-         {"attack",    "skill_1", "skill_2", "skill_3",       "skill_4", "skill_5", "pick",   "inventory",
-          "character", "chat",    "helper",  "names",         "more",    "map",     "move",   "party",
-          "guild",     "friends", "quests",  "helper_config", "camera",  "menu",    "dismiss"})
+         {"attack",    "skill_1",  "skill_2",       "skill_3",  "skill_4",  "skill_5",  "pick",  "auto",
+          "skills",    "potion_1", "potion_2",      "potion_3", "potion_4", "joystick", "back",  "inventory",
+          "character", "chat",     "names",         "more",     "map",      "move",     "party", "guild",
+          "friends",   "quests",   "helper_config", "command",  "windows",  "camera",   "menu",  "dismiss"})
     {
         CHECK(ControlFromName(name).has_value());
     }

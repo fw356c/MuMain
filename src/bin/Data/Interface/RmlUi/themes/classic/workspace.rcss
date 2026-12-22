@@ -14,6 +14,12 @@ body {
 .region.shell-region { position: relative; display: flex; flex: 0 0 auto; }
 #shell_header { align-items: flex-start; }
 #shell_header .slot[data-window="top_bar"] { margin-left: auto; }
+/* The touch HUD's status frame (touch_status, only with the touch controls) takes a line of its own
+   above the map's bar, which then moves under it with the chat (its right margin fills the line, so
+   the next slots wrap); without it the header keeps its one line. It keeps clear of the screen's
+   rounded corner. */
+#shell_header { flex-wrap: wrap; }
+#shell_header .slot[data-window="touch_status"] { margin: 6dp 100% 4dp 10dp; }
 #shell_footer { justify-content: center; }
 #shell_left, #shell_right { flex-direction: column; }
 .shell-region[data-participation="overlay"] { position: absolute; }
@@ -130,7 +136,7 @@ body {
     left: 4dp;
     /* Classic: under the chat's six lines at the top-left corner (the chat region starts under the
        top bar, so its sixth line ends near 133). */
-    top: 136dp;
+    top: calc(var(--workspace-top, 25dp) + 111dp);
     display: flex;
     flex-direction: column;
     align-items: flex-start;

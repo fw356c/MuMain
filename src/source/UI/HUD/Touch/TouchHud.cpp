@@ -9,10 +9,14 @@
 #include "MUHelper/MuHelper.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchActions.h"
+#include "UI/HUD/Touch/TouchHudStatus.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlSyncField.h"
+#include "UI/RmlBridge/RmlWorkspaceParticipant.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
@@ -24,6 +28,8 @@ namespace UI::Touch
 {
 namespace
 {
+using mu::ui::window::SkillCellEntry;
+
 // The attribute each button names its control in, and the prefix of its id.
 constexpr const char* ControlAttribute = "data-touch";
 constexpr const char* ControlIdPrefix = "touch_";
@@ -34,6 +40,9 @@ constexpr const char* NoIcon = "none";
 constexpr int NoArc = -1;
 // After the client's own extensions, which there are none of yet.
 constexpr int ExtensionOrder = 100;
+// The status frame's workspace slot (workspace.rml), and the element the workspace places there.
+constexpr const char* StatusSlot = "touch_status";
+constexpr const char* StatusRootId = "status_frame";
 
 TouchHud g_touchHud;
 
@@ -56,6 +65,15 @@ bool IsTouchHudShowing(bool sceneAllowsShow)
 {
     return sceneAllowsShow && Core::Input::Touch::IsEnabled() && g_pNewUISystem != nullptr;
 }
+
+// The PC bar's Q/W/E/R item icons are drawn in the potion strip while it shows.
+void ShowItemIconsIn(Rml::ElementDocument* document)
+{
+    if (g_pNewUISystem == nullptr)
+        return;
+    if (mu::ui::window::CMainFrameWindow* mainFrame = g_pMainFrame)
+        mainFrame->ShowItemHotKeysIn(document);
+}
 } // namespace
 
 void TouchHud::AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const
@@ -72,14 +90,20 @@ bool TouchHud::ShowsHoverHints() const
     return !Core::Input::Touch::OwnsPointer() || Core::Input::Touch::IsInspecting();
 }
 
+bool TouchHud::ReplacesMainHud() const
+{
+    return Core::Input::Touch::IsEnabled();
+}
+
 void TouchHud::OnContextReleasing(Rml::Context& /*context*/)
 {
-    ReleaseEverything();
-    m_view.Release();
+    Release();
 }
 
 void TouchHud::OnWindowSystemCreated()
 {
+    // The status frame takes its slot at the top left; the map's bar and the chat move under it.
+    UI::RmlBridge::RegisterWorkspaceDocument(StatusSlot, [this] { return m_view.Document(); }, StatusRootId);
     // Built with the other HUDs; shown once the scene allows (SyncHudVisibility).
     if (Core::Input::Touch::IsEnabled())
         m_view.Ensure();
@@ -87,7 +111,14 @@ void TouchHud::OnWindowSystemCreated()
 
 void TouchHud::OnWindowSystemReleased()
 {
+    UI::Placement::UnregisterParticipant(StatusSlot);
+    Release();
+}
+
+void TouchHud::Release()
+{
     ReleaseEverything();
+    ShowItemIconsIn(nullptr);
     m_view.Release();
 }
 
@@ -106,14 +137,17 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
         if (wasShown)
         {
             ReleaseEverything();
-            // The popover is not left open for the HUD's next showing.
+            ShowItemIconsIn(nullptr);
+            // The popovers are not left open for the HUD's next showing.
             SetMoreOpen(false);
+            SetSkillsOpen(false);
         }
         return;
     }
     if (!wasShown)
         m_labelsSynced = false;
     Core::Input::Touch::SetControlProvider(this);
+    ShowItemIconsIn(document);
     SyncModel();
 }
 
@@ -132,6 +166,9 @@ int TouchHud::ControlAt(float x, float y)
         if (name.empty())
             continue;
         const std::optional<TouchControl> control = ControlFromName(name);
+        // One thumb steers; a second finger there walks or taps the world as anywhere else.
+        if (control == TouchControl::Joystick && m_joystick.IsHeld())
+            return -1;
         return control ? static_cast<int>(*control) : -1;
     }
     return -1;
@@ -147,6 +184,12 @@ void TouchHud::ControlPressed(int control)
     Act(touched);
 }
 
+void TouchHud::ControlTouched(int control, float x, float y)
+{
+    if (control == static_cast<int>(TouchControl::Joystick))
+        m_joystick.Touch(x, y, VisibleDocument());
+}
+
 void TouchHud::ControlReleased(int control, bool /*cancelled*/)
 {
     if (control < 0 || control >= static_cast<int>(TouchControl::Count) || m_fingersOn[control] == 0)
@@ -155,6 +198,8 @@ void TouchHud::ControlReleased(int control, bool /*cancelled*/)
     if (--m_fingersOn[control] == 0)
     {
         SetPressedLook(touched, false);
+        if (touched == TouchControl::Joystick)
+            m_joystick.Release();
         Actions::Release(touched);
     }
 }
@@ -162,10 +207,20 @@ void TouchHud::ControlReleased(int control, bool /*cancelled*/)
 void TouchHud::Tick()
 {
     Actions::Tick();
+    m_joystick.Tick();
 }
 
 void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
 {
+    auto skillCell = constructor.RegisterStruct<SkillCellEntry>();
+    skillCell.RegisterMember("skill_index", &SkillCellEntry::skillIndex);
+    skillCell.RegisterMember("is_pet", &SkillCellEntry::isPet);
+    skillCell.RegisterMember("is_current", &SkillCellEntry::isCurrent);
+    skillCell.RegisterMember("cooldown_fraction", &SkillCellEntry::cooldownFraction);
+    skillCell.RegisterMember("icon", &SkillCellEntry::icon);
+    skillCell.RegisterMember("hotkey", &SkillCellEntry::hotkey);
+    constructor.RegisterArray<std::vector<SkillCellEntry>>();
+
     constructor.Bind("attack_icon", &model.attackIcon);
     constructor.Bind("attack_cooldown", &model.attackCooldown);
     constructor.Bind("skill_1_icon", &model.skill1Icon);
@@ -186,11 +241,64 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("helper_active", &model.helperActive);
     constructor.Bind("names_on", &model.namesOn);
     constructor.Bind("more_open", &model.moreOpen);
+    constructor.Bind("character_alert", &model.characterAlert);
+    constructor.Bind("friend_alert", &model.friendAlert);
+    constructor.Bind("skills_open", &model.skillsOpen);
+    constructor.Bind("skill_cells", &model.skillCells);
+    constructor.Bind("pet_cells", &model.petCells);
 
+    constructor.Bind("hero_class", &model.heroClass);
+    constructor.Bind("hero_name", &model.heroName);
+    constructor.Bind("hero_level", &model.heroLevel);
+    constructor.Bind("hp_fraction", &model.hpFraction);
+    constructor.Bind("mp_fraction", &model.mpFraction);
+    constructor.Bind("ag_fraction", &model.agFraction);
+    constructor.Bind("sd_fraction", &model.sdFraction);
+    constructor.Bind("hp_text", &model.hpText);
+    constructor.Bind("mp_text", &model.mpText);
+    constructor.Bind("ag_text", &model.agText);
+    constructor.Bind("sd_text", &model.sdText);
+    constructor.Bind("poisoned", &model.poisoned);
+    constructor.Bind("exp_fraction", &model.expFraction);
+    constructor.Bind("exp_text", &model.expText);
+    constructor.Bind("potion_1_bound", &model.potion1Bound);
+    constructor.Bind("potion_2_bound", &model.potion2Bound);
+    constructor.Bind("potion_3_bound", &model.potion3Bound);
+    constructor.Bind("potion_4_bound", &model.potion4Bound);
+    constructor.Bind("potion_1_count", &model.potion1Count);
+    constructor.Bind("potion_2_count", &model.potion2Count);
+    constructor.Bind("potion_3_count", &model.potion3Count);
+    constructor.Bind("potion_4_count", &model.potion4Count);
+    constructor.Bind("stick_held", &model.stickHeld);
+    constructor.Bind("stick_base_x", &model.stickBaseX);
+    constructor.Bind("stick_base_y", &model.stickBaseY);
+    constructor.Bind("stick_knob_x", &model.stickKnobX);
+    constructor.Bind("stick_knob_y", &model.stickKnobY);
+    BindLabels(constructor, model);
+
+    // A mouse click on a button (a desktop trying the touch controls); fingers come through ControlAt.
+    constructor.BindEventCallback("touch_click",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (!arguments.empty())
+                                          OnClick(arguments[0].Get<Rml::String>());
+                                  });
+    // A tap on a skill of the list: the list is not a control, so a finger taps it as a mouse would.
+    constructor.BindEventCallback("touch_skill_pick",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (arguments.size() >= 2)
+                                          OnSkillPicked(arguments[0].Get<int>(), arguments[1].Get<bool>());
+                                  });
+}
+
+void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
+{
     constructor.Bind("label_inventory", &model.labelInventory);
     constructor.Bind("label_character", &model.labelCharacter);
     constructor.Bind("label_chat", &model.labelChat);
     constructor.Bind("label_helper", &model.labelHelper);
+    constructor.Bind("label_auto", &model.labelAuto);
     constructor.Bind("label_names", &model.labelNames);
     constructor.Bind("label_more", &model.labelMore);
     constructor.Bind("label_map", &model.labelMap);
@@ -200,26 +308,26 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_friends", &model.labelFriends);
     constructor.Bind("label_quests", &model.labelQuests);
     constructor.Bind("label_helper_config", &model.labelHelperConfig);
+    constructor.Bind("label_command", &model.labelCommand);
+    constructor.Bind("label_windows", &model.labelWindows);
     constructor.Bind("label_camera", &model.labelCamera);
     constructor.Bind("label_menu", &model.labelMenu);
     constructor.Bind("label_pick", &model.labelPick);
-
-    // A mouse click on a button (a desktop trying the touch controls); fingers come through ControlAt.
-    constructor.BindEventCallback("touch_click",
-                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
-                                  {
-                                      if (!arguments.empty())
-                                          OnClick(arguments[0].Get<Rml::String>());
-                                  });
+    constructor.Bind("label_skills", &model.labelSkills);
+    constructor.Bind("label_back", &model.labelBack);
 }
 
 void TouchHud::SyncModel()
 {
     if (Hero == nullptr || g_pSkillList == nullptr || g_pNameWindow == nullptr)
         return;
+    auto& binder = m_view.Binder();
     SyncSkills();
-    SyncField(m_view.Binder(), &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
-    SyncField(m_view.Binder(), &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
+    SyncSkillList();
+    Status::Sync(binder);
+    m_joystick.Sync(binder);
+    SyncField(binder, &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
+    SyncField(binder, &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
     if (!m_labelsSynced)
     {
         SyncLabels();
@@ -267,6 +375,22 @@ void TouchHud::SyncSkills()
     }
 }
 
+// The skill list follows the PC bar's skill grid (CSkillList), which the Skills button opens.
+void TouchHud::SyncSkillList()
+{
+    auto& binder = m_view.Binder();
+    const bool open = g_pSkillList->IsSkillGridOpen();
+    SyncField(binder, &Model::skillsOpen, "skills_open", open);
+    if (!open)
+        return;
+    // Cooldowns change every frame while it is open, so the lists are copied whole.
+    Model& model = m_view.GetModel();
+    model.skillCells = g_pSkillList->GetGridSnapshot();
+    model.petCells = g_pSkillList->GetPetSnapshot();
+    m_view.MarkDirty("skill_cells");
+    m_view.MarkDirty("pet_cells");
+}
+
 void TouchHud::SyncLabels()
 {
     auto& binder = m_view.Binder();
@@ -274,6 +398,7 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelCharacter, "label_character", Narrow(I18N::Game::TouchCharacter));
     SyncField(binder, &Model::labelChat, "label_chat", Narrow(I18N::Game::TouchChat));
     SyncField(binder, &Model::labelHelper, "label_helper", Narrow(I18N::Game::TouchHelper));
+    SyncField(binder, &Model::labelAuto, "label_auto", Narrow(I18N::Game::TouchAuto));
     SyncField(binder, &Model::labelNames, "label_names", Narrow(I18N::Game::TouchNames));
     SyncField(binder, &Model::labelMore, "label_more", Narrow(I18N::Game::TouchMore));
     SyncField(binder, &Model::labelMap, "label_map", Narrow(I18N::Game::TouchMap));
@@ -283,9 +408,13 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelFriends, "label_friends", Narrow(I18N::Game::TouchFriends));
     SyncField(binder, &Model::labelQuests, "label_quests", Narrow(I18N::Game::TouchQuests));
     SyncField(binder, &Model::labelHelperConfig, "label_helper_config", Narrow(I18N::Game::TouchHelperConfig));
+    SyncField(binder, &Model::labelCommand, "label_command", Narrow(I18N::Game::TouchCommand));
+    SyncField(binder, &Model::labelWindows, "label_windows", Narrow(I18N::Game::TouchWindows));
     SyncField(binder, &Model::labelCamera, "label_camera", Narrow(I18N::Game::TouchCamera));
     SyncField(binder, &Model::labelMenu, "label_menu", Narrow(I18N::Game::TouchMenu));
     SyncField(binder, &Model::labelPick, "label_pick", Narrow(I18N::Game::TouchPick));
+    SyncField(binder, &Model::labelSkills, "label_skills", Narrow(I18N::Game::TouchSkills));
+    SyncField(binder, &Model::labelBack, "label_back", Narrow(I18N::Game::TouchBack));
 }
 
 void TouchHud::OnClick(const Rml::String& controlName)
@@ -298,25 +427,50 @@ void TouchHud::OnClick(const Rml::String& controlName)
     Actions::Release(*control);
 }
 
+void TouchHud::OnSkillPicked(int skillIndex, bool isPet)
+{
+    if (g_pSkillList == nullptr || !g_pSkillList->IsSkillGridOpen())
+        return;
+    if (isPet)
+        g_pSkillList->OnPetCellClick(skillIndex);
+    else
+        g_pSkillList->OnGridCellClick(skillIndex);
+}
+
 void TouchHud::Act(TouchControl control)
 {
+    const bool skillsWereOpen = m_view.GetModel().skillsOpen;
+    // Back closes an open popover and nothing more, as Escape does.
+    if (control == TouchControl::Back && ClosePopover())
+        return;
     if (control == TouchControl::More)
     {
+        SetSkillsOpen(false);
         SetMoreOpen(!m_view.GetModel().moreOpen);
         return;
     }
-    // Any other tap closes the popover, as a menu closes: a row in it, another button, or the
-    // screen behind it, which does nothing else.
+    // Any other tap closes the popovers, as a menu closes: a row in one, another button, or the
+    // screen behind them, which does nothing else.
     SetMoreOpen(false);
-    if (control != TouchControl::Dismiss)
+    SetSkillsOpen(false);
+    if (control == TouchControl::Skills)
+    {
+        SetSkillsOpen(!skillsWereOpen);
+        return;
+    }
+    if (control != TouchControl::Dismiss && control != TouchControl::Joystick)
         Actions::Press(control);
 }
 
 bool TouchHud::ClosePopover()
 {
-    if (VisibleDocument() == nullptr || !m_view.GetModel().moreOpen)
+    if (VisibleDocument() == nullptr)
+        return false;
+    const Model& model = m_view.GetModel();
+    if (!model.moreOpen && !model.skillsOpen)
         return false;
     SetMoreOpen(false);
+    SetSkillsOpen(false);
     return true;
 }
 
@@ -328,6 +482,14 @@ bool ClosePopover()
 void TouchHud::SetMoreOpen(bool open)
 {
     SyncField(m_view.Binder(), &Model::moreOpen, "more_open", open);
+}
+
+// The PC bar's skill grid opens and closes with the list, so the two never disagree.
+void TouchHud::SetSkillsOpen(bool open)
+{
+    if (g_pSkillList != nullptr && g_pSkillList->IsSkillGridOpen() != open)
+        g_pSkillList->OnCurrentSkillClick();
+    SyncField(m_view.Binder(), &Model::skillsOpen, "skills_open", open);
 }
 
 void TouchHud::SetPressedLook(TouchControl control, bool pressed)
@@ -351,6 +513,7 @@ void TouchHud::ReleaseEverything()
         }
     }
     m_fingersOn.fill(0);
+    m_joystick.Release();
     Actions::ReleaseAll();
     Core::Input::Touch::SetControlProvider(nullptr);
 }

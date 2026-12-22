@@ -3,74 +3,68 @@
 #include "Core/Input/TouchInput.h"
 #include "UI/Core/UiExtension.h"
 #include "UI/HUD/Touch/TouchControl.h"
+#include "UI/HUD/Touch/TouchHudModel.h"
+#include "UI/HUD/Touch/TouchJoystick.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <array>
 
 namespace UI::Touch
 {
-// Closes the More popover if it is open: false when there was none to close (Escape, the phone's
-// Back key, then goes on to the windows).
+// Closes the More popover or the skill list if one is open: false when there was none to close
+// (Escape, the phone's Back key or the back button, then go on to the windows).
 bool ClosePopover();
 
-// The touch controls' on-screen buttons (touch_controls.rml), shown in the world when the touch
-// controls are on: the attack button and the skill buttons around it, picking up, and the buttons
-// that open the windows. The PC HUD stays as it is, its potion and skill slots taking taps; these
-// buttons only add what a keyboard and a right button gave (docs/touch-controls.md).
+// The touch controls' HUD (touch_controls.rml), shown in the world when the touch controls are on.
+// It replaces the PC bar (main_frame.rml), which hides: the hero's status frame top left (class
+// emblem, name, level, life, mana, AG, SD), the experience bar along the bottom edge, the joystick
+// bottom left, the back button on the left edge, the attack button with the skills round it, the
+// Auto (MU Helper) button, the potion strip and pick-up bottom right, and the menu buttons top right
+// (docs/touch-controls.md).
 //
-// A UI extension, so the UI asks it at its fixed points (hover hints, HUD visibility) without code
-// of its own for touch, and the touch input's control provider: a finger that lands on one of its
-// buttons is the button's until lifted, several at once, while another finger walks. A mouse
-// clicks the same buttons through the document's click events, for trying them on a desktop.
+// A UI extension, so the UI asks it at its fixed points (hover hints, HUD visibility, the main HUD)
+// without code of its own for touch, and the touch input's control provider: a finger that lands on
+// one of its buttons is the button's until lifted, several at once, while another finger walks. A
+// mouse clicks the same buttons through the document's click events, for trying them on a desktop.
 class TouchHud final : public mu::ui::UiExtension, public Core::Input::Touch::IControlProvider
 {
 public:
     // UiExtension
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override;
     [[nodiscard]] bool ShowsHoverHints() const override;
+    [[nodiscard]] bool ReplacesMainHud() const override;
     void OnContextReleasing(Rml::Context& context) override;
     void OnWindowSystemCreated() override;
     void OnWindowSystemReleased() override;
     void SyncHudVisibility(bool sceneAllowsShow) override;
 
-    // False when the popover was not open.
+    // False when neither the popover nor the skill list was open.
     bool ClosePopover();
 
     // IControlProvider
     [[nodiscard]] int ControlAt(float x, float y) override;
     void ControlPressed(int control) override;
+    void ControlTouched(int control, float x, float y) override;
     void ControlReleased(int control, bool cancelled) override;
     void Tick() override;
 
 private:
-    struct Model
-    {
-        Rml::String attackIcon = "none";
-        float attackCooldown = 0.0f;
-        Rml::String skill1Icon = "none", skill2Icon = "none", skill3Icon = "none", skill4Icon = "none",
-                    skill5Icon = "none";
-        bool skill1Selected = false, skill2Selected = false, skill3Selected = false, skill4Selected = false,
-             skill5Selected = false;
-        // Each hotkey's place on the arc round the attack button, the ones with a skill closing up;
-        // -1 for a hotkey without one (its button hides).
-        int skill1Arc = -1, skill2Arc = -1, skill3Arc = -1, skill4Arc = -1, skill5Arc = -1;
-        bool helperActive = false;
-        bool namesOn = false;
-        bool moreOpen = false;
-
-        Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelNames, labelMore, labelMap, labelMove,
-            labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCamera, labelMenu, labelPick;
-    };
+    using Model = TouchHudModel;
 
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
+    void BindLabels(Rml::DataModelConstructor& constructor, Model& model);
     void SyncModel();
     void SyncSkills();
+    void SyncSkillList();
     void SyncLabels();
     void SetMoreOpen(bool open);
+    void SetSkillsOpen(bool open);
     void OnClick(const Rml::String& controlName);
+    void OnSkillPicked(int skillIndex, bool isPet);
     void Act(TouchControl control);
     void SetPressedLook(TouchControl control, bool pressed);
     void ReleaseEverything();
+    void Release();
     [[nodiscard]] Rml::ElementDocument* VisibleDocument() const;
 
     UI::RmlBridge::ThemedView<Model> m_view{"touch_controls",
@@ -79,6 +73,7 @@ private:
                                             {{"Data/Interface/RmlUi/touch_controls.rml"}}};
     // Fingers holding each control, so its pressed look lasts until the last one lifts.
     std::array<int, static_cast<std::size_t>(TouchControl::Count)> m_fingersOn{};
+    TouchJoystick m_joystick;
     bool m_labelsSynced = false;
 };
 } // namespace UI::Touch

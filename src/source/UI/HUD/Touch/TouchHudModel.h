@@ -1,0 +1,60 @@
+// The data model of touch_controls.rml (UI::Touch::TouchHud): what its buttons, the hero's status
+// frame, the potion strip, the experience bar, the skill list and the joystick show.
+#pragma once
+
+#include "UI/HUD/SkillList.h"
+
+#include <RmlUi/Core/Types.h>
+
+#include <vector>
+
+namespace UI::Touch
+{
+struct TouchHudModel
+{
+    // The fight buttons.
+    Rml::String attackIcon = "none";
+    float attackCooldown = 0.0f;
+    Rml::String skill1Icon = "none", skill2Icon = "none", skill3Icon = "none", skill4Icon = "none", skill5Icon = "none";
+    bool skill1Selected = false, skill2Selected = false, skill3Selected = false, skill4Selected = false,
+         skill5Selected = false;
+    // Each hotkey's place on the arc round the attack button, the ones with a skill closing up;
+    // -1 for a hotkey without one (its button hides).
+    int skill1Arc = -1, skill2Arc = -1, skill3Arc = -1, skill4Arc = -1, skill5Arc = -1;
+    bool helperActive = false;
+    bool namesOn = false;
+    bool moreOpen = false;
+    // The bar's alerts: a quest to take (Character), a letter or chat (Friends, in More).
+    bool characterAlert = false;
+    bool friendAlert = false;
+
+    // The list of every learned skill and the pet's commands, while open.
+    bool skillsOpen = false;
+    std::vector<mu::ui::window::SkillCellEntry> skillCells;
+    std::vector<mu::ui::window::SkillCellEntry> petCells;
+
+    // The hero's status frame: the class (its emblem), the name, the level line and the gauges, each
+    // as a fill fraction and "current / max".
+    Rml::String heroClass = "wizard";
+    Rml::String heroName, heroLevel;
+    float hpFraction = 0.f, mpFraction = 0.f, agFraction = 0.f, sdFraction = 0.f;
+    Rml::String hpText, mpText, agText, sdText;
+    bool poisoned = false;
+
+    // The experience bar along the bottom edge: progress through the level and its percentage.
+    float expFraction = 0.f;
+    Rml::String expText;
+
+    // The potion strip (the Q/W/E/R slots): whether each slot holds an item, and its stack count.
+    bool potion1Bound = false, potion2Bound = false, potion3Bound = false, potion4Bound = false;
+    Rml::String potion1Count, potion2Count, potion3Count, potion4Count;
+
+    // The joystick while a thumb holds it: its base and knob, in the document's px.
+    bool stickHeld = false;
+    float stickBaseX = 0.f, stickBaseY = 0.f, stickKnobX = 0.f, stickKnobY = 0.f;
+
+    Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
+        labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelWindows,
+        labelCamera, labelMenu, labelPick, labelSkills, labelBack;
+};
+} // namespace UI::Touch

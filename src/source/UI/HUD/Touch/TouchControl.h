@@ -18,10 +18,22 @@ enum class TouchControl : std::uint8_t
     Skill4,
     Skill5,
     Pick,
+    // The MU Helper's start and stop (Home), the big round button by the attack button.
+    Auto,
+    // Opens the list of every learned skill and the pet's commands, to pick the current skill.
+    Skills,
+    // The Q/W/E/R item slots.
+    Potion1,
+    Potion2,
+    Potion3,
+    Potion4,
+    // The bottom-left area a thumb walks the hero from (VirtualStick.h).
+    Joystick,
+    // Escape: closes the window on top, or opens the game menu.
+    Back,
     Inventory,
     Character,
     Chat,
-    Helper,
     Names,
     More,
     Map,
@@ -31,14 +43,18 @@ enum class TouchControl : std::uint8_t
     Friends,
     Quests,
     HelperConfig,
+    Command,
+    Windows,
     Camera,
     Menu,
-    // The whole screen behind the More popover while it is open: a tap there closes it.
+    // The whole screen behind the More popover or the skill list while one is open: a tap there
+    // closes it.
     Dismiss,
     Count,
 };
 
 inline constexpr int SkillControlCount = 5;
+inline constexpr int PotionControlCount = 4;
 
 // The data-touch name of a control, and back; empty for an unknown name.
 [[nodiscard]] std::string_view ControlName(TouchControl control);
@@ -50,4 +66,7 @@ inline constexpr int SkillControlCount = 5;
 
 // The skill hotkey (1-5) of a skill control, or -1.
 [[nodiscard]] int SkillHotKeyOf(TouchControl control);
+
+// The item slot (0-3 for Q, W, E, R) of a potion control, or -1.
+[[nodiscard]] int PotionSlotOf(TouchControl control);
 } // namespace UI::Touch

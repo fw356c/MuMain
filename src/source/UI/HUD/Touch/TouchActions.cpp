@@ -81,9 +81,14 @@ void StartHeldAttack(TouchControl control)
     g_held.nextStep = Clock::now() + RepeatInterval;
 }
 
+// The Q/W/E/R keys of the item slots, as CItemHotKey reads them.
+constexpr int PotionKeys[PotionControlCount] = {'Q', 'W', 'E', 'R'};
+
 // The key the PC player presses for a control, or 0 for a control that is not a key.
 int KeyOf(TouchControl control)
 {
+    if (const int slot = PotionSlotOf(control); slot >= 0)
+        return PotionKeys[slot];
     switch (control)
     {
     case TouchControl::Pick:
@@ -106,6 +111,12 @@ int KeyOf(TouchControl control)
         return 'T';
     case TouchControl::HelperConfig:
         return 'Z';
+    case TouchControl::Command:
+        return 'D';
+    case TouchControl::Windows:
+        return 'U';
+    case TouchControl::Back:
+        return VK_ESCAPE;
     case TouchControl::Menu:
         return VK_ESCAPE;
     default:
@@ -113,7 +124,7 @@ int KeyOf(TouchControl control)
     }
 }
 
-// The MU Helper button starts or stops the helper as Home does. In a safe zone the helper does not
+// The Auto button starts or stops the helper as Home does. In a safe zone the helper does not
 // start and says nothing (CMuHelper::TriggerStart), so a tap there says why nothing happens.
 void ToggleHelper()
 {
@@ -186,7 +197,7 @@ void Press(TouchControl control)
     case TouchControl::Chat:
         ToggleChat();
         break;
-    case TouchControl::Helper:
+    case TouchControl::Auto:
         ToggleHelper();
         break;
     default:
