@@ -72,6 +72,34 @@ public:
         m_ZoomLocked = locked;
     }
 
+    // Touch gestures (Core/Input/TouchGestures.h): zoom steps (positive zooms in) and orbit degrees
+    // the active camera takes on its next update. A pinch is deliberate, so unlike the wheel it is
+    // not held back by the zoom lock or by the Ctrl the zoom data may ask for.
+    void AddGestureZoom(int steps)
+    {
+        m_GestureZoomSteps += steps;
+    }
+    int TakeGestureZoom()
+    {
+        const int steps = m_GestureZoomSteps;
+        m_GestureZoomSteps = 0;
+        return steps;
+    }
+    void AddGestureOrbit(float yawDegrees, float pitchDegrees)
+    {
+        m_GestureYaw += yawDegrees;
+        m_GesturePitch += pitchDegrees;
+    }
+    // False when no orbit is waiting.
+    bool TakeGestureOrbit(float& yawDegrees, float& pitchDegrees)
+    {
+        yawDegrees = m_GestureYaw;
+        pitchDegrees = m_GesturePitch;
+        m_GestureYaw = 0.0f;
+        m_GesturePitch = 0.0f;
+        return yawDegrees != 0.0f || pitchDegrees != 0.0f;
+    }
+
     /**
      * @brief Resets the active camera's user-facing view (F11 key).
      */
@@ -92,6 +120,9 @@ private:
     CameraMode m_CurrentMode;
     ICamera* m_pActiveCamera;
     bool m_ZoomLocked = true;  // F10 toggles; default = locked
+    int m_GestureZoomSteps = 0;
+    float m_GestureYaw = 0.0f;
+    float m_GesturePitch = 0.0f;
 
     // Camera instances
     std::unique_ptr<ICamera> m_pDefaultCamera;

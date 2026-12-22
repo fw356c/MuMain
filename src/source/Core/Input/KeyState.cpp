@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Input/SyntheticInput.h"
+#include "Core/Input/TouchPointer.h"
 
 #include <SDL3/SDL.h>
 
@@ -137,13 +138,13 @@ bool IsKeyDown(int virtualKey)
     switch (virtualKey)
     {
     case VK_LBUTTON:
-        return g_buttonPressEdges[VK_LBUTTON] ||
+        return g_buttonPressEdges[VK_LBUTTON] || Touch::IsButtonHeld(VK_LBUTTON) ||
                (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(SDL_BUTTON_LEFT)) != 0;
     case VK_RBUTTON:
-        return g_buttonPressEdges[VK_RBUTTON] ||
+        return g_buttonPressEdges[VK_RBUTTON] || Touch::IsButtonHeld(VK_RBUTTON) ||
                (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT)) != 0;
     case VK_MBUTTON:
-        return g_buttonPressEdges[VK_MBUTTON] ||
+        return g_buttonPressEdges[VK_MBUTTON] || Touch::IsButtonHeld(VK_MBUTTON) ||
                (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(SDL_BUTTON_MIDDLE)) != 0;
     case VK_SHIFT:
         return (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;

@@ -88,6 +88,8 @@ private:
     // CDirection::GetCameraPosition().
     int  m_PlayerZoomLevel = 3;
     void HandleWheelZoom();
+    // Moves along the zoom ladder; positive steps zoom in.
+    void StepZoomLevel(int steps);
 
     // These are direct copies of the static functions from CameraUtility.cpp
     // We're NOT refactoring them yet - just moving them as-is

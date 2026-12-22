@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Core/Input/TouchPointer.h"
 #include <exception>
 #include "Core/Text/Utf8.h"
 #include "Guild/GuildTypes.h"
@@ -3989,7 +3990,8 @@ extern int g_iKeyPadEnable;
 
 void RenderCursor()
 {
-    if (!g_bRenderGameCursor)
+    // A finger needs no arrow: it would stay where the last tap was.
+    if (!g_bRenderGameCursor || Core::Input::Touch::OwnsPointer())
         return;
 
     // The sprites below are placed in units around the pointer; drawn at one scale, not stretched to the window.

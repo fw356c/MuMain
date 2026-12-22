@@ -38,6 +38,9 @@ constexpr DocumentPlacement Placements[] = {
     {"hud_status.rml", 1.0f, MainScene},
     // The modern theme's top-right button row: under every window, which dock over it.
     {"main_frame_top.rml", 1.05f, MainScene},
+    // The touch controls' buttons (UI/HUD/Touch/TouchHud.h): over the world, under every window, so
+    // an open window covers the buttons under it and takes the fingers there.
+    {"touch_controls.rml", 1.06f, MainScene},
     // The duel and soccer boards drew under every panel.
     {"duel_window.rml", 1.1f, MainScene},
     {"blood_castle_time.rml", 1.2f, MainScene},

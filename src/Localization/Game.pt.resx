@@ -9825,4 +9825,52 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="The files of this map could not be downloaded." xml:space="preserve">
     <value>Não foi possível baixar os arquivos deste mapa.</value>
   </data>
+  <data name="TouchInventory" xml:space="preserve">
+    <value>Inventário</value>
+  </data>
+  <data name="TouchCharacter" xml:space="preserve">
+    <value>Personagem</value>
+  </data>
+  <data name="TouchChat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="TouchHelper" xml:space="preserve">
+    <value>MU Helper</value>
+  </data>
+  <data name="TouchNames" xml:space="preserve">
+    <value>Nomes</value>
+  </data>
+  <data name="TouchMore" xml:space="preserve">
+    <value>Mais</value>
+  </data>
+  <data name="TouchMap" xml:space="preserve">
+    <value>Mapa</value>
+  </data>
+  <data name="TouchMove" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="TouchParty" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="TouchGuild" xml:space="preserve">
+    <value>Guilda</value>
+  </data>
+  <data name="TouchFriends" xml:space="preserve">
+    <value>Amigos</value>
+  </data>
+  <data name="TouchQuests" xml:space="preserve">
+    <value>Missões</value>
+  </data>
+  <data name="TouchHelperConfig" xml:space="preserve">
+    <value>Config. Helper</value>
+  </data>
+  <data name="TouchCamera" xml:space="preserve">
+    <value>Câmera</value>
+  </data>
+  <data name="TouchMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="TouchPick" xml:space="preserve">
+    <value>Pegar</value>
+  </data>
 </root>

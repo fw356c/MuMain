@@ -36,6 +36,10 @@ namespace mu::ui::window
 
         float GetLayerDepth() override; // 1.0f
 
+        // The names of the items on the ground: Alt toggles them, as does the touch HUD's Names button.
+        void ToggleItemNames();
+        [[nodiscard]] bool IsShowingItemNames() const;
+
     private:
         // Everything this window draws; recorded into m_labelLayer (RmlUi) when it is available,
         // drawn natively otherwise.

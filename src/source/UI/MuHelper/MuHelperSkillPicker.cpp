@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/MuHelper/MuHelperSkillPicker.h"
+#include "GameLogic/Skills/SkillRoles.h"
 
 #include "Core/Globals/_enum.h"
 #include "Engine/Object/ZzzInfomation.h"
@@ -116,8 +117,8 @@ void CMuHelperSkillPicker::PrepareSkillsToRender()
             if (bySkillUseType == SKILL_USE_TYPE_MASTER || bySkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
                 continue;
 
-            if ((m_bFilterByAttackSkills && IsAttackSkill(iSkillType))
-                || (m_bFilterByBuffSkills && IsBuffSkill(iSkillType)))
+            if ((m_bFilterByAttackSkills && GameLogic::Skills::Roles::IsAttack(iSkillType)) ||
+                (m_bFilterByBuffSkills && GameLogic::Skills::Roles::IsBuff(iSkillType)))
             {
                 m_aiSkillsToRender.push_back(iSkillType);
             }
@@ -195,79 +196,4 @@ void CMuHelperSkillPicker::SyncOrigin()
     SyncField(m_RmlView.Binder(), &MuHelperSkillPickerRmlModel::originX, "origin_x", origin.x);
     SyncField(m_RmlView.Binder(), &MuHelperSkillPickerRmlModel::originY, "origin_y", origin.y);
     SyncField(m_RmlView.Binder(), &MuHelperSkillPickerRmlModel::scale, "scale", UI::RmlBridge::DrawnScale(*panel));
-}
-
-bool CMuHelperSkillPicker::IsAttackSkill(int iSkillType)
-{
-    return !IsBuffSkill(iSkillType) && !IsDefenseSkill(iSkillType) && !IsHealingSkill(iSkillType);
-}
-
-bool CMuHelperSkillPicker::IsBuffSkill(int iSkillType)
-{
-    switch (iSkillType)
-    {
-    // BK
-    case AT_SKILL_SWELL_LIFE:
-    case AT_SKILL_SWELL_LIFE_STR:
-    case AT_SKILL_SWELL_LIFE_PROFICIENCY:
-    // Elf
-    case AT_SKILL_INFINITY_ARROW:
-    case AT_SKILL_INFINITY_ARROW_STR:
-    case AT_SKILL_DEFENSE:
-    case AT_SKILL_DEFENSE_STR:
-    case AT_SKILL_DEFENSE_MASTERY:
-    case AT_SKILL_ATTACK:
-    case AT_SKILL_ATTACK_STR:
-    case AT_SKILL_ATTACK_MASTERY:
-    // DW
-    case AT_SKILL_SOUL_BARRIER:
-    case AT_SKILL_SOUL_BARRIER_STR:
-    case AT_SKILL_SOUL_BARRIER_PROFICIENCY:
-    case AT_SKILL_EXPANSION_OF_WIZARDRY:
-    case AT_SKILL_EXPANSION_OF_WIZARDRY_STR:
-    case AT_SKILL_EXPANSION_OF_WIZARDRY_MASTERY:
-    // DL
-    case AT_SKILL_ADD_CRITICAL:
-    case AT_SKILL_ADD_CRITICAL_STR1:
-    case AT_SKILL_ADD_CRITICAL_STR2:
-    case AT_SKILL_ADD_CRITICAL_STR3:
-    // Summoner
-    case AT_SKILL_ALICE_BERSERKER:
-    case AT_SKILL_ALICE_BERSERKER_STR:
-    case AT_SKILL_BerserkerProficiency:
-    case AT_SKILL_ALICE_THORNS:
-    // RF
-    case AT_SKILL_ATT_UP_OURFORCES:
-    case AT_SKILL_HP_UP_OURFORCES:
-    case AT_SKILL_DEF_UP_OURFORCES:
-    case AT_SKILL_HP_UP_OURFORCES_STR:
-    case AT_SKILL_DEF_UP_OURFORCES_MASTERY:
-    case AT_SKILL_DEF_UP_OURFORCES_STR:
-        return true;
-    }
-    return false;
-}
-
-bool CMuHelperSkillPicker::IsHealingSkill(int iSkillType)
-{
-    switch (iSkillType)
-    {
-    case AT_SKILL_HEALING:
-    case AT_SKILL_HEALING_STR:
-    case AT_SKILL_ALICE_DRAINLIFE:
-    case AT_SKILL_ALICE_DRAINLIFE_STR:
-        return true;
-    }
-    return false;
-}
-
-bool CMuHelperSkillPicker::IsDefenseSkill(int iSkillType)
-{
-    switch (iSkillType)
-    {
-    case AT_SKILL_DEFENSE:
-    case AT_SKILL_DEFENSE_STR:
-        return true;
-    }
-    return false;
 }

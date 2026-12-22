@@ -1,0 +1,114 @@
+<rml>
+	<!-- bound-geometry: the attack button's cooldown wipe is the current skill's remaining delay, a fraction -->
+<head>
+	<title>Touch Controls</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="skill_icons.rcss"/>
+	<link type="text/rcss" href="master_skill_icons.rcss"/>
+	<link type="text/rcss" href="touch_controls.rcss"/>
+</head>
+<body data-model="touch_controls">
+	<!-- The touch controls' buttons (UI::Touch::TouchHud), shown in the world when the touch controls
+	     are on. Each button names its control in data-touch; a finger on it is the button's until
+	     lifted (TouchHud::ControlAt), and its id is "touch_" and that name, for the pressed look.
+	     data-event-click is a mouse's way in, for a desktop. The theme places the three groups: the
+	     menu buttons (#menu_grid) and their drawer (#more_panel) at one side, the fight buttons
+	     (#action_cluster) at the other. -->
+	<div id="menu_grid">
+		<div id="touch_inventory" class="touch-btn menu-btn" data-touch="inventory" data-event-click="touch_click('inventory')">
+			<span class="touch-label">{{label_inventory}}</span>
+		</div>
+		<div id="touch_character" class="touch-btn menu-btn" data-touch="character" data-event-click="touch_click('character')">
+			<span class="touch-label">{{label_character}}</span>
+		</div>
+		<div id="touch_chat" class="touch-btn menu-btn" data-touch="chat" data-event-click="touch_click('chat')">
+			<span class="touch-label">{{label_chat}}</span>
+		</div>
+		<!-- A lamp shows whether the helper runs and whether the item names show. -->
+		<div id="touch_helper" class="touch-btn menu-btn toggle-btn" data-class-on="helper_active" data-touch="helper" data-event-click="touch_click('helper')">
+			<span class="touch-label">{{label_helper}}</span>
+			<div class="toggle-lamp"></div>
+		</div>
+		<div id="touch_names" class="touch-btn menu-btn toggle-btn" data-class-on="names_on" data-touch="names" data-event-click="touch_click('names')">
+			<span class="touch-label">{{label_names}}</span>
+			<div class="toggle-lamp"></div>
+		</div>
+		<div id="touch_more" class="touch-btn menu-btn" data-class-on="more_open" data-touch="more" data-event-click="touch_click('more')">
+			<span class="touch-label">{{label_more}}</span>
+		</div>
+	</div>
+
+	<!-- What a keyboard opened less often, in a drawer the More button opens; a button in it closes it. -->
+	<div id="more_panel" data-class-hidden="!more_open">
+		<div id="touch_map" class="touch-btn menu-btn" data-touch="map" data-event-click="touch_click('map')">
+			<span class="touch-label">{{label_map}}</span>
+		</div>
+		<div id="touch_move" class="touch-btn menu-btn" data-touch="move" data-event-click="touch_click('move')">
+			<span class="touch-label">{{label_move}}</span>
+		</div>
+		<div id="touch_party" class="touch-btn menu-btn" data-touch="party" data-event-click="touch_click('party')">
+			<span class="touch-label">{{label_party}}</span>
+		</div>
+		<div id="touch_guild" class="touch-btn menu-btn" data-touch="guild" data-event-click="touch_click('guild')">
+			<span class="touch-label">{{label_guild}}</span>
+		</div>
+		<div id="touch_friends" class="touch-btn menu-btn" data-touch="friends" data-event-click="touch_click('friends')">
+			<span class="touch-label">{{label_friends}}</span>
+		</div>
+		<div id="touch_quests" class="touch-btn menu-btn" data-touch="quests" data-event-click="touch_click('quests')">
+			<span class="touch-label">{{label_quests}}</span>
+		</div>
+		<div id="touch_helper_config" class="touch-btn menu-btn" data-touch="helper_config" data-event-click="touch_click('helper_config')">
+			<span class="touch-label">{{label_helper_config}}</span>
+		</div>
+		<div id="touch_camera" class="touch-btn menu-btn" data-touch="camera" data-event-click="touch_click('camera')">
+			<span class="touch-label">{{label_camera}}</span>
+		</div>
+		<div id="touch_menu" class="touch-btn menu-btn" data-touch="menu" data-event-click="touch_click('menu')">
+			<span class="touch-label">{{label_menu}}</span>
+		</div>
+	</div>
+
+	<!-- The fight buttons: the attack button (the current skill's icon), the skill hotkeys 1-5 around
+	     it, and above them picking up and the Q/W/E/R potions with what is left of each. -->
+	<div id="action_cluster">
+		<div id="touch_pick" class="touch-btn potion-btn" data-touch="pick" data-event-click="touch_click('pick')">
+			<span class="touch-label">{{label_pick}}</span>
+		</div>
+		<div id="touch_potion_q" class="touch-btn potion-btn" data-touch="potion_q" data-event-click="touch_click('potion_q')">
+			<span class="potion-key">Q</span><span class="potion-count">{{potion_q_count}}</span>
+		</div>
+		<div id="touch_potion_w" class="touch-btn potion-btn" data-touch="potion_w" data-event-click="touch_click('potion_w')">
+			<span class="potion-key">W</span><span class="potion-count">{{potion_w_count}}</span>
+		</div>
+		<div id="touch_potion_e" class="touch-btn potion-btn" data-touch="potion_e" data-event-click="touch_click('potion_e')">
+			<span class="potion-key">E</span><span class="potion-count">{{potion_e_count}}</span>
+		</div>
+		<div id="touch_potion_r" class="touch-btn potion-btn" data-touch="potion_r" data-event-click="touch_click('potion_r')">
+			<span class="potion-key">R</span><span class="potion-count">{{potion_r_count}}</span>
+		</div>
+
+		<div id="touch_skill_1" class="touch-btn skill-btn" data-class-selected="skill_1_selected" data-class-empty="skill_1_icon == 'none'" data-touch="skill_1" data-event-click="touch_click('skill_1')">
+			<div class="skill-face" data-style-decorator="skill_1_icon"></div><span class="skill-key">1</span>
+		</div>
+		<div id="touch_skill_2" class="touch-btn skill-btn" data-class-selected="skill_2_selected" data-class-empty="skill_2_icon == 'none'" data-touch="skill_2" data-event-click="touch_click('skill_2')">
+			<div class="skill-face" data-style-decorator="skill_2_icon"></div><span class="skill-key">2</span>
+		</div>
+		<div id="touch_skill_3" class="touch-btn skill-btn" data-class-selected="skill_3_selected" data-class-empty="skill_3_icon == 'none'" data-touch="skill_3" data-event-click="touch_click('skill_3')">
+			<div class="skill-face" data-style-decorator="skill_3_icon"></div><span class="skill-key">3</span>
+		</div>
+		<div id="touch_skill_4" class="touch-btn skill-btn" data-class-selected="skill_4_selected" data-class-empty="skill_4_icon == 'none'" data-touch="skill_4" data-event-click="touch_click('skill_4')">
+			<div class="skill-face" data-style-decorator="skill_4_icon"></div><span class="skill-key">4</span>
+		</div>
+		<div id="touch_skill_5" class="touch-btn skill-btn" data-class-selected="skill_5_selected" data-class-empty="skill_5_icon == 'none'" data-touch="skill_5" data-event-click="touch_click('skill_5')">
+			<div class="skill-face" data-style-decorator="skill_5_icon"></div><span class="skill-key">5</span>
+		</div>
+
+		<div id="touch_attack" class="touch-btn" data-class-empty="attack_icon == 'none'" data-touch="attack" data-event-click="touch_click('attack')">
+			<div id="attack_face" data-style-decorator="attack_icon">
+				<div id="attack_cooldown" data-style-height="attack_cooldown * 100 + '%'"></div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

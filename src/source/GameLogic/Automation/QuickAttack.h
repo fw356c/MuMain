@@ -1,0 +1,37 @@
+// One-button combat for the touch controls: attack the monster the player picked, or else the
+// nearest one, with a skill, falling back to a plain attack. Each call is one step, as the
+// auto-helper's are: it walks into range, casts or swings, and waits while a swing plays.
+#pragma once
+
+#include "Data/GameData/SkillData/SkillStructs.h"
+
+#include <cstdint>
+
+namespace GameLogic::Automation
+{
+enum class QuickAttackResult : std::uint8_t
+{
+    // A cast or a swing was issued this call.
+    Acted,
+    // Walking into range or waiting for a swing; call again on a later frame.
+    Working,
+    // No monster near enough.
+    NoTarget,
+    // Neither the skill nor a plain attack can be used on the target (a safe zone, a wall).
+    Refused,
+};
+
+// How far, in tiles, a quick attack looks for a monster.
+inline constexpr float QuickAttackReachTiles = 8.0f;
+
+// The key of the monster a quick attack aims at: the selected character when it is a living
+// monster, else the living monster nearest to the hero within `reachTiles`; -1 when there is none.
+[[nodiscard]] int QuickAttackTarget(float reachTiles = QuickAttackReachTiles);
+
+// Attacks the quick-attack target with `skill` (AT_SKILL_UNDEFINED: a plain attack). A skill
+// the target refuses falls back to a plain attack.
+QuickAttackResult QuickAttackStep(ActionSkillType skill);
+
+// Casts a buff, healing or defence skill at the hero itself.
+QuickAttackResult CastAtSelf(ActionSkillType skill);
+} // namespace GameLogic::Automation

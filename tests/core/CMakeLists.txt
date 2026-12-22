@@ -242,6 +242,20 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME touch_controls_tests
+    SOURCES
+        test_touch_controls.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Touch/TouchControl.cpp
+)
+
+mu_add_test(
+    NAME touch_gestures_tests
+    SOURCES
+        test_touch_gestures.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/TouchGestures.cpp
+)
+
+mu_add_test(
     NAME zen_amount_tests
     SOURCES
         test_zen_amount.cpp

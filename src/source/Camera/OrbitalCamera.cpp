@@ -469,6 +469,8 @@ bool OrbitalCamera::DescribeState(wchar_t* text, std::size_t textSize) const
 
 void OrbitalCamera::HandleInput()
 {
+    HandleGestureInput();
+
     // Mouse wheel zoom. Always consume the wheel even when locked so a
     // tick received while F10-locked doesn't leak through on unlock.
     if (MouseWheel != 0)
@@ -521,12 +523,7 @@ void OrbitalCamera::HandleInput()
                 m_DeltaYaw += deltaX * sensitivity;
                 m_DeltaPitch -= deltaY * sensitivity;  // Inverted Y
 
-                // Clamp pitch delta to prevent extreme angles
-                float totalPitch = m_BasePitch + m_DeltaPitch;
-                if (totalPitch < MIN_PITCH)
-                    m_DeltaPitch = MIN_PITCH - m_BasePitch;
-                else if (totalPitch > MAX_PITCH)
-                    m_DeltaPitch = MAX_PITCH - m_BasePitch;
+                ClampPitchDelta();
 
                 // Update last position
                 m_Input.LastMouseX = MouseX;
@@ -539,6 +536,37 @@ void OrbitalCamera::HandleInput()
         // Button released - reset rotation state
         m_Input.Rotating = false;
     }
+}
+
+// Touch gestures: a pinch's zoom steps and a twist's orbit (CameraManager::AddGestureZoom/Orbit).
+void OrbitalCamera::HandleGestureInput()
+{
+    const int zoomSteps = CameraManager::Instance().TakeGestureZoom();
+    if (zoomSteps != 0)
+    {
+        m_Radius = std::clamp(m_Radius - zoomSteps * GestureZoomUnitsPerStep, MIN_RADIUS, MAX_RADIUS);
+        UpdateConfigForView();
+        UpdateFrustum();
+    }
+
+    float yaw = 0.0f;
+    float pitch = 0.0f;
+    if (!CameraManager::Instance().TakeGestureOrbit(yaw, pitch))
+        return;
+    m_DeltaYaw += yaw;
+    // Fingers moving up tilt the camera down onto the hero, as the middle-button drag does.
+    m_DeltaPitch -= pitch;
+    ClampPitchDelta();
+}
+
+// Keeps the total pitch inside the look-down / look-up limits.
+void OrbitalCamera::ClampPitchDelta()
+{
+    const float totalPitch = m_BasePitch + m_DeltaPitch;
+    if (totalPitch < MIN_PITCH)
+        m_DeltaPitch = MIN_PITCH - m_BasePitch;
+    else if (totalPitch > MAX_PITCH)
+        m_DeltaPitch = MAX_PITCH - m_BasePitch;
 }
 
 bool OrbitalCamera::IsHeroValid() const

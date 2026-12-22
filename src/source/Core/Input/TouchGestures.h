@@ -1,0 +1,195 @@
+// Turns fingers on a touch screen into the mouse and camera input the game understands, free of
+// SDL and of game state so it can be unit-tested. TouchInput.cpp feeds it SDL's finger events and
+// carries out what it asks of its host (docs/touch-controls.md describes the gestures).
+//
+// One finger is the mouse pointer. On a window (the UI) a tap is a left click, a drag presses at the
+// start and moves, holding still shows what the pointer is over (an item's tooltip) and holding
+// longer is a right click. On the world the left button goes down at once and stays down while the
+// finger does (MU walks towards a held pointer), and holding still on a character turns it into the
+// right button (the selected skill at that character). A second finger turns the pair into a camera
+// gesture (pinch zooms, a twist orbits, a tap of both resets the view) or, when the first finger
+// started on a window, into scrolling.
+#pragma once
+
+#include <cstdint>
+#include <optional>
+
+namespace Core::Input::Touch
+{
+struct Point
+{
+    float x = 0.0f;
+    float y = 0.0f;
+};
+
+enum class PointerButton : std::uint8_t
+{
+    Left,
+    Right,
+};
+
+using FingerId = std::uint64_t;
+
+// What the recognizer asks for. Positions are in window coordinates.
+class IGestureHost
+{
+public:
+    virtual ~IGestureHost() = default;
+
+    virtual void MovePointer(Point at) = 0;
+    virtual void PressButton(PointerButton button) = 0;
+    virtual void ReleaseButton(PointerButton button) = 0;
+    // The pointer leaves: nothing stays hovered once the finger is gone.
+    virtual void LeavePointer() = 0;
+    // Wheel notches at a point; positive scrolls up, as a wheel turned away from the player does.
+    virtual void Scroll(Point at, int notches) = 0;
+    // Zoom steps; positive zooms in.
+    virtual void Zoom(int steps) = 0;
+    // Degrees to turn the camera around the hero, and to tilt it.
+    virtual void Orbit(float yawDegrees, float pitchDegrees) = 0;
+    virtual void ResetCamera() = 0;
+
+    // Asked right after MovePointer: whether the pointer is over a window rather than the world.
+    [[nodiscard]] virtual bool IsPointerOverUi() const = 0;
+    // Whether the pointer is over a character the right button would aim the skill at.
+    [[nodiscard]] virtual bool IsPointerOverCharacter() const = 0;
+};
+
+// Distances are window units, times milliseconds. TouchInput.cpp scales the distances to the
+// window, so a gesture takes the same finger travel on every screen.
+struct GestureSettings
+{
+    // Frames the pointer rests on its target before a press: an item grid picks up only an item it
+    // saw hovered, as with a real mouse (SyntheticInput.cpp waits as long).
+    int hoverFrames = 2;
+    // Travel under which a finger still counts as held still.
+    float slop = 14.0f;
+    // Holding still on a window this long shows what the pointer is over, and the release that
+    // follows clicks nothing.
+    double inspectMs = 450.0;
+    // Holding still on a window this long is a right click.
+    double uiRightClickMs = 1000.0;
+    // Holding still on a character this long turns the left button into the right one.
+    double worldRightClickMs = 450.0;
+    // Two fingers lifted within this time of the second landing, without moving, are a tap.
+    double twoFingerTapMs = 300.0;
+    // How far apart the fingers move, as a fraction of where they started, for one zoom step.
+    float zoomStepFraction = 0.18f;
+    // Twist, in degrees, before the camera starts to orbit; avoids orbiting on every pinch.
+    float orbitStartDegrees = 12.0f;
+    // Degrees the camera tilts per window unit the fingers move up or down together.
+    float pitchDegreesPerUnit = 0.25f;
+    // Travel of both fingers for one wheel notch when scrolling a window.
+    float scrollUnitsPerNotch = 24.0f;
+};
+
+class GestureRecognizer
+{
+public:
+    explicit GestureRecognizer(IGestureHost& host, GestureSettings settings = {});
+
+    void SetSettings(const GestureSettings& settings)
+    {
+        m_settings = settings;
+    }
+
+    void FingerDown(FingerId finger, Point at, double nowMs);
+    void FingerMove(FingerId finger, Point at, double nowMs);
+    void FingerUp(FingerId finger, Point at, double nowMs);
+    // The system took the finger away (a notification shade, a call): no click, buttons released.
+    void FingerCancel(FingerId finger);
+    // Once a rendered frame, before the game reads its input.
+    void Update(double nowMs);
+    // Releases whatever is held and forgets every finger.
+    void Reset();
+
+    // Whether a finger holds still on a window to look at what it is over.
+    [[nodiscard]] bool IsInspecting() const;
+    // Whether no finger is down and nothing is waiting for a frame.
+    [[nodiscard]] bool IsIdle() const
+    {
+        return m_mode == Mode::Idle;
+    }
+
+private:
+    enum class Mode : std::uint8_t
+    {
+        Idle,
+        // One finger is the mouse.
+        Pointer,
+        // Two fingers zoom, orbit or scroll.
+        TwoFinger,
+        // A two-finger gesture ended with one finger still down; it is ignored until lifted.
+        Draining,
+    };
+
+    struct PointerState
+    {
+        FingerId finger = 0;
+        Point start;
+        Point current;
+        double downMs = 0.0;
+        int framesSinceDown = 0;
+        int framesSincePress = 0;
+        bool fingerDown = false;
+        bool overUi = false;
+        bool moved = false;
+        // The hold turned into the right button: nothing more happens until the finger lifts.
+        bool holdHandled = false;
+        // Held still on a window long enough to show what the pointer is over.
+        bool inspecting = false;
+        // The finger went up before the press could be sent: press and release still owed.
+        bool tapOwed = false;
+        // The finger moved off its start on a window before the press could be sent.
+        bool dragOwed = false;
+        std::optional<PointerButton> held;
+    };
+
+    struct TwoFingerState
+    {
+        FingerId first = 0;
+        FingerId second = 0;
+        Point firstAt;
+        Point secondAt;
+        double startMs = 0.0;
+        float startDistance = 0.0f;
+        float startAngle = 0.0f;
+        float lastAngle = 0.0f;
+        float lastMidY = 0.0f;
+        Point startMid;
+        // Where the wheel scrolls: the window the first finger landed on.
+        Point scrollAnchor;
+        int zoomStepsSent = 0;
+        float scrollCarry = 0.0f;
+        bool scrolls = false;
+        bool moved = false;
+        bool orbiting = false;
+        // Lifted quickly without moving: a tap of both fingers once the second lifts too.
+        bool tapCandidate = false;
+    };
+
+    void BeginPointer(FingerId finger, Point at, double nowMs);
+    void BeginTwoFinger(FingerId second, Point at, double nowMs);
+    void MovePointerFinger(Point at);
+    void MoveTwoFinger(FingerId finger, Point at);
+    void LiftPointerFinger(Point at);
+    void LiftTwoFingerFinger(FingerId finger, double nowMs);
+    void UpdatePointer(double nowMs);
+    void UpdatePointerHold(double nowMs);
+    void ApplyZoom(float distance);
+    void ApplyOrbit(float angle, float midY);
+    void ApplyScroll(Point mid);
+    void Press(PointerButton button);
+    void ReleaseHeld();
+    void FinishPointer();
+    [[nodiscard]] bool CanPress() const;
+    [[nodiscard]] bool HasMovedBeyondSlop(Point at) const;
+
+    IGestureHost& m_host;
+    GestureSettings m_settings;
+    Mode m_mode = Mode::Idle;
+    PointerState m_pointer;
+    TwoFingerState m_pair;
+    FingerId m_drainingFinger = 0;
+};
+} // namespace Core::Input::Touch

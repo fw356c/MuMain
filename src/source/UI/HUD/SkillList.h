@@ -111,6 +111,11 @@ namespace mu::ui::window
         // UseHotKey() (so pet-check/auto-attack-cancel rules don't apply here either -- preserved
         // faithfully).
         void OnHotkeySlotClick(int iSlotIndex);
+        // Selects the skill bound to hotkey 0-9 as its number key does (the touch HUD's skill
+        // buttons); false when nothing usable is bound.
+        bool SelectHotKeySkill(int iHotKey);
+        // The icon decorator of the skill bound to hotkey 0-9, "none" when nothing usable is bound.
+        Rml::String GetHotKeyIconDecorator(int iHotKey);
         // Positions: the hovered slot, icon or cell on screen, in the original's reference units
         // (scaled by the dp ratio), wherever the theme placed it.
         void OnHotkeySlotHover(int iSlotIndex, float slotLeft, float slotTop);

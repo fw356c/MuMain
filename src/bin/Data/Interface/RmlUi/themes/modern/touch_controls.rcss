@@ -1,0 +1,226 @@
+/* Modern theme for touch_controls.rml: the same layout as themes/legacy/touch_controls.rcss (its
+   comment gives the layout intent and the sizes), in this theme's flat steel chrome. */
+
+#menu_grid, #more_panel, #action_cluster {
+	position: absolute;
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
+
+/* ---- The medallion every button is ---- */
+
+.touch-btn {
+	pointer-events: auto;
+	box-sizing: border-box;
+	background-color: rgba(15, 16, 13, 170);
+	border: 2dp token(border-frame);
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 200),
+		inset 0 1dp 0 rgba(255, 255, 255, 30),
+		0 2dp 6dp rgba(0, 0, 0, 150);
+	color: token(text-primary);
+	font-effect: shadow(1dp 1dp black);
+	opacity: 0.88;
+	transition: background-color 0.08s quadratic-out;
+}
+.touch-btn.pressed {
+	background-color: rgba(52, 56, 48, 215);
+	border-color: token(accent-gold-hover);
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 200),
+		inset 0 0 12dp rgba(196, 154, 60, 80),
+		0 0 8dp rgba(196, 154, 60, 120);
+	opacity: 1;
+	transform: scale(0.93);
+}
+
+.touch-label {
+	display: block;
+	width: 100%;
+	text-align: center;
+	font-size: 10dp;
+	line-height: 12dp;
+	pointer-events: none;
+}
+
+/* ---- Menu buttons: a 3 x 2 grid at the top left ---- */
+
+#menu_grid {
+	left: 44dp;
+	top: 32dp;
+	width: 204dp;
+	display: flex;
+	flex-wrap: wrap;
+}
+.menu-btn {
+	position: relative;
+	width: 60dp;
+	height: 60dp;
+	margin: 0 8dp 8dp 0;
+	border-radius: 30dp;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	padding: 0 3dp;
+}
+.menu-btn.on {
+	border-color: token(accent-gold);
+}
+
+/* The lamp of a toggle: dim red off, lit green on. */
+.toggle-lamp {
+	position: absolute;
+	left: 24dp;
+	top: 5dp;
+	width: 6dp;
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #5a1c14;
+	border: 1dp #20100a;
+	pointer-events: none;
+}
+.toggle-btn.on .toggle-lamp {
+	background-color: #5fe35a;
+	box-shadow: 0 0 5dp rgba(95, 227, 90, 200);
+}
+
+/* The drawer: a framed stone panel beside the grid. */
+#more_panel {
+	left: 256dp;
+	top: 26dp;
+	width: 216dp;
+	padding: 8dp 0 0 8dp;
+	display: flex;
+	flex-wrap: wrap;
+	pointer-events: auto;
+	background-color: token(surface-panel);
+	border: 1dp token(border-frame);
+	border-radius: 6dp;
+	box-shadow: inset 0 0 0 1dp #000000, 0 4dp 12dp rgba(0, 0, 0, 170);
+}
+
+/* ---- Fight buttons: the bottom-right corner ---- */
+
+#action_cluster {
+	right: 40dp;
+	bottom: 0;
+	width: 332dp;
+	height: 380dp;
+}
+#action_cluster .touch-btn {
+	position: absolute;
+}
+
+/* The attack button: its bottom stays clear of the PC HUD strip. */
+#touch_attack {
+	right: 0;
+	bottom: 57dp;
+	width: 120dp;
+	height: 120dp;
+	border-radius: 60dp;
+	border-width: 3dp;
+	background-color: rgba(60, 18, 12, 180);
+	box-shadow:
+		inset 0 0 0 2dp rgba(0, 0, 0, 210),
+		inset 0 0 18dp rgba(195, 74, 45, 70),
+		0 3dp 10dp rgba(0, 0, 0, 170);
+}
+#attack_face {
+	position: absolute;
+	left: 35dp;
+	top: 26dp;
+	width: 44dp;
+	height: 62dp;
+	pointer-events: none;
+}
+#attack_cooldown {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	background-color: rgba(0, 0, 0, 160);
+}
+/* No skill learned yet: a plain attack, drawn as an empty gold ring. */
+#touch_attack.empty #attack_face {
+	left: 34dp;
+	top: 34dp;
+	width: 40dp;
+	height: 40dp;
+	border: 3dp token(accent-gold);
+	border-radius: 20dp;
+}
+
+/* Skill hotkeys 1-5 on an arc 146dp round the attack button's centre, from just right of straight
+   up (1, 80 degrees) to just below level on its left (5, 192 degrees), 28 degrees apart so the
+   64dp buttons keep a gap: positions are the centre minus half a button. The lowest stays above
+   the HUD strip. */
+.skill-btn {
+	width: 64dp;
+	height: 64dp;
+	border-radius: 32dp;
+}
+#touch_skill_1 { right: 3dp;   bottom: 229dp; }
+#touch_skill_2 { right: 73dp;  bottom: 224dp; }
+#touch_skill_3 { right: 133dp; bottom: 186dp; }
+#touch_skill_4 { right: 168dp; bottom: 125dp; }
+#touch_skill_5 { right: 171dp; bottom: 55dp; }
+.skill-face {
+	position: absolute;
+	left: 18dp;
+	top: 9dp;
+	width: 24dp;
+	height: 34dp;
+	pointer-events: none;
+}
+.skill-key {
+	position: absolute;
+	left: 0;
+	bottom: 2dp;
+	width: 100%;
+	text-align: center;
+	font-size: 10dp;
+	color: token(text-primary);
+	pointer-events: none;
+}
+.skill-btn.selected {
+	border-color: token(accent-gold-hover);
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 200),
+		inset 0 0 10dp rgba(196, 154, 60, 70),
+		0 0 8dp rgba(196, 154, 60, 140);
+}
+.skill-btn.empty {
+	opacity: 0.4;
+}
+
+/* Pick-up and the potions, a row above the arc. */
+.potion-btn {
+	bottom: 312dp;
+	width: 60dp;
+	height: 60dp;
+	border-radius: 30dp;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+#touch_pick     { right: 272dp; }
+#touch_potion_q { right: 204dp; border-color: token(accent-crimson-hover); }
+#touch_potion_w { right: 136dp; border-color: #2f5fa8; }
+#touch_potion_e { right: 68dp;  border-color: #4c8a3a; }
+#touch_potion_r { right: 0;     border-color: token(accent-gold); }
+.potion-key {
+	display: block;
+	font-size: 17dp;
+	line-height: 20dp;
+	font-weight: bold;
+	pointer-events: none;
+}
+.potion-count {
+	display: block;
+	font-size: 10dp;
+	line-height: 12dp;
+	color: #ffffff;
+	pointer-events: none;
+}

@@ -1,0 +1,183 @@
+#include "stdafx.h"
+#include "UI/HUD/Touch/TouchActions.h"
+
+#include "Camera/CameraManager.h"
+#include "Core/Input/TouchInput.h"
+#include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
+#include "GameLogic/Automation/QuickAttack.h"
+#include "UI/Character/NameWindow.h"
+#include "UI/Core/WindowSystem.h"
+#include "UI/HUD/SkillList.h"
+#include "GameLogic/Skills/SkillRoles.h"
+
+#include <array>
+#include <chrono>
+#include <optional>
+
+namespace UI::Touch::Actions
+{
+namespace
+{
+using Clock = std::chrono::steady_clock;
+using GameLogic::Automation::QuickAttackResult;
+
+// How often a held attack takes its next step; the automation itself waits for walks and swings.
+constexpr auto RepeatInterval = std::chrono::milliseconds(100);
+constexpr std::array<int, PotionControlCount> PotionKeys = {'Q', 'W', 'E', 'R'};
+
+struct HeldAttack
+{
+    std::optional<TouchControl> control;
+    Clock::time_point nextStep{};
+    // A buff or heal is cast once at the hero per press, not repeated.
+    bool supportCastDone = false;
+};
+
+HeldAttack g_held;
+
+// The main scene's windows exist and the hero is in the world.
+bool InWorld()
+{
+    return SceneFlag == MAIN_SCENE && Hero != nullptr && g_pSkillList != nullptr && g_pNameWindow != nullptr;
+}
+
+ActionSkillType CurrentSkill()
+{
+    if (CharacterAttribute->SkillNumber <= 0)
+        return AT_SKILL_UNDEFINED;
+    return static_cast<ActionSkillType>(CharacterAttribute->Skill[Hero->CurrentSkill]);
+}
+
+bool IsSupportSkill(ActionSkillType skill)
+{
+    return skill > AT_SKILL_UNDEFINED && !GameLogic::Skills::Roles::IsAttack(skill);
+}
+
+void StepHeldAttack()
+{
+    const ActionSkillType skill = CurrentSkill();
+    if (!IsSupportSkill(skill))
+    {
+        GameLogic::Automation::QuickAttackStep(skill);
+        return;
+    }
+    if (g_held.supportCastDone)
+        return;
+    const QuickAttackResult result = GameLogic::Automation::CastAtSelf(skill);
+    g_held.supportCastDone = result != QuickAttackResult::Working;
+}
+
+void StartHeldAttack(TouchControl control)
+{
+    const int hotKey = SkillHotKeyOf(control);
+    if (hotKey > 0 && !g_pSkillList->SelectHotKeySkill(hotKey))
+        return;
+    g_held = {control, Clock::now(), false};
+    StepHeldAttack();
+    g_held.nextStep = Clock::now() + RepeatInterval;
+}
+
+// The key the PC player presses for a control, or 0 for a control that is not a key.
+int KeyOf(TouchControl control)
+{
+    const int potionSlot = PotionSlotOf(control);
+    if (potionSlot >= 0)
+        return PotionKeys[potionSlot];
+
+    switch (control)
+    {
+    case TouchControl::Pick:
+        return VK_SPACE;
+    case TouchControl::Inventory:
+        return 'V';
+    case TouchControl::Character:
+        return 'C';
+    case TouchControl::Chat:
+        return VK_RETURN;
+    case TouchControl::Helper:
+        return VK_HOME;
+    case TouchControl::Map:
+        return VK_TAB;
+    case TouchControl::Move:
+        return 'M';
+    case TouchControl::Party:
+        return 'P';
+    case TouchControl::Guild:
+        return 'G';
+    case TouchControl::Friends:
+        return 'F';
+    case TouchControl::Quests:
+        return 'T';
+    case TouchControl::HelperConfig:
+        return 'Z';
+    case TouchControl::Menu:
+        return VK_ESCAPE;
+    default:
+        return 0;
+    }
+}
+
+// Back to the original camera at its default distance.
+void ResetCamera()
+{
+    CameraManager& cameras = CameraManager::Instance();
+    cameras.SetCameraMode(CameraMode::Default);
+    cameras.ResetActiveView();
+}
+} // namespace
+
+void Press(TouchControl control)
+{
+    if (!InWorld())
+        return;
+    if (RepeatsWhileHeld(control))
+    {
+        StartHeldAttack(control);
+        return;
+    }
+    if (const int key = KeyOf(control); key != 0)
+    {
+        Core::Input::Touch::PressKey(key);
+        return;
+    }
+    switch (control)
+    {
+    case TouchControl::Names:
+        g_pNameWindow->ToggleItemNames();
+        break;
+    case TouchControl::Camera:
+        ResetCamera();
+        break;
+    default:
+        break;
+    }
+}
+
+void Release(TouchControl control)
+{
+    if (g_held.control == control)
+        g_held = {};
+}
+
+void Tick()
+{
+    if (!g_held.control)
+        return;
+    if (!InWorld())
+    {
+        g_held = {};
+        return;
+    }
+    const Clock::time_point now = Clock::now();
+    if (now < g_held.nextStep)
+        return;
+    g_held.nextStep = now + RepeatInterval;
+    StepHeldAttack();
+}
+
+void ReleaseAll()
+{
+    g_held = {};
+}
+} // namespace UI::Touch::Actions

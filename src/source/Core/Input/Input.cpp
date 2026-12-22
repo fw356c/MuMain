@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "Core/Input/Input.h"
 #include "Core/Input/SyntheticInput.h"
+#include "Core/Input/TouchPointer.h"
 #include "Core/Utilities/UsefulDef.h"
 #include "Core/Time/Timer.h"
 
@@ -16,8 +17,8 @@ namespace
 {
 void UpdateCursorPosition(HWND window, POINT& cursor)
 {
-    // Scripted events update the game pointer without moving the OS cursor.
-    if (Core::Input::Synthetic::IsInjectingPointer())
+    // Scripted events and fingers update the game pointer without moving the OS cursor.
+    if (Core::Input::Synthetic::IsInjectingPointer() || Core::Input::Touch::OwnsPointer())
     {
         cursor.x = static_cast<LONG>(g_fWindowMouseX);
         cursor.y = static_cast<LONG>(g_fWindowMouseY);

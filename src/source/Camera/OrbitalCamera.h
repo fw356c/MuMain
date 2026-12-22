@@ -97,6 +97,8 @@ private:
     // Constraints
     static constexpr float MIN_PITCH = -80.0f;  // Look down limit
     static constexpr float MAX_PITCH = 80.0f;   // Look up limit
+    // A pinch step moves as far as a wheel notch does (HandleInput).
+    static constexpr float GestureZoomUnitsPerStep = 150.0f;
     // Radius values are absolute camera-to-Hero distances in world units.
     // ComputeCameraTransform normalizes the captured offset direction and
     // scales it to m_Radius, so what you set here is what you get on screen.
@@ -121,6 +123,8 @@ private:
 
     // Helper methods
     void HandleInput();
+    void HandleGestureInput();
+    void ClampPitchDelta();
     void UpdateTarget();
     void ComputeCameraTransform();
     void UpdateFrustum();  // Phase 1: Rebuild frustum from current state

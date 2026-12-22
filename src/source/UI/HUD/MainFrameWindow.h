@@ -65,6 +65,8 @@ namespace mu::ui::window
         void SetItemHotKey(int iHotKey, int iItemType, int iItemLevel);
         int GetItemHotKey(int iHotKey);
         int GetItemHotKeyLevel(int iHotKey);
+        // Stack count of the item a Q/W/E/R slot uses (0 if unbound or not stacking), for the touch HUD.
+        int GetItemHotKeyCount(int iHotKey);
         //void RenderHotKeyItems();
         void UpdateItemHotKey();
 
