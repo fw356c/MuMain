@@ -63,11 +63,6 @@ namespace mu::ui::window
         void PrepareSkillsToRender();
         void Pick(int index);
 
-        static bool IsAttackSkill(int iSkillType);
-        static bool IsBuffSkill(int iSkillType);
-        static bool IsHealingSkill(int iSkillType);
-        static bool IsDefenseSkill(int iSkillType);
-
         void BuildRmlUi();
         void SyncRmlModel();
         void SyncOrigin();
