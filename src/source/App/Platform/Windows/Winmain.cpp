@@ -1665,17 +1665,6 @@ bool HandleClientEvent(SDL_Event& event)
     case SDL_EVENT_WINDOW_RESIZED:
         HandleWindowResize(event.window.data1, event.window.data2);
         break;
-#if defined(__ANDROID__)
-    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-        // The app draws into a smaller surface than the screen (MuMainSurface.java); when Android applies it, SDL
-        // reports only the pixel size, and the game kept drawing at the old size into a corner until the keyboard's
-        // resize. The window and its pixels have the same size on Android.
-        if (int width = 0, height = 0; SDL_GetWindowSize(g_sdlWindow, &width, &height))
-        {
-            HandleWindowResize(width, height);
-        }
-        break;
-#endif
     case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
         HandleContentScaleChange();
         break;
@@ -1713,6 +1702,24 @@ bool HandleClientEvent(SDL_Event& event)
 
     return !Destroy;
 }
+
+#if defined(__ANDROID__)
+// Android resizes the window from its own thread (SDLSurface.surfaceChanged), and SDL's swapchain follows the window's
+// pixel size at once, while the game took the size only from the events that reported it: when one didn't, the game
+// drew at the old size into a corner of the new frame. Before each frame the game takes the size the swapchain has.
+static void FollowWindowPixelSize()
+{
+    int width = 0;
+    int height = 0;
+    if (!SDL_GetWindowSizeInPixels(g_sdlWindow, &width, &height) || width <= 0 || height <= 0)
+        return;
+    if (static_cast<unsigned int>(width) == WindowWidth && static_cast<unsigned int>(height) == WindowHeight)
+        return;
+    g_ErrorReport.Write(L"> Window size on Android = %d x %d (was %d x %d).\r\n", width, height, WindowWidth,
+                        WindowHeight);
+    HandleWindowResize(width, height);
+}
+#endif
 
 // One frame, as SDL_AppIterate calls it after handing over the frame's events; false once the client should quit.
 bool IterateClient()
@@ -1801,6 +1808,9 @@ bool IterateClient()
             // The player's Mood strength, at most one map light rebuild per frame however often
             // it moved (options open or closed).
             Render::Look::ApplyPendingTuning();
+#if defined(__ANDROID__)
+            FollowWindowPixelSize();
+#endif
             // Load work runs here, between frames: a load inside a frame loses what the frame drew before it.
             PrepareSceneBeforeFrame();
             // The first frame has something to draw now.

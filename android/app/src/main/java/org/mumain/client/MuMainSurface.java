@@ -2,6 +2,7 @@ package org.mumain.client;
 
 import android.content.Context;
 import android.graphics.Matrix;
+import android.graphics.RectF;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
 import android.view.View;
@@ -10,24 +11,28 @@ import android.view.WindowManager;
 import org.libsdl.app.SDLSurface;
 
 /**
- * SDL's surface, drawn at most {@link #MAXIMUM_HEIGHT} pixels high and stretched to the screen by the display
- * hardware: a phone's screen has more pixels than its GPU fills fast enough for the game. The game sees a window of
- * the surface's size, so touches are moved from the screen's pixels to the surface's.
+ * SDL's surface, drawn at most {@link #MAXIMUM_HEIGHT} pixels high and stretched to the view by the display hardware:
+ * a phone's screen has more pixels than its GPU fills fast enough for the game. The surface's size is set once, before
+ * Android creates it, and never changes: the game's window and SDL's swapchain have that size from the first frame, and
+ * nothing the view goes through (the system bars, the keyboard, a rotation) resizes them. Only the mapping between the
+ * view's pixels and the surface's follows the view: touches are moved onto the surface, and the area of the text being
+ * typed, which the game gives in the surface's pixels, onto the view ({@link MuMainLayout}).
  */
 public class MuMainSurface extends SDLSurface {
     /** The height the game is drawn at, 540p; a screen lower than that is drawn at its own size. */
     static final int MAXIMUM_HEIGHT = 540;
 
-    private final Matrix mScreenToSurface = new Matrix();
+    private final Matrix mViewToSurface = new Matrix();
+    private final Matrix mSurfaceToView = new Matrix();
     private boolean mScaled;
     private int mSurfaceWidth;
     private int mSurfaceHeight;
 
     public MuMainSurface(Context context) {
         super(context);
-        // The surface takes its size once, from the screen in landscape, before Android creates it. Set from the
-        // view's size, it was created at the screen's size and replaced whenever the view resized (the keyboard),
-        // and the game drew into a corner of the other one.
+        // From the screen in landscape, whichever way the phone is held now. Set later, from the view's size, the
+        // surface was created at the screen's size first and replaced when the view resized; the game drew into a
+        // corner of the frame in between.
         DisplayMetrics screen = new DisplayMetrics();
         ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(screen);
         int width = Math.max(screen.widthPixels, screen.heightPixels);
@@ -42,10 +47,17 @@ public class MuMainSurface extends SDLSurface {
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
-        // The surface keeps its size; only the touches follow the view, which the display stretches it onto.
         mScaled = mSurfaceWidth > 0 && width > 0 && height > 0;
         if (mScaled) {
-            mScreenToSurface.setScale((float) mSurfaceWidth / width, (float) mSurfaceHeight / height);
+            mViewToSurface.setScale((float) mSurfaceWidth / width, (float) mSurfaceHeight / height);
+            mSurfaceToView.setScale((float) width / mSurfaceWidth, (float) height / mSurfaceHeight);
+        }
+    }
+
+    /** Moves a rectangle in the surface's pixels, where the game places things, to the view's. */
+    void mapSurfaceToView(RectF rect) {
+        if (mScaled) {
+            mSurfaceToView.mapRect(rect);
         }
     }
 
@@ -55,7 +67,7 @@ public class MuMainSurface extends SDLSurface {
             return super.onTouch(view, event);
         }
         MotionEvent scaled = MotionEvent.obtain(event);
-        scaled.transform(mScreenToSurface);
+        scaled.transform(mViewToSurface);
         try {
             return super.onTouch(view, scaled);
         } finally {
