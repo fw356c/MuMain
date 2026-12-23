@@ -180,3 +180,7 @@ body {
    Editor's Events tab gives each kind its sound (interfaceClick). */
 .btn-ok { click-sound: confirm; }
 .btn-cancel { click-sound: cancel; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): a check box also takes a tap on its label, as a phone's do. */
+body.touch .checkbox-row { padding-right: 110rem; }

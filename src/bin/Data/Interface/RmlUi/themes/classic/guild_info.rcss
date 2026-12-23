@@ -381,3 +381,10 @@
 .scroll-pane scrollbarvertical sliderarrowinc { decorator: image(gi-classic-scroll-down); }
 .scroll-pane scrollbarvertical sliderarrowdec:active,
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the member and alliance rows 36 units tall, nearly three times the
+   original's, so a finger picks the member it means; the lists scroll by dragging (the counter-scaled panes' lengths are
+   reference px times --root-scale). */
+body.touch .gi-member-row, body.touch .gi-union-row { height: calc(36px * var(--root-scale)); }
+body.touch .gi-member-row .gi-pane-cell, body.touch .gi-union-row .gi-pane-cell { top: calc(11px * var(--root-scale)); }

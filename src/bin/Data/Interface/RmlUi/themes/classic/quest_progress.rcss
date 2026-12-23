@@ -225,3 +225,9 @@
    fell on the band's ornament. */
 #title { top: 8px; }
 .qp-subject { top: 19px; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): each answer is a band about 38 units tall with a line under
+   it, so a finger picks the one it means (the counter-scaled layer's lengths are reference px times --root-scale). */
+body.touch .qp-answer-row { padding: calc(12px * var(--root-scale)) calc(4px * var(--root-scale)); border-bottom: calc(1px * var(--root-scale)) rgba(150, 120, 64, 140); }
+body.touch .qp-answer-row:active { background-color: rgba(110, 82, 34, 200); }

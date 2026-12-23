@@ -237,3 +237,9 @@ body {
    Editor's Events tab gives each kind its sound (interfaceClick). */
 .server-group-btn { click-sound: select; }
 .server-option-btn { click-sound: confirm; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): room between the group buttons and between the channels, so
+   a finger that lands between two takes the nearer (the touch controls tap the nearest button beside a finger). */
+body.touch .group-btn { margin-bottom: calc(12 * var(--px)); }
+body.touch .server-row { margin-bottom: calc(8 * var(--px)); }

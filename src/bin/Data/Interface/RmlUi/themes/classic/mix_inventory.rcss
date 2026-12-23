@@ -234,3 +234,9 @@
 #panel.slot-placed { pointer-events: none; }
 /* Legacy's #panel font-size (calc(var(--text-px) / var(--root-scale))) is left out: the lists'
    lines are sized in em above, placed at 0.97's y 203, and that rule moves them 4 units down. */
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): each socket option a 30-unit band, the list scrolled by
+   dragging (lengths in the counter-scaled list are reference px times --root-scale). */
+body.touch .socket-row { height: calc(30px * var(--root-scale)); }
+body.touch .socket-line-text { top: calc(9px * var(--root-scale)); }

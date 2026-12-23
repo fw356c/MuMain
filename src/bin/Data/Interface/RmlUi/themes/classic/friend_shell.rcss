@@ -239,3 +239,30 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 
 /* The resize grip at (w-10, h-10): 4 units out of the client area's bottom-right corner. */
 #resize { display: block; position: absolute; right: -4dp; bottom: -4dp; width: 9dp; height: 9dp; z-index: 10; pointer-events: auto; decorator: image(fs-resize-grip); cursor: resize; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
+   for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
+#panel.touch { width: 420dp; height: 330dp; min-width: 380dp; min-height: 260dp; }
+body.touch #window_controls { top: -30dp; right: 0; }
+body.touch #window_controls button { width: 36dp; height: 28dp; margin-left: 4dp; }
+body.touch #btn_minimize { decorator: image(fs-minimize contain center center); }
+body.touch #btn_maximize { decorator: image(fs-maximize contain center center); }
+body.touch #btn_maximize.restore { decorator: image(fs-restore contain center center); }
+body.touch #btn_close { decorator: image(fs-close contain center center); }
+body.touch .btn { height: 36dp; line-height: 36dp; }
+body.touch #tabs { height: 41dp; decorator: linear-gradient(to bottom, rgb(0, 0, 0) 40dp, rgb(106, 97, 88) 40dp); }
+body.touch #tabs .btn { width: 84dp; height: 38dp; line-height: 36dp; }
+body.touch #tabs .btn.selected { height: 39dp; line-height: 38dp; }
+body.touch #reject { height: 40dp; line-height: 40dp; }
+body.touch .page { top: 41dp; }
+body.touch .headers { height: 36dp; line-height: 35dp; }
+body.touch .headers button { height: 35dp; line-height: 35dp; }
+body.touch .scroll-pane { top: 36dp; bottom: 44dp; }
+body.touch .row { height: 40dp; line-height: 40dp; }
+body.touch .row .check { margin-top: 16dp; }
+body.touch .row .read_state { margin-top: 15dp; }
+body.touch .mail_columns .check_column { height: 40dp; }
+body.touch .actions { height: 44dp; padding-top: 4dp; }
+body.touch .scroll-pane scrollbarvertical { width: 20dp; }
+body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { height: 20dp; }

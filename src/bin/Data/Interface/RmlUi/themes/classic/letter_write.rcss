@@ -147,3 +147,23 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 /* The pose buttons under the portrait, at the right. */
 #footer .btn.pose { position: absolute; top: 3dp; right: 60dp; width: 58dp; margin: 0; }
 #footer .btn.pose:last-child { right: 1dp; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
+   for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
+#panel.touch { width: 560dp; height: 330dp; min-width: 500dp; min-height: 280dp; }
+body.touch #window_controls { top: -30dp; right: 0; }
+body.touch #window_controls button { width: 36dp; height: 28dp; margin-left: 4dp; }
+body.touch #btn_minimize { decorator: image(lw-minimize contain center center); }
+body.touch #btn_close_x { decorator: image(lw-close contain center center); }
+body.touch .btn { height: 36dp; line-height: 36dp; }
+body.touch #rows { height: 80dp; decorator: none; }
+body.touch .row { height: 40dp; padding-top: 1dp; border-bottom: 1dp rgb(106, 97, 88); }
+body.touch .row .label { height: 38dp; line-height: 38dp; }
+body.touch .row .text-field { height: 38dp; line-height: 38dp; }
+body.touch #body_wrap { top: 83dp; bottom: 44dp; }
+body.touch #photo_slot { top: 80dp; bottom: 44dp; }
+body.touch #footer { height: 44dp; padding-top: 4dp; }
+body.touch #footer .btn.pose { top: 4dp; }
+body.touch #photo_help { width: 28dp; height: 28dp; decorator: image(photo-help contain); }
+body.touch #photo_help.active { width: 28dp; height: 28dp; left: 1dp; decorator: image(photo-help-pressed contain); }

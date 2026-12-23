@@ -527,3 +527,24 @@
 	margin-bottom: 8dp;
 	color: token(semantic-danger);
 }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): every control at least about 36dp tall and the rows 40dp,
+   in a larger window, so a finger hits the setting it means. */
+body.touch #panel { width: 560dp; height: 440dp; }
+body.touch .option-tab-row { height: 40dp; }
+body.touch .option-tab-btn { height: 40dp; line-height: 40dp; padding: 0 8dp; }
+body.touch .option-tab-scroll { top: 48dp; }
+body.touch .option-row { min-height: 40dp; margin-bottom: 4dp; }
+body.touch .option-dropdown { height: 36dp; max-width: 240dp; }
+body.touch .option-dropdown-value { line-height: 34dp; padding: 0 8dp; }
+body.touch .option-dropdown-list { max-height: 200dp; }
+body.touch .option-dropdown-option { padding: 10dp 8dp; }
+body.touch .option-gauge-hit { top: -13dp; bottom: -13dp; }
+body.touch .option-tuning-hit { top: -14dp; bottom: -14dp; }
+body.touch .option-tuning-reset { height: 34dp; line-height: 34dp; padding: 0 10dp; }
+body.touch .option-tuning-head { min-height: 36dp; }
+body.touch .option-tuning-track { min-height: 32dp; }
+body.touch .option-tuning-more-head { padding: 12dp 0; margin: 0 0 2dp; }
+body.touch .option-tuning-group-label { padding: 12dp 0; }
+body.touch .option-close-btn { width: 30dp; height: 30dp; right: -14dp; top: -30dp; }

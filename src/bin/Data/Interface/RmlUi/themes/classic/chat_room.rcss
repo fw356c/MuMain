@@ -173,3 +173,19 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
 
 #resize { display: block; position: absolute; right: -4dp; bottom: -4dp; width: 9dp; height: 9dp; z-index: 10; pointer-events: auto; decorator: image(cr-resize-grip); cursor: resize; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
+   for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
+#panel.touch { width: 420dp; height: 300dp; min-width: 380dp; min-height: 240dp; }
+body.touch #window_controls { top: -30dp; right: 0; }
+body.touch #window_controls button { width: 36dp; height: 28dp; margin-left: 4dp; }
+body.touch #btn_minimize { decorator: image(cr-minimize contain center center); }
+body.touch #btn_maximize { decorator: image(cr-maximize contain center center); }
+body.touch #btn_maximize.restore { decorator: image(cr-restore contain center center); }
+body.touch #btn_close { decorator: image(cr-close contain center center); }
+body.touch .btn { height: 36dp; line-height: 36dp; }
+body.touch .scroll-pane { bottom: 44dp; }
+body.touch .pal { height: 40dp; line-height: 40dp; }
+body.touch #footer { height: 44dp; padding-top: 4dp; }
+body.touch #chat_field { height: 36dp; line-height: 36dp; }
