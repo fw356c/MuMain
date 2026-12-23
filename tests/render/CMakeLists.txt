@@ -456,6 +456,16 @@ if(MU_TEST_SPIRV_CROSS_EXE)
             "-DSPIRV_CROSS_EXE=${MU_TEST_SPIRV_CROSS_EXE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/ValidateShaderReflection.cmake"
     )
+    # Android's SPIR-V without clip distances keeps the interface of the shaders it replaces.
+    add_test(
+        NAME checked_in_no_clip_distance_shader_reflection_validation
+        COMMAND "${CMAKE_COMMAND}"
+            "-DMU_SHADER_BLOB_DIR=${MU_SHADER_COMPILED_DIR}"
+            "-DMU_SHADER_SPIRV_OVERRIDE_DIR=${MU_SHADER_COMPILED_DIR}/no_clip_distance"
+            "-DMU_RENDERER_SOURCE=${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/MuRendererSDLGpu.cpp"
+            "-DSPIRV_CROSS_EXE=${MU_TEST_SPIRV_CROSS_EXE}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/ValidateShaderReflection.cmake"
+    )
     add_test(
         NAME staged_shader_reflection_validation
         COMMAND "${CMAKE_COMMAND}"

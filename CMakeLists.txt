@@ -43,6 +43,16 @@ set(MU_SHADER_COMPILATION_STAMP "${CMAKE_BINARY_DIR}/shader-compilation.config")
 add_compile_definitions(MU_SHADER_DIR="${MU_SHADER_OUTPUT_DIR}/")
 file(MAKE_DIRECTORY "${MU_SHADER_OUTPUT_DIR}")
 
+# Many phone GPUs lack Vulkan's shaderClipDistance: Android ships the vertex shaders' SPIR-V without clip distances
+# (ValidateShaderBlobs.cmake, MU_NO_CLIP_DISTANCE in basic_textured.vert.hlsl) and doesn't ask for the feature
+# (Render/Renderer/Adapters/GpuDeviceAndroid.cpp).
+if(CMAKE_SYSTEM_NAME STREQUAL "Android")
+    set(MU_SHADER_NO_CLIP_DISTANCE ON)
+else()
+    set(MU_SHADER_NO_CLIP_DISTANCE OFF)
+endif()
+set(MU_SHADER_NO_CLIP_DISTANCE_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders-no-clip-distance")
+
 # The checked-in blobs are checked where the build copies them; a build that compiles them checks what it compiled
 # (ValidateStagedShaderBlobs), so a new shader or variant can be compiled before its blobs are checked in.
 if(NOT MU_ENABLE_SHADER_COMPILATION)
@@ -100,6 +110,7 @@ if(MU_ENABLE_SHADER_COMPILATION)
             "Install them or configure with MU_ENABLE_SHADER_COMPILATION=OFF.")
     endif()
 
+    file(MAKE_DIRECTORY "${MU_SHADER_NO_CLIP_DISTANCE_OUTPUT_DIR}")
     file(CONFIGURE
         OUTPUT "${MU_SHADER_COMPILATION_STAMP}"
         CONTENT
@@ -166,9 +177,28 @@ if(MU_ENABLE_SHADER_COMPILATION)
             set(msl_flags --msl-decoration-binding)
         endif()
 
+        # A shader with clip distances also compiles without them; the target that ships those stages them instead.
+        set(spv_defines)
+        set(no_clip_spv)
+        if("${output_stage}.spv" IN_LIST MU_SHADER_NO_CLIP_DISTANCE_BLOB_NAMES)
+            set(no_clip_spv "${MU_SHADER_NO_CLIP_DISTANCE_OUTPUT_DIR}/${output_stage}.spv")
+            add_custom_command(
+                OUTPUT "${no_clip_spv}"
+                COMMAND "${GLSLANG_EXE}" -V -D -S "${stage}" -e main -DMU_NO_CLIP_DISTANCE=1 ${glslang_includes}
+                    -o "${no_clip_spv}" "${src}"
+                DEPENDS "${src}" ${MU_SHADER_INCLUDES} ${shader_files} "${MU_SHADER_COMPILATION_STAMP}"
+                    "${GLSLANG_EXE}"
+                COMMENT "HLSL to SPIR-V without clip distances: ${output_stage}.hlsl"
+                VERBATIM
+            )
+            if(MU_SHADER_NO_CLIP_DISTANCE)
+                set(spv_defines -DMU_NO_CLIP_DISTANCE=1)
+            endif()
+        endif()
         add_custom_command(
             OUTPUT "${spv}"
-            COMMAND "${GLSLANG_EXE}" -V -D -S "${stage}" -e main ${glslang_includes} -o "${spv}" "${src}"
+            COMMAND "${GLSLANG_EXE}" -V -D -S "${stage}" -e main ${spv_defines} ${glslang_includes} -o "${spv}"
+                "${src}"
             DEPENDS "${src}" ${MU_SHADER_INCLUDES} ${shader_files} "${MU_SHADER_COMPILATION_STAMP}" "${GLSLANG_EXE}"
             COMMENT "HLSL to SPIR-V: ${output_stage}.hlsl"
             VERBATIM
@@ -188,7 +218,7 @@ if(MU_ENABLE_SHADER_COMPILATION)
             COMMENT "HLSL to DXIL: ${output_stage}.hlsl"
             VERBATIM
         )
-        set(MU_SHADER_BLOBS "${MU_SHADER_BLOBS}" "${spv}" "${msl}" "${dxil}" PARENT_SCOPE)
+        set(MU_SHADER_BLOBS "${MU_SHADER_BLOBS}" "${spv}" "${msl}" "${dxil}" ${no_clip_spv} PARENT_SCOPE)
     endfunction()
 
     file(GLOB MU_SHADER_INCLUDES CONFIGURE_DEPENDS "${MU_SHADER_SOURCE_DIR}/*.hlsli" "${MU_SHADER_ROLES_DIR}/*.hlsli")
@@ -213,15 +243,25 @@ else()
     set(MU_SHADER_BLOBS)
     foreach(blob_name IN LISTS MU_SHADER_BLOB_NAMES)
         set(source_blob "${MU_SHADER_COMPILED_DIR}/${blob_name}")
+        if(MU_SHADER_NO_CLIP_DISTANCE AND blob_name IN_LIST MU_SHADER_NO_CLIP_DISTANCE_BLOB_NAMES)
+            set(source_blob "${MU_SHADER_COMPILED_DIR}/${MU_SHADER_NO_CLIP_DISTANCE_DIR_NAME}/${blob_name}")
+        endif()
         set(staged_blob "${MU_SHADER_OUTPUT_DIR}/${blob_name}")
         configure_file("${source_blob}" "${staged_blob}" COPYONLY)
         list(APPEND MU_SHADER_BLOBS "${staged_blob}")
     endforeach()
 endif()
 
+# The SPIR-V without clip distances a build compiled, checked beside the staged blobs.
+set(MU_STAGED_NO_CLIP_DISTANCE_BLOB_DIR)
+if(MU_ENABLE_SHADER_COMPILATION)
+    set(MU_STAGED_NO_CLIP_DISTANCE_BLOB_DIR "${MU_SHADER_NO_CLIP_DISTANCE_OUTPUT_DIR}")
+endif()
 add_custom_target(ValidateStagedShaderBlobs ALL
     COMMAND "${CMAKE_COMMAND}"
         "-DMU_SHADER_BLOB_DIR=${MU_SHADER_OUTPUT_DIR}"
+        "-DMU_SHADER_STAGED_WITHOUT_CLIP_DISTANCE=${MU_SHADER_NO_CLIP_DISTANCE}"
+        "-DMU_SHADER_NO_CLIP_DISTANCE_BLOB_DIR=${MU_STAGED_NO_CLIP_DISTANCE_BLOB_DIR}"
         -P "${MU_SHADER_VALIDATION_SCRIPT}"
     DEPENDS ${MU_SHADER_BLOBS} "${MU_SHADER_VALIDATION_SCRIPT}"
     COMMENT "Validating staged shader blobs"

@@ -12,6 +12,11 @@ on-screen controls yet (skills, potions, chat), and the interface is the desktop
 - The network library (`ClientLibrary`) is compiled with .NET Native AOT for `linux-bionic-arm64`, linked by the
   NDK's clang, and named `libMUniqueClientLibrary.so` so that Android packs it beside the game.
 - The game's content (`Data/`, `fonts/`, `shaders/`) is in the APK's assets, which SDL's title storage reads.
+- Many phone GPUs (Mali among them) lack Vulkan's clip distances, so the vertex shaders' SPIR-V in the APK is the
+  set compiled without them, `src/shaders/compiled/no_clip_distance/` (`MU_NO_CLIP_DISTANCE`); desktop builds keep
+  the other. The clip they leave out only hid surfaces less than 1 unit in front of the camera, whose nearest
+  perspective plane is 20 units away. A build that compiles the shaders (`MU_ENABLE_SHADER_COMPILATION=ON`) writes
+  that set to `<build>/shaders-no-clip-distance/`, to copy over the checked-in one when a shader changes.
 - `android/` is the Gradle project: SDL's Java sources (from `src/ThirdParty/SDL/android-project`), the activity
   `org.mumain.client.MuMainActivity`, and what `android/stage.sh` staged from the CMake build.
 - `config.ini` and the log are in the app's shared folder, `Android/data/org.mumain.client/files/`, reachable from a
