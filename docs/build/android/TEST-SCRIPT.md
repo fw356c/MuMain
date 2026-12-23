@@ -49,8 +49,14 @@ Never type the account's password through adb or into the chat: the player types
    screenshot; tap it: back to the first.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
-8. Inventory: open it; drag an item to an empty cell (`swipe`), screenshot; hold an item 0.6 s (tooltip shows
-   while holding: take the screenshot during a 2000 ms hold from a second terminal, or skip), screenshot.
+8. Inventory: open it; tap an item: it lights gold and a framed popover opens beside the grid with the item's
+   tooltip and its buttons (a potion: Usar, Mover, Largar; a weapon: Equipar...), screenshot. Tap Mover: the
+   popover closes, a bar at the top says "Toque onde o item vai" and the free cells light green, screenshot; tap an
+   empty cell: the item lands there, screenshot. Tap an item, Mover, then tap the world: the item goes back. Tap
+   an item and press `KEYCODE_BACK`: only the popover closes. Hold an item 2 s (`swipe X Y X Y 2000`): the tooltip
+   shows and nothing is used or equipped. Tap Largar on a cheap item: a confirmation asks first; cancel it. Tap an
+   equipped item (a slot): Desequipar and Mover. Tap Organizar (bottom row of the inventory): the items move one by
+   one into a packed order and the system messages say it is sorted, screenshot before and after.
 9. Potions and skills: tap the Q potion of the strip (lose some life first if you can), screenshot: its
    count drops by one. Tap the Skills button: the list of every learned skill opens, screenshot; tap a
    skill: the list closes and the attack button shows that skill, screenshot. Open it again and press
@@ -88,6 +94,23 @@ Never type the account's password through adb or into the chat: the player types
     - More → Commands: the command list scrolls by whole rows.
     Then flick a list and tap it at once while it glides: it stops and nothing is clicked; tap a row again:
     it is clicked. A drag on a scroll bar still moves it. A sideways drag over the Move list scrolls nothing.
+
+20. Shops: open an NPC shop; tap an item of the shop: Comprar, tap it, the item is bought, screenshot. Tap an
+    item of the inventory: Vender (and Mover), tap Vender: it is sold (an expensive one asks first). Open the vault:
+    tap an item in it, Mover, tap an inventory cell: it moves, screenshot.
+21. Chat commands (More → Commands → the commands list, or J): the commands are tall buttons, six at a time;
+    pick `/f` (or another with a number): "Remover dos favoritos" / "Adicionar aos favoritos" and "Salvar como
+    modelo" are two wide buttons, screenshot; tap the value box: the number keyboard opens, screenshot; type,
+    Executar. The templates page (right button): each row with a big red x to remove it.
+22. Quick commands: More → Comandos rápidos: a popover with the server's commands (Reset, Auto reset, Auto
+    pontos, Pick, Loja offline, Roleta, Recompensa diária: only those the server has), screenshot. Tap Auto
+    reset: the server answers on/off in the system messages; tap it again. Tap Reset: a confirmation asks first;
+    cancel it. Tap Auto pontos: the chat commands window opens on `/auto`, with its values to fill.
+23. Jewel bank (J, or the server's command): rows with the jewel and its count, scroll the list with a drag;
+    tap a jewel: an amount field (tap it: the number keyboard), quick steps 1 / 10 / Tudo, and Sacar N /
+    Depositar N / Depositar tudo / Voltar, screenshot; tap 10 then Sacar 10: ten come into the inventory.
+    With the bank open, tap a jewel of that kind in the inventory: the popover offers "Depositar no banco", which
+    deposits one.
 
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
 reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps

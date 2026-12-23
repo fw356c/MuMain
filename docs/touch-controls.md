@@ -22,11 +22,11 @@ One finger is the mouse pointer.
 
 | Where | Gesture | Does |
 |---|---|---|
-| A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would: an item grid picks up only an item it saw hovered. Items move as on a PC: tap to pick up, tap where it goes to drop. |
-| A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window, dragging an item to another cell or slot). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. |
+| A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would. On an item in an item window it opens the item's popover instead (see Items below). |
+| A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. Items are moved with the popover's Move instead. |
 | A list or box that scrolls (an options list, an open drop-down, the chat history, the Move list...) | Drag | The content follows the finger, as a phone's lists do, and glides on after a flick (see Scrolling below); a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
-| A window | Hold still one second | Right click (use or equip an inventory item, as the right button does). To only read an item's tooltip, lift before the second: a longer hold uses or equips it. |
+| A window | Hold still one second | Right click, except over an item: there a hold only shows its tooltip, however long (the popover uses or equips it). |
 | A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
@@ -35,6 +35,48 @@ One finger is the mouse pointer.
 | The world | Two fingers, twist, or slide up and down together | Switch to the Orbital camera and rotate it. |
 | The world | Two fingers, quick tap | Back to the Default camera's starting view. |
 | A window | Two fingers, slide up and down | Scroll it, as the wheel does. |
+
+## Items
+
+In the item windows (the inventory and its extensions, the equipment, the vault, the NPC shop, a player's personal
+shop, your own shop, the trade and the mix window) a tap on an item no longer picks it up: it selects it (its cells
+light gold) and opens a small framed popover beside the item's grid, on the side with more room, with what the item's
+tooltip says (scrolling with a finger when long) and a 44dp button for each thing that can be done with it:
+
+| Button | Shows for | Does |
+|---|---|---|
+| Usar | an inventory item the right click uses (potions, scrolls, tickets, fruits...) | what the right click does: uses it, or asks first as the right click asks |
+| Aplicar | a jewel or a refining stone | picks it up; tap the item to use it on (the drop that applies it on a PC) |
+| Equipar | an inventory item with an equipment slot | puts it on as the right click does (the other ring or hand when the first is taken) |
+| Desequipar | an equipped item (not while an NPC shop is open) | takes it off into the first free cell, as the right click on the slot does |
+| Comprar | an item of the NPC shop or of a player's shop | buys it as a click does (a gambling shop and a player's shop ask first) |
+| Vender | an inventory item while an NPC shop is open | sells it as the right click does; an expensive item asks first |
+| Depositar no banco | a jewel the open jewel bank keeps | deposits one of that kind (the bank takes it from the inventory) |
+| Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar at the top says to tap where it goes and the free places light green in the grids it can go to; the next tap on a cell or a slot drops it there, as a click does (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
+| Largar | an inventory item, with no shop, vault, trade or mix open | drops it at the hero's feet after asking; expensive items are refused as on a PC |
+
+Use, equip, unequip and drop follow the PC's rules for when the right click does them (for instance not while the
+vault or a shop is open). A tap on the same item, on another item (which it opens for), on the world, the close mark
+or Back closes it. With the right click gone, a long hold over an item only shows its tooltip, and items are moved with
+Mover rather than dragged.
+
+**Organizar** (the last button along the inventory's bottom, only with the touch controls on) sorts the inventory's
+grid: the biggest items first (cells, then height), then by kind and level, each in the first free place reading left
+to right, top to bottom. It moves one item at a time with the game's ordinary item move and sends the next only once
+the server answered; an item in the way moves aside to cells no other item waits for. It stops, saying so, at the
+first move that didn't land (or after 5 s without an answer), and never touches the equipment or the inventory
+extensions. When the items can't be packed that way or there is no free cell to move one aside, nothing moves and the
+system messages say there is no room. Back stops it.
+
+## Windows for fingers
+
+- **Chat commands** (More → Commands, then the commands list): the commands and the saved templates are 42dp
+  buttons (six at a time, still scrolled by dragging), a template's remove mark a 42dp red square; a parameter's value
+  is a 32dp box whose field opens the phone's keyboard, its number keyboard for a number; "Add to / Remove from
+  favourites" and "Save as template" are two full-width 40dp buttons; Back and Execute are 40dp tall.
+- **Jewel bank**: taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
+  1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
+  inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
 
 ## Scrolling
 
@@ -145,8 +187,13 @@ lamp blinks for a new letter or chat), which opens a small window under the row 
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Commands** (D: trade, party, duel... with the player tapped next),
 **Roulette**, **Camera** (back to the
-starting view after a zoom or a twist; from the starting view, out to the widest one) and **Menu**
-(Esc). A tap on one of them, on another button or anywhere else closes it. These send the PC key,
+starting view after a zoom or a twist; from the starting view, out to the widest one), **Menu**
+(Esc) and **Comandos rápidos**: a popover in the same place with a 44dp button for each of the server's chat
+commands a player uses often, so none needs typing: **Reset** (`/reset`, asks first), **Auto reset** (`/autoreset`;
+the server answers whether it is now on or off), **Auto pontos** (opens the chat commands window on `/auto`, to pick
+the stat and the target), **Pick** (`/pick`, the server lists its categories), **Loja offline** (`/offstore`, asks
+first), **Roleta** (`/roleta`) and **Recompensa diária** (`/recompensa`). Only the commands the server offers this
+player show (its list of chat commands); with none, the popover says so. A tap on one of them, on another button or anywhere else closes it. These send the PC key,
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
 nothing while a text field is being typed in.
 
@@ -174,8 +221,8 @@ What took the PC bar's place:
 
 ## The phone's Back key
 
-Back is Escape: it closes the More or Invasions popover or the skill list, the full-screen map, the chat line or
-the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same. It never closes the app (use the phone's Home or app
+Back is Escape: it closes the More, Invasions or quick commands popover or the skill list, then the item popover
+(or puts back the item being moved, or stops Organizar), the full-screen map, the chat line or the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same. It never closes the app (use the phone's Home or app
 switcher for that). While the phone's keyboard is open, Back first closes the keyboard, as on any
 Android app.
 
@@ -197,6 +244,12 @@ or moves up by whole lines until it is clear of the ones placed before it; a nam
 within four lines is left out, so a heap of drops shows a short column of names, not a wall.
 
 ## Themes
+
+With the touch controls on, every document's body has the class `touch`; the themes' finger-sized rules for the
+windows (`themes/legacy/touch_windows.rcss`, `themes/modern/touch_windows.rcss`, and the item grids' marks in
+`item_grid.rcss`) all start with `body.touch`, so a PC, where the class never appears, keeps its windows as they
+are. The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. `tools/rml_preview.py
+--body-class touch` previews a window as a phone shows it.
 
 `touch_controls.rml`, styled by `themes/legacy/touch_controls.rcss` (the Season 2, Classic and
 Legacy themes) and `themes/modern/touch_controls.rcss`. Each button names its action in its
