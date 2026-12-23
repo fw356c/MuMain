@@ -49,7 +49,10 @@ public:
 
     // Whether the field taking the keyboard wants numbers (inputmode="numeric"): a phone then opens its number
     // keyboard. Asked as the keyboard opens; unset or on a desktop, the usual keyboard.
-    void SetNumericFieldQuery(std::function<bool()> query) { m_IsNumericField = std::move(query); }
+    void SetNumericFieldQuery(std::function<bool()> query)
+    {
+        m_IsNumericField = std::move(query);
+    }
 
 private:
     std::function<bool()> m_IsNumericField;

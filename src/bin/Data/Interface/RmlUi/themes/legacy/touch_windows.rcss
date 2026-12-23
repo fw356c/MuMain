@@ -1,6 +1,6 @@
 /* Legacy theme (also the Season 2 and Classic themes'): the windows' finger-sized look with the touch controls on.
    Every rule here is under body.touch, the class the game gives every document only while the touch controls are
-   on (UI/RmlBridge/RmlTheme.h's TouchDocumentClass), so a PC never matches one and keeps its windows as they are.
+   on (UI/RmlBridge/RmlTheme.cpp's TouchDocumentClass), so a PC never matches one and keeps its windows as they are.
    The windows are docked panels in reference px under their slot's scale, which on a phone is about a dp: a 44px
    button here is about 44dp, the least a finger hits reliably. */
 

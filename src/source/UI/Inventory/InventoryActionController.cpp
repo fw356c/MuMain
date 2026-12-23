@@ -630,15 +630,14 @@ bool CInventoryActionController::KnowsUse(const ITEM* pItem)
                         type == ITEM_ILLUSION_TEMPLE_TICKET || type == ITEM_OPEN_ACCESS_TICKET_TO_CHAOS_CASTLE ||
                         type == ITEM_SCROLL_OF_BLOOD || type == ITEM_DEVILS_INVITATION ||
                         type == ITEM_INVISIBILITY_CLOAK;
-    const bool learned =
-        (type >= ITEM_SCROLL_OF_POISON && type < ITEM_ETC + MAX_ITEM_INDEX) ||
-        (type >= ITEM_ORB_OF_TWISTING_SLASH && type <= ITEM_ORB_OF_GREATER_FORTITUDE) ||
-        (type >= ITEM_ORB_OF_FIRE_SLASH && type <= ITEM_ORB_OF_DEATH_STAB) || type == ITEM_WING + 20 ||
-        (type >= ITEM_SCROLL_OF_FIREBURST && type <= ITEM_SCROLL_OF_ELECTRIC_SPARK) ||
-        type == ITEM_SCROLL_OF_FIRE_SCREAM || type == ITEM_CRYSTAL_OF_DESTRUCTION ||
-        type == ITEM_CRYSTAL_OF_FLAME_STRIKE || type == ITEM_CRYSTAL_OF_RECOVERY ||
-        type == ITEM_CRYSTAL_OF_MULTI_SHOT || type == ITEM_SCROLL_OF_CHAOTIC_DISEIER ||
-        type == ITEM_SCROLL_OF_GIGANTIC_STORM || type == ITEM_SCROLL_OF_WIZARDRY_ENHANCE;
+    const bool learned = (type >= ITEM_SCROLL_OF_POISON && type < ITEM_ETC + MAX_ITEM_INDEX) ||
+                         (type >= ITEM_ORB_OF_TWISTING_SLASH && type <= ITEM_ORB_OF_GREATER_FORTITUDE) ||
+                         (type >= ITEM_ORB_OF_FIRE_SLASH && type <= ITEM_ORB_OF_DEATH_STAB) || type == ITEM_WING + 20 ||
+                         (type >= ITEM_SCROLL_OF_FIREBURST && type <= ITEM_SCROLL_OF_ELECTRIC_SPARK) ||
+                         type == ITEM_SCROLL_OF_FIRE_SCREAM || type == ITEM_CRYSTAL_OF_DESTRUCTION ||
+                         type == ITEM_CRYSTAL_OF_FLAME_STRIKE || type == ITEM_CRYSTAL_OF_RECOVERY ||
+                         type == ITEM_CRYSTAL_OF_MULTI_SHOT || type == ITEM_SCROLL_OF_CHAOTIC_DISEIER ||
+                         type == ITEM_SCROLL_OF_GIGANTIC_STORM || type == ITEM_SCROLL_OF_WIZARDRY_ENHANCE;
     const bool other = type == ITEM_FRUITS || type == ITEM_LIFE_STONE_ITEM || type == ITEM_TALISMAN_OF_RESURRECTION ||
                        type == ITEM_TALISMAN_OF_MOBILITY || type == ITEM_INVITATION_TO_SANTA_VILLAGE;
     return usedAtOnce || resetFruit || ticket || learned || other;

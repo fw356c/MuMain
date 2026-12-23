@@ -258,6 +258,9 @@ std::optional<std::string> ReadThemedMarkup(const std::string& sourceUrl, const 
     return markup;
 }
 
+// The class every themed document's body has while the touch controls are on (body.touch in the themes).
+constexpr const char* TouchDocumentClass = "touch";
+
 // With the touch controls on, every document's body carries the class `touch`: the themes give the windows their
 // finger-sized look under it (body.touch ...), and a PC, where the class never appears, keeps its look.
 void ApplyTouchMarker(Rml::ElementDocument* document)

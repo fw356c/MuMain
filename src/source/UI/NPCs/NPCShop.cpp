@@ -191,7 +191,7 @@ bool mu::ui::window::CNPCShop::BuyItem(ITEM* pItem)
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
         cfg.item3D = *pItem;
-        cfg.lines = { { I18N::Game::WouldYouLikeToPurchase, false } };
+        cfg.lines = {{I18N::Game::WouldYouLikeToPurchase, false}};
         cfg.onPrimary = []
         {
             GambleSystem& gambleSys = GambleSystem::Instance();

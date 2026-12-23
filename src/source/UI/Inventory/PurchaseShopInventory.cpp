@@ -212,7 +212,8 @@ bool mu::ui::window::CPurchaseShopInventory::PurchaseShopInventoryProcess()
 
 bool mu::ui::window::CPurchaseShopInventory::BuyItemAt(int iCurSquareIndex)
 {
-    ITEM* pItem = (iCurSquareIndex != -1 && m_pNewInventoryCtrl) ? m_pNewInventoryCtrl->FindItem(iCurSquareIndex) : nullptr;
+    ITEM* pItem =
+        (iCurSquareIndex != -1 && m_pNewInventoryCtrl) ? m_pNewInventoryCtrl->FindItem(iCurSquareIndex) : nullptr;
     if (pItem == nullptr)
         return false;
 
@@ -221,7 +222,7 @@ bool mu::ui::window::CPurchaseShopInventory::BuyItemAt(int iCurSquareIndex)
     GenericDialogConfig cfg;
     cfg.showCancel = true;
     cfg.item3D = *pItem;
-    cfg.lines = { { I18N::Game::DoYouWantToBuyAnItem, false } };
+    cfg.lines = {{I18N::Game::DoYouWantToBuyAnItem, false}};
     cfg.onPrimary = []
     {
         ITEM* pItem = g_pPurchaseShopInventory->FindItem(g_pPurchaseShopInventory->GetSourceIndex());

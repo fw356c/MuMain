@@ -226,8 +226,8 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
         });
     c.Bind("touch_sort", &model.touchSort);
     c.Bind("sort_label", &model.sortLabel);
-    c.BindEventCallback("my_inventory_sort_click",
-        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { UI::Inventory::Touch::SortInventory(); });
+    c.BindEventCallback("my_inventory_sort_click", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { UI::Inventory::Touch::SortInventory(); });
     c.BindEventCallback("my_inventory_expand_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { g_pNewUISystem->Toggle(INTERFACE_INVENTORY_EXT); });
 }
@@ -1626,7 +1626,8 @@ bool CMyInventory::PickUpEquipped(int equipmentSlot)
     }
 
     ITEM* pEquippedItem = &CharacterMachine->Equipment[equipmentSlot];
-    if (pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot) || !CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
+    if (pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot) ||
+        !CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
     {
         return false;
     }
