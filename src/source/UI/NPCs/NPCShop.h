@@ -107,6 +107,8 @@ namespace mu::ui::window
         CInventoryCtrl* GetInventoryCtrl() const { return m_pNewInventoryCtrl; }
         void ToggleState();
         DWORD GetShopState();
+        // Buys the shop's item as a click on it does: at once, or after asking in a gambling shop.
+        bool BuyItem(ITEM* pItem);
 
         int GetPointedItemIndex();
 

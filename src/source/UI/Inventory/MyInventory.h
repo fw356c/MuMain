@@ -224,6 +224,17 @@ namespace mu::ui::window
 
         void CreateEquippingEffect(ITEM* pItem);
 
+        // The equipment slot under the pointer as of the last Update(), or -1.
+        int GetPointedEquipmentSlot() const { return m_iPointedSlot; }
+        // Where an equipment slot is drawn, in window pixels; false for one the theme does not draw.
+        bool GetEquipmentSlotBox(int equipmentSlot, float& x, float& y, float& width, float& height) const;
+        // Picks the item in the slot up onto the cursor, as a click on the slot does; false when nothing was picked.
+        bool PickUpEquipped(int equipmentSlot);
+        // Takes the item in the slot off into the first free inventory cell, as the right click on the slot does;
+        // false when nothing was sent.
+        bool UnequipToInventory(int equipmentSlot);
+        const CInventoryActionController& GetActionController() const { return m_ActionController; }
+
         static bool CanRegisterItemHotKey(int iType);
         static bool HandleInventoryActions(CInventoryCtrl* targetControl);
 

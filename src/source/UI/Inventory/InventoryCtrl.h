@@ -187,6 +187,12 @@ namespace mu::ui::window
 
         UI::Items::ItemGridCells m_Cells;
         void UpdateCells();
+        // The touch controls' marks on the cells: the item the popover shows, and where the held item can go.
+        static constexpr const char* TouchSelectedClass = "drop-selected";
+        static constexpr const char* TouchMoveTargetClass = "drop-target";
+        static DWORD ms_touchSelectedKey;
+        static std::vector<const CInventoryCtrl*> ms_touchMoveGrids;
+        void MarkTouchCells();
         // Whether dropping `pPickItem` on `pTargetItem` acts on it: the green cell of a grid outside the inventory.
         bool DropActsOn(ITEM* pPickItem, ITEM* pTargetItem);
         // Whether this grid is the inventory or one of its extensions, whose release CInventoryActionController
@@ -331,6 +337,12 @@ namespace mu::ui::window
         bool AreItemsStackable(ITEM* pSourceItem, ITEM* pTargetItem);
         bool CanPushItem();
         bool CanUpgradeItem(ITEM* pSourceItem, ITEM* pTargetItem);
+
+        // The touch controls' item popover (UI/Inventory/Touch/ItemPopover.h): the item it shows, whose cells the
+        // grids mark (0: none), and, while an item moves, the grids whose free places for it are marked (none: no
+        // marks). Never set without the touch controls.
+        static void SetTouchSelection(DWORD itemKey);
+        static void SetTouchMoveTargets(std::vector<const CInventoryCtrl*> grids);
 
         //. PickedItem Control Functions
         static CPickedItem* GetPickedItem();

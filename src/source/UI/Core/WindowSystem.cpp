@@ -1828,7 +1828,12 @@ bool CSystem::Update()
             m_mouseInputCaptured = true;
         }
 
-        m_pNewUIMng->UpdateMouseEvent();
+        // An extension can take the windows' mouse input of a frame (the touch controls' item actions): then no
+        // window sees it, and the world doesn't either.
+        if (mu::ui::WindowMouseInputTakenBy(mu::ui::UiExtensions()))
+            m_mouseInputCaptured = true;
+        else
+            m_pNewUIMng->UpdateMouseEvent();
 
         if (MouseLButton && m_pNewUIMng->GetActiveMouseUIObj())
         {

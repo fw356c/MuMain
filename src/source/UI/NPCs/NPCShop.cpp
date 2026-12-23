@@ -154,40 +154,7 @@ bool mu::ui::window::CNPCShop::UpdateMouseEvent()
 
             if ((m_bIsNPCShopOpen == true) && (pItem) && (mu::ui::window::IsRelease(VK_LBUTTON)))
             {
-                int iIndex = (pItem->y * m_pNewInventoryCtrl->GetNumberOfColumn()) + pItem->x;
-                GambleSystem& _gambleSys = GambleSystem::Instance();
-
-                if (_gambleSys.IsGambleShop())
-                {
-                    _gambleSys.SetBuyItemInfo(iIndex, ItemValue(pItem, 0));
-                    g_pNPCShop->SetStandbyItemKey(pItem->Key);
-
-                    mu::ui::window::GenericDialogConfig cfg;
-                    cfg.showCancel = true;
-                    cfg.item3D = *pItem;
-                    cfg.lines = { { I18N::Game::WouldYouLikeToPurchase, false } };
-                    cfg.onPrimary = []
-                    {
-                        GambleSystem& gambleSys = GambleSystem::Instance();
-                        if (gambleSys.IsGambleShop() && BuyCost == 0)
-                        {
-                            const auto& itemInfo = gambleSys.GetBuyItemInfoConst();
-                            SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(itemInfo.ItemIndex);
-                            BuyCost = itemInfo.ItemCost;
-                            g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", itemInfo.ItemIndex);
-                        }
-                    };
-                    mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
-
-                    return false;
-                }
-                if (BuyCost == 0)
-                {
-                    SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(iIndex);
-                    BuyCost = ItemValue(pItem, 0);
-                    g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", iIndex);
-                }
-
+                BuyItem(pItem);
                 return false;
             }
             if (mu::ui::window::IsRelease(VK_LBUTTON))
@@ -204,6 +171,48 @@ bool mu::ui::window::CNPCShop::UpdateMouseEvent()
 
     if (WindowProcess())
         return false;
+
+    return true;
+}
+
+bool mu::ui::window::CNPCShop::BuyItem(ITEM* pItem)
+{
+    if (pItem == nullptr)
+        return false;
+
+    int iIndex = (pItem->y * m_pNewInventoryCtrl->GetNumberOfColumn()) + pItem->x;
+    GambleSystem& _gambleSys = GambleSystem::Instance();
+
+    if (_gambleSys.IsGambleShop())
+    {
+        _gambleSys.SetBuyItemInfo(iIndex, ItemValue(pItem, 0));
+        g_pNPCShop->SetStandbyItemKey(pItem->Key);
+
+        mu::ui::window::GenericDialogConfig cfg;
+        cfg.showCancel = true;
+        cfg.item3D = *pItem;
+        cfg.lines = { { I18N::Game::WouldYouLikeToPurchase, false } };
+        cfg.onPrimary = []
+        {
+            GambleSystem& gambleSys = GambleSystem::Instance();
+            if (gambleSys.IsGambleShop() && BuyCost == 0)
+            {
+                const auto& itemInfo = gambleSys.GetBuyItemInfoConst();
+                SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(itemInfo.ItemIndex);
+                BuyCost = itemInfo.ItemCost;
+                g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", itemInfo.ItemIndex);
+            }
+        };
+        mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+
+        return true;
+    }
+    if (BuyCost == 0)
+    {
+        SocketClient->ToGameServer()->SendBuyItemFromNpcRequest(iIndex);
+        BuyCost = ItemValue(pItem, 0);
+        g_ConsoleDebug->Write(MCD_SEND, L"0x32 [SendRequestBuy(%d)]", iIndex);
+    }
 
     return true;
 }

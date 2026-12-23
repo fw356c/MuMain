@@ -245,6 +245,16 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
         return false;
     }
 
+    return SellItem(targetControl, pItem);
+}
+
+bool CInventoryActionController::SellItem(CInventoryCtrl* targetControl, ITEM* pItem) const
+{
+    if (CInventoryCtrl::GetPickedItem() || targetControl->GetStorageType() != STORAGE_TYPE::INVENTORY)
+    {
+        return false;
+    }
+
     if (g_pNPCShop->IsSellingItem())
     {
         return false;
@@ -378,6 +388,23 @@ bool CInventoryActionController::HandleInventoryRightClickActions(CInventoryCtrl
     }
 
     return false;
+}
+
+bool CInventoryActionController::UseItem(CInventoryCtrl* targetControl, ITEM* pItem) const
+{
+    const int iIndex = targetControl->GetIndexByItem(pItem);
+    return iIndex >= 0 && TryConsumeItem(targetControl, pItem, iIndex);
+}
+
+bool CInventoryActionController::EquipItem(CInventoryCtrl* targetControl, ITEM* pItem) const
+{
+    const int iIndex = targetControl->GetIndexByItem(pItem);
+    return iIndex >= 0 && !EquipmentItem && TryEquipItem(targetControl, pItem, iIndex);
+}
+
+bool CInventoryActionController::DropItem(CInventoryCtrl* targetControl, ITEM* pItem) const
+{
+    return TryDropItem(targetControl, pItem);
 }
 
 int CInventoryActionController::FindAlternateEquipSlot(int nOriginalSlot, ITEM* pItem) const
@@ -576,6 +603,45 @@ bool CInventoryActionController::StackItems(ITEM* pPickItem, int iSourceIndex, i
 {
     SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, iSourceIndex, pPickItem, STORAGE_TYPE::INVENTORY, iTargetIndex);
     return true;
+}
+
+// The items TryConsumeItem() knows, in its order; keep the two in step.
+bool CInventoryActionController::KnowsUse(const ITEM* pItem)
+{
+    if (pItem == nullptr)
+    {
+        return false;
+    }
+
+    const int type = pItem->Type;
+    const bool potion = (type >= ITEM_APPLE && type <= ITEM_ALE) ||
+                        (type >= ITEM_SMALL_SHIELD_POTION && type <= ITEM_LARGE_COMPLEX_POTION);
+    const bool usedAtOnce =
+        type == ITEM_TOWN_PORTAL_SCROLL || potion || (type == ITEM_REMEDY_OF_LOVE && pItem->Level == 0) ||
+        (type >= ITEM_JACK_OLANTERN_BLESSINGS && type <= ITEM_JACK_OLANTERN_DRINK) ||
+        (type == ITEM_BOX_OF_LUCK && pItem->Level == 14) || GameLogic::Items::IsElitePotion(pItem) ||
+        GameLogic::Items::IsBuffScroll(pItem) || type == ITEM_INDULGENCE || type == ITEM_MEDIUM_ELITE_HEALING_POTION ||
+        (type >= ITEM_CHERRY_BLOSSOM_WINE && type <= ITEM_CHERRY_BLOSSOM_FLOWER_PETAL) ||
+        GameLogic::Items::IsBattleOrStrengthScroll(pItem) || type == ITEM_TALISMAN_OF_GUARDIAN ||
+        type == ITEM_TALISMAN_OF_ITEM_PROTECTION || type == ITEM_ELITE_SD_POTION || GameLogic::Items::IsElixir(pItem);
+    const bool resetFruit = type >= ITEM_RESET_FRUIT_STRENGTH && type <= ITEM_RESET_FRUIT_CONTROL;
+    const bool ticket = type == ITEM_ARMOR_OF_GUARDSMAN || type == ITEM_DEVIL_SQUARE_TICKET ||
+                        type == ITEM_BLOOD_CASTLE_TICKET || type == ITEM_KALIMA_TICKET ||
+                        type == ITEM_ILLUSION_TEMPLE_TICKET || type == ITEM_OPEN_ACCESS_TICKET_TO_CHAOS_CASTLE ||
+                        type == ITEM_SCROLL_OF_BLOOD || type == ITEM_DEVILS_INVITATION ||
+                        type == ITEM_INVISIBILITY_CLOAK;
+    const bool learned =
+        (type >= ITEM_SCROLL_OF_POISON && type < ITEM_ETC + MAX_ITEM_INDEX) ||
+        (type >= ITEM_ORB_OF_TWISTING_SLASH && type <= ITEM_ORB_OF_GREATER_FORTITUDE) ||
+        (type >= ITEM_ORB_OF_FIRE_SLASH && type <= ITEM_ORB_OF_DEATH_STAB) || type == ITEM_WING + 20 ||
+        (type >= ITEM_SCROLL_OF_FIREBURST && type <= ITEM_SCROLL_OF_ELECTRIC_SPARK) ||
+        type == ITEM_SCROLL_OF_FIRE_SCREAM || type == ITEM_CRYSTAL_OF_DESTRUCTION ||
+        type == ITEM_CRYSTAL_OF_FLAME_STRIKE || type == ITEM_CRYSTAL_OF_RECOVERY ||
+        type == ITEM_CRYSTAL_OF_MULTI_SHOT || type == ITEM_SCROLL_OF_CHAOTIC_DISEIER ||
+        type == ITEM_SCROLL_OF_GIGANTIC_STORM || type == ITEM_SCROLL_OF_WIZARDRY_ENHANCE;
+    const bool other = type == ITEM_FRUITS || type == ITEM_LIFE_STONE_ITEM || type == ITEM_TALISMAN_OF_RESURRECTION ||
+                       type == ITEM_TALISMAN_OF_MOBILITY || type == ITEM_INVITATION_TO_SANTA_VILLAGE;
+    return usedAtOnce || resetFruit || ticket || learned || other;
 }
 
 // Returns true for every item this function knows, also when it refuses the item or waits for a

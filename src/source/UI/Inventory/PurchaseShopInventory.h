@@ -53,6 +53,8 @@ namespace mu::ui::window
         void DeleteItem(int iIndex);
         ITEM* FindItem(int iLinealPos);
         int GetItemInventoryIndex(ITEM* pItem);
+        // Offers to buy the item on the grid's square (with the confirmation a click on it asks); false for none.
+        bool BuyItemAt(int iSquareIndex);
 
     private:
         bool PurchaseShopInventoryProcess();

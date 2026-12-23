@@ -34,6 +34,17 @@ public:
     // the grid's drop preview shows it, and the inventory routes a release over an equipment slot by it, so they agree.
     static DropOutcome DropOutcomeOn(CInventoryCtrl* targetControl);
 
+    // What the right click does to an inventory item, for an item the pointer need not be over (the touch controls'
+    // item actions): used (a potion, a scroll, a ticket...: true when the right click knows the item, also when it
+    // refuses it or asks first), put on, dropped at the hero's feet, or sold to the open NPC shop (asking first for an
+    // expensive one). Each sends what the right click on it sends.
+    bool UseItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
+    bool EquipItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
+    bool DropItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
+    bool SellItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
+    // Whether the right click uses `pItem` rather than putting it on or dropping it (the items UseItem knows).
+    static bool KnowsUse(const ITEM* pItem);
+
 private:
     bool HandlePickedItemPlacement(CInventoryCtrl* targetControl) const;
     bool MoveItem(CInventoryCtrl* targetControl, CPickedItem* pPickedItem, ITEM* pPickItem, int iSourceIndex,

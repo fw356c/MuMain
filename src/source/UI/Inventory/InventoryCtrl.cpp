@@ -22,6 +22,9 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <algorithm>
+#include <utility>
+
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
@@ -1147,6 +1150,50 @@ bool mu::ui::window::CInventoryCtrl::PreviewActsOn(ITEM* pPickItem, ITEM* pTarge
 
 // Render()'s cell pass, as state: the tint under each item, the drop preview under the item on the
 // cursor, and each item's stack count.
+DWORD mu::ui::window::CInventoryCtrl::ms_touchSelectedKey = 0;
+std::vector<const mu::ui::window::CInventoryCtrl*> mu::ui::window::CInventoryCtrl::ms_touchMoveGrids;
+
+void mu::ui::window::CInventoryCtrl::SetTouchSelection(DWORD itemKey)
+{
+    ms_touchSelectedKey = itemKey;
+}
+
+void mu::ui::window::CInventoryCtrl::SetTouchMoveTargets(std::vector<const CInventoryCtrl*> grids)
+{
+    ms_touchMoveGrids = std::move(grids);
+}
+
+void mu::ui::window::CInventoryCtrl::MarkTouchCells()
+{
+    if (ITEM* pSelected = ms_touchSelectedKey != 0 ? FindItemByKey(ms_touchSelectedKey) : nullptr)
+    {
+        const ITEM_ATTRIBUTE& attribute = ItemAttribute[pSelected->Type];
+        for (int y = pSelected->y; y < pSelected->y + attribute.Height && y < m_nRow; ++y)
+        {
+            for (int x = pSelected->x; x < pSelected->x + attribute.Width && x < m_nColumn; ++x)
+                m_Cells[static_cast<std::size_t>(y * m_nColumn + x)].drop = TouchSelectedClass;
+        }
+    }
+
+    ITEM* pHeld = ms_pPickedItem != nullptr ? ms_pPickedItem->GetItem() : nullptr;
+    if (pHeld == nullptr || IsLocked() || std::ranges::find(ms_touchMoveGrids, this) == ms_touchMoveGrids.end())
+        return;
+    const ITEM_ATTRIBUTE& held = ItemAttribute[pHeld->Type];
+    for (int row = 0; row + held.Height <= m_nRow; ++row)
+    {
+        for (int column = 0; column + held.Width <= m_nColumn; ++column)
+        {
+            if (!CanMove(column, row, pHeld))
+                continue;
+            for (int y = row; y < row + held.Height; ++y)
+            {
+                for (int x = column; x < column + held.Width; ++x)
+                    m_Cells[static_cast<std::size_t>(y * m_nColumn + x)].drop = TouchMoveTargetClass;
+            }
+        }
+    }
+}
+
 void mu::ui::window::CInventoryCtrl::UpdateCells()
 {
     m_Cells.assign(static_cast<std::size_t>(m_nColumn * m_nRow), UI::Items::ItemGridCell{});
@@ -1177,6 +1224,9 @@ void mu::ui::window::CInventoryCtrl::UpdateCells()
         if (topRight >= 0 && topRight < static_cast<int>(m_Cells.size()))
             m_Cells[topRight].count = std::to_string(count);
     }
+
+    if (ms_touchSelectedKey != 0 || !ms_touchMoveGrids.empty())
+        MarkTouchCells();
 
     m_bCanPushItem = false;
     if (ms_pPickedItem == nullptr || !ms_pPickedItem->IsVisible())

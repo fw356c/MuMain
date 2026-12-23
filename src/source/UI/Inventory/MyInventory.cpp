@@ -1583,14 +1583,7 @@ bool CMyInventory::EquipmentWindowProcess()
                 return true;
             }
 
-            ITEM* pEquippedItem = &CharacterMachine->Equipment[m_iPointedSlot];
-            if (pEquippedItem->Type >= 0 && CheckTakeOff(m_iPointedSlot))
-            {
-                if (CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
-                {
-                    UnequipItem(m_iPointedSlot);
-                }
-            }
+            PickUpEquipped(m_iPointedSlot);
         }
     }
 
@@ -1605,31 +1598,77 @@ bool CMyInventory::EquipmentWindowProcess()
             && !g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP))  // Don't unequip when NPC shop is open
         {
             ResetMouseRButton();
-
-            ITEM* pEquippedItem = &CharacterMachine->Equipment[iSourceIndex];
-
-            if (pEquippedItem->Type >= 0 && CheckTakeOff(iSourceIndex))
+            if (UnequipToInventory(iSourceIndex))
             {
-                const int emptySlotIndex = FindEmptySlot(pEquippedItem);
-
-                // Simulates picking the item up and putting it into the free
-                // inventory slot. Without the pick-up nothing is sent, so the
-                // server and the local equipment stay the same.
-                if (emptySlotIndex != -1 && CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
-                {
-                    CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
-                    UnequipItem(iSourceIndex);
-                    pPickedItem->HidePickedItem();
-                    // UnequipItem cleared the slot; the picked item has the item's data.
-                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, iSourceIndex, pPickedItem->GetItem(),
-                                             STORAGE_TYPE::INVENTORY, emptySlotIndex);
-                    return true;
-                }
+                return true;
             }
         }
     }
 
     return false;
+}
+
+bool CMyInventory::PickUpEquipped(int equipmentSlot)
+{
+    if (equipmentSlot < 0 || equipmentSlot >= MAX_EQUIPMENT_INDEX)
+    {
+        return false;
+    }
+
+    ITEM* pEquippedItem = &CharacterMachine->Equipment[equipmentSlot];
+    if (pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot) || !CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
+    {
+        return false;
+    }
+
+    UnequipItem(equipmentSlot);
+    return true;
+}
+
+bool CMyInventory::UnequipToInventory(int equipmentSlot)
+{
+    if (equipmentSlot < 0 || equipmentSlot >= MAX_EQUIPMENT_INDEX)
+    {
+        return false;
+    }
+
+    ITEM* pEquippedItem = &CharacterMachine->Equipment[equipmentSlot];
+    if (pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot))
+    {
+        return false;
+    }
+
+    const int emptySlotIndex = FindEmptySlot(pEquippedItem);
+    // Simulates picking the item up and putting it into the free
+    // inventory slot. Without the pick-up nothing is sent, so the
+    // server and the local equipment stay the same.
+    if (emptySlotIndex == -1 || !CInventoryCtrl::CreatePickedItem(nullptr, pEquippedItem))
+    {
+        return false;
+    }
+
+    CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
+    UnequipItem(equipmentSlot);
+    pPickedItem->HidePickedItem();
+    // UnequipItem cleared the slot; the picked item has the item's data.
+    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, equipmentSlot, pPickedItem->GetItem(), STORAGE_TYPE::INVENTORY,
+                             emptySlotIndex);
+    return true;
+}
+
+bool CMyInventory::GetEquipmentSlotBox(int equipmentSlot, float& x, float& y, float& width, float& height) const
+{
+    if (equipmentSlot < 0 || equipmentSlot >= MAX_EQUIPMENT_INDEX || m_EquipmentSlots[equipmentSlot].width <= 0.f)
+    {
+        return false;
+    }
+
+    const EQUIPMENT_ITEM& slot = m_EquipmentSlots[equipmentSlot];
+    x = slot.x;
+    y = slot.y;
+    width = slot.width;
+    height = slot.height;
+    return true;
 }
 
 bool CMyInventory::CheckTakeOff(int equipmentSlot) const

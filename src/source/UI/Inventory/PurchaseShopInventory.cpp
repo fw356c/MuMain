@@ -203,36 +203,40 @@ bool mu::ui::window::CPurchaseShopInventory::PurchaseShopInventoryProcess()
 {
     if (m_pNewInventoryCtrl && IsPress(VK_LBUTTON))
     {
-        int iCurSquareIndex = m_pNewInventoryCtrl->GetIndexAtPointer();
-        ITEM* pItem = (iCurSquareIndex != -1) ? m_pNewInventoryCtrl->FindItem(iCurSquareIndex) : nullptr;
-        if (iCurSquareIndex != -1 && pItem != nullptr)
-        {
-            ChangeSourceIndex(iCurSquareIndex);
-
-            GenericDialogConfig cfg;
-            cfg.showCancel = true;
-            cfg.item3D = *pItem;
-            cfg.lines = { { I18N::Game::DoYouWantToBuyAnItem, false } };
-            cfg.onPrimary = []
-            {
-                ITEM* pItem = g_pPurchaseShopInventory->FindItem(g_pPurchaseShopInventory->GetSourceIndex());
-                CHARACTER* pCha = &CharactersClient[g_pPurchaseShopInventory->GetShopCharacterIndex()];
-                if (pItem && pCha)
-                {
-                    int sourceIndex = g_pPurchaseShopInventory->GetItemInventoryIndex(pItem);
-                    if (sourceIndex >= 0)
-                    {
-                        SocketClient->ToGameServer()->SendPlayerShopItemBuyRequest(pCha->Key, MU_C16(pCha->ID), sourceIndex);
-                    }
-                }
-            };
-            g_pGenericConfirmDialog->Show(std::move(cfg));
-        }
-
+        BuyItemAt(m_pNewInventoryCtrl->GetIndexAtPointer());
         return true;
     }
 
     return false;
+}
+
+bool mu::ui::window::CPurchaseShopInventory::BuyItemAt(int iCurSquareIndex)
+{
+    ITEM* pItem = (iCurSquareIndex != -1 && m_pNewInventoryCtrl) ? m_pNewInventoryCtrl->FindItem(iCurSquareIndex) : nullptr;
+    if (pItem == nullptr)
+        return false;
+
+    ChangeSourceIndex(iCurSquareIndex);
+
+    GenericDialogConfig cfg;
+    cfg.showCancel = true;
+    cfg.item3D = *pItem;
+    cfg.lines = { { I18N::Game::DoYouWantToBuyAnItem, false } };
+    cfg.onPrimary = []
+    {
+        ITEM* pItem = g_pPurchaseShopInventory->FindItem(g_pPurchaseShopInventory->GetSourceIndex());
+        CHARACTER* pCha = &CharactersClient[g_pPurchaseShopInventory->GetShopCharacterIndex()];
+        if (pItem && pCha)
+        {
+            int sourceIndex = g_pPurchaseShopInventory->GetItemInventoryIndex(pItem);
+            if (sourceIndex >= 0)
+            {
+                SocketClient->ToGameServer()->SendPlayerShopItemBuyRequest(pCha->Key, MU_C16(pCha->ID), sourceIndex);
+            }
+        }
+    };
+    g_pGenericConfirmDialog->Show(std::move(cfg));
+    return true;
 }
 
 bool mu::ui::window::CPurchaseShopInventory::Update()

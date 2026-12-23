@@ -80,6 +80,11 @@ bool PcHudReplacedBy(std::span<UiExtension* const> extensions)
     return std::ranges::any_of(extensions, [](const UiExtension* e) { return e->ReplacesPcHud(); });
 }
 
+bool WindowMouseInputTakenBy(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::any_of(extensions, [](UiExtension* e) { return e->TakesWindowMouseInput(); });
+}
+
 const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                               std::span<UiExtension* const> extensions)
 {

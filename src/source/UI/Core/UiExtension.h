@@ -62,6 +62,12 @@ public:
     virtual void OnWindowSystemReleased() {}
     // Once a frame, with whether the scene lets the HUD documents show (CSystem::SyncMainSceneHudVisibility).
     virtual void SyncHudVisibility(bool /*sceneAllowsShow*/) {}
+    // Once a frame, just before the windows read the mouse (CSystem::Update): true when the extension took this
+    // frame's mouse input on the windows itself, so no window sees it. Asked every frame.
+    [[nodiscard]] virtual bool TakesWindowMouseInput()
+    {
+        return false;
+    }
 };
 
 // Adds an extension; lower order runs first, equal orders in registration order. Not owned; it must outlive the UI's
@@ -80,6 +86,8 @@ void UnregisterUiExtension(UiExtension* extension);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.
 [[nodiscard]] const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                                             std::span<UiExtension* const> extensions);
+// Whether an extension took this frame's mouse input on the windows; asks each in order until one did.
+[[nodiscard]] bool WindowMouseInputTakenBy(std::span<UiExtension* const> extensions);
 // Call the matching hook of every registered extension, in order.
 void NotifyContextReady(Rml::Context& context);
 void NotifyContextReleasing(Rml::Context& context);

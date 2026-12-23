@@ -81,6 +81,11 @@ namespace mu::ui::window
         // a slot belongs to is not derivable from the index alone, and
         // picking an item up needs the control it sits in.
         CInventoryCtrl* TryGetExtensionByInventoryIndex(int iIndex) const;
+        // The extension grid `page` (0 to MAX_INVENTORY_EXT_COUNT - 1), or null.
+        CInventoryCtrl* GetExtension(int page) const
+        {
+            return page >= 0 && page < MAX_INVENTORY_EXT_COUNT ? m_extensions[page] : nullptr;
+        }
 
     private:
         void Init();
