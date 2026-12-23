@@ -495,7 +495,7 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
 
     if (m_pointer.held)
         return;
-    if (heldMs >= m_settings.uiRightClickMs && CanPress())
+    if (heldMs >= m_settings.uiRightClickMs && CanPress() && m_host.HoldRightClicksUnderPointer())
     {
         m_pointer.holdHandled = true;
         Press(PointerButton::Right);

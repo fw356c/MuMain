@@ -118,6 +118,11 @@ public:
         return m_platform.pointerOverCharacter && m_platform.pointerOverCharacter();
     }
 
+    bool HoldRightClicksUnderPointer() const override
+    {
+        return m_platform.holdRightClicks == nullptr || m_platform.holdRightClicks();
+    }
+
     ScrollAxes ScrollableAxesUnderPointer() const override
     {
         return PointerScrollAxesUi();

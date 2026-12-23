@@ -26,6 +26,8 @@ struct Platform
     void (*resetCamera)() = nullptr;
     // Whether the pointer is over a character the right button would cast the skill at.
     bool (*pointerOverCharacter)() = nullptr;
+    // Whether a long hold where the pointer is would be a right click; unset: everywhere on the windows.
+    bool (*holdRightClicks)() = nullptr;
 };
 
 // The on-screen controls (the touch HUD). A finger that lands on one belongs to it until lifted;

@@ -22,6 +22,7 @@ public:
     std::vector<std::string> log;
     bool overUi = false;
     bool overCharacter = false;
+    bool holdRightClicks = true;
     ScrollAxes scrollAxes;
     // The content a drag scrolls: its offset follows the finger (positive when moved down or right)
     // between the two ends, as a list's scroll position does, inverted.
@@ -82,6 +83,10 @@ public:
     ScrollAxes ScrollableAxesUnderPointer() const override
     {
         return scrollAxes;
+    }
+    bool HoldRightClicksUnderPointer() const override
+    {
+        return holdRightClicks;
     }
     bool BeginContentScroll(Point, ScrollAxis axis) override
     {
@@ -242,6 +247,20 @@ TEST_CASE("Holding longer on a window is a right click")
     CHECK(host.Buttons() == Log{"press-right"});
     recognizer.FingerUp(First, {100, 100}, now);
     CHECK(host.Buttons() == Log{"press-right", "release-right", "leave"});
+}
+
+TEST_CASE("Holding long on an item only shows what it is, and lifting then clicks nothing")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.holdRightClicks = false;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, 1500);
+    CHECK(recognizer.IsInspecting());
+    recognizer.FingerUp(First, {100, 100}, now);
+    CHECK(host.Buttons() == Log{"leave"});
 }
 
 TEST_CASE("A drag on a window presses where the finger landed and follows it")

@@ -61,6 +61,12 @@ public:
     // Asked right after MovePointer on a window: the axes along which a list or box under the
     // pointer scrolls, so that one finger dragging there scrolls it instead of pressing and dragging.
     [[nodiscard]] virtual ScrollAxes ScrollableAxesUnderPointer() const = 0;
+    // Asked while a finger holds still on a window: whether a long hold there is a right click. Over an item, whose
+    // actions a tap offers, a hold only shows what it is.
+    [[nodiscard]] virtual bool HoldRightClicksUnderPointer() const
+    {
+        return true;
+    }
 
     // A one-finger drag scrolls, along `axis`, the innermost list or box under `at` (where the finger
     // landed and the pointer still is) that scrolls that way; false when there is none after all.
@@ -89,7 +95,7 @@ struct GestureSettings
     // Holding still on a window this long shows what the pointer is over, and the release that
     // follows clicks nothing.
     double inspectMs = 450.0;
-    // Holding still on a window this long is a right click.
+    // Holding still on a window this long is a right click (not over an item: HoldRightClicksUnderPointer).
     double uiRightClickMs = 1000.0;
     // Holding still on a character this long turns the left button into the right one.
     double worldRightClickMs = 450.0;
