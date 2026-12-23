@@ -31,7 +31,9 @@ One finger is the mouse pointer.
 | A window, just beside a small button (a close mark, a page arrow, a stat's +) | Tap | Taps the nearest button, check box, row or field of that window within about 12 units (a third of a fingertip) of the finger, when the finger landed on nothing that takes a tap; the art keeps its size. Not on an item grid or an equipment slot (a tap there is the cell's), and a drag starts where the finger is. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
-| A monster or player | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
+| A monster (or an NPC) | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
+| Another player | Tap | Picks them as the attack button's target (see the attack button below); a tap on anything else picks none. |
+| Another player | Hold still about half a second | Opens the player menu beside them (see The player menu below); lifting the finger then clicks nothing. In a battle zone (where the PC's command window does not open either) the hold casts the skill, as on a monster. |
 | The world | Two fingers, pinch | Zoom in and out (the wheel's zoom lock does not apply). |
 | The world | Two fingers, twist, or slide up and down together | Switch to the Orbital camera and rotate it. |
 | The world | Two fingers, quick tap | Back to the Default camera's starting view. |
@@ -69,9 +71,42 @@ first move that didn't land (or after 5 s without an answer), and never touches 
 extensions. When the items can't be packed that way or there is no free cell to move one aside, nothing moves and the
 system messages say there is no room. Back stops it.
 
+## The player menu
+
+The PC's command window (D) arms a command and then wants a click on a player, which a finger can't do, so the touch
+controls leave it out (More has no Commands entry). Instead a finger held still for about half a second on another
+player opens a small framed menu beside them (in More's frame), titled with their name and, under it, their guild.
+It has a 44dp button, two to a row, for each command of the PC window that makes sense for that player; each runs the
+window's own code, so the server gets the same request and the system messages say the same refusals (level too
+low, already in a party...):
+
+| Button | Shows when | Does |
+|---|---|---|
+| Troca | the player sells in no personal shop | asks them to trade (the PC's level 6 rule) |
+| Comprar | the player sells in a personal shop | opens their shop |
+| Grupo | the hero has no party or leads it, and the player is not in it | invites them to the party |
+| Sussurrar | always | puts their name in the chat line's whisper field and opens the chat line and the keyboard |
+| Guilda | the hero has no guild and the player is a guild master (with a guild mark) | asks to join their guild |
+| Aliança | the hero and the player are both guild masters, their guilds neither allied nor hostile | asks for an alliance |
+| Guilda hostil | the same | declares hostility |
+| Encerrar hostilidade | both guild masters, the guilds hostile | ends the hostility |
+| Adicionar amigo | the friends server is up | sends them a friend request |
+| Seguir | always | the hero follows them |
+| Duelo | no duel is going on, or the player is the duel's opponent | challenges them, or ends the duel with them (level 30 and the maps the PC refuses still refused) |
+
+In the Illusion Temple the buttons its rules forbid (party; trade, shop and duel while the event says so) don't
+show. The PC window acts only on a player within 2 tiles of the hero: a request by the player's key (trade, shop,
+party, guild, alliance, hostility, duel) tapped from farther away walks the hero to the player first and goes out once
+the hero is within 2 tiles; a tap on the world on the way ends the walk, and a player out of reach for 10 s, or with no
+path to them, gets "Não deu para chegar até <nome>." Whisper, Add friend and Follow act at once from anywhere.
+
+A tap on a button, outside the menu (which then goes on to what it tapped), on its close mark, on a HUD button, or
+Back closes it; so does the player leaving the screen. The menu is `touch_player_menu.rml`; which buttons show is
+decided in `UI/HUD/Touch/PlayerCommands.cpp`.
+
 ## Windows for fingers
 
-- **Chat commands** (More → Commands, then the commands list): the commands and the saved templates are 42dp
+- **Chat commands** (More → Comandos de chat, O on a keyboard): the commands and the saved templates are 42dp
   buttons (six at a time, still scrolled by dragging), a template's remove mark a 42dp red square; a parameter's value
   is a 32dp box whose field opens the phone's keyboard, its number keyboard for a number; "Add to / Remove from
   favourites" and "Save as template" are two full-width 40dp buttons; Back and Execute are 40dp tall.
@@ -131,7 +166,7 @@ scroll bar:
 - **A list inside a list.** The innermost list that scrolls in the drag's direction moves: a list
   inside a scrolling pane scrolls first, and a strip that scrolls only sideways leaves an up and down
   drag to the pane around it.
-- **Lists that scroll by rows.** A list that shows a fixed number of rows (the chat commands, D, and
+- **Lists that scroll by rows.** A list that shows a fixed number of rows (the chat commands, O, and
   their saved templates) scrolls one row per row height the finger travels, keeping the part of a row
   for the next move, and glides the same way.
 - **Scroll bars** stay where they were, show the position, and still take a tap or a drag; the
@@ -191,9 +226,13 @@ phone's Back key below).
 **Bottom right, for fighting**:
 
 - **Attack** (the big button in the corner, showing the current skill and its cooldown): while
-  held, the hero fights the monster picked last, or else the nearest one within 8 tiles: walks into
-  range and casts the current skill, or attacks plainly when the skill can't be cast (no mana,
-  cooling down, no skill). A buff, heal or defence skill is cast once on the hero instead.
+  held, the hero fights the monster picked last; else the player tapped last, while they are within
+  8 tiles and the game lets the hero attack them without Ctrl (the same rule as a click on a PC: the
+  duel's opponent, a hostile guild's player, the other side of a guild war or a castle siege, a
+  murderer, anyone in Chaos Castle, the Illusion Temple's other team or a battle zone's enemy); else
+  the nearest monster within 8 tiles. It walks into range and casts the current skill, or attacks
+  plainly when the skill can't be cast (no mana, cooling down, no skill). A peaceful player is never
+  attacked by the button: a phone has no Ctrl. A buff, heal or defence skill is cast once on the hero instead.
 - **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show.
   A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
 - **Auto** (the big round button left of the arc): the MU Helper, start or stop (Home); lit green
@@ -217,7 +256,7 @@ written stays open), **Item names** (the eye: which names of the items on the gr
 below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
 lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
-**Helper setup** (Z), **Commands** (D: trade, party, duel... with the player tapped next),
+**Helper setup** (Z), **Comandos de chat** (O: the chat commands window, its commands and their values),
 **Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;
 otherwise the game says why), **Camera** (back to the
 starting view after a zoom or a twist; from the starting view, out to the widest one), **Menu**
@@ -248,14 +287,16 @@ What took the PC bar's place:
 | Skill row 1-5 | The arc round the attack button |
 | Current skill and its skill list (pet commands too) | The attack button and the Skills list |
 | Character, Inventory buttons (and their alerts) | The top-right row |
-| Friend button (and its alert), Party, Guild, Commands | More |
+| Friend button (and its alert), Party, Guild | More |
+| Commands (D: trade, party, duel... then a click on the player) | A hold on the player: the player menu |
 | The window menu's (U) System, Guild, Move, Map, Roulette | More (Menu is System; Help, a list of PC keys, is left out) |
 | The cash shop button (X) | More → Loja |
 | MU Helper bar: map and position, start/stop, setup, invasions | The status frame's place line, Auto, More → Helper setup, Invasions |
 
 ## The phone's Back key
 
-Back is Escape: it closes the More, Invasions or quick commands popover or the skill list, then the item popover
+Back is Escape: it closes the More, Invasions or quick commands popover or the skill list, then the player menu,
+then the item popover
 (or puts back the item being moved, or stops Organizar), the full-screen map, the chat line or the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same. It never closes the app (use the phone's Home or app
 switcher for that). While the phone's keyboard is open, Back first closes the keyboard, as on any
 Android app.

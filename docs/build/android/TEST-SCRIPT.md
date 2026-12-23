@@ -36,8 +36,8 @@ Never type the account's password through adb or into the chat: the player types
    top-right row, and bottom right the attack button, the skill arc, Auto, pick-up, the
    Skills button and the potion strip with the potions' pictures and counts.
 5. Each HUD button, one at a time: tap it, wait 1 s, screenshot, close what opened (tap the same button or
-   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Commands and Roulette;
-   no Windows entry), and the Invasions icon: it opens a small window under the row, right-aligned
+   `KEYCODE_BACK`), screenshot. Include the "More" menu and each of its entries (Comandos de chat and Roulette;
+   no Commands and no Windows entry), and the Invasions icon: it opens a small window under the row, right-aligned
    with it like More (not the old window at the top left over the status frame), listing the running
    invasions with their monsters alive, or "Nenhuma invasão ativa."; tapping outside it, tapping a
    monster row and `KEYCODE_BACK` each close it, screenshot each. With the inventory open, tap Invasions:
@@ -90,14 +90,14 @@ Never type the account's password through adb or into the chat: the player types
     - More → Move: the map list.
     - Chat button, then the chat's frame (the chat history, several lines in it): drag down shows older lines.
     - Menu → Options: the options list, and an open drop-down.
-    - More → Commands: the command list scrolls by whole rows.
+    - More → Comandos de chat: the command list scrolls by whole rows.
     Then flick a list and tap it at once while it glides: it stops and nothing is clicked; tap a row again:
     it is clicked. A drag on a scroll bar still moves it. A sideways drag over the Move list scrolls nothing.
 
 20. Shops: open an NPC shop; tap an item of the shop: Comprar, tap it, the item is bought, screenshot. Tap an
     item of the inventory: Vender (and Mover), tap Vender: it is sold (an expensive one asks first). Open the vault:
     tap an item in it, Mover, tap an inventory cell: it moves, screenshot.
-21. Chat commands (More → Commands → the commands list, or J): the commands are tall buttons, six at a time;
+21. Chat commands (More → Comandos de chat, or O): the commands are tall buttons, six at a time;
     pick `/f` (or another with a number): "Remover dos favoritos" / "Adicionar aos favoritos" and "Salvar como
     modelo" are two wide buttons, screenshot; tap the value box: the number keyboard opens, screenshot; type,
     Executar. The templates page (right button): each row with a big red x to remove it.
@@ -131,8 +131,21 @@ Never type the account's password through adb or into the chat: the player types
     Helper's distance and delays, the trade's and vault's zen, a shop price, the jewel bank's amount): the number
     keyboard. Back closes the keyboard and the field lets go of the keys (the hotkeys work again). Fields low in a
     window (the jewel bank's amount, a letter's text, the chat) must not hide under the keyboard.
-    In More → Commands, `/auto`: tap the Amount box (keyboard up), then tap another parameter, a command row and
+    In More → Comandos de chat, `/auto`: tap the Amount box (keyboard up), then tap another parameter, a command row and
     the empty part of the window: the keyboard closes whenever no box shows a caret, screenshot each.
+
+28. Player menu (needs a second character online, standing next to the hero in a town; note its screen position
+    PX PY): hold on it 1 s (`adb shell input swipe PX PY PX PY 1000`): a framed menu opens beside it with its name
+    (and guild) and buttons (Troca, Grupo, Sussurrar, Adicionar amigo, Seguir, Duelo; Guilda only when it is a guild
+    master and the hero has no guild), screenshot. Nothing was attacked or cast. Tap outside: it closes. Open it and
+    press `KEYCODE_BACK`: it closes. Open it, tap Sussurrar: the chat line opens with the name in the whisper field
+    and the keyboard, screenshot. Tap Troca: the other player gets the trade request (screenshot on both). Walk 6
+    tiles away from it, open the menu and tap Grupo: the hero walks to it and the invitation goes out. Tap Seguir and
+    walk the other character: the hero follows. Hold on a monster 2 s: the skill is still cast at it.
+    More must have no Commands entry; Comandos de chat opens the chat commands window.
+29. PvP attack (needs the second character and a duel): from the menu, Duelo; once the other player accepts, tap
+    them, then hold the attack button: the hero attacks the opponent, screenshot. Outside a duel (a peaceful player
+    tapped, then the attack button): the hero attacks the nearest monster, never the player.
 
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
 reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps
