@@ -21,7 +21,7 @@ set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/CredentialsUnavailable.cpp"
   "GameShop/FileDownloader/Adapters/ShopDownloadUnavailable.cpp"
   "Core/Utilities/Adapters/CpuUsageUnavailable.cpp"
-  "Render/Renderer/Adapters/GpuDeviceSdlChoice.cpp"
+  "Render/Renderer/Adapters/GpuDeviceAndroid.cpp"
   "Core/Utilities/Log/Adapters/LogSinksLogcat.cpp")
 set(MU_TARGET_DEPENDENCIES Cryptopp TurboJPEG)
 set(MU_TARGET_SYSTEM_LIBRARIES log android m dl)
