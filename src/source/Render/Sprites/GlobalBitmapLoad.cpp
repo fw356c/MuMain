@@ -5,6 +5,7 @@
 #include "Core/Content/ContentStore.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Render/Renderer/BitmapUpload.h"
+#include "Render/Renderer/GpuDeviceFeatures.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "Render/Sprites/BitmapTextureLimits.h"
 #include "Render/Sprites/GpuUploadSkip.h"
@@ -1223,7 +1224,9 @@ SDL_GPUSampler* CGlobalBitmap::GetFilteredSampler(bool wrapRepeat)
 
     const SDL_GPUSamplerAddressMode wrapMode =
         wrapRepeat ? SDL_GPU_SAMPLERADDRESSMODE_REPEAT : SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
-    const std::uint32_t anisotropy = std::max<std::uint32_t>(1u, m_anisotropy);
+    // A device created without anisotropic filtering (GpuDeviceFeatures) refuses a sampler that asks for it.
+    const std::uint32_t anisotropy =
+        Render::CurrentGpuDeviceFeatures().anisotropy ? std::max<std::uint32_t>(1u, m_anisotropy) : 1u;
 
     SDL_GPUSamplerCreateInfo samplerInfo{};
     samplerInfo.min_filter = SDL_GPU_FILTER_LINEAR;

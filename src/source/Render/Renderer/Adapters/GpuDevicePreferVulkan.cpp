@@ -11,6 +11,12 @@ void AddTargetGpuDeviceProperties(SDL_PropertiesID props)
     SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, "vulkan");
 }
 
+// SDL's defaults only.
+std::span<const OptionalGpuFeature> TargetOptionalGpuFeatures()
+{
+    return {};
+}
+
 bool TargetFramesMayWait()
 {
     return true;

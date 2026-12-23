@@ -17,6 +17,11 @@ on-screen controls yet (skills, potions, chat), and the interface is the desktop
   the other. The clip they leave out only hid surfaces less than 1 unit in front of the camera, whose nearest
   perspective plane is 20 units away. A build that compiles the shaders (`MU_ENABLE_SHADER_COMPILATION=ON`) writes
   that set to `<build>/shaders-no-clip-distance/`, to copy over the checked-in one when a shader changes.
+- The game asks the phone's GPU for depth clamping and anisotropic filtering, and when the device can't be created
+  with them it tries again without one, then without both. Without depth clamping the game clips depth at the near
+  and far planes instead (a wall closer than 20 units to the camera disappears instead of covering the view); without
+  anisotropic filtering, textures seen at a slant are blurrier with Enhanced texture filtering. `MuError.log` lists
+  each attempt that failed, with SDL's error, and which features the game went without.
 - `android/` is the Gradle project: SDL's Java sources (from `src/ThirdParty/SDL/android-project`), the activity
   `org.mumain.client.MuMainActivity`, and what `android/stage.sh` staged from the CMake build.
 - `config.ini` and the log are in the app's shared folder, `Android/data/org.mumain.client/files/`, reachable from a

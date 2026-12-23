@@ -2,6 +2,7 @@
 
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Render/PostProcessing/EdgeSmoothing.h"
+#include "Render/Renderer/GpuDeviceFeatures.h"
 
 #include <cstddef>
 
@@ -41,6 +42,7 @@ SDL_GPUGraphicsPipeline* BuildPipeline(SDL_GPUDevice* device, SDL_GPUShader* ver
     info.vertex_shader = vertexShader;
     info.fragment_shader = fragmentShader;
     info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.rasterizer_state.enable_depth_clip = Render::PipelineDepthClip();
     info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;

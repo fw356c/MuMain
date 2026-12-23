@@ -36,6 +36,7 @@
 #include "D3D12Diagnostics.h"
 #include "DrawCommandHistory.h"
 #include "GpuDevice.h"
+#include "GpuDeviceFeatures.h"
 #include "GpuShaderFormats.h"
 #include "MuRenderer.h"
 #include "PresentedFrameStats.h"
@@ -2213,6 +2214,31 @@ public:
     MuRendererSDLGpu() = default;
     ~MuRendererSDLGpu() override = default;
 
+    // The GPU device, without the target's optional features SDL can't create it with (TargetOptionalGpuFeatures);
+    // each attempt that failed, and the features the device goes without, are logged.
+    [[nodiscard]] static SDL_GPUDevice* CreateDevice(SDL_PropertiesID deviceProps)
+    {
+        std::vector<Render::GpuDeviceAttempt> failures;
+        SDL_GPUDevice* device = Render::CreateGpuDeviceDroppingFeatures(
+            deviceProps, Render::TargetOptionalGpuFeatures(), &SDL_CreateGPUDeviceWithProperties, failures);
+        for (const Render::GpuDeviceAttempt& failure : failures)
+        {
+            mu::log::Get("render")->warn("SDL_gpu -- device creation {} failed: {}",
+                                         failure.dropped.empty() ? std::string("with every optional feature")
+                                                                 : "without " + failure.dropped,
+                                         failure.error);
+        }
+        if (device && !failures.empty())
+        {
+            const Render::GpuDeviceFeatures features = Render::GpuDeviceFeaturesFromProperties(deviceProps);
+            mu::log::Get("render")->warn("SDL_gpu -- device created after {} failed attempt(s); depth clamping: {}, "
+                                         "anisotropic filtering: {}",
+                                         failures.size(), features.depthClamp ? "on" : "dropped",
+                                         features.anisotropy ? "on" : "dropped");
+        }
+        return device;
+    }
+
     // -----------------------------------------------------------------------
     // Init: Create GPU device, claim window, initialize pipelines and buffers.
     // Called once after window creation, before the game loop.
@@ -2237,7 +2263,7 @@ public:
         mu::log::Get("render")->info("SDL_gpu -- validation: {}, requested backend: {}",
                                      Render::kGpuValidationEnabled ? "enabled" : "disabled",
                                      requestedDriverName.empty() ? "(SDL auto-pick)" : requestedDriverName);
-        s_device = SDL_CreateGPUDeviceWithProperties(deviceProps);
+        s_device = CreateDevice(deviceProps);
 
         // A named driver has no fallback in SDL, so a machine without it retries with SDL's own pick.
         if (!s_device && !requestedDriverName.empty())
@@ -2245,8 +2271,9 @@ public:
             mu::log::Get("render")->warn("SDL_gpu -- '{}' device creation failed ({}), falling back to "
                                          "SDL's own auto-picked driver", requestedDriverName, SDL_GetError());
             SDL_ClearProperty(deviceProps, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING);
-            s_device = SDL_CreateGPUDeviceWithProperties(deviceProps);
+            s_device = CreateDevice(deviceProps);
         }
+        Render::SetCurrentGpuDeviceFeatures(Render::GpuDeviceFeaturesFromProperties(deviceProps));
         SDL_DestroyProperties(deviceProps);
 
         if (!s_device)
@@ -7569,6 +7596,7 @@ private:
         // Back-face culling as the descriptor asks: on for opaque 3D geometry (depth write ON),
         // off for transparent/glow passes (depth write OFF) and in every 2D descriptor.
         SDL_GPURasterizerState rasterState{};
+        rasterState.enable_depth_clip = Render::PipelineDepthClip();
         rasterState.fill_mode = SDL_GPU_FILLMODE_FILL;
         rasterState.cull_mode = description.cullFaceEnabled ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE;
         rasterState.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;

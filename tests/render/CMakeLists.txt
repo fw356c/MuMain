@@ -223,6 +223,7 @@ mu_add_test(
     SOURCES
         test_gpu_shader_formats.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/GpuDevice.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/GpuDeviceFeatures.cpp
     LINK_LIBS
         SDL3::SDL3
 )

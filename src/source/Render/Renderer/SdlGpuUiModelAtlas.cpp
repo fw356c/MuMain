@@ -1,6 +1,7 @@
 #include "SdlGpuUiModelAtlas.h"
 
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Render/Renderer/GpuDeviceFeatures.h"
 
 namespace mu
 {
@@ -38,6 +39,7 @@ SDL_GPUGraphicsPipeline* BuildCoveragePipeline(SDL_GPUDevice* device, SDL_GPUSha
     info.vertex_shader = fullscreenVertex;
     info.fragment_shader = coverage;
     info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.rasterizer_state.enable_depth_clip = Render::PipelineDepthClip();
     info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
@@ -93,6 +95,7 @@ bool SdlGpuUiModelAtlas::CreatePipeline(SDL_GPUDevice* device, SDL_GPUShader* fu
     info.vertex_shader = fullscreenVertex;
     info.fragment_shader = resolve;
     info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.rasterizer_state.enable_depth_clip = Render::PipelineDepthClip();
     info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
