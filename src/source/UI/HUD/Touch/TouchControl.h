@@ -50,6 +50,8 @@ enum class TouchControl : std::uint8_t
     Roulette,
     Camera,
     Menu,
+    // The server's chat commands a player uses often (reset, auto reset, ...), in a popover of their own.
+    Quick,
     // The whole screen behind the More or Invasions popover or the skill list while one is open: a
     // tap there closes it.
     Dismiss,

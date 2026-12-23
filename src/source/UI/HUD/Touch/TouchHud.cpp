@@ -15,6 +15,7 @@
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
+#include "UI/HUD/Touch/TouchQuickCommands.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -257,6 +258,13 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     invasionRow.RegisterMember("group", &InvasionStatusRowEntry::group);
     constructor.RegisterArray<std::vector<InvasionStatusRowEntry>>();
 
+    auto quickRow = constructor.RegisterStruct<QuickCommandRow>();
+    quickRow.RegisterMember("id", &QuickCommandRow::id);
+    quickRow.RegisterMember("label", &QuickCommandRow::label);
+    constructor.RegisterArray<std::vector<QuickCommandRow>>();
+    constructor.Bind("quick_open", &model.quickOpen);
+    constructor.Bind("quick_rows", &model.quickRows);
+
     constructor.Bind("attack_icon", &model.attackIcon);
     constructor.Bind("attack_cooldown", &model.attackCooldown);
     constructor.Bind("skill_1_icon", &model.skill1Icon);
@@ -331,6 +339,13 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
                                       if (arguments.size() >= 2)
                                           OnSkillPicked(arguments[0].Get<int>(), arguments[1].Get<bool>());
                                   });
+    // A tap on a quick command, as on the skill list.
+    constructor.BindEventCallback("touch_quick_pick",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (!arguments.empty())
+                                          OnQuickPicked(arguments[0].Get<Rml::String>());
+                                  });
     // A tap on a row of the Invasions popover, as on the skill list.
     constructor.BindEventCallback("touch_invasion_pick",
                                   [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -366,6 +381,8 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_pick", &model.labelPick);
     constructor.Bind("label_skills", &model.labelSkills);
     constructor.Bind("label_back", &model.labelBack);
+    constructor.Bind("label_quick", &model.labelQuick);
+    constructor.Bind("label_quick_none", &model.labelQuickNone);
 }
 
 void TouchHud::SyncModel()
@@ -488,6 +505,8 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelPick, "label_pick", Narrow(I18N::Game::TouchPick));
     SyncField(binder, &Model::labelSkills, "label_skills", Narrow(I18N::Game::TouchSkills));
     SyncField(binder, &Model::labelBack, "label_back", Narrow(I18N::Game::TouchBack));
+    SyncField(binder, &Model::labelQuick, "label_quick", Narrow(I18N::Game::TouchQuick));
+    SyncField(binder, &Model::labelQuickNone, "label_quick_none", Narrow(I18N::Game::TouchQuickNone));
 }
 
 void TouchHud::OnClick(const Rml::String& controlName)
@@ -531,6 +550,7 @@ void TouchHud::Act(TouchControl control)
     const bool skillsWereOpen = model.skillsOpen;
     const bool moreWasOpen = model.moreOpen;
     const bool invasionsWereOpen = model.invasionsOpen;
+    const bool quickWasOpen = model.quickOpen;
     // Back closes an open popover and nothing more, as Escape does.
     if (control == TouchControl::Back && (ClosePopover() || UI::Inventory::Touch::ClosePopover()))
         return;
@@ -548,6 +568,9 @@ void TouchHud::Act(TouchControl control)
     case TouchControl::Skills:
         SetSkillsOpen(!skillsWereOpen);
         return;
+    case TouchControl::Quick:
+        SetQuickOpen(!quickWasOpen);
+        return;
     case TouchControl::Dismiss:
     case TouchControl::Joystick:
         return;
@@ -562,7 +585,7 @@ bool TouchHud::ClosePopover()
     if (VisibleDocument() == nullptr)
         return false;
     const Model& model = m_view.GetModel();
-    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen)
+    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen && !model.quickOpen)
         return false;
     ClosePopovers();
     return true;
@@ -573,6 +596,7 @@ void TouchHud::ClosePopovers()
     SetMoreOpen(false);
     SetInvasionsOpen(false);
     SetSkillsOpen(false);
+    SetQuickOpen(false);
 }
 
 bool ClosePopover()
@@ -602,6 +626,30 @@ void TouchHud::SetSkillsOpen(bool open)
     if (g_pSkillList != nullptr && g_pSkillList->IsSkillGridOpen() != open)
         g_pSkillList->OnCurrentSkillClick();
     SyncField(m_view.Binder(), &Model::skillsOpen, "skills_open", open);
+}
+
+// The quick commands the server offers, read as the popover opens (the server sends its list once a session).
+void TouchHud::SetQuickOpen(bool open)
+{
+    if (open)
+    {
+        Model& model = m_view.GetModel();
+        std::vector<QuickCommandRow> rows = QuickCommands::Available();
+        if (model.quickRows != rows)
+        {
+            model.quickRows = std::move(rows);
+            m_view.MarkDirty("quick_rows");
+        }
+    }
+    SyncField(m_view.Binder(), &Model::quickOpen, "quick_open", open);
+}
+
+void TouchHud::OnQuickPicked(const Rml::String& id)
+{
+    if (!m_view.GetModel().quickOpen)
+        return;
+    SetQuickOpen(false);
+    QuickCommands::Run(id);
 }
 
 void TouchHud::SetPressedLook(TouchControl control, bool pressed)

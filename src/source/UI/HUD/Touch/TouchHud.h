@@ -62,6 +62,8 @@ private:
     void SetMoreOpen(bool open);
     void SetInvasionsOpen(bool open);
     void SetSkillsOpen(bool open);
+    void SetQuickOpen(bool open);
+    void OnQuickPicked(const Rml::String& id);
     void ClosePopovers();
     void OnClick(const Rml::String& controlName);
     void OnSkillPicked(int skillIndex, bool isPet);

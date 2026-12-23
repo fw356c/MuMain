@@ -164,7 +164,7 @@
 
 	<!-- The popovers come last, over the buttons they open over. -->
 	<!-- While the More or Invasions popover or the skill list is open, a tap anywhere else closes it. -->
-	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !invasions_open &amp;&amp; !skills_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
+	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !invasions_open &amp;&amp; !skills_open &amp;&amp; !quick_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
 
 	<!-- What a keyboard opened less often, in a popover by the More button; a row in it closes it.
 	     The .panel-art layers are the theme's window frame, under the rows. -->
@@ -208,6 +208,9 @@
 			<div id="touch_menu" class="touch-btn more-row" data-touch="menu" data-event-click="touch_click('menu')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_menu}}</span>
 			</div>
+			<div id="touch_quick" class="touch-btn more-row" data-touch="quick" data-event-click="touch_click('quick')">
+				<div class="row-icon"></div><span class="row-label text-fit">{{label_quick}}</span>
+			</div>
 		</div>
 	</div>
 
@@ -227,6 +230,23 @@
 				<span class="invasion-count">{{row.count}}</span>
 			</div>
 			<div class="invasion-empty" data-if="invasion_rows.size == 0">{{label_invasions_none}}</div>
+		</div>
+	</div>
+
+	<!-- The quick commands, in the More popover's frame under the row: the server's chat commands a player uses often
+	     (reset, auto reset, the automatic points, pick, the offline store, the roulette, the daily reward), only
+	     those the server offers (UI/HUD/Touch/TouchQuickCommands.h). A tap on one runs it and closes the popover. -->
+	<div id="quick_panel" data-class-hidden="!quick_open">
+		<div class="panel-art panel-back"></div>
+		<div class="panel-art panel-top"></div>
+		<div class="panel-art panel-middle"></div>
+		<div class="panel-art panel-bottom"></div>
+		<div id="quick_title">{{label_quick}}</div>
+		<div id="quick_rows">
+			<div class="quick-row" data-for="q : quick_rows" data-event-click="touch_quick_pick(q.id)">
+				<span class="quick-label text-fit">{{q.label}}</span>
+			</div>
+			<div class="quick-empty" data-if="quick_rows.size == 0">{{label_quick_none}}</div>
 		</div>
 	</div>
 

@@ -4,6 +4,7 @@
 
 #include "UI/Events/InvasionStatusWindow.h"
 #include "UI/HUD/SkillList.h"
+#include "UI/HUD/Touch/TouchQuickCommands.h"
 
 #include <RmlUi/Core/Types.h>
 
@@ -29,6 +30,9 @@ struct TouchHudModel
     // An invasion runs (the Invasions button's lamp).
     bool invasionActive = false;
     bool moreOpen = false;
+    // The quick commands popover, while open: the server's commands it offers.
+    bool quickOpen = false;
+    std::vector<QuickCommandRow> quickRows;
     // The Invasions popover under the button, while open: the invasions panel's rows.
     bool invasionsOpen = false;
     std::vector<mu::ui::window::InvasionStatusRowEntry> invasionRows;
@@ -65,6 +69,7 @@ struct TouchHudModel
 
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelRoulette,
-        labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera, labelMenu, labelPick, labelSkills, labelBack;
+        labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera, labelMenu, labelPick, labelSkills, labelBack,
+        labelQuick, labelQuickNone;
 };
 } // namespace UI::Touch

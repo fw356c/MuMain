@@ -4,7 +4,7 @@
    panels. The PC bar and its top-right buttons hide with the touch controls, so the menu row keeps
    the corner. */
 
-#menu_row, #more_panel, #invasions_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
+#menu_row, #more_panel, #invasions_panel, #quick_panel, #skills_panel, #action_cluster, #status_frame, #potion_strip {
 	position: absolute;
 	font-family: "token(font-body)";
 	pointer-events: none;
@@ -240,6 +240,7 @@
 #touch_quests .row-icon { decorator: image(touch-icon-quests); }
 #touch_command .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
+#touch_quick .row-icon { decorator: image(touch-icon-command); }
 .more-row .alert-lamp { right: 6dp; top: 6dp; }
 #touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
 #touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
@@ -313,6 +314,67 @@
 	text-align: center;
 	font-size: 10.5dp;
 	color: token(text-primary);
+}
+
+/* ---- The quick commands: under the row, flush with its right end, in More's frame ---- */
+
+/* As wide as More; the server's commands two to a row, each a 44dp button. */
+#quick_panel {
+	right: calc(100% - var(--world-right, 100%) + 86dp);
+	top: 54dp;
+	width: 250dp;
+	min-height: 110dp;
+	pointer-events: auto;
+}
+#quick_title {
+	position: relative;
+	margin: 14dp 16dp 2dp 16dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #ffa538;
+	pointer-events: none;
+}
+#quick_rows {
+	position: relative;
+	margin: 0 14dp 18dp 14dp;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.quick-row {
+	position: relative;
+	box-sizing: border-box;
+	width: 108dp;
+	height: 44dp;
+	margin-top: 6dp;
+	border: 1dp #9c7a36;
+	border-radius: 4dp;
+	background-color: rgba(24, 18, 10, 215);
+	pointer-events: auto;
+}
+.quick-row:active { background-color: rgba(120, 90, 30, 200); border-color: #ffd86a; }
+.quick-label {
+	display: block;
+	width: 100%;
+	height: 42dp;
+	line-height: 42dp;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #f0d48a;
+	text-align: center;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.quick-empty {
+	display: block;
+	width: 100%;
+	padding: 10dp 0 6dp 0;
+	text-align: center;
+	font-size: 10.5dp;
+	color: #e8d29a;
 }
 
 /* Behind the popover, the whole screen: a tap there closes it. */

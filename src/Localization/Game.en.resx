@@ -9912,15 +9912,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchMasterExperience" xml:space="preserve">
     <value>Master EXP %.1f%%</value>
   </data>
-  <data name="JewelBankAmount" xml:space="preserve">
-    <value>Amount</value>
-  </data>
-  <data name="JewelBankStepAll" xml:space="preserve">
-    <value>All</value>
-  </data>
-  <data name="JewelBankDepositAmount" xml:space="preserve">
-    <value>Deposit %u</value>
-  </data>
   <data name="TouchItemUse" xml:space="preserve">
     <value>Use</value>
   </data>
@@ -9977,5 +9968,47 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="TouchSortNothing" xml:space="preserve">
     <value>The inventory is already sorted.</value>
+  </data>
+  <data name="TouchQuick" xml:space="preserve">
+    <value>Quick commands</value>
+  </data>
+  <data name="TouchQuickReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="TouchQuickAutoReset" xml:space="preserve">
+    <value>Auto reset</value>
+  </data>
+  <data name="TouchQuickAutoPoints" xml:space="preserve">
+    <value>Auto points</value>
+  </data>
+  <data name="TouchQuickPick" xml:space="preserve">
+    <value>Auto pick</value>
+  </data>
+  <data name="TouchQuickOfflineStore" xml:space="preserve">
+    <value>Offline store</value>
+  </data>
+  <data name="TouchQuickRoulette" xml:space="preserve">
+    <value>Roulette</value>
+  </data>
+  <data name="TouchQuickDailyReward" xml:space="preserve">
+    <value>Daily reward</value>
+  </data>
+  <data name="TouchQuickNone" xml:space="preserve">
+    <value>The server offers no quick commands.</value>
+  </data>
+  <data name="TouchQuickResetConfirm" xml:space="preserve">
+    <value>Reset now?</value>
+  </data>
+  <data name="TouchQuickOfflineStoreConfirm" xml:space="preserve">
+    <value>Open the offline store? You leave the game and your shop stays open.</value>
+  </data>
+  <data name="JewelBankAmount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="JewelBankStepAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="JewelBankDepositAmount" xml:space="preserve">
+    <value>Deposit %u</value>
   </data>
 </root>
