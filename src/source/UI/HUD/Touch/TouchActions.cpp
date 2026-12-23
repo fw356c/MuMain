@@ -189,7 +189,7 @@ void Press(TouchControl control)
     switch (control)
     {
     case TouchControl::Names:
-        g_pNameWindow->CycleItemNames();
+        g_pNameWindow->ToggleItemNames();
         break;
     case TouchControl::Roulette:
         UI::Roulette::RequestOpen();

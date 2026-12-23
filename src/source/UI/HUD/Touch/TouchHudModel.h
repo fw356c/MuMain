@@ -26,7 +26,6 @@ struct TouchHudModel
     bool helperActive = false;
     // The item names: shown at all, and only the notable and near ones (the default) rather than all.
     bool namesOn = false;
-    bool namesNear = false;
     // An invasion runs (the Invasions button's lamp).
     bool invasionActive = false;
     bool moreOpen = false;

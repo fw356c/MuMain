@@ -89,7 +89,7 @@
 		<div id="touch_chat" class="touch-btn menu-btn" data-attr-data-hint="label_chat" data-touch="chat" data-event-click="touch_click('chat')">
 			<div class="menu-icon"></div>
 		</div>
-		<div id="touch_names" class="touch-btn menu-btn toggle-btn" data-class-on="names_on" data-class-near="names_near" data-attr-data-hint="label_names" data-touch="names" data-event-click="touch_click('names')">
+		<div id="touch_names" class="touch-btn menu-btn toggle-btn" data-class-on="names_on" data-attr-data-hint="label_names" data-touch="names" data-event-click="touch_click('names')">
 			<div class="menu-icon"></div>
 			<div class="toggle-lamp"></div>
 		</div>

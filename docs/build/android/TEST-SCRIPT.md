@@ -44,9 +44,8 @@ Never type the account's password through adb or into the chat: the player types
    the window must sit left of the inventory. With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
    the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
    Initialization buttons' labels must show whole.
-6. Item names: in a map with many drops, screenshot (amber lamp: only the notable drops and those near
-   the hero, no names on top of each other); tap it: all names (green lamp), screenshot; tap it: none,
-   screenshot; tap it: back to the first.
+6. Item names: in a map with many drops, screenshot (lamp lit: every drop's name, still while walking); tap it:
+   none, screenshot; tap it: back on.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
 8. Inventory: open it; tap an item: it lights gold and a framed popover opens beside the grid with the item's

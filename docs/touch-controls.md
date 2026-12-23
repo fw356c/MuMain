@@ -229,19 +229,9 @@ Android app.
 ## Item names
 
 On a PC the names of items on the ground show while Alt toggles them. A phone has no Alt, so with
-the touch controls on they show from the start, and the **Item names** button cycles three states:
-
-- **Notable and near** (the start; amber lamp): the names of the notable drops anywhere on the
-  screen, and of every drop within 3.5 tiles of the hero. Notable is what the ground labels colour
-  above the plain level colours: an item its own data labels (jewels, wings, seals, quest items...),
-  a set (ancient), excellent or socket item, +7 or more, or an item with a skill, luck or an
-  additional option. Zen is not.
-- **All** (green lamp): every drop's name.
-- **Off** (no lamp).
-
-The names never cover each other: notable drops first, then the nearest, each name keeps its place
-or moves up by whole lines until it is clear of the ones placed before it; a name with no room
-within four lines is left out, so a heap of drops shows a short column of names, not a wall.
+the touch controls on they show from the start, as the client draws them on a PC, and the **Item names**
+button turns them off and on (its lamp lit while they show). A filter that showed only notable and near drops
+and moved names apart made them jump and flicker as the hero moved, and was taken out.
 
 ## Themes
 

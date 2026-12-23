@@ -169,11 +169,6 @@
 	background-color: #5fe35a;
 	box-shadow: 0 0 4dp rgba(95, 227, 90, 220);
 }
-/* The item names' default, the notable and near ones only: an amber lamp. */
-.toggle-btn.on.near .toggle-lamp {
-	background-color: #ffb030;
-	box-shadow: 0 0 4dp rgba(255, 176, 48, 220);
-}
 /* An alert (a quest to take, a letter or a chat), as the PC bar's buttons blink: an orange lamp. */
 .alert-lamp {
 	position: absolute;

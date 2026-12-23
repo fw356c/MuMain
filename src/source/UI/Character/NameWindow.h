@@ -9,8 +9,6 @@
 #include "UI/HUD/HudStatus.h"
 #include "UI/HUD/MatchStatus.h"
 
-#include <cstdint>
-
 namespace mu::ui::window
 {
     // item name
@@ -38,20 +36,8 @@ namespace mu::ui::window
 
         float GetLayerDepth() override; // 1.0f
 
-        // Which names of the items on the ground show. A PC's Alt toggles all of them on and off; the touch HUD
-        // starts with the notable ones and those near the hero, and its Names button cycles the three.
-        enum class ItemNames : std::uint8_t
-        {
-            Off,
-            NotableAndNear,
-            All,
-        };
+        // The names of the items on the ground: Alt toggles them, as does the touch HUD's Names button.
         void ToggleItemNames();
-        void CycleItemNames();
-        [[nodiscard]] ItemNames GetItemNames() const
-        {
-            return m_itemNames;
-        }
         [[nodiscard]] bool IsShowingItemNames() const;
 
     private:
@@ -67,7 +53,8 @@ namespace mu::ui::window
 
         CManager* m_pNewUIMng;		// UI manager
 
-        ItemNames m_itemNames;
+
+        bool m_bShowItemName;
         bool m_bShowMonsterHealthBar;
 
         void RenderMonsterHealthBars();

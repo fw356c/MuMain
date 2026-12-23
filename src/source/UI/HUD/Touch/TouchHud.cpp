@@ -284,7 +284,6 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("skill_5_arc", &model.skill5Arc);
     constructor.Bind("helper_active", &model.helperActive);
     constructor.Bind("names_on", &model.namesOn);
-    constructor.Bind("names_near", &model.namesNear);
     constructor.Bind("invasion_active", &model.invasionActive);
     constructor.Bind("more_open", &model.moreOpen);
     constructor.Bind("invasions_open", &model.invasionsOpen);
@@ -397,10 +396,7 @@ void TouchHud::SyncModel()
     Status::Sync(binder);
     m_joystick.Sync(binder);
     SyncField(binder, &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
-    using ItemNames = mu::ui::window::CNameWindow::ItemNames;
-    const ItemNames names = g_pNameWindow->GetItemNames();
-    SyncField(binder, &Model::namesOn, "names_on", names != ItemNames::Off);
-    SyncField(binder, &Model::namesNear, "names_near", names == ItemNames::NotableAndNear);
+    SyncField(binder, &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
     SyncField(binder, &Model::invasionActive, "invasion_active", UI::InvasionStatus::IsInvasionRunning());
     if (!m_labelsSynced)
     {

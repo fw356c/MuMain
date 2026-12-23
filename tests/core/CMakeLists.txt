@@ -256,13 +256,6 @@ mu_add_test(
 )
 
 mu_add_test(
-    NAME ground_label_layout_tests
-    SOURCES
-        test_ground_label_layout.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/Character/GroundLabelLayout.cpp
-)
-
-mu_add_test(
     NAME message_toasts_tests
     SOURCES
         test_message_toasts.cpp
