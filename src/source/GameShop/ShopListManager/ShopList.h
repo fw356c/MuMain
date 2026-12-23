@@ -50,7 +50,10 @@ private:
     CShopPackageList* m_PackageListPtr;
     CShopProductList* m_ProductListPtr;
 
-    FILE_ENCODE IsFileEncodingUtf8(const wchar_t* szFilePath);
+    // The bytes of a script file, through the content layer; false when it can't be read.
+    bool ReadScript(const wchar_t* szFilePath, std::string& bytes);
+    // The encoding by the byte order mark: UTF-8, UTF-16LE, or the system's code page without one.
+    static FILE_ENCODE GetFileEncoding(const std::string& bytes);
     // The next line of a script in the encoding, without its line break and byte order mark; false at the end.
     bool ReadLine(std::istream& stream, FILE_ENCODE encode, std::wstring& line);
     std::wstring GetDecodedString(const char* buffer, FILE_ENCODE encode);

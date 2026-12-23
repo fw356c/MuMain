@@ -11,6 +11,7 @@
 #include "stdafx.h"
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "ListManager.h"
+#include "Core/Content/ContentStore.h"
 #include <condition_variable>
 #include <filesystem>
 #include <iterator>
@@ -98,6 +99,8 @@ WZResult CListManager::LoadScriptList(bool bDonwLoad) // OK
     }
 
     this->m_Result = this->FileDownLoad();
+    // The download wrote into the client folder, which the content layer may have listed already.
+    Content::Refresh();
 
     if (!this->m_Result.IsSuccess())
     {
@@ -131,7 +134,9 @@ bool CListManager::IsScriptFileExist() // OK
     {
         std::wstring file_path = path + *(it);
 
-        if (GetFileAttributes(file_path.c_str()) == INVALID_FILE_ATTRIBUTES)
+        // The shipped script is content (on Android in the APK), a downloaded one a file on disk: the content layer
+        // reads a relative path as content and an absolute one from the disk.
+        if (Content::Probe(std::filesystem::path(mu_resolved_narrow_path(file_path))) != Content::Found::File)
         {
             return 0;
         }

@@ -29,9 +29,6 @@ src/source/GameShop/ShopListManager/BannerInfo.cpp	filesystem probe	1	shop downl
 src/source/GameShop/ShopListManager/BannerInfoList.cpp	ifstream	1	shop download cache, per-user: waits for a cache location
 src/source/GameShop/ShopListManager/BannerInfoList.cpp	stream open	1	shop download cache, per-user: waits for a cache location
 src/source/GameShop/ShopListManager/FTPFileDownLoader.cpp	Win32 file	1	shop download cache, per-user: waits for a cache location
-src/source/GameShop/ShopListManager/ListManager.cpp	Win32 file	1	shop download cache, per-user: waits for a cache location
-src/source/GameShop/ShopListManager/ShopList.cpp	ifstream	4	shop download cache, per-user: waits for a cache location
-src/source/GameShop/ShopListManager/ShopList.cpp	stream open	6	shop download cache, per-user: waits for a cache location
 src/source/GameShop/ShopListManager/interface/PathMethod/Path.cpp	fstream	1	shop download cache, per-user: waits for a cache location
 src/source/GameShop/ShopListManager/interface/PathMethod/Path.cpp	ifstream	1	shop download cache, per-user: waits for a cache location
 src/source/Render/Models/ZzzBMD.cpp	fopen	1	writes content (editor: model saver)

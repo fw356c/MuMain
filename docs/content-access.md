@@ -17,7 +17,9 @@ These are not content and stay on the file system:
 
 - `config.ini`, logs, screenshots, macros: per-user files in the user folder
   ([where settings and logs live](build/README.md#where-settings-and-logs-live));
-- the shop's download cache, still under `Data/`;
+- the shop's download cache, still under `Data/` (the scripts the client ships in `Data/InGameShopScript` are content:
+  the shop reads its script through the layer, so a relative path finds the shipped files, also in an APK, and an
+  absolute one a downloaded file on disk);
 - what the editor and the developer tools save.
 
 ## Paths

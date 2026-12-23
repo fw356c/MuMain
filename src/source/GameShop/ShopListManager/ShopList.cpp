@@ -12,21 +12,18 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "ShopList.h"
 
+#include "Core/Content/ContentStore.h"
+
 #include <climits>
+#include <cstring>
 #include <filesystem>
-#include <fstream>
+#include <sstream>
+#include <utility>
 #include <vector>
 
 namespace
 {
 constexpr wchar_t ByteOrderMark = 0xFEFF;
-
-// A UTF-16 script is read as bytes: a text-mode stream splits lines at any 0x0A byte, which is half of a UTF-16
-// line break, and Windows' text mode also changes the bytes of some characters.
-std::ios::openmode ScriptOpenMode(FILE_ENCODE encode)
-{
-    return encode == FE_UNICODE ? std::ifstream::in | std::ifstream::binary : std::ifstream::in;
-}
 } // namespace
 
 CShopList::CShopList() // OK
@@ -47,57 +44,40 @@ WZResult CShopList::LoadCategroy(const wchar_t* szFilePath) // OK
 {
     WZResult result;
 
-    FILE_ENCODE enc = this->IsFileEncodingUtf8(szFilePath);
-
-    std::ifstream ifs;
-
-    const auto narrowPath = mu_resolved_narrow_path(szFilePath);
-    ifs.open(narrowPath, ScriptOpenMode(enc));
-
-    DWORD LastError = GetLastError();
-
-    for (int n = 0; !ifs.is_open() && n < 10; ++n)
+    std::string bytes;
+    if (!this->ReadScript(szFilePath, bytes))
     {
-        Sleep(0x64);
-        ifs.open(narrowPath, ScriptOpenMode(enc));
-        LastError = GetLastError();
+        result.SetResult(PT_LOADLIBRARY, 0, L"category file open fail");
+        return result;
     }
 
-    if (ifs.is_open())
+    const FILE_ENCODE enc = GetFileEncoding(bytes);
+    std::istringstream stream(bytes, std::ios::in | std::ios::binary);
+    this->GetCategoryListPtr()->Clear();
+
+    int linesRead = 0;
+    int rowsParsed = 0;
+
+    std::wstring data;
+    while (this->ReadLine(stream, enc, data))
     {
-        this->GetCategoryListPtr()->Clear();
+        ++linesRead;
 
-        int linesRead = 0;
-        int rowsParsed = 0;
+        CShopCategory cat;
 
-        std::wstring data;
-        while (this->ReadLine(ifs, enc, data))
+        if (cat.SetCategory(data))
         {
-            ++linesRead;
-
-            CShopCategory cat;
-
-            if (cat.SetCategory(data))
-            {
-                this->GetCategoryListPtr()->Append(cat);
-                ++rowsParsed;
-            }
+            this->GetCategoryListPtr()->Append(cat);
+            ++rowsParsed;
         }
-
-        ifs.close();
-
-        // Make a zero-row decode impossible to mistake for success.
-        // If the decoder ever mangles the catalog again, rowsParsed=0 (with a
-        // non-zero linesRead) will be obvious in muConsoleDebug instead of
-        // silently producing an empty shop grid with no error dialog.
-        g_ConsoleDebug->Write(MCD_NORMAL,
-            L"[XShop] LoadCategroy: parsed %d category rows from %d lines (encode=%d) <%ls>",
-            rowsParsed, linesRead, (int)enc, szFilePath);
     }
-    else
-    {
-        result.SetResult(PT_LOADLIBRARY, LastError, L"package file open fail");
-    }
+
+    // Make a zero-row decode impossible to mistake for success.
+    // If the decoder ever mangles the catalog again, rowsParsed=0 (with a
+    // non-zero linesRead) will be obvious in muConsoleDebug instead of
+    // silently producing an empty shop grid with no error dialog.
+    g_ConsoleDebug->Write(MCD_NORMAL, L"[XShop] LoadCategroy: parsed %d category rows from %d lines (encode=%d) <%ls>",
+                          rowsParsed, linesRead, (int)enc, szFilePath);
 
     return result;
 }
@@ -106,43 +86,27 @@ WZResult CShopList::LoadPackage(const wchar_t* szFilePath) // OK
 {
     WZResult result;
 
-    FILE_ENCODE enc = this->IsFileEncodingUtf8(szFilePath);
-
-    std::ifstream ifs;
-
-    const auto narrowPath = mu_resolved_narrow_path(szFilePath);
-    ifs.open(narrowPath, ScriptOpenMode(enc));
-
-    DWORD LastError = GetLastError();
-
-    for (int n = 0; !ifs.is_open() && n < 10; ++n)
+    std::string bytes;
+    if (!this->ReadScript(szFilePath, bytes))
     {
-        Sleep(0x64);
-        ifs.open(narrowPath, ScriptOpenMode(enc));
-        LastError = GetLastError();
+        result.SetResult(4, 0, L"package file open fail");
+        return result;
     }
 
-    if (ifs.is_open())
-    {
-        this->GetPackageListPtr()->Clear();
+    const FILE_ENCODE enc = GetFileEncoding(bytes);
+    std::istringstream stream(bytes, std::ios::in | std::ios::binary);
+    this->GetPackageListPtr()->Clear();
 
-        std::wstring data;
-        while (this->ReadLine(ifs, enc, data))
+    std::wstring data;
+    while (this->ReadLine(stream, enc, data))
+    {
+        CShopPackage pack;
+
+        if (pack.SetPackage(data))
         {
-            CShopPackage pack;
-
-            if (pack.SetPackage(data))
-            {
-                this->GetPackageListPtr()->Append(pack);
-                this->GetCategoryListPtr()->InsertPackage(pack.ProductDisplaySeq, pack.PackageProductSeq);
-            }
+            this->GetPackageListPtr()->Append(pack);
+            this->GetCategoryListPtr()->InsertPackage(pack.ProductDisplaySeq, pack.PackageProductSeq);
         }
-
-        ifs.close();
-    }
-    else
-    {
-        result.SetResult(4, LastError, L"package file open fail");
     }
 
     return result;
@@ -154,42 +118,26 @@ WZResult CShopList::LoadProduct(const wchar_t* szFilePath) // OK
 
     result.BuildSuccessResult();
 
-    FILE_ENCODE enc = this->IsFileEncodingUtf8(szFilePath);
-
-    std::ifstream ifs;
-
-    const auto narrowPath = mu_resolved_narrow_path(szFilePath);
-    ifs.open(narrowPath, ScriptOpenMode(enc));
-
-    DWORD LastError = GetLastError();
-
-    for (int n = 0; !ifs.is_open() && n < 10; ++n)
+    std::string bytes;
+    if (!this->ReadScript(szFilePath, bytes))
     {
-        Sleep(0x64);
-        ifs.open(narrowPath, ScriptOpenMode(enc));
-        LastError = GetLastError();
+        result.SetResult(4, 0, L"product file open fail");
+        return result;
     }
 
-    if (ifs.is_open())
-    {
-        this->GetProductListPtr()->Clear();
+    const FILE_ENCODE enc = GetFileEncoding(bytes);
+    std::istringstream stream(bytes, std::ios::in | std::ios::binary);
+    this->GetProductListPtr()->Clear();
 
-        std::wstring data;
-        while (this->ReadLine(ifs, enc, data))
+    std::wstring data;
+    while (this->ReadLine(stream, enc, data))
+    {
+        CShopProduct product;
+
+        if (product.SetProduct(data))
         {
-            CShopProduct product;
-
-            if (product.SetProduct(data))
-            {
-                this->GetProductListPtr()->Append(product);
-            }
+            this->GetProductListPtr()->Append(product);
         }
-
-        ifs.close();
-    }
-    else
-    {
-        result.SetResult(4, LastError, L"package file open fail");
     }
 
     return result;
@@ -210,25 +158,32 @@ void CShopList::SetProductListPtr(CShopProductList* ProductListPtr) // OK
     m_ProductListPtr = ProductListPtr;
 }
 
-FILE_ENCODE CShopList::IsFileEncodingUtf8(const wchar_t* szFilePath) // OK
+bool CShopList::ReadScript(const wchar_t* szFilePath, std::string& bytes)
 {
-    // The byte order mark is read as bytes, before any text-mode translation.
-    std::ifstream ifs(mu_resolved_narrow_path(szFilePath), std::ifstream::in | std::ifstream::binary);
-    if (!ifs.is_open())
+    // Through the content layer: the script the client ships is content (on Android in the APK), a downloaded one a
+    // file on disk; a relative path is read as content, an absolute one from the disk.
+    std::string error;
+    auto content = Content::ReadFile(std::filesystem::path(mu_resolved_narrow_path(szFilePath)), &error);
+    if (!content)
     {
-        return FE_ANSI;
+        g_ConsoleDebug->Write(MCD_ERROR, L"[XShop] %hs", error.c_str());
+        return false;
     }
 
-    unsigned char bytes[3] = {};
-    ifs.read(reinterpret_cast<char*>(bytes), sizeof(bytes));
-    const std::streamsize count = ifs.gcount();
+    bytes = std::move(*content);
+    return true;
+}
 
-    if (count >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+FILE_ENCODE CShopList::GetFileEncoding(const std::string& bytes)
+{
+    if (bytes.size() >= 3 && static_cast<unsigned char>(bytes[0]) == 0xEF &&
+        static_cast<unsigned char>(bytes[1]) == 0xBB && static_cast<unsigned char>(bytes[2]) == 0xBF)
     {
         return FE_UTF8;
     }
 
-    if (count >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+    if (bytes.size() >= 2 && static_cast<unsigned char>(bytes[0]) == 0xFF &&
+        static_cast<unsigned char>(bytes[1]) == 0xFE)
     {
         return FE_UNICODE;
     }
@@ -264,6 +219,12 @@ bool CShopList::ReadLine(std::istream& stream, FILE_ENCODE encode, std::wstring&
         if (!stream.getline(buff, sizeof(buff)))
         {
             return false;
+        }
+        // The script is read as bytes, so a CRLF line keeps its carriage return.
+        const std::size_t length = std::strlen(buff);
+        if (length > 0 && buff[length - 1] == '\r')
+        {
+            buff[length - 1] = '\0';
         }
         line = this->GetDecodedString(buff, encode);
     }
