@@ -29,6 +29,7 @@ also renders without a model.
 Usage: python tools/rml_preview.py DOCUMENT [--theme legacy] [--model FILE.json]
                                    [--window 1024x768] [--ui-scale 100] [--out DIR]
                                    [--png] [--browser PATH] [--background CSS]
+                                   [--body-class touch]
 DOCUMENT is a document name (generic_confirm_dialog) or an .rml path. Writes DIR/<state>.html
 (and .png with --png); open the HTML in any browser.
 Exit code 0 = rendered, 1 = error.
@@ -849,6 +850,14 @@ def apply_template(root, templates):
     root.append(shell)
 
 
+def add_body_classes(root, classes):
+    """Adds classes the game sets on a document's body at run time (the touch controls' `touch`)."""
+    if not classes:
+        return
+    body = root.find("body")
+    body.set("class", " ".join(body.get("class", "").split() + list(classes)))
+
+
 class DocumentRenderer:
     def __init__(self, models, image_url, convert_style):
         self.models = models
@@ -1047,7 +1056,7 @@ def find_document(document, chain):
     return resolved
 
 
-def render(document, theme, states, window, ui_scale, out_dir, background):
+def render(document, theme, states, window, ui_scale, out_dir, background, body_classes_extra=()):
     width, height = window
     chain = theme_chain(RMLUI_ROOT / "themes" / theme)
     ratio = dp_ratio(width, height, ui_scale)
@@ -1058,6 +1067,7 @@ def render(document, theme, states, window, ui_scale, out_dir, background):
     root = parse_rml(source)
     templates = load_templates(root, chain)
     apply_template(root, templates)
+    add_body_classes(root, body_classes_extra)
     body_classes = root.find("body").attrib.get("class", "").split()
     uses_native_text = theme_setting(chain, "Capabilities", "NativeTextSize") == "1"
     rem, element_text = root_font_sizes(body_classes, uses_native_text, width, height, ui_scale)
@@ -1105,6 +1115,7 @@ def render(document, theme, states, window, ui_scale, out_dir, background):
         missing_names.clear()
         root = parse_rml(source)
         apply_template(root, templates)
+        add_body_classes(root, body_classes_extra)
         body = root.find("body")
         convert_style = lambda text: converter.convert_inline(text, rml_path.parent)
         DocumentRenderer(models, image_url, convert_style).bind(body, dict(models), root)
@@ -1136,6 +1147,8 @@ def main():
     parser.add_argument("--theme", default="legacy", help="theme folder under RmlUi/themes (default: legacy)")
     parser.add_argument("--model", help="JSON file with the data model, or {\"states\": {...}}")
     parser.add_argument("--window", default="1024x768", help="window size WIDTHxHEIGHT (default: 1024x768)")
+    parser.add_argument("--body-class", action="append", default=[],
+                        help="a class the game sets on the body at run time, e.g. touch (repeatable)")
     parser.add_argument("--ui-scale", type=int, default=100, help="the UI scale option in percent (default: 100)")
     parser.add_argument("--out", default=str(REPO_ROOT / "build/rml-preview"), help="output directory (default: build/rml-preview)")
     parser.add_argument("--png", action="store_true", help="also screenshot each page with a Chromium-based browser")
@@ -1153,7 +1166,7 @@ def main():
 
     try:
         pages, ratio, rem = render(args.document, args.theme, load_states(args.model), window, args.ui_scale,
-                                   out_dir, args.background)
+                                   out_dir, args.background, args.body_class)
     except (OSError, ValueError, ET.ParseError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

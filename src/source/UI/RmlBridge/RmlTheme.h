@@ -31,6 +31,9 @@ namespace Rml
 // must also call ReloadAllThemedDocuments() (below) after SetActiveThemeName().
 namespace UI::RmlBridge
 {
+    // The class every themed document's body has while the touch controls are on (body.touch in the themes).
+    inline constexpr const char* TouchDocumentClass = "touch";
+
     // Cached on first call from GameConfig::GetRmlTheme() (e.g. "legacy", "modern", or any
     // modder-supplied folder name -- not a closed set). Reflects the live cache SetActiveThemeName()
     // writes to, not necessarily GameConfig's current value.

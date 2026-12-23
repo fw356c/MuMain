@@ -7,6 +7,7 @@
 #include "Data/GameConfig/GameConfig.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Core/Content/ContentStore.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Text/Utf8Path.h"
 
 #include <RmlUi/Core/Context.h>
@@ -257,6 +258,14 @@ std::optional<std::string> ReadThemedMarkup(const std::string& sourceUrl, const 
     return markup;
 }
 
+// With the touch controls on, every document's body carries the class `touch`: the themes give the windows their
+// finger-sized look under it (body.touch ...), and a PC, where the class never appears, keeps its look.
+void ApplyTouchMarker(Rml::ElementDocument* document)
+{
+    if (document != nullptr && Core::Input::Touch::IsEnabled())
+        document->SetClass(TouchDocumentClass, true);
+}
+
 void ApplyModelName(std::string& markup, const std::string& placeholder, const std::string& modelName)
 {
     if (placeholder.empty())
@@ -294,6 +303,7 @@ Rml::ElementDocument* ThemedDocumentLoader::Load(Rml::Context* context, const ch
     ApplyModelName(rmlText, modelPlaceholder, modelName);
 
     Rml::ElementDocument* doc = context->LoadDocumentFromMemory(rmlText, sourceUrl);
+    ApplyTouchMarker(doc);
     ApplyNativeTextSize(doc);
     ApplyStackingDepth(doc, documentName);
     ApplyDocumentScene(doc, documentName);
