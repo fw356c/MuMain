@@ -111,6 +111,29 @@ Never type the account's password through adb or into the chat: the player types
     With the bank open, tap a jewel of that kind in the inventory: the popover offers "Depositar no banco", which
     deposits one.
 
+24. Move (More → Move): a wider list of cards, about six at a time, the map's name large and under it its level (and
+    master level / resets) and its zen; maps the hero can't go to are grey with the missing part red, screenshot.
+    Tap a grey card: nothing. Tap a white card: it gets a gold frame and the button under the list says "Mover para
+    <mapa>", screenshot; drag the list: it scrolls, the pick stays; tap the button: the hero warps. Open it again: no
+    card is picked; tap a card twice: the second tap warps.
+25. Small buttons: tap just beside (a few mm off) a window's close mark (character, inventory, party, quests), the
+    storage's page arrows, a stat's + in the character window and the MU Helper's +/-: each still works. Tap the
+    empty space of the inventory's grid next to the buttons along its bottom while moving an item (Mover): the item
+    lands in the cell, no button acts. Tap the MU Helper's check box labels: the box toggles.
+26. Windows for fingers, one screenshot each (`--body-class touch` look): Options (Menu → Options: taller rows,
+    tabs and drop-downs; open a drop-down and pick a value), Friends (More → Friends: bigger window, tabs, rows,
+    buttons and the window's corner buttons), a letter (write one: To, Subject, the text), the guild window's
+    member list, an NPC's answers (talk to an NPC with choices, a quest NPC), the chaos machine's socket list, the
+    server list (taps between two channels pick the nearer).
+27. Keyboard fields, each: tap it, the keyboard opens and the field stays visible above it (screenshot with the
+    keyboard up); type; then the keyboard's action key: letters To → Subject → text; the guild name, the jewel
+    bank's amount, the MU Helper's numbers and its item name, the shop's title: the keyboard closes. Numbers (MU
+    Helper's distance and delays, the trade's and vault's zen, a shop price, the jewel bank's amount): the number
+    keyboard. Back closes the keyboard and the field lets go of the keys (the hotkeys work again). Fields low in a
+    window (the jewel bank's amount, a letter's text, the chat) must not hide under the keyboard.
+    In More → Commands, `/auto`: tap the Amount box (keyboard up), then tap another parameter, a command row and
+    the empty part of the window: the keyboard closes whenever no box shows a caret, screenshot each.
+
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
 reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps
 skills and potions; turning the camera and checking that up on the joystick still walks away from the camera;

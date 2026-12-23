@@ -28,6 +28,7 @@ One finger is the mouse pointer.
 | A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
 | A window | Hold still one second | Right click, except over an item: there a hold only shows its tooltip, however long (the popover uses or equips it). |
 | A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
+| A window, just beside a small button (a close mark, a page arrow, a stat's +) | Tap | Taps the nearest button, check box, row or field of that window within about 12 units (a third of a fingertip) of the finger, when the finger landed on nothing that takes a tap; the art keeps its size. Not on an item grid or an equipment slot (a tap there is the cell's), and a drag starts where the finger is. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
 | A monster or player | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
@@ -78,9 +79,36 @@ system messages say there is no room. Back stops it.
   window takes the whole panel stage; the categories, the storage tabs, the page arrows, the gift, charge and refresh
   icons, Use and Close are 44dp; a tap anywhere on a package buys it (Comprar is the band along its bottom); the
   storage's rows are 36dp and scroll with a finger.
+- **Move** (More → Move, M): a wider list of cards, 48 units tall, about six in view: the map's name large and under it
+  the level it needs (with the master level and resets) and its zen, red where the hero falls short; the maps the hero
+  can't go to are grey and a tap on them does nothing. A tap picks a map (gold frame) and the button under the list,
+  "Mover para <mapa>", warps there; a second tap on the picked map does too. Picking first means a finger that lands
+  on the wrong row, or a drag that ends on one, warps nowhere and spends no zen. The list scrolls with a finger as
+  before; a new visit starts with nothing picked.
+- **Options**: a larger window; the tabs, rows and drop-downs 36 to 40dp tall, a drop-down's values taller, the
+  sliders' and gauges' grips taller than their art, a bigger close mark.
+- **Friends, letters and chat rooms** (Season 2 and Classic): a larger window; the window's corner buttons 36x28, the
+  tabs, buttons, fields and rows 36 to 40dp tall, the parts of the window moved to make room.
+- **Guild** (the member and alliance lists), **NPC answers** (the NPC's dialogue, the quest dialogues) and the **chaos
+  machine's sockets**: rows 30 to 38 units tall, an answer with a line under it.
+- **MU Helper setup**: a check box also takes a tap on its label; the extra items' rows are 22 units. Its layout stays
+  the original's, so the boxes stand 15 units apart and the nearest-button tap above helps most.
+- **Server list**: room between the group buttons and between the channels.
 - **Jewel bank**: taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
   1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
   inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
+
+## Text fields and the phone's keyboard
+
+A tap on a text field focuses it and opens the phone's keyboard; the screen pans so the whole field, where the window
+draws it (a docked window is drawn larger than it is laid out), stays above the keyboard with a little room under it.
+A field for numbers (the MU Helper's distance and delays, a dialog's amount of zen for the trade, the vault or a shop
+price, the jewel bank's amount, a chat command's number) opens the number keyboard. The keyboard's action key (Enter):
+the window's own Enter where it has one (log in, create the character, send the chat line, confirm a dialog, run a
+chat command); in a letter it moves To → Subject → text; in the gift's recipient it moves to the message; in the
+guild's name, the jewel bank's amount, the MU Helper's fields, the shop's title and the Golden Archer's serial it
+closes the keyboard. Back, or a tap outside the field's window, closes the keyboard and the field lets go of the keys. When the field goes away in any other way (its window closes or hides it, or a chat command's
+value box closes), the keyboard closes with it the next frame, so a keyboard never stays up over no field.
 
 ## Scrolling
 
