@@ -100,6 +100,40 @@ QuickAttackResult FromSkill(SkillResult result)
     return QuickAttackResult::Refused;
 }
 
+// The player SetPickedPlayer named; -1 for none.
+int g_pickedPlayerKey = -1;
+
+// The game's own rule for attacking the selected character (CheckAttack reads the selection).
+bool GameAllowsAttacking(int characterIndex)
+{
+    const int previousSelection = SelectedCharacter;
+    SelectedCharacter = characterIndex;
+    const bool allowed = CheckAttack();
+    SelectedCharacter = previousSelection;
+    return allowed;
+}
+
+// The picked player's key while they can be attacked within `reachTiles`; -1 otherwise.
+int AttackablePickedPlayerKey(float reachTiles)
+{
+    if (g_pickedPlayerKey < 0)
+        return -1;
+    const int index = FindCharacterIndex(g_pickedPlayerKey);
+    if (index < 0 || index >= MAX_CHARACTERS_CLIENT)
+        return -1;
+    CHARACTER& player = CharactersClient[index];
+    const bool alive = player.Object.Live && player.Dead == 0;
+    if (!alive || &player == Hero || player.Object.Kind != KIND_PLAYER || TilesFromHero(player) > reachTiles)
+        return -1;
+    return GameAllowsAttacking(index) ? player.Key : -1;
+}
+
+bool IsPlayerKey(int key)
+{
+    const int index = FindCharacterIndex(key);
+    return index >= 0 && index < MAX_CHARACTERS_CLIENT && CharactersClient[index].Object.Kind == KIND_PLAYER;
+}
+
 bool IsKnownSkill(ActionSkillType skill)
 {
     return skill > AT_SKILL_UNDEFINED && g_SkillDatabase.Find(skill) != nullptr;
@@ -116,7 +150,14 @@ int QuickAttackTarget(float reachTiles)
         if (IsLivingMonster(selected))
             return selected.Key;
     }
+    if (const int player = AttackablePickedPlayerKey(reachTiles); player >= 0)
+        return player;
     return NearestMonsterKey(reachTiles);
+}
+
+void SetPickedPlayer(int key)
+{
+    g_pickedPlayerKey = key;
 }
 
 QuickAttackResult QuickAttackStep(ActionSkillType skill)
@@ -125,13 +166,15 @@ QuickAttackResult QuickAttackStep(ActionSkillType skill)
     if (target < 0)
         return QuickAttackResult::NoTarget;
 
+    // Only a player the game lets the hero attack is ever the target (QuickAttackTarget).
+    const bool allowPlayers = IsPlayerKey(target);
     if (IsKnownSkill(skill))
     {
-        const SkillResult cast = CastSkill(skill, true, target, false, HuntingDistance);
+        const SkillResult cast = CastSkill(skill, true, target, allowPlayers, HuntingDistance);
         if (!SkillCannotBeCast(cast))
             return FromSkill(cast);
     }
-    return FromAttack(AttackObject(target, false, HuntingDistance));
+    return FromAttack(AttackObject(target, allowPlayers, HuntingDistance));
 }
 
 QuickAttackResult CastAtSelf(ActionSkillType skill)

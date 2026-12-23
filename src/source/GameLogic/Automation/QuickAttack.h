@@ -1,5 +1,6 @@
-// One-button combat for the touch controls: attack the monster the player picked, or else the
-// nearest one, with a skill, falling back to a plain attack. Each call is one step, as the
+// One-button combat for the touch controls: attack the monster the player picked, or the player
+// they tapped when the game lets the hero attack them, or else the nearest monster, with a skill,
+// falling back to a plain attack. Each call is one step, as the
 // auto-helper's are: it walks into range, casts or swings, and waits while a swing plays.
 #pragma once
 
@@ -24,8 +25,15 @@ enum class QuickAttackResult : std::uint8_t
 // How far, in tiles, a quick attack looks for a monster.
 inline constexpr float QuickAttackReachTiles = 8.0f;
 
-// The key of the monster a quick attack aims at: the selected character when it is a living
-// monster, else the living monster nearest to the hero within `reachTiles`; -1 when there is none.
+// The player a tap on the world picked last (their key), or -1 when the tap picked anything else.
+// A quick attack aims at them while they are within reach and the game lets the hero attack them
+// without Ctrl (CheckAttack: a duel's opponent, a hostile guild, a guild war, a murderer, a battle
+// zone, Chaos Castle...); otherwise it hunts monsters as before.
+void SetPickedPlayer(int key);
+
+// The key of the character a quick attack aims at: the selected character when it is a living
+// monster, else the picked player when they can be attacked (SetPickedPlayer), else the living
+// monster nearest to the hero within `reachTiles`; -1 when there is none.
 [[nodiscard]] int QuickAttackTarget(float reachTiles = QuickAttackReachTiles);
 
 // Attacks the quick-attack target with `skill` (AT_SKILL_UNDEFINED: a plain attack). A skill

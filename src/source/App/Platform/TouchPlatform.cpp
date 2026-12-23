@@ -5,6 +5,7 @@
 #include "Core/Input/TouchInput.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
+#include "GameLogic/Automation/QuickAttack.h"
 #include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 
@@ -59,9 +60,14 @@ void HoldOnPlayer()
     g_heldPlayer = -1;
 }
 
-// A tap on the world ends a walk to a player for a command.
+// A tap on the world picks the player under it as the attack button's target (or picks none), and ends a walk to a
+// player for a command.
 void WorldPressed()
 {
+    const bool onPlayer = SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT &&
+                          CharactersClient[SelectedCharacter].Object.Kind == KIND_PLAYER &&
+                          &CharactersClient[SelectedCharacter] != Hero;
+    GameLogic::Automation::SetPickedPlayer(onPlayer ? CharactersClient[SelectedCharacter].Key : -1);
     g_heldPlayer = -1;
     UI::Touch::OnWorldPressed();
 }
