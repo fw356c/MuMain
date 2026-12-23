@@ -26,6 +26,9 @@ bool ClosePopover();
 bool HoldRightClicksAtPointer();
 // The inventory's Organizar button.
 void SortInventory();
+// Whether the popover shows an item, or one is being moved: the item's own tooltip, drawn where the finger rests as
+// on a PC, is then left out (the popover already says it).
+[[nodiscard]] bool ShowsItem();
 
 class ItemPopover final : public mu::ui::UiExtension
 {
@@ -38,6 +41,10 @@ public:
 
     bool Close();
     void Sort();
+    [[nodiscard]] bool ShowsItem() const
+    {
+        return m_target.has_value() || m_moving;
+    }
 
 private:
     using Model = ItemPopoverModel;

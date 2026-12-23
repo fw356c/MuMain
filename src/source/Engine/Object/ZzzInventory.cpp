@@ -85,6 +85,7 @@
 #include "GameLogic/Skills/SkillManager.h"
 #include "Camera/CameraProjection.h"
 #include "Render/Text/CUIRenderText.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
 
 namespace TooltipText = Engine::Items::TooltipText;
 
@@ -2668,6 +2669,9 @@ template <typename Render> void InScreenSpace(float x, float y, Render render)
 
 void RenderItemInfoAtPx(float x, float y, const ITEM* ip, bool Sell, int Inventype, bool bItemTextListBoxUse)
 {
+    // The touch controls' item popover already shows what the tooltip says; drawn too, it covered the popover.
+    if (UI::Inventory::Touch::ShowsItem())
+        return;
     InScreenSpace(x, y, [&](const UI::Scaling::Transform& screen, int sx, int sy)
                   { RenderItemInfo(screen, sx, sy, ip, Sell, Inventype, bItemTextListBoxUse); });
 }

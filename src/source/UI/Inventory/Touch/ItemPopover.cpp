@@ -160,6 +160,11 @@ bool HoldRightClicksAtPointer()
     return !ItemAtPointer().has_value();
 }
 
+bool ShowsItem()
+{
+    return g_popover.ShowsItem();
+}
+
 void SortInventory()
 {
     g_popover.Sort();
