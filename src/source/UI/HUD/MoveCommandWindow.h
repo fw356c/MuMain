@@ -106,9 +106,15 @@ namespace mu::ui::window
         void BuildRmlUi();
         void SyncRmlModel();
         void RebuildRowModel();
-        // Warps to the list entry at `row` (a position in m_listMoveInfoData, as pushed into
-        // MoveCommandRowEntry::index), if the character still meets its requirements.
+        // A tap on the row at `row` (a position in m_listMoveInfoData, as pushed into
+        // MoveCommandRowEntry::index): it warps there with a mouse; with the touch controls on it picks
+        // the row, and warps only on a second tap of the picked row.
         void RmlClickWarp(int row);
+        // Warps to the list entry at `row`, if the character still meets its requirements.
+        void WarpTo(int row);
+        // With the touch controls on: the picked row, and the warp button's text that names it.
+        void SelectTouchRow(int row);
+        void SyncTouchMode();
         // Scrolls the list one row per wheel notch, as the original did, instead of RmlUi's own
         // 80 dp step.
         void RmlWheelList(Rml::Event& event);

@@ -44,6 +44,13 @@ namespace mu::ui::window
         Rml::String headLevel;
         Rml::String headZen;
         Rml::String closeText;
+
+        // With the touch controls on, a tap picks a row and the button under the list warps there
+        // (a second tap on the picked row too), so a finger that lands on the wrong row warps nowhere.
+        bool touch = false;
+        int selected = -1;   // the picked row's index, -1 for none
+        Rml::String zenUnit; // after a row's zen
+        Rml::String goText;  // the button: "Move to <map>", or what to do first
     };
 
     // The model's fields as move_command.rml binds them (the window adds its event callbacks).

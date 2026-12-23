@@ -191,3 +191,72 @@
 .col-map    { left: 23.7%; }
 .col-level  { left: 55.3%; }
 .col-zen    { left: 81.6%; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): a list for a finger. The window is wider, each map is a
+   48-unit card (about six show at once) with its name large and, under it, the level (with the master level and
+   resets) and the zen it needs, red where the hero falls short; the maps the hero can't go to are greyed. A tap picks
+   a card (gold frame) and the button under the list warps there, also a second tap on the picked card; a drag scrolls
+   the list as before. Lengths inside the counter-scaled list are reference px times --root-scale. */
+body.touch #panel { width: 300px; }
+body.touch .wf-fill { width: 292px; }
+body.touch .wf-top, body.touch .wf-bottom { width: 292px; }
+body.touch .wf-right { left: 275px; }
+body.touch #frame_corner_close { right: 7px; }
+body.touch #head { display: none; }
+body.touch #list_box { left: 20px; right: 20px; top: 66px; bottom: 70px; }
+body.touch .mc-row {
+	width: calc(100% - 14px * var(--root-scale));
+	height: calc(48px * var(--root-scale));
+	margin-bottom: calc(3px * var(--root-scale));
+	padding-bottom: 0;
+	box-sizing: border-box;
+	border-width: calc(1px * var(--root-scale));
+	border-color: rgb(96, 80, 50);
+	border-radius: calc(3px * var(--root-scale));
+	background-color: rgba(0, 0, 0, 120);
+	color: rgb(120, 116, 108);
+}
+body.touch .mc-row.can-move { color: rgb(255, 255, 255); background-color: rgba(28, 22, 14, 200); border-color: rgb(150, 120, 64); }
+body.touch .mc-row.can-move:hover { background-color: rgba(28, 22, 14, 200); }
+body.touch .mc-row.can-move:active { background-color: rgba(110, 82, 34, 230); }
+body.touch .mc-row.selected { background-color: rgba(92, 70, 24, 235); border-color: rgb(255, 214, 120); }
+body.touch .mc-strut, body.touch .mc-second-line, body.touch .mc-row .col-strife,
+body.touch .mc-row .col-level, body.touch .mc-row .col-zen { display: none; }
+body.touch .mc-row .col-map {
+	left: calc(10px * var(--root-scale));
+	top: calc(6px * var(--root-scale));
+	transform: none;
+	font-size: calc(15px * var(--root-scale));
+	font-weight: bold;
+}
+.mc-touch-needs, .mc-touch-zen {
+	position: absolute;
+	top: calc(28px * var(--root-scale));
+	font-size: calc(11px * var(--root-scale));
+	white-space: nowrap;
+	color: rgb(200, 184, 140);
+}
+.mc-touch-needs { left: calc(10px * var(--root-scale)); }
+.mc-touch-zen { right: calc(10px * var(--root-scale)); }
+.mc-row:not(.can-move) .mc-touch-needs, .mc-row:not(.can-move) .mc-touch-zen { color: rgb(120, 116, 108); }
+.mc-row:not(.can-move) .mc-touch-needs .unmet, .mc-row:not(.can-move) .mc-touch-zen.unmet { color: rgb(220, 70, 40); }
+
+/* The warp button, under the list: dim until a map is picked. */
+#mc_go {
+	position: absolute;
+	left: 20px;
+	right: 20px;
+	top: 368px;
+	height: 44px;
+	box-sizing: border-box;
+	border-width: 1px;
+	border-color: rgb(110, 92, 58);
+	border-radius: 4px;
+	background-color: rgba(20, 16, 10, 220);
+	pointer-events: auto;
+}
+#mc_go.ready { border-color: rgb(255, 214, 120); background-color: rgba(110, 82, 34, 240); }
+#mc_go.ready:active { background-color: rgba(150, 112, 44, 250); }
+#mc_go_label { position: absolute; font-size: calc(13px * var(--root-scale)); font-weight: bold; color: rgb(170, 160, 140); white-space: nowrap; }
+#mc_go.ready #mc_go_label { color: rgb(255, 230, 160); }

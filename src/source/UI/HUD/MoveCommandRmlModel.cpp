@@ -27,4 +27,9 @@ void mu::ui::window::BindMoveCommandFields(Rml::DataModelConstructor& c, MoveCom
     c.Bind("head_level", &model.headLevel);
     c.Bind("head_zen", &model.headZen);
     c.Bind("close_text", &model.closeText);
+
+    c.Bind("touch", &model.touch);
+    c.Bind("selected", &model.selected);
+    c.Bind("zen_unit", &model.zenUnit);
+    c.Bind("go_text", &model.goText);
 }

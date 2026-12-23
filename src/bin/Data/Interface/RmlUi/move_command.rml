@@ -48,9 +48,12 @@
 			     data-style-font-size="text_px + 'px'">
 				<!-- The row is narrower than the pane: the spare lane on the right is where the
 				     scrollbar lives (a full-width row sits under the handle and swallows the drag).
-				     The strut gives the row its text's line height; the cells stand on it. -->
+				     The strut gives the row its text's line height; the cells stand on it. With the touch
+				     controls on, the row is a card: the map's name large, and under it what the warp needs,
+				     with its labels (mc-touch-needs, mc-touch-zen; the column heads are left out). -->
 				<div class="mc-row" data-for="row : rows"
 				     data-class-can-move="row.can_move"
+				     data-class-selected="row.index == selected"
 				     data-event-click="movecommand_warp(row.index)">
 					<span class="mc-strut">&#160;</span>
 					<span class="col col-strife">{{row.strife_text}}</span>
@@ -60,9 +63,17 @@
 					<!-- The master level and resets a warp needs don't fit beside the level (they would run
 					     into the zen), so they get a line of the row of their own, under the level. -->
 					<div class="mc-second-line" data-if="row.req_ml_resets != ''">&#160;<span
-					     class="col col-level" data-class-unmet="row.ml_resets_unmet">{{row.req_ml_resets}}</span></div>
+					     class="col col-level" data-class-unmet="row.ml_resets_unmet">{{row.req_ml_resets}}</span></div><div
+					     class="mc-touch-needs" data-if="touch"><span data-class-unmet="row.level_unmet">{{head_level}} {{row.req_level}}</span>
+					     <span data-if="row.req_ml_resets != ''" data-class-unmet="row.ml_resets_unmet">{{row.req_ml_resets}}</span></div><div
+					     class="mc-touch-zen" data-if="touch" data-class-unmet="row.zen_unmet">{{row.req_zen}} {{zen_unit}}</div>
 				</div>
 			</div>
+		</div>
+
+		<!-- The touch controls' warp button: a tap on a row picks it, this goes there (move_command.rcss). -->
+		<div id="mc_go" data-if="touch" data-class-ready="selected >= 0" data-event-click="movecommand_go">
+			<span id="mc_go_label" class="sharp-text sharp-centre sharp-middle">{{go_text}}</span>
 		</div>
 
 		<div id="close_bar" data-event-click="movecommand_close">

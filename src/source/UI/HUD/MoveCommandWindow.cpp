@@ -19,6 +19,8 @@
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlRowWheel.h"
 #include "Core/Utilities/StringUtils.h"
+#include "Core/Input/TouchInput.h"
+#include <algorithm>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
@@ -187,6 +189,17 @@ void mu::ui::window::CMoveCommandWindow::RmlWheelList(Rml::Event& event)
 
 void mu::ui::window::CMoveCommandWindow::RmlClickWarp(int row)
 {
+    MoveCommandRmlModel& model = m_RmlView.GetModel();
+    if (model.touch && row != model.selected)
+    {
+        SelectTouchRow(row);
+        return;
+    }
+    WarpTo(row);
+}
+
+void mu::ui::window::CMoveCommandWindow::WarpTo(int row)
+{
     // The requirements are re-evaluated on the click itself, not trusted from the row model:
     // level/zen/equipment can change between the frame that built the row and this one.
     SettingCanMoveMap();
@@ -205,6 +218,41 @@ void mu::ui::window::CMoveCommandWindow::RmlClickWarp(int row)
     SocketClient->ToGameServer()->SendWarpCommandRequest(GetMoveCommandKey(), (*li)->_ReqInfo.index);
 
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MOVEMAP);
+}
+
+void mu::ui::window::CMoveCommandWindow::SelectTouchRow(int row)
+{
+    MoveCommandRmlModel& model = m_RmlView.GetModel();
+    // Only a map the hero can go to is picked: the others are greyed and a tap on them does nothing.
+    const auto& rows = model.rows;
+    const auto picked =
+        std::find_if(rows.begin(), rows.end(), [row](const MoveCommandRowEntry& entry) { return entry.index == row; });
+    const bool canGo = picked != rows.end() && picked->canMove;
+    const int selected = canGo ? row : -1;
+    const Rml::String goText = canGo ? StringUtils::WideToNarrow(I18N::Game::WarpTouchGoTo) + " " + picked->mapName
+                                     : StringUtils::WideToNarrow(I18N::Game::WarpTouchPickMap);
+    if (model.selected != selected)
+    {
+        model.selected = selected;
+        m_RmlView.MarkDirty("selected");
+    }
+    if (model.goText != goText)
+    {
+        model.goText = goText;
+        m_RmlView.MarkDirty("go_text");
+    }
+}
+
+// The touch controls can be turned on and off while the game runs: the list follows.
+void mu::ui::window::CMoveCommandWindow::SyncTouchMode()
+{
+    MoveCommandRmlModel& model = m_RmlView.GetModel();
+    const bool touch = Core::Input::Touch::IsEnabled();
+    if (model.touch == touch)
+        return;
+    model.touch = touch;
+    m_RmlView.MarkDirty("touch");
+    SelectTouchRow(-1);
 }
 
 bool mu::ui::window::CMoveCommandWindow::UpdateMouseEvent()
@@ -263,6 +311,12 @@ void mu::ui::window::CMoveCommandWindow::BindRmlModel(Rml::DataModelConstructor&
             if (arguments.size() == 1)
                 RmlClickWarp(arguments[0].Get<int>(-1));
         });
+    c.BindEventCallback("movecommand_go",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+        {
+            if (m_RmlView.GetModel().selected >= 0)
+                WarpTo(m_RmlView.GetModel().selected);
+        });
     c.BindEventCallback("movecommand_wheel", [this](Rml::DataModelHandle, Rml::Event& event,
                                                     const Rml::VariantList&) { RmlWheelList(event); });
     c.BindEventCallback("movecommand_close",
@@ -277,6 +331,8 @@ void mu::ui::window::CMoveCommandWindow::BindRmlModel(Rml::DataModelConstructor&
     model.headLevel = StringUtils::WideToNarrow(I18N::Game::MinLevel);
     model.headZen = StringUtils::WideToNarrow(I18N::Game::Cost);
     model.closeText = StringUtils::WideToNarrow(I18N::Game::Close388);
+    model.zenUnit = StringUtils::WideToNarrow(I18N::Game::Zen);
+    model.goText = StringUtils::WideToNarrow(I18N::Game::WarpTouchPickMap);
 }
 
 void mu::ui::window::CMoveCommandWindow::OnRmlBuilt()
@@ -303,6 +359,7 @@ void mu::ui::window::CMoveCommandWindow::SyncRmlModel()
         return;
 
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
+    SyncTouchMode();
 
     // The rows follow the lists (the names follow the UI language with the list
     // version), the hero and the server; built every frame they cost a search of
@@ -397,6 +454,10 @@ void mu::ui::window::CMoveCommandWindow::OpenningProcess()
     RefreshData();
     SetStrifeMap();
     SettingCanMoveMap();
+
+    // A new visit starts with no map picked.
+    if (m_RmlView.Document())
+        SelectTouchRow(-1);
 
     // Native reset its own scroll offset here; RmlUi owns the scroll position now, so the list
     // element is what has to be rewound -- and only once the document is actually visible, which

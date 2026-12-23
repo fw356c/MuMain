@@ -10017,4 +10017,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="JewelBankDepositAmount" xml:space="preserve">
     <value>Deposit %u</value>
   </data>
+  <data name="WarpTouchGoTo" xml:space="preserve">
+    <value>Move to</value>
+  </data>
+  <data name="WarpTouchPickMap" xml:space="preserve">
+    <value>Tap a map, then here</value>
+  </data>
 </root>
