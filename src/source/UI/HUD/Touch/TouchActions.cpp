@@ -115,6 +115,8 @@ int KeyOf(TouchControl control)
         return 'Z';
     case TouchControl::Command:
         return 'D';
+    case TouchControl::Shop:
+        return 'X';
     case TouchControl::Back:
         return VK_ESCAPE;
     case TouchControl::Menu:

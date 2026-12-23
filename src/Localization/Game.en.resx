@@ -9849,6 +9849,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchNames" xml:space="preserve">
     <value>Item names</value>
   </data>
+  <data name="TouchShop" xml:space="preserve">
+    <value>Shop</value>
+  </data>
+  <data name="StandStillToOpenMUItemShop" xml:space="preserve">
+    <value>Stand still to open the MU Item Shop.</value>
+  </data>
   <data name="TouchMore" xml:space="preserve">
     <value>More</value>
   </data>

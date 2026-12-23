@@ -50,6 +50,8 @@ enum class TouchControl : std::uint8_t
     Roulette,
     // The item and jewel bank (J on a keyboard).
     JewelBank,
+    // The cash shop (X on a keyboard).
+    Shop,
     Camera,
     Menu,
     // The server's chat commands a player uses often (reset, auto reset, ...), in a popover of their own.

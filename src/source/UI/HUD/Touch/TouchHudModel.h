@@ -68,7 +68,7 @@ struct TouchHudModel
 
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelCommand, labelRoulette,
-        labelJewelBank, labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera, labelMenu, labelPick,
-        labelSkills, labelBack, labelQuick, labelQuickNone;
+        labelJewelBank, labelShop, labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera, labelMenu,
+        labelPick, labelSkills, labelBack, labelQuick, labelQuickNone;
 };
 } // namespace UI::Touch

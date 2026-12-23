@@ -513,8 +513,12 @@ bool CInGameShop::UpdateKeyEvent()
 bool CInGameShop::IsInGameShopOpen()
 {
     g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CInGameShop::IsInGameShopOpen()");
+    // The shop opens only while the hero stands still in a safe zone; say why it doesn't, also to a tap on a phone.
     if (Hero->Movement)
+    {
+        CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::StandStillToOpenMUItemShop);
         return false;
+    }
 
     if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive && WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
     {

@@ -74,6 +74,10 @@ system messages say there is no room. Back stops it.
   buttons (six at a time, still scrolled by dragging), a template's remove mark a 42dp red square; a parameter's value
   is a 32dp box whose field opens the phone's keyboard, its number keyboard for a number; "Add to / Remove from
   favourites" and "Save as template" are two full-width 40dp buttons; Back and Execute are 40dp tall.
+- **Cash shop** (More → Loja, X on a PC; the Season 2 theme's window, `themes/season2/in_game_shop.rcss`): the
+  window takes the whole panel stage; the categories, the storage tabs, the page arrows, the gift, charge and refresh
+  icons, Use and Close are 44dp; a tap anywhere on a package buys it (Comprar is the band along its bottom); the
+  storage's rows are 36dp and scroll with a finger.
 - **Jewel bank**: taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
   1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
   inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
@@ -186,7 +190,8 @@ below), **Invasions** (crossed swords, lit while an invasion runs; see below) an
 lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Commands** (D: trade, party, duel... with the player tapped next),
-**Roulette**, **Camera** (back to the
+**Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;
+otherwise the game says why), **Camera** (back to the
 starting view after a zoom or a twist; from the starting view, out to the widest one), **Menu**
 (Esc) and **Comandos rápidos**: a popover in the same place with a 44dp button for each of the server's chat
 commands a player uses often, so none needs typing: **Reset** (`/reset`, asks first), **Auto reset** (`/autoreset`;
@@ -217,6 +222,7 @@ What took the PC bar's place:
 | Character, Inventory buttons (and their alerts) | The top-right row |
 | Friend button (and its alert), Party, Guild, Commands | More |
 | The window menu's (U) System, Guild, Move, Map, Roulette | More (Menu is System; Help, a list of PC keys, is left out) |
+| The cash shop button (X) | More → Loja |
 | MU Helper bar: map and position, start/stop, setup, invasions | The status frame's place line, Auto, More → Helper setup, Invasions |
 
 ## The phone's Back key

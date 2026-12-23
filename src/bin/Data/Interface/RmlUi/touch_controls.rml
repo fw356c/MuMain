@@ -205,6 +205,9 @@
 			<div id="touch_jewel_bank" class="touch-btn more-row" data-touch="jewel_bank" data-event-click="touch_click('jewel_bank')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_jewel_bank}}</span>
 			</div>
+			<div id="touch_shop" class="touch-btn more-row" data-touch="shop" data-event-click="touch_click('shop')">
+				<div class="row-icon"></div><span class="row-label text-fit">{{label_shop}}</span>
+			</div>
 			<div id="touch_camera" class="touch-btn more-row" data-touch="camera" data-event-click="touch_click('camera')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_camera}}</span>
 			</div>
