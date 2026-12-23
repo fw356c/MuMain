@@ -13,17 +13,37 @@
 
 namespace
 {
-// Classic builds on legacy (its theme.ini's Base): the game gives it legacy's base.rcss.
+// Classic builds on legacy (its theme.ini's Base), and Season 2 on classic: the game resolves a stylesheet which the
+// theme hasn't through that chain, and gives them legacy's base.rcss. AssetMarkup looks only in the theme and the root.
 std::string ShopMarkup(const std::string& theme)
 {
     std::string markup = UI::Tests::AssetMarkup(theme, "in_game_shop");
-    if (theme == "classic")
+    if (theme == "legacy" || theme == "modern")
     {
-        const std::string root = std::filesystem::path(MU_RMLUI_DIR).generic_string();
-        const std::string shared = "href=\"" + root + "/base.rcss\"";
-        const size_t link = markup.find(shared);
-        REQUIRE(link != std::string::npos);
-        markup.replace(link, shared.size(), "href=\"" + root + "/themes/legacy/base.rcss\"");
+        return markup;
+    }
+    const std::filesystem::path root = MU_RMLUI_DIR;
+    const std::string shared = "href=\"" + root.generic_string() + "/base.rcss\"";
+    const size_t link = markup.find(shared);
+    REQUIRE(link != std::string::npos);
+    markup.replace(link, shared.size(), "href=\"" + root.generic_string() + "/themes/legacy/base.rcss\"");
+    for (const char* file : {"wide_panel_frame.rcss", "igs_common.rcss", "in_game_shop.rcss"})
+    {
+        const std::string missing = "href=\"" + (root / file).generic_string() + "\"";
+        const size_t at = markup.find(missing);
+        if (at == std::string::npos)
+        {
+            continue;
+        }
+        for (const char* base : {"classic", "legacy"})
+        {
+            const auto candidate = root / "themes" / base / file;
+            if (std::filesystem::exists(candidate))
+            {
+                markup.replace(at, missing.size(), "href=\"" + candidate.generic_string() + "\"");
+                break;
+            }
+        }
     }
     return markup;
 }
@@ -77,7 +97,7 @@ TEST_CASE("every cash shop button takes the clicks over its whole box once the s
     // `pointer-events: none` inherits them, so a display-only box drawn over a button took its clicks.
     UI::Tests::RmlLayoutFixture fixture;
     fixture.Configure({1024, 768}, 100);
-    for (const std::string theme : {"legacy", "classic", "modern"})
+    for (const std::string theme : {"legacy", "classic", "modern", "season2"})
     {
         CAPTURE(theme);
         Rml::ElementDocument* document = fixture.LoadMarkup(ShopMarkup(theme));

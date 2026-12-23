@@ -1,0 +1,250 @@
+/* Season 2 theme for the cash shop (themes/season2/in_game_shop.rml, CInGameShop): a window like the others of the
+   theme instead of the Season 6 shop's backdrop: the docked windows' frame (wide_panel_frame.rcss) with the X of its
+   top piece as Close, the stone fill, the coin's zone in the title's gold, newui_btn_empty buttons (108 x 29, like the
+   roulette's) for the categories, Buy and Use, the packages in dark boxes with a gold rim, and the coins and the
+   storage on the right. Reference px inside #panel (640 x 460 on the 640 x 480 panel stage); text counter-scales out
+   of it (.sharp-text) so it rasterises at the native renderer's size. The finger-sized rules (body.touch) are at the
+   end; a PC never has the class. */
+
+@spritesheet s2igs-btn-sheet
+{
+	src: "../../../newui_btn_empty.tga";
+	s2igs-btn-up: 0px 0px 108px 29px;
+	s2igs-btn-over: 0px 29px 108px 29px;
+	s2igs-btn-down: 0px 58px 108px 29px;
+}
+@spritesheet s2igs-logo-sheet { src: "../../../InGameShop/Ingame_Itembox_logo.tga"; s2igs-logo: 0px 0px 57px 57px; }
+@spritesheet s2igs-gift-sheet { src: "../../../InGameShop/Ingame_Bt_Gift.tga"; s2igs-gift-up: 0px 0px 25px 25px; s2igs-gift-over: 0px 25px 25px 25px; s2igs-gift-down: 0px 50px 25px 25px; }
+@spritesheet s2igs-charge-sheet { src: "../../../InGameShop/Ingame_Bt_Cash.tga"; s2igs-charge-up: 0px 0px 25px 25px; s2igs-charge-over: 0px 25px 25px 25px; s2igs-charge-down: 0px 50px 25px 25px; }
+@spritesheet s2igs-refresh-sheet { src: "../../../InGameShop/Ingame_Bt_Reset.tga"; s2igs-refresh-up: 0px 0px 25px 25px; s2igs-refresh-over: 0px 25px 25px 25px; s2igs-refresh-down: 0px 50px 25px 25px; }
+@spritesheet s2igs-page-left-sheet { src: "../../../InGameShop/ingame_Bt_page_L.tga"; s2igs-page-left-up: 0px 0px 20px 23px; s2igs-page-left-over: 0px 23px 20px 23px; s2igs-page-left-down: 0px 46px 20px 23px; }
+@spritesheet s2igs-page-right-sheet { src: "../../../InGameShop/ingame_Bt_page_R.tga"; s2igs-page-right-up: 0px 0px 20px 23px; s2igs-page-right-over: 0px 23px 20px 23px; s2igs-page-right-down: 0px 46px 20px 23px; }
+
+#panel {
+	position: absolute;
+	transform-origin: left top;
+	width: 640px;
+	height: 460px;
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
+
+/* The frame's pieces on the panel's edges, the fill under them. */
+.bg-back { display: none; }
+.wf-fill { left: 0; top: 0; width: 640px; height: 460px; }
+.wf-top { left: 0; top: 0; width: 640px; height: 64px; }
+.wf-bottom { left: 0; top: 415px; width: 640px; height: 45px; }
+.wf-left { left: 0; top: 64px; width: 21px; height: 351px; }
+.wf-right { left: 619px; top: 64px; width: 21px; height: 351px; }
+#igs_items { position: absolute; left: 0; top: 0; width: 640px; height: 460px; pointer-events: none; }
+
+/* The buttons: newui_btn_empty, its label in the buttons' gold, lighter under the mouse, pressed while held. */
+.igs-btn, .igs-category {
+	decorator: image(s2igs-btn-up fill);
+	pointer-events: auto;
+	cursor: pointer;
+}
+.igs-btn:hover, .igs-category:hover { decorator: image(s2igs-btn-over fill); }
+.igs-btn:active, .igs-category:active { decorator: image(s2igs-btn-down fill); }
+.igs-btn-label { color: #ffd24a; margin-top: 0; }
+.igs-btn:active .igs-btn-label { margin-left: -1000px; margin-top: 1px; }
+.igs-btn.disabled, .igs-btn.disabled:hover { decorator: image(s2igs-btn-up fill); }
+
+/* The zones: the selected one is the window's title, in the title's orange; another zone beside it in grey. */
+#igs_zones { position: absolute; left: 60px; top: 8px; width: 520px; height: 22px; display: flex; justify-content: center; pointer-events: none; }
+.igs-zone { position: relative; flex: 0 0 120px; width: 120px; height: 22px; pointer-events: auto; cursor: pointer; }
+.igs-zone-label { color: #9a9a9a; font-weight: bold; }
+.igs-zone.selected .igs-zone-label { color: #ffa538; }
+.igs-zone:hover .igs-zone-label { color: #ffffff; }
+
+/* The categories: buttons 96 x 29, 5 apart, down the left; the selected one lit, its label white. */
+#igs_categories { position: absolute; left: 26px; top: 66px; width: 96px; pointer-events: none; }
+.igs-category { position: relative; display: block; width: 96px; height: 29px; margin-bottom: 5px; }
+.igs-category.selected { decorator: image(s2igs-btn-over fill); }
+.igs-category-label { color: #c8b48c; font-weight: bold; }
+.igs-category.selected .igs-category-label { color: #ffffff; }
+.igs-category-deco, .igs-categories-end { display: none; }
+
+/* The packages: 3 x 3 boxes of 104 x 104, 6 apart, from (130, 64): the name, the item, the price and Buy. */
+#igs_packages { position: absolute; left: 130px; top: 64px; width: 330px; display: flex; flex-wrap: wrap; pointer-events: none; }
+.igs-package { position: relative; flex: 0 0 104px; width: 104px; height: 104px; margin: 0 6px 6px 0; pointer-events: none; }
+.igs-package-card {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 104px;
+	height: 104px;
+	box-sizing: border-box;
+	background-color: #0a0a0ad2;
+	border: 1px #6a5a32;
+	pointer-events: none;
+}
+.igs-package.empty .igs-package-card { background-color: #0a0a0a78; border-color: #3c3528; }
+.igs-package-logo { display: none; position: absolute; left: 32px; top: 28px; width: 40px; height: 40px; decorator: image(s2igs-logo fill); opacity: 0.35; pointer-events: none; }
+.igs-package.empty .igs-package-logo { display: block; }
+/* Where C++ draws the package's live 3D item. */
+.igs-package-item { position: absolute; left: 17px; top: 20px; width: 70px; height: 44px; pointer-events: none; }
+.igs-package-name, .igs-package-price { position: absolute; left: 2px; width: 100px; height: 14px; }
+.igs-package-name { top: 4px; color: #ffffff; }
+.igs-package-price { top: 64px; color: #ffeea1; }
+.igs-buy { position: absolute; left: 14px; top: 79px; width: 76px; height: 21px; }
+
+/* The pages of the packages under them: the arrows of the shop, "current / total" between them. */
+.igs-page-btn { position: absolute; top: 385px; width: 20px; height: 23px; pointer-events: auto; cursor: pointer; }
+#igs_page_prev { left: 243px; decorator: image(s2igs-page-left-up); }
+#igs_page_prev:hover { decorator: image(s2igs-page-left-over); }
+#igs_page_prev:active { decorator: image(s2igs-page-left-down); }
+#igs_page_next { left: 323px; decorator: image(s2igs-page-right-up); }
+#igs_page_next:hover { decorator: image(s2igs-page-right-over); }
+#igs_page_next:active { decorator: image(s2igs-page-right-down); }
+
+/* "current / total" in bold: the current page right-aligned to the slash, the total after it. */
+.igs-page-numbers { position: absolute; left: 0; width: 640px; height: 1px; color: #ffffff; font-weight: bold; pointer-events: none; }
+.igs-page-numbers .sharp-right { transform-origin: right top; }
+#igs_page { top: 389px; }
+#igs_page .igs-page-current { right: 351px; }
+#igs_page .igs-page-slash { left: 292px; }
+#igs_page .igs-page-total { left: 302px; }
+
+/* The right column, 152 wide from 464: the player's name, the three coins with their values right-aligned to 614,
+   and the gift, charge and refresh icons. */
+#igs_character { position: absolute; left: 464px; top: 66px; width: 152px; height: 16px; color: #ffffff; font-weight: bold; pointer-events: none; }
+#igs_wallet { position: absolute; left: 0; top: 88px; width: 640px; pointer-events: none; }
+.igs-wallet-row { position: relative; display: block; height: 16px; color: #ffeea1; }
+.igs-wallet-label { left: 466px; }
+.igs-wallet-value { right: 26px; transform-origin: right top; }
+
+.igs-icon-btn { position: absolute; top: 140px; width: 25px; height: 25px; pointer-events: auto; cursor: pointer; }
+#igs_gift { left: 496px; decorator: image(s2igs-gift-up); }
+#igs_gift:hover { decorator: image(s2igs-gift-over); }
+#igs_gift:active { decorator: image(s2igs-gift-down); }
+#igs_charge { left: 527px; decorator: image(s2igs-charge-up); }
+#igs_charge:hover { decorator: image(s2igs-charge-over); }
+#igs_charge:active { decorator: image(s2igs-charge-down); }
+#igs_refresh { left: 558px; decorator: image(s2igs-refresh-up); }
+#igs_refresh:hover { decorator: image(s2igs-refresh-over); }
+#igs_refresh:active { decorator: image(s2igs-refresh-down); }
+
+/* The Season 6 shop's banner, an advertisement of its publisher, isn't shown. */
+#igs_banner { display: none; }
+
+/* The storage and the gifts: two tabs over a dark box with the list, its pages and Use. */
+#igs_storage_tabs { position: absolute; left: 464px; top: 176px; width: 152px; height: 22px; display: flex; pointer-events: none; }
+.igs-storage-tab {
+	position: relative;
+	flex: 0 0 76px;
+	width: 76px;
+	height: 22px;
+	box-sizing: border-box;
+	background-color: #14141478;
+	border: 1px #3c3528;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.igs-storage-tab.selected { background-color: #0a0a0ad2; border-color: #6a5a32; }
+.igs-storage-tab-label { color: #9a9a9a; }
+.igs-storage-tab.selected .igs-storage-tab-label { color: #ffffff; }
+#igs_storage_back {
+	position: absolute;
+	left: 464px;
+	top: 198px;
+	width: 152px;
+	height: 150px;
+	box-sizing: border-box;
+	background-color: #0a0a0ad2;
+	border: 1px #6a5a32;
+	pointer-events: none;
+}
+.igs-storage-header { position: absolute; top: 202px; height: 14px; color: #ffa538; font-weight: bold; pointer-events: none; }
+#igs_storage_header_name { left: 466px; width: 104px; }
+#igs_storage_header_period { left: 570px; width: 44px; }
+
+#igs_storage_list {
+	position: absolute;
+	left: 467px;
+	top: 218px;
+	transform-origin: left top;
+	overflow: hidden auto;
+	color: #dcdcdc;
+	pointer-events: auto;
+}
+/* display: block is explicit: a data-for <div> is inline without it in this build and every row lands on the same
+   line. */
+.igs-row { position: relative; display: block; pointer-events: auto; cursor: pointer; }
+.igs-row-back { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.igs-row:hover .igs-row-back { background-color: #ffffff14; }
+.igs-row.selected .igs-row-back { background-color: #6a5a32b4; }
+.igs-cell { position: absolute; top: 0; white-space: nowrap; }
+.igs-cell-name   { left: 2px; width: 72%; }
+.igs-cell-period { right: 2px; width: 26%; text-align: right; }
+
+#igs_storage_page_back { display: none; }
+.igs-storage-page-btn { position: absolute; top: 352px; width: 20px; height: 23px; pointer-events: auto; cursor: pointer; }
+#igs_storage_prev { left: 484px; decorator: image(s2igs-page-left-up); }
+#igs_storage_prev:hover { decorator: image(s2igs-page-left-over); }
+#igs_storage_prev:active { decorator: image(s2igs-page-left-down); }
+#igs_storage_next { left: 576px; decorator: image(s2igs-page-right-up); }
+#igs_storage_next:hover { decorator: image(s2igs-page-right-over); }
+#igs_storage_next:active { decorator: image(s2igs-page-right-down); }
+#igs_storage_page { top: 356px; }
+#igs_storage_page .igs-page-current { right: 104px; }
+#igs_storage_page .igs-page-slash { left: 537px; }
+#igs_storage_page .igs-page-total { left: 547px; }
+#igs_use { position: absolute; left: 492px; top: 381px; width: 96px; height: 29px; }
+
+/* The frame's close: a hit box over the X its top piece draws at the top right (base.rcss's #frame_corner_close). */
+#igs_close { position: absolute; top: 1px; right: 3px; width: 24px; height: 22px; pointer-events: auto; cursor: pointer; z-index: 1; }
+
+#igs_versions { position: absolute; left: 28px; top: 418px; color: rgb(210, 180, 230); }
+#igs_versions .igs-version-banner { top: 12px; }
+
+/* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
+#igs_storage_list { width: calc(146px * var(--root-scale)); height: calc(126px * var(--root-scale)); }
+.igs-row { width: calc(131px * var(--root-scale)); height: calc(14px * var(--root-scale)); }
+
+/* ---- With the touch controls on: finger-sized buttons (44 px, about 44 dp on a phone) ---- */
+
+/* The categories 44 high, 4 apart: seven fit down the left. */
+body.touch .igs-category { height: 44px; margin-bottom: 4px; }
+/* A tap anywhere on a package buys it: Buy covers the box, its label in a band along the bottom. */
+body.touch .igs-buy { left: 0; top: 0; width: 104px; height: 104px; decorator: none; }
+body.touch .igs-buy:active { background-color: #ffd24a28; }
+body.touch .igs-buy .igs-btn-label { top: 92px; }
+body.touch .igs-package-price { top: 60px; }
+/* The window takes the whole panel stage (480 high), for the rows of finger-sized buttons. */
+body.touch #panel { height: 480px; }
+body.touch .wf-fill { height: 480px; }
+body.touch .wf-bottom { top: 435px; }
+body.touch .wf-left, body.touch .wf-right { height: 371px; }
+body.touch #igs_items { height: 480px; }
+/* The page arrows and the icons in 44 x 44 hit boxes, their art in the middle. */
+body.touch .igs-page-btn { top: 390px; width: 44px; height: 44px; }
+body.touch #igs_page_prev { left: 220px; decorator: image(s2igs-page-left-up scale-none center center); }
+body.touch #igs_page_prev:active { decorator: image(s2igs-page-left-down scale-none center center); }
+body.touch #igs_page_next { left: 334px; decorator: image(s2igs-page-right-up scale-none center center); }
+body.touch #igs_page_next:active { decorator: image(s2igs-page-right-down scale-none center center); }
+body.touch #igs_page { top: 404px; }
+body.touch .igs-icon-btn { top: 138px; width: 44px; height: 44px; }
+body.touch #igs_gift { left: 470px; decorator: image(s2igs-gift-up scale-none center center); }
+body.touch #igs_gift:active { decorator: image(s2igs-gift-down scale-none center center); }
+body.touch #igs_charge { left: 518px; decorator: image(s2igs-charge-up scale-none center center); }
+body.touch #igs_charge:active { decorator: image(s2igs-charge-down scale-none center center); }
+body.touch #igs_refresh { left: 566px; decorator: image(s2igs-refresh-up scale-none center center); }
+body.touch #igs_refresh:active { decorator: image(s2igs-refresh-down scale-none center center); }
+/* The storage: 44 px tabs, rows of 36 which scroll with a finger, a row of 44 px page arrows and Use under it. */
+body.touch #igs_storage_tabs { top: 184px; height: 44px; }
+body.touch .igs-storage-tab { height: 44px; }
+body.touch #igs_storage_back { top: 228px; height: 110px; }
+body.touch .igs-storage-header { top: 232px; }
+body.touch #igs_storage_list { top: 248px; height: calc(88px * var(--root-scale)); }
+body.touch .igs-row { height: calc(36px * var(--root-scale)); }
+body.touch .igs-cell { top: calc(11px * var(--root-scale)); }
+body.touch .igs-storage-page-btn { top: 340px; width: 44px; height: 44px; }
+body.touch #igs_storage_prev { left: 464px; decorator: image(s2igs-page-left-up scale-none center center); }
+body.touch #igs_storage_prev:active { decorator: image(s2igs-page-left-down scale-none center center); }
+body.touch #igs_storage_next { left: 572px; decorator: image(s2igs-page-right-up scale-none center center); }
+body.touch #igs_storage_next:active { decorator: image(s2igs-page-right-down scale-none center center); }
+body.touch #igs_storage_page { top: 354px; }
+body.touch #igs_use { left: 492px; top: 388px; width: 96px; height: 44px; }
+/* Close: 44 x 44 over the frame's X. */
+body.touch #igs_close { top: 0; right: 0; width: 44px; height: 44px; }
