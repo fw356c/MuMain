@@ -1,0 +1,139 @@
+/* Modern theme for touch_item_popover.rml: the touch controls' item popover as a flat dark card with a thin gold
+   edge, next to the tapped item, which C++ places. A new component with no original: for fingers on a landscape phone (about 480dp tall), every button
+   at least 44dp tall and a finger apart. The tooltip's lines keep its colours (TEXT_COLOR_*); a long tooltip
+   scrolls in its pane, dragged by the finger. */
+
+
+#ip_panel {
+	position: absolute;
+	width: 252dp;
+	padding: 14dp 14dp 16dp 14dp;
+	font-family: "token(font-body)";
+	pointer-events: auto;
+}
+.panel-art { display: none; }
+#ip_panel { background-color: rgba(14, 16, 22, 235); border: 1dp #8a7440; border-radius: 6dp; }
+
+/* Close: a round gold mark in the top right corner, a finger wide. */
+#ip_close {
+	position: absolute;
+	right: 4dp;
+	top: 4dp;
+	width: 40dp;
+	height: 40dp;
+	pointer-events: auto;
+}
+#ip_close span {
+	display: block;
+	margin: 8dp;
+	width: 24dp;
+	height: 24dp;
+	line-height: 22dp;
+	border-radius: 12dp;
+	border: 1dp #9c7a36;
+	background-color: rgba(24, 18, 10, 220);
+	color: #f0d48a;
+	font-size: 13dp;
+	font-weight: bold;
+	text-align: center;
+	pointer-events: none;
+}
+#ip_close:active span { background-color: rgba(120, 90, 30, 230); border-color: #ffd86a; }
+
+/* What the tooltip says, centred as the tooltip is; it scrolls past its limit. */
+#ip_lines {
+	position: relative;
+	display: block;
+	max-height: 168dp;
+	margin: 0 26dp 8dp 0;
+	text-align: center;
+}
+.ip-line {
+	display: block;
+	font-size: 10.5dp;
+	line-height: 14dp;
+	color: #ffffff;
+	font-effect: shadow(1dp 1dp black);
+	pointer-events: none;
+}
+.ip-line.bold { font-weight: bold; }
+.ip-line.spacer { height: 6dp; }
+.tone-white { color: #ffffff; }
+.tone-blue { color: #8098ff; }
+.tone-red { color: #ff3333; }
+.tone-gold { color: #ffcc19; }
+.tone-green { color: #4dff4d; }
+.tone-dark-red { color: #ffffff; background-color: rgba(160, 0, 0, 150); }
+.tone-purple { color: #ff4dff; }
+.tone-dark-blue { color: #ffffff; background-color: rgba(0, 0, 160, 150); }
+.tone-dark-gold { color: #ffffff; background-color: rgba(160, 102, 0, 150); }
+.tone-green-blue { color: #4dff4d; background-color: rgba(0, 80, 120, 150); }
+.tone-gray { color: #b3b3b3; }
+.tone-red-purple { color: #ff4d99; }
+.tone-violet { color: #b366ff; }
+.tone-orange { color: #ffa538; }
+
+/* The actions: two to a row, each 44dp tall, a gap between them. */
+#ip_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.ip-btn {
+	position: relative;
+	box-sizing: border-box;
+	width: 108dp;
+	height: 44dp;
+	margin-top: 6dp;
+	border: 1dp #9c7a36;
+	border-radius: 4dp;
+	background-color: rgba(24, 18, 10, 215);
+	box-shadow: inset 0 0 0 1dp rgba(0, 0, 0, 220), inset 0 0 8dp rgba(255, 200, 90, 30);
+	pointer-events: auto;
+}
+.ip-btn:active { background-color: rgba(78, 58, 24, 235); border-color: #ffd86a; }
+.ip-btn.danger { border-color: #a0402c; }
+.ip-btn.danger .ip-btn-label { color: #ff9a80; }
+.ip-btn-label {
+	display: block;
+	width: 100%;
+	height: 44dp;
+	line-height: 42dp;
+	font-size: 12dp;
+	font-weight: bold;
+	color: #f0d48a;
+	text-align: center;
+	white-space: nowrap;
+	font-effect: shadow(1dp 1dp black);
+	pointer-events: none;
+}
+
+/* While an item moves: a bar at the top centre, its text and Cancel. */
+#ip_moving {
+	position: absolute;
+	left: 50%;
+	top: 56dp;
+	width: 360dp;
+	margin-left: -180dp;
+	height: 56dp;
+	box-sizing: border-box;
+	padding: 6dp 6dp 6dp 14dp;
+	border: 1dp #9c7a36;
+	border-radius: 6dp;
+	background-color: rgba(16, 12, 6, 225);
+	font-family: "token(font-body)";
+	pointer-events: auto;
+}
+#ip_moving_text {
+	position: absolute;
+	left: 14dp;
+	top: 0;
+	width: 210dp;
+	height: 56dp;
+	line-height: 54dp;
+	font-size: 12dp;
+	color: #f0d48a;
+	white-space: nowrap;
+	pointer-events: none;
+}
+#ip_cancel { position: absolute; right: 6dp; top: 5dp; margin-top: 0; width: 120dp; }

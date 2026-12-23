@@ -1,0 +1,37 @@
+<rml>
+	<!-- bound-geometry: the popover stands next to the tapped item, which C++ finds where its window draws it, in px of the window -->
+<head>
+	<title>Touch Item Popover</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="touch_item_popover.rcss"/>
+</head>
+<body data-model="touch_item_popover">
+	<!-- The touch controls' item popover (UI::Inventory::Touch::ItemPopover), only with the touch controls on. A tap
+	     on an item in an item window opens it next to the item (C++ places #ip_panel): what the item's tooltip says,
+	     scrolling when long, and a button per action (ItemTouchActions.h); a tap on one is
+	     item_popover_act(action). While an item is picked up to move, #ip_moving asks where it goes and offers to
+	     cancel. The rest of the document takes no fingers: a tap elsewhere reaches the windows and the world. -->
+	<div id="ip_panel" data-if="open" data-style-left="left + 'px'" data-style-top="top + 'px'">
+		<div class="panel-art panel-back"></div>
+		<div class="panel-art panel-top"></div>
+		<div class="panel-art panel-middle"></div>
+		<div class="panel-art panel-bottom"></div>
+		<div id="ip_close" data-event-click="item_popover_close" data-attr-data-hint="close_label"><span>x</span></div>
+		<div id="ip_lines" class="scroll-pane">
+			<div class="ip-line" data-for="l : lines" data-attr-class="'ip-line tone-' + l.tone" data-class-bold="l.bold" data-class-spacer="l.spacer">{{l.text}}</div>
+		</div>
+		<div id="ip_buttons">
+			<div class="ip-btn" data-for="b : buttons" data-class-danger="b.danger" data-event-click="item_popover_act(b.action)">
+				<span class="ip-btn-label text-fit">{{b.label}}</span>
+			</div>
+		</div>
+	</div>
+
+	<div id="ip_moving" data-if="moving">
+		<span id="ip_moving_text">{{moving_text}}</span>
+		<div id="ip_cancel" class="ip-btn" data-event-click="item_popover_cancel">
+			<span class="ip-btn-label text-fit">{{cancel_label}}</span>
+		</div>
+	</div>
+</body>
+</rml>

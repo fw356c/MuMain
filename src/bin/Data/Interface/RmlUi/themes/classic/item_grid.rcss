@@ -36,6 +36,11 @@ body { --item-cell: 20px; }
 .item-cell.drop-blocked .item-cell-drop, .item-cell.drop-invalid .item-cell-drop { background-color: rgba(255, 51, 51, 102); }
 .item-cell.drop-valid .item-cell-drop { background-color: rgba(51, 102, 51, 102); }
 
+/* The touch controls' item popover (body.touch only): the item it shows, and while an item moves the free places
+   it can go in the grids it would move to. */
+body.touch .item-cell.drop-selected .item-cell-drop { background-color: rgba(255, 200, 60, 110); }
+body.touch .item-cell.drop-target .item-cell-drop { background-color: rgba(60, 170, 90, 80); }
+
 .item-grid-frame { display: none; }
 
 .item-count-text {

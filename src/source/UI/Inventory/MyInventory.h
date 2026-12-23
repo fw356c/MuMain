@@ -130,6 +130,10 @@ namespace mu::ui::window
 
             // Per EQUIPMENT_* slot: "no-art", or its tint ("broken", "durability-20/30/50",
             // "unequipable"), and "refused" while the item on the cursor cannot go in.
+            // The touch controls' Organizar button (UI/Inventory/Touch/InventorySorter.h), and its label.
+            bool touchSort = false;
+            Rml::String sortLabel;
+
             std::vector<Rml::String> slotStates = std::vector<Rml::String>(MAX_EQUIPMENT_INDEX);
             UI::Items::ItemGridCells gridCells;
         };

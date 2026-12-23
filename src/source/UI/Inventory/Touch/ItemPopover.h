@@ -1,0 +1,74 @@
+// The touch controls' item popover (docs/touch-controls.md, Items). With the touch controls on, a tap on an item in
+// an item window (inventory, vault, shops, trade, mix, the equipment) no longer picks it up: it selects it and opens
+// a small framed popover next to it with what the item's tooltip says and buttons for what can be done with it
+// (ItemTouchActions.h). Each button does what the mouse does: the right click's use, equip and drop, the click that
+// buys, the pick-up and drop that move. Move (and Apply, for a jewel) picks the item up and marks where it can go;
+// the next tap there drops it as a click would, and Back or a tap off the windows puts it back.
+//
+// A UI extension: the windows' mouse input of a frame that taps an item is its, so no window acts on it
+// (UiExtension::TakesWindowMouseInput). Without the touch controls it takes nothing and shows nothing.
+#pragma once
+
+#include "UI/Core/UiExtension.h"
+#include "UI/Inventory/Touch/InventorySorter.h"
+#include "UI/Inventory/Touch/ItemPopoverModel.h"
+#include "UI/Inventory/Touch/ItemTargets.h"
+#include "UI/RmlBridge/RmlThemedView.h"
+
+#include <optional>
+
+namespace UI::Inventory::Touch
+{
+// Closes the popover, or puts back the item being moved, or stops sorting; false when none of them was going on
+// (Escape and the phone's Back key, which then go on to the windows).
+bool ClosePopover();
+// Whether a long hold where the pointer is would be a right click: not over an item, whose actions a tap offers.
+bool HoldRightClicksAtPointer();
+// The inventory's Organizar button.
+void SortInventory();
+
+class ItemPopover final : public mu::ui::UiExtension
+{
+public:
+    // UiExtension
+    [[nodiscard]] std::span<const UI::RmlBridge::DocumentPlacement> DocumentPlacements() const override;
+    void OnContextReleasing(Rml::Context& context) override;
+    void OnWindowSystemReleased() override;
+    [[nodiscard]] bool TakesWindowMouseInput() override;
+
+    bool Close();
+    void Sort();
+
+private:
+    using Model = ItemPopoverModel;
+
+    void BindModel(Rml::DataModelConstructor& constructor, Model& model);
+    bool HandleTap();
+    bool HandleMoving();
+    void Open(const ItemTarget& target);
+    void Hide();
+    void EndMoving(bool putBack);
+    void Sync();
+    void SyncContent(const ITEM& item);
+    void Place();
+    void Perform(ItemAction action);
+    void PickUp(ITEM& item, bool applying);
+    void AskToDrop(ITEM& item);
+    void Release();
+
+    UI::RmlBridge::ThemedView<Model> m_view{"touch_item_popover",
+                                            [this](Rml::DataModelConstructor& constructor, Model& model)
+                                            { BindModel(constructor, model); },
+                                            {{"Data/Interface/RmlUi/touch_item_popover.rml"}}};
+    // The item the popover shows; none while it is closed.
+    std::optional<ItemTarget> m_target;
+    // The item the finger pressed, until it lifts: a tap on it opens the popover.
+    std::optional<ItemTarget> m_pressed;
+    // A button tapped, done in the next frame's input (RmlUi reports it while it handles the event).
+    std::optional<ItemAction> m_pendingAction;
+    bool m_pendingClose = false;
+    bool m_pendingCancel = false;
+    bool m_moving = false;
+    InventorySorter m_sorter;
+};
+} // namespace UI::Inventory::Touch

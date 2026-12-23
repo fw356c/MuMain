@@ -4,6 +4,7 @@
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="item_grid.rcss"/>
 	<link type="text/rcss" href="my_inventory.rcss"/>
+	<link type="text/rcss" href="touch_windows.rcss"/>
 </head>
 <body data-model="my_inventory">
 	<!-- CMyInventory (MyInventory.h): the frame, the equipment slots, the item grid, the items
@@ -79,6 +80,12 @@
 		     data-event-click="my_inventory_myshop_click" data-attr-data-hint="myshop_tooltip"></div>
 
 		<div id="btn_expand" data-class-hidden="!expand_visible" class="inv-btn inv-btn-expand" data-event-click="my_inventory_expand_click" data-attr-data-hint="expand_tooltip"></div>
+
+		<!-- The touch controls' Organizar: sorts the grid (UI/Inventory/Touch/InventorySorter.h). Only with the
+		     touch controls on; touch_windows.rcss places it, hanging off the panel's left edge. -->
+		<div id="btn_sort" data-if="touch_sort" data-event-click="my_inventory_sort_click">
+			<span class="touch-sort-label">{{sort_label}}</span>
+		</div>
 
 
 		<!-- Set/Socket option header: one centred line with both labels at the same size (the native

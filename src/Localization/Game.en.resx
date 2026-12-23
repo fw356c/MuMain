@@ -9921,4 +9921,61 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="JewelBankDepositAmount" xml:space="preserve">
     <value>Deposit %u</value>
   </data>
+  <data name="TouchItemUse" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="TouchItemApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="TouchItemEquip" xml:space="preserve">
+    <value>Equip</value>
+  </data>
+  <data name="TouchItemUnequip" xml:space="preserve">
+    <value>Unequip</value>
+  </data>
+  <data name="TouchItemBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="TouchItemSell" xml:space="preserve">
+    <value>Sell</value>
+  </data>
+  <data name="TouchItemDeposit" xml:space="preserve">
+    <value>Deposit in the bank</value>
+  </data>
+  <data name="TouchItemMove" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="TouchItemDrop" xml:space="preserve">
+    <value>Drop</value>
+  </data>
+  <data name="TouchItemClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="TouchItemMoving" xml:space="preserve">
+    <value>Tap where the item goes</value>
+  </data>
+  <data name="TouchItemApplying" xml:space="preserve">
+    <value>Tap the item to use it on</value>
+  </data>
+  <data name="TouchItemCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TouchItemDropConfirm" xml:space="preserve">
+    <value>Drop this item on the ground?</value>
+  </data>
+  <data name="TouchSort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="TouchSortDone" xml:space="preserve">
+    <value>The inventory is sorted.</value>
+  </data>
+  <data name="TouchSortStopped" xml:space="preserve">
+    <value>Sorting stopped: an item didn't move.</value>
+  </data>
+  <data name="TouchSortNoRoom" xml:space="preserve">
+    <value>There is no room to sort the inventory.</value>
+  </data>
+  <data name="TouchSortNothing" xml:space="preserve">
+    <value>The inventory is already sorted.</value>
+  </data>
 </root>

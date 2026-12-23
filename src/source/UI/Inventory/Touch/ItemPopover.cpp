@@ -1,0 +1,532 @@
+#include "stdafx.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
+
+#include "Core/Input/TouchInput.h"
+#include "Core/Utilities/StringUtils.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "I18N/All.h"
+#include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Inventory/InventoryActionController.h"
+#include "UI/Inventory/InventoryCtrl.h"
+#include "UI/Inventory/ItemBankWindow.h"
+#include "UI/Inventory/MyInventory.h"
+#include "UI/Inventory/PurchaseShopInventory.h"
+#include "UI/NPCs/NPCShop.h"
+#include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlSyncField.h"
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+
+extern EGameScene SceneFlag;
+
+namespace UI::Inventory::Touch
+{
+namespace
+{
+using mu::ui::window::CInventoryCtrl;
+using mu::ui::window::IsNone;
+using mu::ui::window::IsPress;
+using mu::ui::window::IsRelease;
+
+// After the touch HUD (100), which closes its own popovers first.
+constexpr int ExtensionOrder = 110;
+constexpr const char* DocumentName = "touch_item_popover.rml";
+constexpr const char* PanelId = "ip_panel";
+// Over every item window (6.6 at most) and the HUD's windows, under the tooltips (10.69) and the confirm dialogs
+// (10.7) the popover's buttons open.
+constexpr UI::RmlBridge::DocumentPlacement Placements[] = {
+    {DocumentName, 8.45f, UI::RmlBridge::DocumentScene::Main},
+};
+// The gap between the item and the popover, and the popover's least distance from the screen's edges, in px.
+constexpr float ItemGap = 8.f;
+constexpr float ScreenMargin = 6.f;
+
+ItemPopover g_popover;
+
+struct Registrar
+{
+    Registrar()
+    {
+        mu::ui::RegisterUiExtension(&g_popover, ExtensionOrder);
+    }
+};
+const Registrar g_registrar;
+
+Rml::String Narrow(const wchar_t* text)
+{
+    return StringUtils::WideToNarrow(text);
+}
+
+const char* ToneOf(int color)
+{
+    static constexpr std::array<const char*, 14> Tones = {
+        "white",     "blue",      "red",        "gold", "green",      "dark-red", "purple",
+        "dark-blue", "dark-gold", "green-blue", "gray", "red-purple", "violet",   "orange",
+    };
+    return color >= 0 && color < static_cast<int>(Tones.size()) ? Tones[static_cast<std::size_t>(color)] : "white";
+}
+
+const wchar_t* LabelOf(ItemAction action)
+{
+    switch (action)
+    {
+    case ItemAction::Use:
+        return I18N::Game::TouchItemUse;
+    case ItemAction::Apply:
+        return I18N::Game::TouchItemApply;
+    case ItemAction::Equip:
+        return I18N::Game::TouchItemEquip;
+    case ItemAction::Unequip:
+        return I18N::Game::TouchItemUnequip;
+    case ItemAction::Buy:
+        return I18N::Game::TouchItemBuy;
+    case ItemAction::Sell:
+        return I18N::Game::TouchItemSell;
+    case ItemAction::Deposit:
+        return I18N::Game::TouchItemDeposit;
+    case ItemAction::Move:
+        return I18N::Game::TouchItemMove;
+    case ItemAction::Drop:
+        return I18N::Game::TouchItemDrop;
+    case ItemAction::Count:
+        break;
+    }
+    return L"";
+}
+
+// What the tooltip shows for the item where it lies: a shop's price, a personal shop's.
+std::vector<ItemTooltipLine> TooltipLines(const ItemTarget& target, const ITEM& item)
+{
+    ITEM copy = item;
+    const bool npcShopOpen = g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP);
+    const bool sell = target.place == ItemPlace::NpcShop || (target.place == ItemPlace::Inventory && npcShopOpen);
+    int inventoryType = 0;
+    if (target.place == ItemPlace::MyShop)
+        inventoryType = mu::ui::window::TOOLTIP_TYPE_MY_SHOP;
+    else if (target.place == ItemPlace::PersonalShop)
+        inventoryType = mu::ui::window::TOOLTIP_TYPE_PURCHASE_SHOP;
+    std::vector<ItemTooltipLine> lines = BuildItemTooltipLines(&copy, sell, inventoryType);
+    if (lines.empty())
+        lines.push_back({DescribeItemTooltipName(item).text, DescribeItemTooltipName(item).color, true});
+    return lines;
+}
+
+std::vector<ItemPopoverLine> ModelLines(const std::vector<ItemTooltipLine>& lines)
+{
+    std::vector<ItemPopoverLine> model;
+    model.reserve(lines.size());
+    for (const ItemTooltipLine& line : lines)
+    {
+        const bool spacer = line.text.empty() || line.text == L"\n" || line.text == L" ";
+        model.push_back({spacer ? Rml::String() : StringUtils::WideToNarrow(line.text.c_str()), ToneOf(line.color),
+                         line.bold, spacer});
+    }
+    return model;
+}
+
+// The grids a moving item is marked for: where a drop moves it.
+std::vector<const CInventoryCtrl*> MoveTargetGrids()
+{
+    std::vector<const CInventoryCtrl*> grids;
+    for (const OpenGrid& open : OpenGrids())
+    {
+        if (open.place != ItemPlace::NpcShop && open.place != ItemPlace::PersonalShop &&
+            open.place != ItemPlace::TradeOther)
+            grids.push_back(open.grid);
+    }
+    return grids;
+}
+
+bool InRepairMode()
+{
+    return g_pMyInventory != nullptr && g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON;
+}
+} // namespace
+
+bool ClosePopover()
+{
+    return g_popover.Close();
+}
+
+bool HoldRightClicksAtPointer()
+{
+    return !ItemAtPointer().has_value();
+}
+
+void SortInventory()
+{
+    g_popover.Sort();
+}
+
+std::span<const UI::RmlBridge::DocumentPlacement> ItemPopover::DocumentPlacements() const
+{
+    return Placements;
+}
+
+void ItemPopover::OnContextReleasing(Rml::Context& /*context*/)
+{
+    Release();
+}
+
+void ItemPopover::OnWindowSystemReleased()
+{
+    Release();
+}
+
+void ItemPopover::Release()
+{
+    m_target.reset();
+    m_pressed.reset();
+    m_pendingAction.reset();
+    m_moving = false;
+    m_sorter.Stop();
+    CInventoryCtrl::SetTouchSelection(0);
+    CInventoryCtrl::SetTouchMoveTargets({});
+    m_view.Release();
+}
+
+void ItemPopover::BindModel(Rml::DataModelConstructor& constructor, Model& model)
+{
+    auto line = constructor.RegisterStruct<ItemPopoverLine>();
+    line.RegisterMember("text", &ItemPopoverLine::text);
+    line.RegisterMember("tone", &ItemPopoverLine::tone);
+    line.RegisterMember("bold", &ItemPopoverLine::bold);
+    line.RegisterMember("spacer", &ItemPopoverLine::spacer);
+    constructor.RegisterArray<std::vector<ItemPopoverLine>>();
+    auto button = constructor.RegisterStruct<ItemPopoverButton>();
+    button.RegisterMember("action", &ItemPopoverButton::action);
+    button.RegisterMember("label", &ItemPopoverButton::label);
+    button.RegisterMember("danger", &ItemPopoverButton::danger);
+    constructor.RegisterArray<std::vector<ItemPopoverButton>>();
+
+    constructor.Bind("open", &model.open);
+    constructor.Bind("left", &model.left);
+    constructor.Bind("top", &model.top);
+    constructor.Bind("lines", &model.lines);
+    constructor.Bind("buttons", &model.buttons);
+    constructor.Bind("close_label", &model.closeLabel);
+    constructor.Bind("moving", &model.moving);
+    constructor.Bind("moving_text", &model.movingText);
+    constructor.Bind("cancel_label", &model.cancelLabel);
+
+    constructor.BindEventCallback("item_popover_act",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      ItemAction action = ItemAction::Count;
+                                      if (!arguments.empty() && ActionFromName(arguments[0].Get<Rml::String>(), action))
+                                          m_pendingAction = action;
+                                  });
+    constructor.BindEventCallback("item_popover_close", [this](Rml::DataModelHandle, Rml::Event&,
+                                                               const Rml::VariantList&) { m_pendingClose = true; });
+    constructor.BindEventCallback("item_popover_cancel", [this](Rml::DataModelHandle, Rml::Event&,
+                                                                const Rml::VariantList&) { m_pendingCancel = true; });
+}
+
+bool ItemPopover::TakesWindowMouseInput()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return false;
+    if (SceneFlag != MAIN_SCENE || g_pNewUISystem == nullptr || g_pMyInventory == nullptr)
+    {
+        if (m_target || m_moving)
+            Release();
+        return false;
+    }
+
+    if (m_pendingCancel)
+        EndMoving(true);
+    if (m_pendingClose)
+        Hide();
+    if (m_pendingAction)
+        Perform(*m_pendingAction);
+    m_pendingCancel = m_pendingClose = false;
+    m_pendingAction.reset();
+
+    m_sorter.Tick();
+    Sync();
+    if (m_sorter.IsRunning())
+        return IsPointerOverItemCells() && !IsNone(VK_LBUTTON);
+    if (m_moving)
+        return HandleMoving();
+    return HandleTap();
+}
+
+// A press on an item is held back until the finger lifts: lifted on the same item, it opens the popover.
+bool ItemPopover::HandleTap()
+{
+    if (m_pressed)
+    {
+        if (IsRelease(VK_LBUTTON))
+        {
+            const std::optional<ItemTarget> here = ItemAtPointer();
+            if (here && *here == *m_pressed)
+            {
+                if (m_target == here)
+                    Hide();
+                else
+                    Open(*here);
+            }
+            m_pressed.reset();
+            return true;
+        }
+        if (IsNone(VK_LBUTTON))
+        {
+            m_pressed.reset();
+            return false;
+        }
+        return true;
+    }
+
+    if (!IsPress(VK_LBUTTON) || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode())
+        return false;
+    m_pressed = ItemAtPointer();
+    if (!m_pressed && m_target)
+        Hide();
+    return m_pressed.has_value();
+}
+
+// The held item drops where the next tap on a grid or slot puts it, as a click does; a tap off them puts it back.
+bool ItemPopover::HandleMoving()
+{
+    if (CInventoryCtrl::GetPickedItem() == nullptr)
+    {
+        EndMoving(false);
+        return false;
+    }
+    if (IsPress(VK_LBUTTON) && !IsPointerOverItemCells())
+    {
+        EndMoving(true);
+        m_pressed.reset();
+        return true;
+    }
+    return false;
+}
+
+void ItemPopover::Open(const ItemTarget& target)
+{
+    const ITEM* item = Resolve(target);
+    if (item == nullptr || !m_view.Ensure())
+        return;
+    m_target = target;
+    CInventoryCtrl::SetTouchSelection(target.IsEquipment() ? 0 : target.key);
+    Model& model = m_view.GetModel();
+    model.lines = ModelLines(TooltipLines(target, *item));
+    m_view.MarkDirty("lines");
+    // Off screen until placed next to the item, once its size is known.
+    SyncField(m_view.Binder(), &Model::left, "left", -2000.f);
+    SyncField(m_view.Binder(), &Model::open, "open", true);
+    SyncContent(*item);
+}
+
+void ItemPopover::Hide()
+{
+    m_target.reset();
+    CInventoryCtrl::SetTouchSelection(0);
+    if (m_view.IsBuilt())
+        SyncField(m_view.Binder(), &Model::open, "open", false);
+}
+
+void ItemPopover::EndMoving(bool putBack)
+{
+    if (!m_moving)
+        return;
+    m_moving = false;
+    if (putBack && CInventoryCtrl::GetPickedItem() != nullptr)
+        CInventoryCtrl::BackupPickedItem();
+    CInventoryCtrl::SetTouchMoveTargets({});
+    if (m_view.IsBuilt())
+        SyncField(m_view.Binder(), &Model::moving, "moving", false);
+}
+
+void ItemPopover::Sync()
+{
+    if (!m_view.IsBuilt())
+        return;
+    if (m_target)
+    {
+        if (const ITEM* item = Resolve(*m_target))
+        {
+            SyncContent(*item);
+            Place();
+        }
+        else
+        {
+            Hide();
+        }
+    }
+    const Model& model = m_view.GetModel();
+    UI::RmlBridge::SyncDocumentVisibility(m_view.Document(), model.open || model.moving);
+}
+
+void ItemPopover::SyncContent(const ITEM& item)
+{
+    std::vector<ItemPopoverButton> buttons;
+    for (const ItemAction action : ActionsFor(FactsFor(*m_target, item)))
+        buttons.push_back({Rml::String(ActionName(action)), Narrow(LabelOf(action)), action == ItemAction::Drop});
+    Model& model = m_view.GetModel();
+    if (model.buttons != buttons)
+    {
+        model.buttons = std::move(buttons);
+        m_view.MarkDirty("buttons");
+    }
+    auto& binder = m_view.Binder();
+    SyncField(binder, &Model::closeLabel, "close_label", Narrow(I18N::Game::TouchItemClose));
+    SyncField(binder, &Model::cancelLabel, "cancel_label", Narrow(I18N::Game::TouchItemCancel));
+}
+
+// Beside the item's grid, on the side with more room, its middle level with the item's, kept on the screen.
+void ItemPopover::Place()
+{
+    Rml::ElementDocument* document = m_view.Document();
+    Rml::Element* panel = document != nullptr ? document->GetElementById(PanelId) : nullptr;
+    float x = 0.f, y = 0.f, width = 0.f, height = 0.f;
+    if (panel == nullptr || !TargetBox(*m_target, x, y, width, height))
+        return;
+    const Rml::Vector2f size = panel->GetBox().GetSize(Rml::BoxArea::Border);
+    const Rml::Vector2i screen = document->GetContext()->GetDimensions();
+    if (size.x <= 0.f || size.y <= 0.f)
+        return;
+
+    float gridLeft = x;
+    float gridRight = x + width;
+    if (!TargetGridSpan(*m_target, gridLeft, gridRight))
+    {
+        gridLeft = x;
+        gridRight = x + width;
+    }
+    const bool onLeft = x + width / 2.f > static_cast<float>(screen.x) / 2.f;
+    float left = onLeft ? std::min(x, gridLeft) - ItemGap - size.x : std::max(x + width, gridRight) + ItemGap;
+    float top = y + height / 2.f - size.y / 2.f;
+    left = std::clamp(left, ScreenMargin, std::max(ScreenMargin, static_cast<float>(screen.x) - size.x - ScreenMargin));
+    top = std::clamp(top, ScreenMargin, std::max(ScreenMargin, static_cast<float>(screen.y) - size.y - ScreenMargin));
+    SyncField(m_view.Binder(), &Model::left, "left", std::round(left));
+    SyncField(m_view.Binder(), &Model::top, "top", std::round(top));
+}
+
+void ItemPopover::Perform(ItemAction action)
+{
+    if (!m_target)
+        return;
+    const ItemTarget target = *m_target;
+    ITEM* item = Resolve(target);
+    if (item == nullptr)
+    {
+        Hide();
+        return;
+    }
+
+    const auto& controller = g_pMyInventory->GetActionController();
+    switch (action)
+    {
+    case ItemAction::Use:
+        controller.UseItem(target.grid, item);
+        break;
+    case ItemAction::Equip:
+        controller.EquipItem(target.grid, item);
+        break;
+    case ItemAction::Unequip:
+        g_pMyInventory->UnequipToInventory(target.equipmentSlot);
+        break;
+    case ItemAction::Buy:
+        if (target.place == ItemPlace::NpcShop)
+            g_pNPCShop->BuyItem(item);
+        else if (target.place == ItemPlace::PersonalShop)
+            g_pPurchaseShopInventory->BuyItemAt(target.grid->GetIndexByItem(item));
+        break;
+    case ItemAction::Sell:
+        controller.SellItem(target.grid, item);
+        break;
+    case ItemAction::Deposit:
+        if (g_pItemBankWindow != nullptr)
+            g_pItemBankWindow->DepositOne(*item);
+        break;
+    case ItemAction::Move:
+    case ItemAction::Apply:
+        PickUp(*item, action == ItemAction::Apply);
+        return;
+    case ItemAction::Drop:
+        AskToDrop(*item);
+        break;
+    case ItemAction::Count:
+        break;
+    }
+    Hide();
+}
+
+// Picks the item up as a click on it does, and asks where it goes.
+void ItemPopover::PickUp(ITEM& item, bool applying)
+{
+    const ItemTarget target = *m_target;
+    Hide();
+    bool picked = false;
+    if (target.IsEquipment())
+    {
+        picked = g_pMyInventory->PickUpEquipped(target.equipmentSlot);
+    }
+    else if (CInventoryCtrl::CreatePickedItem(target.grid, &item, true))
+    {
+        target.grid->RemoveItem(&item);
+        picked = true;
+    }
+    if (!picked)
+        return;
+
+    m_moving = true;
+    CInventoryCtrl::SetTouchMoveTargets(applying ? std::vector<const CInventoryCtrl*>{} : MoveTargetGrids());
+    auto& binder = m_view.Binder();
+    SyncField(binder, &Model::movingText, "moving_text",
+              Narrow(applying ? I18N::Game::TouchItemApplying : I18N::Game::TouchItemMoving));
+    SyncField(binder, &Model::moving, "moving", true);
+}
+
+void ItemPopover::AskToDrop(ITEM& item)
+{
+    mu::ui::window::GenericDialogConfig config;
+    config.showCancel = true;
+    config.item3D = item;
+    config.primaryLabel = I18N::Game::TouchItemDrop;
+    config.cancelLabel = I18N::Game::TouchItemCancel;
+    config.lines = {{I18N::Game::TouchItemDropConfirm, true}};
+    config.onPrimary = [target = *m_target]
+    {
+        if (ITEM* dropped = Resolve(target); dropped != nullptr && target.grid != nullptr)
+            g_pMyInventory->GetActionController().DropItem(target.grid, dropped);
+    };
+    mu::ui::window::g_pGenericConfirmDialog->Show(std::move(config));
+}
+
+bool ItemPopover::Close()
+{
+    if (m_moving)
+    {
+        EndMoving(true);
+        return true;
+    }
+    if (m_sorter.IsRunning())
+    {
+        m_sorter.Stop();
+        return true;
+    }
+    if (m_target)
+    {
+        Hide();
+        return true;
+    }
+    return false;
+}
+
+void ItemPopover::Sort()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    Hide();
+    m_sorter.Start();
+}
+} // namespace UI::Inventory::Touch

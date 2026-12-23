@@ -478,3 +478,11 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 target_compile_definitions(inventory_drop_rules_tests PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
+
+mu_add_test(
+    NAME item_touch_actions_tests
+    SOURCES
+        test_item_touch_actions.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/Touch/ItemTouchActions.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/Touch/InventorySortPlan.cpp
+)

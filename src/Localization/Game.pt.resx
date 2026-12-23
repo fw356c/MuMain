@@ -9912,4 +9912,61 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="JewelBankDepositAmount" xml:space="preserve">
     <value>Depositar %u</value>
   </data>
+  <data name="TouchItemUse" xml:space="preserve">
+    <value>Usar</value>
+  </data>
+  <data name="TouchItemApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="TouchItemEquip" xml:space="preserve">
+    <value>Equipar</value>
+  </data>
+  <data name="TouchItemUnequip" xml:space="preserve">
+    <value>Desequipar</value>
+  </data>
+  <data name="TouchItemBuy" xml:space="preserve">
+    <value>Comprar</value>
+  </data>
+  <data name="TouchItemSell" xml:space="preserve">
+    <value>Vender</value>
+  </data>
+  <data name="TouchItemDeposit" xml:space="preserve">
+    <value>Depositar no banco</value>
+  </data>
+  <data name="TouchItemMove" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="TouchItemDrop" xml:space="preserve">
+    <value>Largar</value>
+  </data>
+  <data name="TouchItemClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="TouchItemMoving" xml:space="preserve">
+    <value>Toque onde o item vai</value>
+  </data>
+  <data name="TouchItemApplying" xml:space="preserve">
+    <value>Toque no item em que vai usar</value>
+  </data>
+  <data name="TouchItemCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="TouchItemDropConfirm" xml:space="preserve">
+    <value>Largar este item no chão?</value>
+  </data>
+  <data name="TouchSort" xml:space="preserve">
+    <value>Organizar</value>
+  </data>
+  <data name="TouchSortDone" xml:space="preserve">
+    <value>Inventário organizado.</value>
+  </data>
+  <data name="TouchSortStopped" xml:space="preserve">
+    <value>Organização interrompida: um item não se moveu.</value>
+  </data>
+  <data name="TouchSortNoRoom" xml:space="preserve">
+    <value>Não há espaço para organizar o inventário.</value>
+  </data>
+  <data name="TouchSortNothing" xml:space="preserve">
+    <value>O inventário já está organizado.</value>
+  </data>
 </root>

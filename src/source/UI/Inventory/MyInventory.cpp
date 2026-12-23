@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "Core/Input/TouchInput.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
 extern bool SelectFlag;
@@ -222,6 +224,10 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
                 g_pNewUISystem->Hide(INTERFACE_PURCHASESHOP_INVENTORY);
             }
         });
+    c.Bind("touch_sort", &model.touchSort);
+    c.Bind("sort_label", &model.sortLabel);
+    c.BindEventCallback("my_inventory_sort_click",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { UI::Inventory::Touch::SortInventory(); });
     c.BindEventCallback("my_inventory_expand_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { g_pNewUISystem->Toggle(INTERFACE_INVENTORY_EXT); });
 }
@@ -915,6 +921,10 @@ void CMyInventory::SyncRmlModel()
     };
 
     syncWide(&MyInventoryRmlModel::title, "title", I18N::Game::Inventory);
+    // The Organizar button exists only with the touch controls on.
+    syncBool(&MyInventoryRmlModel::touchSort, "touch_sort", Core::Input::Touch::IsEnabled());
+    if (m_RmlView.GetModel().touchSort)
+        syncWide(&MyInventoryRmlModel::sortLabel, "sort_label", I18N::Game::TouchSort);
 
     const DWORD dwZen = CharacterMachine->Gold;
     wchar_t goldBuf[256] = { 0, };

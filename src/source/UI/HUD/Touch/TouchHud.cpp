@@ -15,6 +15,7 @@
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlSyncField.h"
@@ -531,7 +532,7 @@ void TouchHud::Act(TouchControl control)
     const bool moreWasOpen = model.moreOpen;
     const bool invasionsWereOpen = model.invasionsOpen;
     // Back closes an open popover and nothing more, as Escape does.
-    if (control == TouchControl::Back && ClosePopover())
+    if (control == TouchControl::Back && (ClosePopover() || UI::Inventory::Touch::ClosePopover()))
         return;
     // Any other tap closes the popovers, as a menu closes: a row in one, another button, or the
     // screen behind them, which does nothing else. The buttons that open one toggle it.
@@ -576,7 +577,8 @@ void TouchHud::ClosePopovers()
 
 bool ClosePopover()
 {
-    return g_touchHud.ClosePopover();
+    // The HUD's popovers, then the item popover (or the item being moved, or the inventory being sorted).
+    return g_touchHud.ClosePopover() || UI::Inventory::Touch::ClosePopover();
 }
 
 void TouchHud::SetMoreOpen(bool open)

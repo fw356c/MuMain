@@ -4,6 +4,7 @@
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
 #include "Engine/Object/ZzzInterface.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
 
 namespace App::Platform::Touch
 {
@@ -36,6 +37,12 @@ bool PointerOverCharacter()
 {
     return SelectedCharacter >= 0;
 }
+
+// Over an item a hold only shows what it is: a tap offers its actions (UI/Inventory/Touch/ItemPopover.h).
+bool HoldRightClicks()
+{
+    return UI::Inventory::Touch::HoldRightClicksAtPointer();
+}
 } // namespace
 
 void Start(SDL_Window* window, void (*deliver)(SDL_Event& event))
@@ -46,6 +53,7 @@ void Start(SDL_Window* window, void (*deliver)(SDL_Event& event))
     platform.orbit = Orbit;
     platform.resetCamera = ResetCamera;
     platform.pointerOverCharacter = PointerOverCharacter;
+    platform.holdRightClicks = HoldRightClicks;
     Core::Input::Touch::Enable(window, platform);
 }
 
