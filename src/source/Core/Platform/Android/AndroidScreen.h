@@ -15,6 +15,9 @@ void SetRenderResolutionChoice(int choice);
 
 // The screen's short side in inches, 0 when the phone doesn't tell.
 float ScreenShortSideInches();
+
+// The game drew its first frame: the opening picture over the surface fades out. Once is enough.
+void HideSplash();
 } // namespace Core::Platform::Android
 
 #endif

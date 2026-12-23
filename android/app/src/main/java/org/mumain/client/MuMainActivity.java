@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
 
 import org.libsdl.app.SDLActivity;
@@ -16,6 +17,10 @@ import org.libsdl.app.SDLSurface;
  * thread.
  */
 public class MuMainActivity extends SDLActivity {
+    /** How long the opening picture may stay without the game drawing. */
+    private static final long SPLASH_LONGEST_MILLISECONDS = 60000;
+    private static View sSplash;
+
     /** The player's image quality: 0 for Automatic, or a percentage of the screen. */
     public static int getRenderResolution() {
         MuMainSurface surface = gameSurface();
@@ -58,7 +63,34 @@ public class MuMainActivity extends SDLActivity {
         mLayout = new MuMainLayout(this, (MuMainSurface) mSurface);
         mLayout.addView(mSurface, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+        // The opening picture over the surface, which shows black until the game's first frame (hideSplash).
+        sSplash = new View(this);
+        sSplash.setBackgroundResource(R.drawable.splash);
+        mLayout.addView(sSplash, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        ((MuMainLayout) mLayout).setSplash(sSplash);
+        // Should the game never draw (an error message instead), the picture doesn't stay for good.
+        sSplash.postDelayed(MuMainActivity::removeSplash, SPLASH_LONGEST_MILLISECONDS);
         setContentView(mLayout);
+    }
+
+    /** The game drew its first frame: the opening picture fades out. Called from the game's thread. */
+    public static void hideSplash() {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                if (sSplash != null) {
+                    sSplash.animate().alpha(0.0f).setDuration(250).withEndAction(MuMainActivity::removeSplash);
+                }
+            }
+        });
+    }
+
+    private static void removeSplash() {
+        if (sSplash != null && sSplash.getParent() instanceof ViewGroup) {
+            ((ViewGroup) sSplash.getParent()).removeView(sSplash);
+        }
+        sSplash = null;
     }
 
     @Override

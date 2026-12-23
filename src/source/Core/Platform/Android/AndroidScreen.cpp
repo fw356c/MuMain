@@ -101,6 +101,16 @@ void Core::Platform::Android::SetRenderResolutionChoice(int choice)
         g_renderResolutionChoice = choice;
 }
 
+void Core::Platform::Android::HideSplash()
+{
+    const ActivityClass activity;
+    const jmethodID method = activity.StaticMethod("hideSplash", "()V");
+    if (method == nullptr)
+        return;
+    activity.Env()->CallStaticVoidMethod(activity.Class(), method);
+    activity.ClearedException();
+}
+
 float Core::Platform::Android::ScreenShortSideInches()
 {
     const ActivityClass activity;

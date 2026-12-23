@@ -15,10 +15,16 @@ import android.widget.RelativeLayout;
 class MuMainLayout extends RelativeLayout {
     private final MuMainSurface mSurface;
     private final RectF mBounds = new RectF();
+    private View mSplash;
 
     MuMainLayout(Context context, MuMainSurface surface) {
         super(context);
         mSurface = surface;
+    }
+
+    /** The opening picture: laid out over the whole view, not moved to the surface's pixels. */
+    void setSplash(View splash) {
+        mSplash = splash;
     }
 
     @Override
@@ -26,7 +32,7 @@ class MuMainLayout extends RelativeLayout {
         super.onLayout(changed, left, top, right, bottom);
         for (int index = 0; index < getChildCount(); ++index) {
             View child = getChildAt(index);
-            if (child == mSurface || child.getVisibility() == GONE) {
+            if (child == mSurface || child == mSplash || child.getVisibility() == GONE) {
                 continue;
             }
             mBounds.set(child.getLeft(), child.getTop(), child.getRight(), child.getBottom());

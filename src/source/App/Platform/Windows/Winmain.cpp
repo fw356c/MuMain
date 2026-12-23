@@ -1876,6 +1876,14 @@ bool IterateClient()
                 RenderProfiledFrame();
             else if (World::MapLoad::LoadingScreenDue())
                 RenderMapLoadingFrame();
+#if defined(__ANDROID__)
+            // The opening picture stays over the surface until the game has drawn something.
+            if (static bool splashHidden = false; !splashHidden)
+            {
+                splashHidden = true;
+                Core::Platform::Android::HideSplash();
+            }
+#endif
 #ifdef _EDITOR
             // The editor's own windows, now that the game's frame went to the GPU.
             g_MuEditorCore.RenderPlatformWindows();
