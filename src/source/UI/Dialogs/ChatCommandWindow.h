@@ -53,6 +53,10 @@ class CChatCommandWindow : public CObject
         // 19 px and a gap of 2 px each, as many as fit above the buttons.
         COMMAND_ROW_HEIGHT = 21,
         COMMAND_VISIBLE_ROWS = 14,
+        // With the touch controls on, the commands and the templates are 42 px buttons 2 apart
+        // (touch_windows.rcss), as many as fit above the buttons.
+        TOUCH_COMMAND_VISIBLE_ROWS = 6,
+        TOUCH_VISIBLE_ROWS = 6,
         BUTTON_WIDTH = 64,
         BUTTON_HEIGHT = 29,
         BUTTON_ROW_Y = 358,
@@ -65,6 +69,10 @@ class CChatCommandWindow : public CObject
         VALUE_HEIGHT = 16,
         // A parameter takes its name, the box with its value, and a gap.
         PARAMETER_HEIGHT = ROW_HEIGHT + VALUE_HEIGHT + 4,
+        // With the touch controls on: the name, a 32 px value box and a gap; the gap before the actions and the
+        // two 40 px action buttons 8 apart (touch_windows.rcss).
+        TOUCH_PARAMETER_HEIGHT = ROW_HEIGHT + 32 + 6,
+        TOUCH_ACTIONS_HEIGHT = 12 + 40 + 8 + 40 + 4,
         // The part at the right of a parameter's name which fills in the value of the own
         // character, e.g. its position for a coordinate (chat_command.rcss: .cc-own-value).
         OWN_VALUE_WIDTH = 50,
@@ -108,6 +116,9 @@ public:
 
     void OpenningProcess();
     void ClosingProcess();
+    // Opens the window on a command's values, as picking it in the list does (the touch HUD's quick commands);
+    // nothing when the server doesn't offer it.
+    void OpenOnCommand(const std::wstring& command);
 
 private:
     // Favourites-first order over the catalog; stores indices since an incoming list

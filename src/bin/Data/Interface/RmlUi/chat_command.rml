@@ -5,6 +5,7 @@
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
 	<link type="text/rcss" href="chat_command.rcss"/>
+	<link type="text/rcss" href="touch_windows.rcss"/>
 </head>
 <body>
 	<!-- The chat command window (CChatCommandWindow), docked right, full dock height: the title,
@@ -74,6 +75,7 @@
 					<span class="sharp-text cc-param-name" data-if="!p.edited" data-style-font-size="p.value_name_text_px + 'px'">{{p.value_name}}</span>
 					<div class="cc-value-box" data-if="p.edited"></div>
 					<input data-if="p.edited" data-value="edit_value" type="text" class="text-field sharp-text cc-value-field"
+					       data-attr-inputmode="edit_numeric ? 'numeric' : 'text'"
 					       data-style-font-size="text_px + 'px'"/>
 				</div>
 			</div>

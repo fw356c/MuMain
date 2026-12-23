@@ -108,6 +108,16 @@ void RmlUiSystemInterface::ActivateKeyboard(Rml::Vector2f caret_position, float 
     rect = KeyboardArea(rect);
 #endif
     SDL_SetTextInputArea(m_Window, &rect, 0);
+#if defined(__ANDROID__)
+    if (m_IsNumericField && m_IsNumericField())
+    {
+        const SDL_PropertiesID properties = SDL_CreateProperties();
+        SDL_SetNumberProperty(properties, SDL_PROP_TEXTINPUT_TYPE_NUMBER, SDL_TEXTINPUT_TYPE_NUMBER);
+        SDL_StartTextInputWithProperties(m_Window, properties);
+        SDL_DestroyProperties(properties);
+        return;
+    }
+#endif
     SDL_StartTextInput(m_Window);
 }
 

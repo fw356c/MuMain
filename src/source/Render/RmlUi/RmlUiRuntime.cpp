@@ -146,6 +146,12 @@ void RmlUiRuntime::Create(int windowWidth, int windowHeight)
     m_RenderInterface->SetTextureSourceResolver(m_Hooks.resolveTexture);
     m_RenderInterface->SetTextureFileResolver(m_Hooks.resolveTextureFile);
     m_SystemInterface = std::make_unique<RmlUiSystemInterface>(window);
+    m_SystemInterface->SetNumericFieldQuery(
+        [this]
+        {
+            const Rml::Element* field = m_Context != nullptr ? m_Context->GetFocusElement() : nullptr;
+            return field != nullptr && field->GetAttribute<Rml::String>("inputmode", "") == "numeric";
+        });
     if (m_Hooks.createFileInterface)
         m_FileInterface = m_Hooks.createFileInterface();
 

@@ -3,6 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/Dialogs/ChatCommandWindow.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlPointer.h"
 
@@ -133,6 +134,20 @@ void mu::ui::window::CChatCommandWindow::OpenningProcess()
     RebuildCommandOrder();
     m_selectedRow = -1;
     ShowPage(PAGE_COMMANDS);
+}
+
+void mu::ui::window::CChatCommandWindow::OpenOnCommand(const std::wstring& command)
+{
+    if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_COMMAND_LIST))
+        g_pNewUISystem->Show(mu::ui::window::INTERFACE_COMMAND_LIST);
+    for (int row = 0; row < static_cast<int>(m_commandOrder.size()); ++row)
+    {
+        if (const auto* listed = GetCommandAt(row); listed != nullptr && listed->Command == command)
+        {
+            PickCommand(row);
+            return;
+        }
+    }
 }
 
 void mu::ui::window::CChatCommandWindow::ClosingProcess()
@@ -487,6 +502,8 @@ void mu::ui::window::CChatCommandWindow::BeginEditingParameter(size_t parameterI
     }
 
     m_editedParameter = static_cast<int>(parameterIndex);
+    SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::editNumeric, "edit_numeric",
+              command->Parameters[parameterIndex].Type == GameLogic::Commands::ChatCommandParameterType::Number);
     SyncField(m_RmlView.Binder(), &ChatCommandRmlModel::editValue, "edit_value",
               Rml::String(StringUtils::WideToNarrow(m_parameterValues[parameterIndex].c_str())));
 
@@ -531,6 +548,9 @@ int mu::ui::window::CChatCommandWindow::GetScrollableRowCount() const
 
 int mu::ui::window::CChatCommandWindow::GetVisibleRowCount() const
 {
+    // With the touch controls on, the rows are finger-sized buttons (touch_windows.rcss), so fewer fit.
+    if (Core::Input::Touch::IsEnabled())
+        return m_page == PAGE_COMMANDS ? TOUCH_COMMAND_VISIBLE_ROWS : TOUCH_VISIBLE_ROWS;
     return m_page == PAGE_COMMANDS ? COMMAND_VISIBLE_ROWS : VISIBLE_ROWS;
 }
 
@@ -556,8 +576,12 @@ int mu::ui::window::CChatCommandWindow::GetVisibleDescriptionLineCount() const
         return 0;
     }
 
-    // Space needed for the parameters, the two actions below them, and the gap before them.
-    const auto reserved = static_cast<int>(command->Parameters.size()) * PARAMETER_HEIGHT + 3 * ROW_HEIGHT;
+    // Space needed for the parameters, the two actions below them, and the gap before them; with the touch controls
+    // on, finger-sized value boxes and action buttons (touch_windows.rcss).
+    const bool touch = Core::Input::Touch::IsEnabled();
+    const auto parameterHeight = touch ? TOUCH_PARAMETER_HEIGHT : PARAMETER_HEIGHT;
+    const auto actionsHeight = touch ? TOUCH_ACTIONS_HEIGHT : 3 * ROW_HEIGHT;
+    const auto reserved = static_cast<int>(command->Parameters.size()) * parameterHeight + actionsHeight;
     const auto available = CONTENT_BOTTOM - CONTENT_TOP - reserved;
     const auto fitting = std::max(0, available / ROW_HEIGHT);
     return std::min(fitting, static_cast<int>(m_descriptionLines.size()));
@@ -864,6 +888,7 @@ void mu::ui::window::CChatCommandWindow::BindRmlModel(Rml::DataModelConstructor&
     c.Bind("parameters", &model.parameters);
     c.Bind("page", &model.page);
     c.Bind("edit_value", &model.editValue);
+    c.Bind("edit_numeric", &model.editNumeric);
     c.Bind("has_left_button", &model.hasLeftButton);
     c.Bind("has_right_button", &model.hasRightButton);
     c.Bind("left_text", &model.leftText);
@@ -978,7 +1003,7 @@ void mu::ui::window::CChatCommandWindow::SyncContent()
         // The original's RenderCommandPage() and UpdateCommandPageMouseEvent().
         if (m_commandOrder.empty())
             emptyMessage = line(I18N::Game::ChatCommandsNotSupported, CONTENT_WIDTH);
-        for (int row = 0; row < COMMAND_VISIBLE_ROWS; ++row)
+        for (int row = 0; row < GetVisibleRowCount(); ++row)
         {
             const auto* command = GetCommandAt(m_scrollOffset + row);
             if (command == nullptr)
@@ -1052,7 +1077,7 @@ void mu::ui::window::CChatCommandWindow::SyncContent()
         // The original's RenderTemplatePage() and UpdateTemplatePageMouseEvent().
         if (m_templates.empty())
             emptyMessage = line(I18N::Game::ChatCommandsNoTemplates, CONTENT_WIDTH);
-        for (int row = 0; row < VISIBLE_ROWS; ++row)
+        for (int row = 0; row < GetVisibleRowCount(); ++row)
         {
             const auto index = static_cast<size_t>(m_scrollOffset + row);
             if (index >= m_templates.size())

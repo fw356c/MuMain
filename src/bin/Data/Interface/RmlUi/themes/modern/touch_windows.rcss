@@ -1,0 +1,46 @@
+/* Modern theme: the windows' finger-sized look with the touch controls on, the legacy theme's rules (the modern
+   windows keep the legacy panels' reference layout for these parts).
+   Every rule here is under body.touch, the class the game gives every document only while the touch controls are
+   on (UI/RmlBridge/RmlTheme.h's TouchDocumentClass), so a PC never matches one and keeps its windows as they are.
+   The windows are docked panels in reference px under their slot's scale, which on a phone is about a dp: a 44px
+   button here is about 44dp, the least a finger hits reliably. */
+
+/* ---- The chat commands (chat_command.rml): rows, values and actions a finger hits ---- */
+
+/* The commands and the templates: 42px buttons 2 apart, six of them (ChatCommandWindow.h's TOUCH_*_VISIBLE_ROWS). */
+body.touch .cc-rows .cc-row { height: 42px; margin-bottom: 2px; }
+body.touch .cc-row.cc-command .cc-cell { top: 13px; }
+body.touch .cc-template-hit { width: 84px; height: 42px; }
+body.touch .cc-template-remove { left: 86px; width: 42px; height: 42px; box-sizing: border-box; border: 1px #a0402c; border-radius: 3px; }
+body.touch .cc-template-label { top: 13px; }
+body.touch .cc-cell.cc-template-label { width: calc(82px * var(--root-scale)); }
+body.touch .cc-remove-mark { top: 13px; width: calc(42px * var(--root-scale)); }
+body.touch .cc-rows .cc-row:not(.cc-command) { background-color: rgba(28, 22, 14, 200); border-width: 1px; border-color: rgb(112, 92, 58); border-radius: 3px; }
+
+/* A parameter: its name, then a 32px value box to tap (the field opens the phone's keyboard; numbers its number
+   keyboard). The own-value cell gets a frame, so it reads as the button it is. */
+body.touch .cc-parameter { height: 53px; }
+body.touch .cc-value-box { height: 32px; border: 1px #5a4a2a; }
+body.touch .cc-param-value, body.touch .cc-param-name { top: 24px; }
+body.touch .cc-value-field { top: 22px; height: calc(20px * var(--root-scale)); line-height: calc(20px * var(--root-scale)); }
+body.touch .cc-own-value { border: 1px #4a6a8a; border-radius: 2px; background-color: rgba(20, 30, 45, 200); }
+
+/* Add to / remove from favourites and Save as template: two full-width 40px buttons, 8 apart. */
+body.touch .cc-actions { padding-top: 12px; }
+body.touch .cc-row.cc-action {
+	height: 40px;
+	margin-bottom: 8px;
+	box-sizing: border-box;
+	background-color: rgba(28, 22, 14, 225);
+	border-width: 1px;
+	border-color: rgb(150, 120, 64);
+	border-radius: 4px;
+}
+body.touch .cc-row.cc-action:active { background-color: rgba(110, 82, 34, 240); border-color: rgb(255, 220, 140); }
+body.touch .cc-action .cc-cell { top: 12px; text-align: center; }
+
+/* Back and Execute: 40px tall, wider, a little higher so the exit button keeps its place. */
+body.touch .cc-btn { top: 348px; width: 78px; height: 40px; }
+body.touch #btn_left { left: 14px; }
+body.touch #btn_right { left: 98px; }
+body.touch .cc-label { width: calc(78px * var(--root-scale)); }

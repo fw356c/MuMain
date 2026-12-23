@@ -3,6 +3,8 @@
 #include "stdafx.h"
 #include <RmlUi/Core/SystemInterface.h>
 
+#include <functional>
+
 struct SDL_Window;
 
 // Rml::SystemInterface implementation. Every base-class method already has a working default
@@ -45,7 +47,12 @@ public:
     // itself (its Back key). Never on a desktop, where only the fields stop it.
     bool WasKeyboardClosedBySystem() const;
 
+    // Whether the field taking the keyboard wants numbers (inputmode="numeric"): a phone then opens its number
+    // keyboard. Asked as the keyboard opens; unset or on a desktop, the usual keyboard.
+    void SetNumericFieldQuery(std::function<bool()> query) { m_IsNumericField = std::move(query); }
+
 private:
+    std::function<bool()> m_IsNumericField;
     SDL_Window* m_Window = nullptr;
     bool m_TextInputActive = false;
     bool m_StopTextInputPending = false;

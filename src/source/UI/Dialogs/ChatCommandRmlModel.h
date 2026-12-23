@@ -65,6 +65,8 @@ struct ChatCommandRmlModel
     // The parameter value being edited. Two-way through data-value, so the typed text lives
     // here rather than in the element's attribute.
     Rml::String editValue;
+    // The edited value is a number: the field asks the phone for its number keyboard (inputmode="numeric").
+    bool editNumeric = false;
 
     float textPx = 0.f; // native normal text size in physical px (RmlNativeTextSize.h)
 
