@@ -31,6 +31,12 @@
 #include <filesystem>
 #if defined(__ANDROID__)
 #include "Core/Platform/Android/AndroidCores.h"
+
+namespace mu::log
+{
+// Core/Utilities/Log/Adapters/LogSinksLogcat.cpp: the last warnings and errors, for an error message.
+std::string RecentProblems();
+} // namespace mu::log
 #include "Core/Platform/Android/AndroidScreen.h"
 #endif
 #include <optional>
@@ -2462,8 +2468,17 @@ bool StartClient(char* szCmdLine)
                                 static_cast<float>(initialFontSizes.fixed)))
     {
         g_ErrorReport.Write(L"SDL_gpu renderer init failed.\r\n");
+#if defined(__ANDROID__)
+        // A phone's player can't open the log file in Android/data: the reasons go on the screen, where "Copy text"
+        // takes them.
+        Core::Platform::ErrorDialog::Show("SDL_gpu Renderer Error.",
+                                          mu_wchar_to_utf8(I18N::Game::InstallTheLatestGraphicsCardDriver) + "\n\n" +
+                                              mu::log::RecentProblems(),
+                                          false);
+#else
         Core::Platform::ErrorDialog::Show("SDL_gpu Renderer Error.",
                                           mu_wchar_to_utf8(I18N::Game::InstallTheLatestGraphicsCardDriver), false);
+#endif
         return false;
     }
 
