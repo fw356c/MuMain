@@ -4,6 +4,7 @@
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
 	<link type="text/rcss" href="item_bank.rcss"/>
+	<link type="text/rcss" href="touch_windows.rcss"/>
 </head>
 <body>
 	<!-- The item bank (CItemBankWindow, UI/Inventory/ItemBankWindow.h), docked right next to the
@@ -41,6 +42,17 @@
 			<div class="ib-icon" id="ib_detail_icon"></div>
 			<div id="ib_detail_line">
 				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{detail_line}}</span>
+			</div>
+			<!-- With the touch controls on: the amount to withdraw or deposit, typed on the phone's number keyboard
+			     or set by a quick step; the buttons below then name it. -->
+			<div id="ib_amount" data-if="touch_amount">
+				<span class="ib-amount-label">{{amount_label}}</span>
+				<input id="ib_amount_field" type="text" inputmode="numeric" maxlength="5" data-value="amount_text"/>
+				<div class="ib-steps">
+					<div class="ib-step" data-event-click="itembank_press(1101)"><span>1</span></div>
+					<div class="ib-step" data-event-click="itembank_press(1102)"><span>10</span></div>
+					<div class="ib-step" data-event-click="itembank_press(1103)"><span>{{step_all_label}}</span></div>
+				</div>
 			</div>
 			<div class="ib-buttons">
 				<div class="ib-btn" data-for="b : buttons" data-class-checked="b.checked"

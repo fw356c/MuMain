@@ -43,3 +43,45 @@ body.touch .cc-btn { top: 348px; width: 78px; height: 40px; }
 body.touch #btn_left { left: 14px; }
 body.touch #btn_right { left: 98px; }
 body.touch .cc-label { width: calc(78px * var(--root-scale)); }
+
+/* ---- The jewel bank (item_bank.rml): bigger rows, an amount and its quick steps, two buttons a row ---- */
+
+body.touch .ib-row { height: 46px; }
+body.touch .ib-row .ib-icon { width: 44px; height: 44px; }
+body.touch .ib-name { left: 50px; top: 8px; }
+body.touch .ib-count { left: 50px; top: 26px; }
+
+body.touch #ib_detail_icon { left: 73px; top: 34px; width: 44px; height: 44px; }
+body.touch #ib_detail_line { top: 82px; }
+#ib_amount { position: absolute; left: 12px; top: 102px; width: 166px; height: 100px; }
+.ib-amount-label { position: absolute; left: 0; top: 0; font-size: 9px; color: #c8a050; white-space: nowrap; }
+#ib_amount_field {
+	position: absolute;
+	left: 0;
+	top: 14px;
+	width: 166px;
+	height: 34px;
+	box-sizing: border-box;
+	padding: 0 6px;
+	border: 1px #8a7440;
+	background-color: rgba(0, 0, 0, 210);
+	font-size: 14px;
+	line-height: 32px;
+	color: #ffffff;
+	text-align: right;
+	pointer-events: auto;
+}
+.ib-steps { position: absolute; left: 0; top: 54px; width: 166px; height: 40px; display: flex; justify-content: space-between; }
+.ib-step {
+	width: 52px;
+	height: 40px;
+	box-sizing: border-box;
+	border: 1px #9c7a36;
+	border-radius: 3px;
+	background-color: rgba(24, 18, 10, 220);
+	pointer-events: auto;
+}
+.ib-step:active { background-color: rgba(78, 58, 24, 235); border-color: #ffd86a; }
+.ib-step span { display: block; height: 38px; line-height: 38px; font-size: 11px; font-weight: bold; color: #ffd24a; text-align: center; pointer-events: none; }
+body.touch .ib-buttons { left: 12px; top: 208px; width: 166px; display: flex; flex-wrap: wrap; justify-content: space-between; }
+body.touch .ib-btn { width: 81px; height: 44px; margin-bottom: 4px; }

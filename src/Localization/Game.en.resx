@@ -9912,4 +9912,13 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchMasterExperience" xml:space="preserve">
     <value>Master EXP %.1f%%</value>
   </data>
+  <data name="JewelBankAmount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="JewelBankStepAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="JewelBankDepositAmount" xml:space="preserve">
+    <value>Deposit %u</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@
 #include "UI/Inventory/ItemBankWindow.h"
 
 #include "Audio/DSPlaySound.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -18,6 +19,9 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <algorithm>
+#include <string>
+
 using namespace mu::ui::window;
 
 namespace
@@ -31,6 +35,8 @@ constexpr size_t EntrySize = 10;
 
 // The count with which the server withdraws as many as there are, as far as the inventory has space.
 constexpr uint16_t WithdrawMaximumCount = 0xFFFF;
+// The most the touch amount asks for in one request: one less, which the server reads as a count.
+constexpr uint32_t TouchAmountMaximum = WithdrawMaximumCount - 1;
 
 std::vector<CItemBankWindow::Balance> ParseBalances(std::span<const BYTE> packet)
 {
@@ -140,6 +146,10 @@ void CItemBankWindow::BindModel(Rml::DataModelConstructor& c, ItemBankRmlModel& 
     button.RegisterMember("checked", &ItemBankButtonEntry::checked);
     c.RegisterArray<std::vector<ItemBankButtonEntry>>();
     c.Bind("buttons", &model.buttons);
+    c.Bind("touch_amount", &model.touchAmount);
+    c.Bind("amount_text", &model.amountText);
+    c.Bind("amount_label", &model.amountLabel);
+    c.Bind("step_all_label", &model.stepAllLabel);
 
     c.BindEventCallback("window_close", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { g_pNewUISystem->Hide(INTERFACE_ITEM_BANK); });
@@ -182,6 +192,33 @@ void CItemBankWindow::ClosingProcess()
 {
     m_Selected = -1;
     m_AsPacks = false;
+}
+
+int CItemBankWindow::BalanceOf(const ITEM& item) const
+{
+    for (size_t i = 0; i < m_Balances.size(); ++i)
+    {
+        const Balance& balance = m_Balances[i];
+        if (item.Type == balance.group * MAX_ITEM_INDEX + balance.number && item.Level == balance.level)
+        {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+bool CItemBankWindow::DepositOne(const ITEM& item)
+{
+    const int id = BalanceOf(item);
+    if (id < 0 || SocketClient == nullptr)
+    {
+        return false;
+    }
+
+    // The server deposits up to the count, from the inventory's items of that kind.
+    SocketClient->ToGameServer()->SendJewelBankDeposit(static_cast<BYTE>(id), 1);
+    PlayBuffer(SOUND_CLICK01);
+    return true;
 }
 
 const CItemBankWindow::Balance* CItemBankWindow::SelectedBalance() const
@@ -231,6 +268,19 @@ void CItemBankWindow::Press(int action)
     case ActionBack:
         m_Selected = -1;
         m_AsPacks = false;
+        break;
+    case ActionStep1:
+    case ActionStep10:
+        SetTouchAmount(action == ActionStep1 ? 1 : 10);
+        break;
+    case ActionStepAll:
+        SetTouchAmount(balance->amount);
+        break;
+    case ActionWithdrawAmount:
+        SocketClient->ToGameServer()->SendJewelBankWithdraw(id, TouchAmount(), m_AsPacks && balance->hasPack);
+        break;
+    case ActionDepositAmount:
+        SocketClient->ToGameServer()->SendJewelBankDeposit(id, TouchAmount());
         break;
     default:
         break;
@@ -311,6 +361,10 @@ void CItemBankWindow::SyncModel()
     if (selected != nullptr)
     {
         detailLine = Narrow(Format(I18N::Game::JewelBankBalanceULs, selected->amount, ItemName(*selected)));
+    }
+    SyncTouchAmount(selected, buttons);
+    if (selected != nullptr && buttons.empty())
+    {
         for (const int count : {ActionWithdraw1, ActionWithdraw10, ActionWithdraw20, ActionWithdraw30})
         {
             buttons.push_back({count, Narrow(Format(I18N::Game::JewelBankWithdrawU, static_cast<uint32_t>(count)))});
@@ -334,6 +388,53 @@ void CItemBankWindow::SyncModel()
         model.buttons = std::move(buttons);
         binder.MarkDirty("buttons");
     }
+}
+
+// With the touch controls on, the item page offers an amount to withdraw or deposit instead of the fixed counts.
+void CItemBankWindow::SyncTouchAmount(const Balance* selected, std::vector<ItemBankButtonEntry>& buttons)
+{
+    auto& binder = m_View.Binder();
+    const bool touch = selected != nullptr && Core::Input::Touch::IsEnabled();
+    SyncField(binder, &ItemBankRmlModel::touchAmount, "touch_amount", touch);
+    if (!touch)
+    {
+        return;
+    }
+
+    SyncField(binder, &ItemBankRmlModel::amountLabel, "amount_label", Narrow(I18N::Game::JewelBankAmount));
+    SyncField(binder, &ItemBankRmlModel::stepAllLabel, "step_all_label", Narrow(I18N::Game::JewelBankStepAll));
+    const uint32_t amount = TouchAmount();
+    buttons.push_back({ActionWithdrawAmount, Narrow(Format(I18N::Game::JewelBankWithdrawU, amount))});
+    buttons.push_back({ActionDepositAmount, Narrow(Format(I18N::Game::JewelBankDepositAmount, amount))});
+    buttons.push_back({ActionDepositAll, Narrow(I18N::Game::JewelBankDepositAll)});
+    if (selected->hasPack)
+    {
+        buttons.push_back({ActionTogglePacks,
+                           Narrow(m_AsPacks ? I18N::Game::JewelBankAsPacksOn : I18N::Game::JewelBankAsPacksOff),
+                           m_AsPacks});
+    }
+    buttons.push_back({ActionBack, Narrow(I18N::Game::JewelBankBack)});
+}
+
+uint16_t CItemBankWindow::TouchAmount() const
+{
+    const Rml::String& text = m_View.GetModel().amountText;
+    uint32_t amount = 0;
+    for (const char digit : text)
+    {
+        if (digit < '0' || digit > '9')
+        {
+            break;
+        }
+        amount = std::min<uint32_t>(amount * 10 + static_cast<uint32_t>(digit - '0'), TouchAmountMaximum);
+    }
+    return static_cast<uint16_t>(std::max<uint32_t>(amount, 1));
+}
+
+void CItemBankWindow::SetTouchAmount(uint32_t amount)
+{
+    const uint32_t clamped = std::clamp<uint32_t>(amount, 1, TouchAmountMaximum);
+    SyncField(m_View.Binder(), &ItemBankRmlModel::amountText, "amount_text", Rml::String(std::to_string(clamped)));
 }
 
 void CItemBankWindow::RenderItems()

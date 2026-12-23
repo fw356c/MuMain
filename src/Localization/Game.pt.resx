@@ -9903,4 +9903,13 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchMasterExperience" xml:space="preserve">
     <value>EXP Master %.1f%%</value>
   </data>
+  <data name="JewelBankAmount" xml:space="preserve">
+    <value>Quantidade</value>
+  </data>
+  <data name="JewelBankStepAll" xml:space="preserve">
+    <value>Tudo</value>
+  </data>
+  <data name="JewelBankDepositAmount" xml:space="preserve">
+    <value>Depositar %u</value>
+  </data>
 </root>

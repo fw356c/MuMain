@@ -44,6 +44,13 @@ struct ItemBankRmlModel
     Rml::String detailLine;
     std::vector<ItemBankRowEntry> rows;
     std::vector<ItemBankButtonEntry> buttons;
+
+    // With the touch controls on, the item page's amount: a field that opens the phone's number keyboard, quick
+    // steps (1, 10, all) and withdraw / deposit buttons for that amount.
+    bool touchAmount = false;
+    Rml::String amountText = "1";
+    Rml::String amountLabel;
+    Rml::String stepAllLabel;
 };
 
 // The item bank, a custom extension of the server (packets C1 FA): the items the server keeps for
@@ -82,6 +89,10 @@ public:
     void SetBalances(std::vector<Balance> balances);
     // Back to the list page, for the next time the window opens.
     void ClosingProcess();
+    // The balance this inventory item is kept in, a single item of the bank's (not its pack), or -1.
+    int BalanceOf(const ITEM& item) const;
+    // Deposits one item of that kind (the server takes it from the inventory); false when the bank keeps none such.
+    bool DepositOne(const ITEM& item);
 
 private:
     // What a button of the item page does.
@@ -95,10 +106,21 @@ private:
         ActionDepositAll,
         ActionTogglePacks,
         ActionBack,
+        // With the touch controls on: the amount's steps (item_bank.rml names them by number), and withdrawing or
+        // depositing that amount.
+        ActionStep1 = 1101,
+        ActionStep10,
+        ActionStepAll,
+        ActionWithdrawAmount,
+        ActionDepositAmount,
     };
 
     void BindModel(Rml::DataModelConstructor& c, ItemBankRmlModel& model);
     void SyncModel();
+    void SyncTouchAmount(const Balance* selected, std::vector<ItemBankButtonEntry>& buttons);
+    // The amount the touch field holds, at least 1 and at most what one request carries.
+    uint16_t TouchAmount() const;
+    void SetTouchAmount(uint32_t amount);
     void Press(int action);
     const Balance* SelectedBalance() const;
     std::wstring ItemName(const Balance& balance) const;
