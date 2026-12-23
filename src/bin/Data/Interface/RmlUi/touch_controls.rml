@@ -196,8 +196,8 @@
 			<div id="touch_helper_config" class="touch-btn more-row" data-touch="helper_config" data-event-click="touch_click('helper_config')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_helper_config}}</span>
 			</div>
-			<div id="touch_command" class="touch-btn more-row" data-touch="command" data-event-click="touch_click('command')">
-				<div class="row-icon"></div><span class="row-label text-fit">{{label_command}}</span>
+			<div id="touch_chat_commands" class="touch-btn more-row" data-touch="chat_commands" data-event-click="touch_click('chat_commands')">
+				<div class="row-icon"></div><span class="row-label text-fit">{{label_chat_commands}}</span>
 			</div>
 			<div id="touch_roulette" class="touch-btn more-row" data-touch="roulette" data-event-click="touch_click('roulette')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_roulette}}</span>

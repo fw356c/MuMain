@@ -46,7 +46,8 @@ enum class TouchControl : std::uint8_t
     Friends,
     Quests,
     HelperConfig,
-    Command,
+    // The chat commands window (O on a keyboard): the server's commands with their values.
+    ChatCommands,
     Roulette,
     // The item and jewel bank (J on a keyboard).
     JewelBank,

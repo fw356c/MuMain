@@ -9888,8 +9888,8 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchBack" xml:space="preserve">
     <value>Voltar</value>
   </data>
-  <data name="TouchCommand" xml:space="preserve">
-    <value>Comandos</value>
+  <data name="TouchChatCommands" xml:space="preserve">
+    <value>Comandos de chat</value>
   </data>
   <data name="TouchLevel" xml:space="preserve">
     <value>Nv %d</value>

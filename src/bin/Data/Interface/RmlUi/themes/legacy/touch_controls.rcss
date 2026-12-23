@@ -252,7 +252,7 @@
 #touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
 #touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
 #touch_menu .row-icon { decorator: image(touch-icon-menu); }
-#touch_command .row-icon { decorator: image(touch-icon-command); }
+#touch_chat_commands .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
 #touch_jewel_bank .row-icon { decorator: image(touch-icon-inventory); }
 #touch_shop .row-icon { decorator: image(touch-icon-shop); }

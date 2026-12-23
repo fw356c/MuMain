@@ -234,7 +234,7 @@
 #touch_guild .row-icon { decorator: image(touch-icon-guild); }
 #touch_friends .row-icon { decorator: image(touch-icon-friends); }
 #touch_quests .row-icon { decorator: image(touch-icon-quests); }
-#touch_command .row-icon { decorator: image(touch-icon-command); }
+#touch_chat_commands .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
 #touch_jewel_bank .row-icon { decorator: image(touch-icon-inventory); }
 #touch_shop .row-icon { decorator: image(touch-icon-shop); }

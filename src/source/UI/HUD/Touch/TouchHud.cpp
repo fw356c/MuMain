@@ -370,7 +370,7 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_friends", &model.labelFriends);
     constructor.Bind("label_quests", &model.labelQuests);
     constructor.Bind("label_helper_config", &model.labelHelperConfig);
-    constructor.Bind("label_command", &model.labelCommand);
+    constructor.Bind("label_chat_commands", &model.labelChatCommands);
     constructor.Bind("label_roulette", &model.labelRoulette);
     constructor.Bind("label_jewel_bank", &model.labelJewelBank);
     constructor.Bind("label_shop", &model.labelShop);
@@ -493,7 +493,7 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelFriends, "label_friends", Narrow(I18N::Game::TouchFriends));
     SyncField(binder, &Model::labelQuests, "label_quests", Narrow(I18N::Game::TouchQuests));
     SyncField(binder, &Model::labelHelperConfig, "label_helper_config", Narrow(I18N::Game::TouchHelperConfig));
-    SyncField(binder, &Model::labelCommand, "label_command", Narrow(I18N::Game::TouchCommand));
+    SyncField(binder, &Model::labelChatCommands, "label_chat_commands", Narrow(I18N::Game::TouchChatCommands));
     SyncField(binder, &Model::labelRoulette, "label_roulette", Narrow(I18N::Game::Roulette));
     SyncField(binder, &Model::labelJewelBank, "label_jewel_bank", Narrow(I18N::Game::JewelBank));
     SyncField(binder, &Model::labelShop, "label_shop", Narrow(I18N::Game::TouchShop));

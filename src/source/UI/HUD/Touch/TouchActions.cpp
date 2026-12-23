@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "UI/HUD/Touch/TouchActions.h"
 
+#include "Audio/DSPlaySound.h"
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
 #include "Data/GameData/CameraData/PlayerZoom.h"
@@ -113,8 +114,6 @@ int KeyOf(TouchControl control)
         return 'T';
     case TouchControl::HelperConfig:
         return 'Z';
-    case TouchControl::Command:
-        return 'D';
     case TouchControl::Shop:
         return 'X';
     case TouchControl::Back:
@@ -147,6 +146,14 @@ void ToggleChat()
         return;
     }
     Core::Input::Touch::PressKey(VK_RETURN);
+}
+
+// The chat commands window, as the command window's (D) Special commands button opened it: O opens it only once the
+// server listed its commands, and says nothing otherwise.
+void ToggleChatCommands()
+{
+    g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_COMMAND_LIST);
+    PlayBuffer(SOUND_CLICK01);
 }
 
 // Back to the original camera at its default distance.
@@ -201,6 +208,9 @@ void Press(TouchControl control)
         break;
     case TouchControl::Camera:
         ToggleCameraView();
+        break;
+    case TouchControl::ChatCommands:
+        ToggleChatCommands();
         break;
     case TouchControl::Chat:
         ToggleChat();

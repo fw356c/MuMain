@@ -56,10 +56,10 @@ TEST_CASE("Every button of touch_controls.rml names a known control")
 {
     // The names the document uses, kept in step with it by hand: a renamed button fails here.
     for (const char* name :
-         {"attack",    "skill_1",  "skill_2",  "skill_3",       "skill_4",  "skill_5",  "pick",       "auto",
-          "skills",    "potion_1", "potion_2", "potion_3",      "potion_4", "joystick", "back",       "inventory",
-          "character", "chat",     "names",    "invasions",     "more",     "map",      "move",       "party",
-          "guild",     "friends",  "quests",   "helper_config", "command",  "roulette", "jewel_bank", "shop",
+         {"attack",    "skill_1",  "skill_2",  "skill_3",       "skill_4",       "skill_5",  "pick",       "auto",
+          "skills",    "potion_1", "potion_2", "potion_3",      "potion_4",      "joystick", "back",       "inventory",
+          "character", "chat",     "names",    "invasions",     "more",          "map",      "move",       "party",
+          "guild",     "friends",  "quests",   "helper_config", "chat_commands", "roulette", "jewel_bank", "shop",
           "camera",    "menu",     "quick",    "dismiss"})
     {
         CHECK(ControlFromName(name).has_value());
