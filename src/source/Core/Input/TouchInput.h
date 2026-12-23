@@ -26,6 +26,12 @@ struct Platform
     void (*resetCamera)() = nullptr;
     // Whether the pointer is over a character the right button would cast the skill at.
     bool (*pointerOverCharacter)() = nullptr;
+    // Whether that character is another player, whose menu a hold opens instead; unset: never.
+    bool (*pointerOverPlayer)() = nullptr;
+    // A finger held still on that player: open the player's menu.
+    void (*holdOnPlayer)() = nullptr;
+    // A finger pressed the left button on the world (not on a window), with the pointer resting there.
+    void (*worldPressed)() = nullptr;
     // Whether a long hold where the pointer is would be a right click; unset: everywhere on the windows.
     bool (*holdRightClicks)() = nullptr;
 };

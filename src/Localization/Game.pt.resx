@@ -10014,4 +10014,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="WarpTouchPickMap" xml:space="preserve">
     <value>Toque em um mapa e depois aqui</value>
   </data>
+  <data name="TouchPlayerUnreachable" xml:space="preserve">
+    <value>Não deu para chegar até %s.</value>
+  </data>
 </root>

@@ -1,0 +1,31 @@
+<rml>
+	<!-- bound-geometry: the menu stands next to the held player, whom C++ finds where the camera draws them, in px of the window -->
+<head>
+	<title>Touch Player Menu</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="touch_player_menu.rcss"/>
+</head>
+<body data-model="touch_player_menu">
+	<!-- The touch controls' player menu (UI::Touch::PlayerMenu), only with the touch controls on. A finger held still
+	     on another player opens it beside them (C++ places #pm_panel): their name and guild, and a button per command
+	     of the PC's command window that makes sense for them (PlayerCommands.h); a tap on one is
+	     player_menu_act(command). The rest of the document takes no fingers: a tap elsewhere closes the menu and
+	     reaches the windows and the world. -->
+	<div id="pm_panel" data-if="open" data-style-left="left + 'px'" data-style-top="top + 'px'">
+		<div class="panel-art panel-back"></div>
+		<div class="panel-art panel-top"></div>
+		<div class="panel-art panel-middle"></div>
+		<div class="panel-art panel-bottom"></div>
+		<div id="pm_close" data-event-click="player_menu_close" data-attr-data-hint="close_label"><span>x</span></div>
+		<div id="pm_title">
+			<div id="pm_name" class="text-fit">{{name}}</div>
+			<div id="pm_guild" class="text-fit" data-if="guild != ''">{{guild}}</div>
+		</div>
+		<div id="pm_buttons">
+			<div class="pm-btn" data-for="b : buttons" data-event-click="player_menu_act(b.command)">
+				<span class="pm-btn-label text-fit">{{b.label}}</span>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

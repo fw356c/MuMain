@@ -59,6 +59,8 @@ public:
 
     void PressButton(PointerButton button) override
     {
+        if (button == PointerButton::Left && m_platform.worldPressed && !IsMouseOverUI())
+            m_platform.worldPressed();
         SetButtonHeld(VirtualKeyOf(button), true);
         Deliver(ButtonEvent(button, true));
     }
@@ -117,6 +119,17 @@ public:
     bool IsPointerOverCharacter() const override
     {
         return m_platform.pointerOverCharacter && m_platform.pointerOverCharacter();
+    }
+
+    bool IsPointerOverPlayer() const override
+    {
+        return m_platform.pointerOverPlayer && m_platform.pointerOverPlayer();
+    }
+
+    void HoldOnPlayer() override
+    {
+        if (m_platform.holdOnPlayer)
+            m_platform.holdOnPlayer();
     }
 
     bool HoldRightClicksUnderPointer() const override

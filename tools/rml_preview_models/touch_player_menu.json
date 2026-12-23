@@ -1,0 +1,38 @@
+{
+  "states": {
+    "guild_master": {
+      "open": true,
+      "left": 820,
+      "top": 150,
+      "name": "DarkLorde",
+      "guild": "Legion",
+      "close_label": "Fechar",
+      "buttons": [
+        { "command": "trade", "label": "Troca" },
+        { "command": "party", "label": "Grupo" },
+        { "command": "whisper", "label": "Sussurrar" },
+        { "command": "alliance", "label": "Aliança" },
+        { "command": "hostility", "label": "Guilda hostil" },
+        { "command": "add_friend", "label": "Adicionar amigo" },
+        { "command": "follow", "label": "Seguir" },
+        { "command": "duel", "label": "Duelo" }
+      ]
+    },
+    "no_guild": {
+      "open": true,
+      "left": 420,
+      "top": 200,
+      "name": "Elfinha",
+      "guild": "",
+      "close_label": "Fechar",
+      "buttons": [
+        { "command": "trade", "label": "Troca" },
+        { "command": "party", "label": "Grupo" },
+        { "command": "whisper", "label": "Sussurrar" },
+        { "command": "add_friend", "label": "Adicionar amigo" },
+        { "command": "follow", "label": "Seguir" },
+        { "command": "duel", "label": "Duelo" }
+      ]
+    }
+  }
+}

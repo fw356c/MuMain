@@ -8,8 +8,9 @@
 // right click. On the world the left
 // button goes down at once and stays down while the finger does (MU walks towards a held pointer),
 // and holding still on a character turns it into the right button (the selected skill at that
-// character). A second finger turns the pair into a camera gesture (pinch zooms, a twist orbits, a
-// tap of both resets the view) or, when the first finger started on a window, into scrolling.
+// character), except on another player, where it opens the player's menu instead. A second finger turns the pair into a
+// camera gesture (pinch zooms, a twist orbits, a tap of both resets the view) or, when the first finger started on a
+// window, into scrolling.
 #pragma once
 
 #include "Core/Input/TouchFling.h"
@@ -35,6 +36,29 @@ enum class PointerButton : std::uint8_t
 
 using FingerId = std::uint64_t;
 
+// What a finger holding still on the world was last over.
+enum class WorldHoldTarget : std::uint8_t
+{
+    Nothing,
+    // A monster, an NPC: anything the right button casts the skill at.
+    Character,
+    // Another player, whose commands a hold offers (IGestureHost::IsPointerOverPlayer).
+    Player,
+};
+
+// What a long hold on the world does.
+enum class WorldHoldAction : std::uint8_t
+{
+    // Nothing more: the hero keeps walking towards the finger.
+    None,
+    // The left button turns into the right one: the selected skill, again and again.
+    SkillAtCharacter,
+    // The left button goes up and the player's menu opens (IGestureHost::HoldOnPlayer).
+    PlayerMenu,
+};
+
+[[nodiscard]] WorldHoldAction WorldHoldActionFor(WorldHoldTarget target);
+
 // What the recognizer asks for. Positions are in window coordinates.
 class IGestureHost
 {
@@ -58,6 +82,14 @@ public:
     [[nodiscard]] virtual bool IsPointerOverUi() const = 0;
     // Whether the pointer is over a character the right button would aim the skill at.
     [[nodiscard]] virtual bool IsPointerOverCharacter() const = 0;
+    // Asked with IsPointerOverCharacter: whether that character is another player, on whom a hold
+    // opens the player's menu rather than casting the skill.
+    [[nodiscard]] virtual bool IsPointerOverPlayer() const
+    {
+        return false;
+    }
+    // A finger held still on another player (WorldHoldAction::PlayerMenu); its left button is up.
+    virtual void HoldOnPlayer() {}
     // Asked right after MovePointer on a window: the axes along which a list or box under the
     // pointer scrolls, so that one finger dragging there scrolls it instead of pressing and dragging.
     [[nodiscard]] virtual ScrollAxes ScrollableAxesUnderPointer() const = 0;
@@ -108,7 +140,8 @@ struct GestureSettings
     double inspectMs = 450.0;
     // Holding still on a window this long is a right click (not over an item: HoldRightClicksUnderPointer).
     double uiRightClickMs = 1000.0;
-    // Holding still on a character this long turns the left button into the right one.
+    // Holding still on a character this long turns the left button into the right one, or on
+    // another player opens the player's menu.
     double worldRightClickMs = 450.0;
     // Two fingers lifted within this time of the second landing, without moving, are a tap.
     double twoFingerTapMs = 300.0;
@@ -194,9 +227,10 @@ private:
         Point lastScrollAt;
         // It landed while a list was gliding and stopped it: a tap there clicks nothing, as on a phone.
         bool caughtFling = false;
-        // A character was under the finger while it held still on the world: the hold turns into the
-        // skill at it even if an item took its place (the monster died and dropped it).
-        bool sawCharacter = false;
+        // The character last under the finger while it held still on the world: the hold turns into
+        // the skill at it even if an item took its place (the monster died and dropped it), or into
+        // the menu of the player who walked off meanwhile.
+        WorldHoldTarget heldOver = WorldHoldTarget::Nothing;
         std::optional<PointerButton> held;
     };
 
@@ -233,6 +267,7 @@ private:
     void LiftTwoFingerFinger(FingerId finger, double nowMs);
     void UpdatePointer(double nowMs);
     void UpdatePointerHold(double nowMs);
+    void UpdateWorldHold(double heldMs);
     void ApplyZoom(float distance);
     void ApplyOrbit(float angle, float midY);
     void ApplyScroll(Point mid);

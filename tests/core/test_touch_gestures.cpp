@@ -22,6 +22,8 @@ public:
     std::vector<std::string> log;
     bool overUi = false;
     bool overCharacter = false;
+    bool overPlayer = false;
+    int playerMenus = 0;
     bool holdRightClicks = true;
     ScrollAxes scrollAxes;
     // The content a drag scrolls: its offset follows the finger (positive when moved down or right)
@@ -85,6 +87,15 @@ public:
     bool IsPointerOverCharacter() const override
     {
         return overCharacter;
+    }
+    bool IsPointerOverPlayer() const override
+    {
+        return overPlayer;
+    }
+    void HoldOnPlayer() override
+    {
+        ++playerMenus;
+        log.push_back("player-menu");
     }
     ScrollAxes ScrollableAxesUnderPointer() const override
     {
@@ -255,6 +266,74 @@ TEST_CASE("Holding still on a character turns the left button into the right one
     CHECK(host.Buttons() == Log{"press-left", "release-left", "press-right"});
     recognizer.FingerUp(First, {300, 300}, now);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "press-right", "release-right", "leave"});
+}
+
+TEST_CASE("A long hold on the world casts at a character, opens a player's menu, and only walks on the ground")
+{
+    CHECK(WorldHoldActionFor(WorldHoldTarget::Character) == WorldHoldAction::SkillAtCharacter);
+    CHECK(WorldHoldActionFor(WorldHoldTarget::Player) == WorldHoldAction::PlayerMenu);
+    CHECK(WorldHoldActionFor(WorldHoldTarget::Nothing) == WorldHoldAction::None);
+}
+
+TEST_CASE("Holding still on another player opens their menu instead of casting the skill")
+{
+    RecordingHost host;
+    host.overCharacter = true;
+    host.overPlayer = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {300, 300}, 0);
+    double now = RunFrames(recognizer, 0, 600);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "player-menu"});
+    now = RunFrames(recognizer, now, 1500);
+    CHECK(host.playerMenus == 1);
+    recognizer.FingerUp(First, {300, 300}, now);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "player-menu", "leave"});
+}
+
+TEST_CASE("A player who walks away from under a held finger still gets the menu")
+{
+    RecordingHost host;
+    host.overCharacter = true;
+    host.overPlayer = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {300, 300}, 0);
+    double now = RunFrames(recognizer, 0, 200);
+    host.overCharacter = false;
+    host.overPlayer = false;
+    RunFrames(recognizer, now, 600);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "player-menu"});
+}
+
+TEST_CASE("A monster that steps under a finger held on a player turns the hold into the skill")
+{
+    RecordingHost host;
+    host.overCharacter = true;
+    host.overPlayer = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {300, 300}, 0);
+    double now = RunFrames(recognizer, 0, 200);
+    host.overPlayer = false;
+    RunFrames(recognizer, now, 600);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "press-right"});
+    CHECK(host.playerMenus == 0);
+}
+
+TEST_CASE("A tap on a player is a click, not their menu")
+{
+    RecordingHost host;
+    host.overCharacter = true;
+    host.overPlayer = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {300, 300}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 4);
+    recognizer.FingerUp(First, {300, 300}, now);
+    RunFrames(recognizer, now, now + FrameMs * 4);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+    CHECK(host.playerMenus == 0);
 }
 
 TEST_CASE("Holding still on the bare ground only walks")

@@ -49,6 +49,20 @@ float WrapDegrees(float degrees)
 }
 } // namespace
 
+WorldHoldAction WorldHoldActionFor(WorldHoldTarget target)
+{
+    switch (target)
+    {
+    case WorldHoldTarget::Character:
+        return WorldHoldAction::SkillAtCharacter;
+    case WorldHoldTarget::Player:
+        return WorldHoldAction::PlayerMenu;
+    case WorldHoldTarget::Nothing:
+        break;
+    }
+    return WorldHoldAction::None;
+}
+
 GestureRecognizer::GestureRecognizer(IGestureHost& host, GestureSettings settings) : m_host(host), m_settings(settings)
 {
 }
@@ -295,6 +309,12 @@ void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
         FinishPointer();
         return;
     }
+    // The hold opened a player's menu and let the button go: lifting clicks nothing.
+    if (m_pointer.holdHandled)
+    {
+        FinishPointer();
+        return;
+    }
     // A tap: on a window where the finger landed, on the world where it was lifted.
     if (!m_pointer.overUi)
     {
@@ -491,6 +511,30 @@ void GestureRecognizer::UpdatePointer(double nowMs)
     UpdatePointerHold(nowMs);
 }
 
+// A finger holding still on the world: on a character long enough, the skill at it or a player's menu.
+void GestureRecognizer::UpdateWorldHold(double heldMs)
+{
+    if (m_host.IsPointerOverCharacter())
+        m_pointer.heldOver = m_host.IsPointerOverPlayer() ? WorldHoldTarget::Player : WorldHoldTarget::Character;
+    if (m_pointer.held != PointerButton::Left || heldMs < m_settings.worldRightClickMs)
+        return;
+    switch (WorldHoldActionFor(m_pointer.heldOver))
+    {
+    case WorldHoldAction::SkillAtCharacter:
+        m_pointer.holdHandled = true;
+        ReleaseHeld();
+        Press(PointerButton::Right);
+        break;
+    case WorldHoldAction::PlayerMenu:
+        m_pointer.holdHandled = true;
+        ReleaseHeld();
+        m_host.HoldOnPlayer();
+        break;
+    case WorldHoldAction::None:
+        break;
+    }
+}
+
 void GestureRecognizer::UpdatePointerHold(double nowMs)
 {
     if (m_pointer.moved || m_pointer.holdHandled)
@@ -499,14 +543,7 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
 
     if (!m_pointer.overUi)
     {
-        if (m_host.IsPointerOverCharacter())
-            m_pointer.sawCharacter = true;
-        if (m_pointer.held == PointerButton::Left && heldMs >= m_settings.worldRightClickMs && m_pointer.sawCharacter)
-        {
-            m_pointer.holdHandled = true;
-            ReleaseHeld();
-            Press(PointerButton::Right);
-        }
+        UpdateWorldHold(heldMs);
         return;
     }
 

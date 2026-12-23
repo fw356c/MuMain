@@ -249,6 +249,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME touch_player_commands_tests
+    SOURCES
+        test_touch_player_commands.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Touch/PlayerCommands.cpp
+)
+
+mu_add_test(
     NAME virtual_stick_tests
     SOURCES
         test_virtual_stick.cpp

@@ -11,8 +11,8 @@
 
 namespace UI::Touch
 {
-// Closes the More popover, the Invasions popover or the skill list if one is open: false when there was none to close
-// (Escape, the phone's Back key or the back button, then go on to the windows).
+// Closes the More popover, the Invasions popover, the skill list or the player menu if one is open: false when there
+// was none to close (Escape, the phone's Back key or the back button, then go on to the windows).
 bool ClosePopover();
 
 // The touch controls' HUD (touch_controls.rml), shown in the world when the touch controls are on.

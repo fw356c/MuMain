@@ -13,6 +13,7 @@
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
+#include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
 #include "UI/HUD/Touch/TouchQuickCommands.h"
@@ -552,11 +553,12 @@ void TouchHud::Act(TouchControl control)
     const bool invasionsWereOpen = model.invasionsOpen;
     const bool quickWasOpen = model.quickOpen;
     // Back closes an open popover and nothing more, as Escape does.
-    if (control == TouchControl::Back && (ClosePopover() || UI::Inventory::Touch::ClosePopover()))
+    if (control == TouchControl::Back && (ClosePopover() || ClosePlayerMenu() || UI::Inventory::Touch::ClosePopover()))
         return;
     // Any other tap closes the popovers, as a menu closes: a row in one, another button, or the
     // screen behind them, which does nothing else. The buttons that open one toggle it.
     ClosePopovers();
+    ClosePlayerMenu();
     switch (control)
     {
     case TouchControl::More:
@@ -601,8 +603,9 @@ void TouchHud::ClosePopovers()
 
 bool ClosePopover()
 {
-    // The HUD's popovers, then the item popover (or the item being moved, or the inventory being sorted).
-    return g_touchHud.ClosePopover() || UI::Inventory::Touch::ClosePopover();
+    // The HUD's popovers, the player menu, then the item popover (or the item being moved, or the inventory being
+    // sorted).
+    return g_touchHud.ClosePopover() || ClosePlayerMenu() || UI::Inventory::Touch::ClosePopover();
 }
 
 void TouchHud::SetMoreOpen(bool open)

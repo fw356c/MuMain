@@ -3,7 +3,9 @@
 
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
+#include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
+#include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 
 namespace App::Platform::Touch
@@ -38,6 +40,32 @@ bool PointerOverCharacter()
     return SelectedCharacter >= 0;
 }
 
+// The player a hold opens the menu of, seen under the pointer while the finger held still: the menu opens for them
+// even if they stepped away from under the finger meanwhile.
+int g_heldPlayer = -1;
+
+// The character under the pointer is another player whose menu a hold opens (UI/HUD/Touch/PlayerMenu.h).
+bool PointerOverPlayer()
+{
+    if (!UI::Touch::OffersPlayerMenu(SelectedCharacter))
+        return false;
+    g_heldPlayer = SelectedCharacter;
+    return true;
+}
+
+void HoldOnPlayer()
+{
+    UI::Touch::OpenPlayerMenu(g_heldPlayer);
+    g_heldPlayer = -1;
+}
+
+// A tap on the world ends a walk to a player for a command.
+void WorldPressed()
+{
+    g_heldPlayer = -1;
+    UI::Touch::OnWorldPressed();
+}
+
 // Over an item a hold only shows what it is: a tap offers its actions (UI/Inventory/Touch/ItemPopover.h).
 bool HoldRightClicks()
 {
@@ -54,6 +82,9 @@ void Start(SDL_Window* window, void (*deliver)(SDL_Event& event))
     platform.resetCamera = ResetCamera;
     platform.pointerOverCharacter = PointerOverCharacter;
     platform.holdRightClicks = HoldRightClicks;
+    platform.pointerOverPlayer = PointerOverPlayer;
+    platform.holdOnPlayer = HoldOnPlayer;
+    platform.worldPressed = WorldPressed;
     Core::Input::Touch::Enable(window, platform);
 }
 

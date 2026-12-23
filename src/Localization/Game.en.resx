@@ -10023,4 +10023,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="WarpTouchPickMap" xml:space="preserve">
     <value>Tap a map, then here</value>
   </data>
+  <data name="TouchPlayerUnreachable" xml:space="preserve">
+    <value>Could not reach %s.</value>
+  </data>
 </root>
