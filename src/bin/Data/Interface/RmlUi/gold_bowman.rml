@@ -42,7 +42,7 @@
 			</div>
 		</div>
 
-		<input id="serial_field" data-value="input_value" type="text" class="text-field sharp-text" maxlength="12"
+		<input id="serial_field" data-enter-done="true" data-value="input_value" type="text" class="text-field sharp-text" maxlength="12"
 		       data-style-font-size="text_px + 'px'"/>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 	</div>

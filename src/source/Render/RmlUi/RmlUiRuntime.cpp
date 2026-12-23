@@ -8,6 +8,9 @@
 #include "Render/RmlUi/RmlAdditiveFillDecorator.h"
 #include "Render/RmlUi/RmlAdditiveImageDecorator.h"
 #include "Render/RmlUi/RmlScrollTarget.h"
+#include "Render/RmlUi/RmlTapTarget.h"
+#include "UI/RmlBridge/RmlNumericInputFilter.h"
+#include "Core/Input/TouchInput.h"
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
@@ -19,6 +22,10 @@
 
 namespace
 {
+    // A one-line field's Enter on a phone (FinishFieldOnTouchEnter()): the id of the field it moves to, or done.
+    constexpr const char* EnterNextAttribute = "data-enter-next";
+    constexpr const char* EnterDoneAttribute = "data-enter-done";
+
     bool IsTextEntry(const Rml::Element* element)
     {
         const Rml::String& tag = element->GetTagName();
@@ -146,11 +153,13 @@ void RmlUiRuntime::Create(int windowWidth, int windowHeight)
     m_RenderInterface->SetTextureSourceResolver(m_Hooks.resolveTexture);
     m_RenderInterface->SetTextureFileResolver(m_Hooks.resolveTextureFile);
     m_SystemInterface = std::make_unique<RmlUiSystemInterface>(window);
+    // A field asks for numbers with inputmode="numeric", or by the class of the fields that take only digits
+    // (UI::RmlBridge::NumericFieldClass: the MU Helper's delays and distances, a dialog's amount of zen).
     m_SystemInterface->SetNumericFieldQuery(
-        [this]
+        [](const Rml::Element& field)
         {
-            const Rml::Element* field = m_Context != nullptr ? m_Context->GetFocusElement() : nullptr;
-            return field != nullptr && field->GetAttribute<Rml::String>("inputmode", "") == "numeric";
+            return field.GetAttribute<Rml::String>("inputmode", "") == "numeric" ||
+                   field.IsClassSet(UI::RmlBridge::NumericFieldClass);
         });
     if (m_Hooks.createFileInterface)
         m_FileInterface = m_Hooks.createFileInterface();
@@ -260,6 +269,7 @@ void RmlUiRuntime::Update()
 {
     if (!m_Context) return;
     BlurFieldOfClosedKeyboard();
+    CloseKeyboardOfLostField();
     if (m_SystemInterface)
         m_SystemInterface->FlushTextInput();
     // The windows' sounds are the interface's (Q-SM13).
@@ -320,6 +330,14 @@ void RmlUiRuntime::BlurFieldOnTouchOutside(const SDL_Event& press)
         focused->Blur();
 }
 
+void RmlUiRuntime::CloseKeyboardOfLostField()
+{
+    if (!m_SystemInterface || !m_SystemInterface->IsTextInputActive() || !Core::Input::Touch::IsEnabled())
+        return;
+    if (GetFocusedTextField() == nullptr)
+        m_SystemInterface->DeactivateKeyboard();
+}
+
 void RmlUiRuntime::BlurFieldOfClosedKeyboard()
 {
     if (!m_SystemInterface || !m_SystemInterface->WasKeyboardClosedBySystem())
@@ -372,7 +390,29 @@ bool RmlUiRuntime::ProcessSdlEvent(SDL_Event& event, SDL_Window* window)
     const bool propagates = RmlSDL::InputEventHandler(m_Context, window, event);
     if (event.type == SDL_EVENT_KEY_DOWN)
         ReleaseStrandedFieldFocus();
+    if (event.type == SDL_EVENT_KEY_UP)
+        FinishFieldOnTouchEnter(event);
     return propagates;
+}
+
+void RmlUiRuntime::FinishFieldOnTouchEnter(const SDL_Event& key)
+{
+    if (key.key.key != SDLK_RETURN && key.key.key != SDLK_KP_ENTER)
+        return;
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    Rml::Element* field = m_Context->GetFocusElement();
+    if (field == nullptr || field->GetTagName() != "input")
+        return;
+    const Rml::String next = field->GetAttribute<Rml::String>(EnterNextAttribute, "");
+    Rml::Element* target = next.empty() ? nullptr : field->GetOwnerDocument()->GetElementById(next);
+    if (target != nullptr && target->IsVisible(true))
+    {
+        target->Focus();
+        return;
+    }
+    if (field->HasAttribute(EnterDoneAttribute))
+        field->Blur();
 }
 
 void RmlUiRuntime::CancelSyntheticMousePress(unsigned char button, SDL_Window* window)
@@ -414,6 +454,16 @@ float RmlUiRuntime::ScrollPointerContent(float distance)
 void RmlUiRuntime::EndPointerScroll()
 {
     m_TouchScroller.End();
+}
+
+bool RmlUiRuntime::TapTargetNear(float& x, float& y, float radius) const
+{
+    Rml::Vector2f target;
+    if (!m_Context || !Render::RmlUi::FindTapTarget(*m_Context, Rml::Vector2f(x, y), radius, target))
+        return false;
+    x = target.x;
+    y = target.y;
+    return true;
 }
 
 Rml::Element* RmlUiRuntime::GetFocusedTextField() const

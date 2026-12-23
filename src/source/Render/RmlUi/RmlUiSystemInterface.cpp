@@ -6,7 +6,13 @@
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
 
+#if defined(__ANDROID__)
+#include "UI/RmlBridge/RmlElementBox.h"
+#endif
+
+#include <array>
 #include <chrono>
 #include <cmath>
 
@@ -18,42 +24,76 @@ namespace
 #if defined(__ANDROID__)
     // Room the phone's keyboard leaves under a field it pans into view, in dp.
     constexpr float KeyboardMarginDp = 12.0f;
+    // How far outside a field's laid-out box the caret RmlUi reports may lie (a field scrolled sideways).
+    constexpr float CaretSlackPx = 2.0f;
+    constexpr std::array<const char*, 2> TextEntryTags = {"input", "textarea"};
 
-    // The text field the caret at `caret` is in: the focus may not have moved to it yet when the
-    // field asks for the keyboard (RmlUi sends Focus before it records the new focus).
-    Rml::Element* FieldAtCaret(Rml::Context& context, const SDL_Rect& caret)
+    bool IsTextEntry(const Rml::Element& element)
     {
-        const Rml::Vector2f point{static_cast<float>(caret.x) + 0.5f, static_cast<float>(caret.y) + caret.h * 0.5f};
-        for (Rml::Element* element = context.GetElementAtPoint(point); element; element = element->GetParentNode())
+        const Rml::String& tag = element.GetTagName();
+        return tag == "input" || tag == "textarea";
+    }
+
+    // Whether `caret` (layout coordinates: before the transforms that scale a docked window) is in the field's box.
+    bool HoldsCaret(Rml::Element& field, Rml::Vector2f caret)
+    {
+        const Rml::Vector2f offset = field.GetAbsoluteOffset(Rml::BoxArea::Border);
+        const Rml::Vector2f size = field.GetBox().GetSize(Rml::BoxArea::Border);
+        return caret.x >= offset.x - CaretSlackPx && caret.x <= offset.x + size.x + CaretSlackPx &&
+               caret.y >= offset.y - CaretSlackPx && caret.y <= offset.y + size.y + CaretSlackPx;
+    }
+
+    // The text field whose caret RmlUi reports: the focused one, or (RmlUi asks for the keyboard before it records
+    // the new focus) the visible field whose laid-out box holds the caret. RmlUi gives the caret in layout
+    // coordinates, which a docked window's scale transform leaves out, so no point of the screen finds it.
+    Rml::Element* FieldOfCaret(Rml::Context& context, Rml::Vector2f caret)
+    {
+        Rml::Element* focused = context.GetFocusElement();
+        if (focused && IsTextEntry(*focused) && HoldsCaret(*focused, caret))
+            return focused;
+        for (int i = 0; i < context.GetNumDocuments(); ++i)
         {
-            const Rml::String& tag = element->GetTagName();
-            if (tag == "input" || tag == "textarea")
-                return element;
+            Rml::ElementDocument* document = context.GetDocument(i);
+            if (!document || !document->IsVisible())
+                continue;
+            for (const char* tag : TextEntryTags)
+            {
+                Rml::ElementList fields;
+                document->GetElementsByTagName(fields, tag);
+                for (Rml::Element* field : fields)
+                {
+                    if (field->IsVisible(true) && HoldsCaret(*field, caret))
+                        return field;
+                }
+            }
         }
         return nullptr;
     }
 
-    // The area SDL pans the screen to when the phone's keyboard opens: the whole field with a margin
-    // under it, not only the caret, so the keyboard doesn't cover the field's lower half.
-    SDL_Rect KeyboardArea(const SDL_Rect& caret)
+    Rml::Element* FieldOfCaret(Rml::Vector2f caret, Rml::Context*& owner)
     {
         for (int i = 0; i < Rml::GetNumContexts(); ++i)
         {
-            Rml::Context* context = Rml::GetContext(i);
-            Rml::Element* field = context ? FieldAtCaret(*context, caret) : nullptr;
-            if (!field)
-                continue;
-            const Rml::Vector2f offset = field->GetAbsoluteOffset(Rml::BoxArea::Border);
-            const Rml::Vector2f size = field->GetBox().GetSize(Rml::BoxArea::Border);
-            const float margin = KeyboardMarginDp * context->GetDensityIndependentPixelRatio();
-            const SDL_Rect fieldArea = {static_cast<int>(std::floor(offset.x)), static_cast<int>(std::floor(offset.y)),
-                                        static_cast<int>(std::ceil(size.x)),
-                                        static_cast<int>(std::ceil(size.y + margin))};
-            SDL_Rect area = caret;
-            SDL_GetRectUnion(&fieldArea, &caret, &area);
-            return area;
+            owner = Rml::GetContext(i);
+            if (Rml::Element* field = owner ? FieldOfCaret(*owner, caret) : nullptr)
+                return field;
         }
-        return caret;
+        owner = nullptr;
+        return nullptr;
+    }
+
+    // The area SDL pans the screen to when the phone's keyboard opens: the whole field where it is drawn (through
+    // the window's scale), with a margin under it, so the keyboard covers none of it.
+    bool KeyboardArea(Rml::Element& field, const Rml::Context& context, SDL_Rect& area)
+    {
+        Rml::Vector2f offset;
+        Rml::Vector2f size;
+        if (!UI::RmlBridge::DrawnBox(field, Rml::BoxArea::Border, offset, size))
+            return false;
+        const float margin = KeyboardMarginDp * context.GetDensityIndependentPixelRatio();
+        area = {static_cast<int>(std::floor(offset.x)), static_cast<int>(std::floor(offset.y)),
+                static_cast<int>(std::ceil(size.x)), static_cast<int>(std::ceil(size.y + margin))};
+        return true;
     }
 #endif
 }
@@ -105,11 +145,14 @@ void RmlUiSystemInterface::ActivateKeyboard(Rml::Vector2f caret_position, float 
     SDL_Rect rect = {static_cast<int>(caret_position.x), static_cast<int>(caret_position.y), 1,
                      static_cast<int>(line_height)};
 #if defined(__ANDROID__)
-    rect = KeyboardArea(rect);
+    Rml::Context* context = nullptr;
+    Rml::Element* field = FieldOfCaret(caret_position, context);
+    if (field)
+        KeyboardArea(*field, *context, rect);
 #endif
     SDL_SetTextInputArea(m_Window, &rect, 0);
 #if defined(__ANDROID__)
-    if (m_IsNumericField && m_IsNumericField())
+    if (field && m_IsNumericField && m_IsNumericField(*field))
     {
         const SDL_PropertiesID properties = SDL_CreateProperties();
         SDL_SetNumberProperty(properties, SDL_PROP_TEXTINPUT_TYPE_NUMBER, SDL_TEXTINPUT_TYPE_NUMBER);

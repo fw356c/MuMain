@@ -6,6 +6,10 @@
 #include <functional>
 
 struct SDL_Window;
+namespace Rml
+{
+class Element;
+}
 
 // Rml::SystemInterface implementation. Every base-class method already has a working default
 // (SystemInterface.h -- none are pure virtual), so only the ones worth redirecting into this
@@ -47,15 +51,16 @@ public:
     // itself (its Back key). Never on a desktop, where only the fields stop it.
     bool WasKeyboardClosedBySystem() const;
 
-    // Whether the field taking the keyboard wants numbers (inputmode="numeric"): a phone then opens its number
-    // keyboard. Asked as the keyboard opens; unset or on a desktop, the usual keyboard.
-    void SetNumericFieldQuery(std::function<bool()> query)
+    // Whether the field taking the keyboard wants numbers (inputmode="numeric", or the numeric fields' class): a
+    // phone then opens its number keyboard. Asked as the keyboard opens, with the field; unset or on a desktop, the
+    // usual keyboard.
+    void SetNumericFieldQuery(std::function<bool(const Rml::Element& field)> query)
     {
         m_IsNumericField = std::move(query);
     }
 
 private:
-    std::function<bool()> m_IsNumericField;
+    std::function<bool(const Rml::Element& field)> m_IsNumericField;
     SDL_Window* m_Window = nullptr;
     bool m_TextInputActive = false;
     bool m_StopTextInputPending = false;

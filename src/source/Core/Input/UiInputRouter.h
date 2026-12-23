@@ -52,6 +52,13 @@ namespace Core::Input
             return 0.0f;
         }
         virtual void EndPointerScroll() {}
+        // A finger landed at (x, y), in window coordinates, on a window but on nothing that takes a tap:
+        // moves (x, y) inside the nearest thing of that window that does, within `radius`, and returns
+        // true; false (leaving them) when there is none.
+        virtual bool TapTargetNear(float& /*x*/, float& /*y*/, float /*radius*/) const
+        {
+            return false;
+        }
     };
 
     // Registers the single active UI input consumer. Set once at startup (RmlUiRuntime::Create())
@@ -72,4 +79,6 @@ namespace Core::Input
     bool BeginPointerScrollUi(float x, float y, Touch::ScrollAxis axis);
     float ScrollPointerContentUi(float distance);
     void EndPointerScrollUi();
+    // The registered UI consumer's TapTargetNear(); false when none is registered.
+    bool TapTargetNearUi(float& x, float& y, float radius);
 }

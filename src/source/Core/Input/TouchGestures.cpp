@@ -168,8 +168,19 @@ void GestureRecognizer::BeginPointer(FingerId finger, Point at, double nowMs)
     m_mode = Mode::Pointer;
     m_host.MovePointer(at);
     m_pointer.overUi = m_host.IsPointerOverUi();
-    if (m_pointer.overUi)
-        m_pointer.scrollAxes = m_host.ScrollableAxesUnderPointer();
+    if (!m_pointer.overUi)
+        return;
+    m_pointer.scrollAxes = m_host.ScrollableAxesUnderPointer();
+    AimAtTapTarget(at);
+}
+
+void GestureRecognizer::AimAtTapTarget(Point at)
+{
+    const std::optional<Point> target = m_host.TapTargetNear(at, m_settings.tapTargetRadius);
+    if (!target)
+        return;
+    m_pointer.onTapTarget = true;
+    m_host.MovePointer(*target);
 }
 
 void GestureRecognizer::BeginTwoFinger(FingerId second, Point at, double nowMs)
@@ -210,6 +221,12 @@ void GestureRecognizer::MovePointerFinger(Point at, double nowMs)
     if (!m_pointer.moved && HasMovedBeyondSlop(at))
     {
         m_pointer.moved = true;
+        // A drag is the finger's own: it starts where the finger landed, not on the button beside it.
+        if (m_pointer.onTapTarget)
+        {
+            m_pointer.onTapTarget = false;
+            m_host.MovePointer(m_pointer.start);
+        }
         if (TryBeginContentScroll(at, nowMs))
             return;
     }

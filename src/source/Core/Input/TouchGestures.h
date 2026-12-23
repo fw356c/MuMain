@@ -67,6 +67,13 @@ public:
     {
         return true;
     }
+    // Asked when a finger lands on a window but on nothing that takes a tap there (the space between
+    // a window's buttons): the point inside the nearest thing that does, within `radius` window units,
+    // which the finger's tap then presses. None: the tap goes where the finger is.
+    [[nodiscard]] virtual std::optional<Point> TapTargetNear(Point /*at*/, float /*radius*/) const
+    {
+        return std::nullopt;
+    }
 
     // A one-finger drag scrolls, along `axis`, the innermost list or box under `at` (where the finger
     // landed and the pointer still is) that scrolls that way; false when there is none after all.
@@ -92,6 +99,10 @@ struct GestureSettings
     int dragSettleFrames = 2;
     // Travel under which a finger still counts as held still.
     float slop = 14.0f;
+    // How far from a small button (a window's close mark, a pager arrow) a finger that landed beside it
+    // still taps it (IGestureHost::TapTargetNear): the hit area a finger needs, around what the art
+    // draws smaller.
+    float tapTargetRadius = 12.0f;
     // Holding still on a window this long shows what the pointer is over, and the release that
     // follows clicks nothing.
     double inspectMs = 450.0;
@@ -172,6 +183,9 @@ private:
         bool tapOwed = false;
         // The finger moved off its start on a window before the press could be sent.
         bool dragOwed = false;
+        // It landed beside a button, and the pointer went to the button (TapTargetNear): a drag goes
+        // back to where the finger is.
+        bool onTapTarget = false;
         // It landed on a window that scrolls along these axes: a drag along one scrolls it rather
         // than pressing.
         ScrollAxes scrollAxes;
@@ -210,6 +224,8 @@ private:
     };
 
     void BeginPointer(FingerId finger, Point at, double nowMs);
+    // A finger landed on a window beside a button: the pointer goes to the button, for a tap.
+    void AimAtTapTarget(Point at);
     void BeginTwoFinger(FingerId second, Point at, double nowMs);
     void MovePointerFinger(Point at, double nowMs);
     void MoveTwoFinger(FingerId finger, Point at);

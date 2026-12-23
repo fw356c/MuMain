@@ -101,6 +101,8 @@ public:
     bool BeginPointerScroll(float x, float y, Core::Input::Touch::ScrollAxis axis) override;
     float ScrollPointerContent(float distance) override;
     void EndPointerScroll() override;
+    // A finger beside a small button taps it (RmlTapTarget.h).
+    bool TapTargetNear(float& x, float& y, float radius) const override;
     void CancelSyntheticMousePress(unsigned char button, SDL_Window* window) override;
 
     Rml::Context* GetContext() const { return m_Context; }
@@ -148,6 +150,14 @@ private:
     // The phone closed its keyboard itself (its Back key): the field it typed into lets go of the focus,
     // or the next press anywhere would open the keyboard again.
     void BlurFieldOfClosedKeyboard();
+    // With the touch controls on: the field that opened the phone's keyboard is gone without a blur (a window
+    // removed it, data-if, or hid it, or the document unloaded: RmlUi then clears the focus without telling the
+    // field), so nothing would close the keyboard; it closes here, as for a blur.
+    void CloseKeyboardOfLostField();
+    // With the touch controls on, Enter (the phone keyboard's action key) in a one-line field the window gives no
+    // Enter of its own: markup's data-enter-next="id" moves to the next field, data-enter-done closes the keyboard.
+    // On the key's release, so the game, which saw it pressed while the field had the keys, takes no hotkey from it.
+    void FinishFieldOnTouchEnter(const SDL_Event& key);
     void AfterUpdate(Rml::Context* context);
 
     RmlUiRuntimeHooks m_Hooks;

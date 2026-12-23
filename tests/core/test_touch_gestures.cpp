@@ -38,10 +38,16 @@ public:
     float pitch = 0.0f;
     int notches = 0;
     int resets = 0;
+    // Where TapTargetNear() sends a finger that lands on a window; none: nowhere.
+    std::optional<Point> tapTarget;
+    mutable float askedRadius = 0.0f;
+    // Where the pointer went, in order.
+    std::vector<Point> moves;
 
-    void MovePointer(Point) override
+    void MovePointer(Point at) override
     {
         log.push_back("move");
+        moves.push_back(at);
     }
     void PressButton(PointerButton button) override
     {
@@ -87,6 +93,11 @@ public:
     bool HoldRightClicksUnderPointer() const override
     {
         return holdRightClicks;
+    }
+    std::optional<Point> TapTargetNear(Point, float radius) const override
+    {
+        askedRadius = radius;
+        return tapTarget;
     }
     bool BeginContentScroll(Point, ScrollAxis axis) override
     {
@@ -154,6 +165,53 @@ TEST_CASE("A tap on a window clicks once the pointer has rested on it")
     RunFrames(recognizer, 5, 5 + FrameMs * 4);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
     CHECK(recognizer.IsIdle());
+}
+
+TEST_CASE("A tap beside a small button on a window presses the button")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.tapTarget = Point{110, 96};
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    CHECK(host.askedRadius == GestureSettings{}.tapTargetRadius);
+    recognizer.FingerUp(First, {101, 100}, 5);
+    RunFrames(recognizer, 5, 5 + FrameMs * 4);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+    REQUIRE(host.moves.size() == 2);
+    // The press went down where the pointer last moved: on the button.
+    CHECK(host.moves.back().x == 110.0f);
+    CHECK(host.moves.back().y == 96.0f);
+}
+
+TEST_CASE("A drag that starts beside a button starts where the finger landed")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.tapTarget = Point{110, 96};
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerMove(First, {100, 160}, now);
+    CHECK(host.Buttons() == Log{"press-left"});
+    // Back to the finger before the press: the drag is the finger's, not the button's.
+    REQUIRE(host.moves.size() >= 3);
+    CHECK(host.moves[2].x == 100.0f);
+    CHECK(host.moves[2].y == 100.0f);
+}
+
+TEST_CASE("A tap on the world is never moved to a window's button")
+{
+    RecordingHost host;
+    host.tapTarget = Point{110, 96};
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    CHECK(host.askedRadius == 0.0f);
+    REQUIRE(host.moves.size() == 1);
+    CHECK(host.moves[0].x == 100.0f);
 }
 
 TEST_CASE("The press and release of a tap fall in different frames")

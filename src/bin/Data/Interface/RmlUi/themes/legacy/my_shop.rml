@@ -44,7 +44,7 @@
 		     opens). Click the field to type. maxlength comes from C++ (ApplyShopTitleLimit()). Owns
 		     its own background now, so the separate #edit_bg strip this window used to need in the
 		     background document is gone. -->
-		<input id="shop_title" type="text" class="sharp-text text-field my-shop-title-field"
+		<input id="shop_title" data-enter-done="true" type="text" class="sharp-text text-field my-shop-title-field"
 		       data-value="shop_title"
 		       data-style-font-size="text_px + 'px'"/>
 

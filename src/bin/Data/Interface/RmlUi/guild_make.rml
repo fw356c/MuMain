@@ -82,7 +82,7 @@
 
 		<!-- The name field, outside the page blocks so it keeps its element (and its typed value)
 		     across page changes; shown on page 1 only. -->
-		<input id="name_field" type="text" class="text-field sharp-text" maxlength="8" data-value="guild_name" data-class-shown="page == 1"
+		<input id="name_field" data-enter-done="true" type="text" class="text-field sharp-text" maxlength="8" data-value="guild_name" data-class-shown="page == 1"
 		       data-style-font-size="text_px + 'px'"/>
 		<div id="frame_corner_close" data-event-click="guild_make_button(3)"></div>
 	</div>

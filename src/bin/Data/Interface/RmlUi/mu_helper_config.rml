@@ -53,7 +53,7 @@
 			<div id="cb_orig_position" class="mh-check"><div class="checkbox-box" data-class-checked="checks.orig_position" data-event-click="muhelper_toggle('orig_position')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.orig_position}}</span></div>
 			<span id="distance_label" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.distance}}</span>
 			<div id="distance_plate" class="mh-number-plate"></div>
-			<input id="distance_time" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="distance_time" data-style-font-size="text_px + 'px'"/>
+			<input id="distance_time" data-enter-done="true" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="distance_time" data-style-font-size="text_px + 'px'"/>
 			<span id="distance_unit" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.seconds}}</span>
 			<span id="basic_skill_label" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.basic_skill}}</span>
 			<span id="activation1_label" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.activation_skill1}}</span>
@@ -61,7 +61,7 @@
 			<div id="slot_1" class="mh-slot" data-event-click="muhelper_slot(1)" data-event-mouseup="muhelper_slot_clear(1)"><div class="mh-slot-icon" data-style-decorator="slots.s1"></div></div>
 			<div id="cb_skill2_delay" class="mh-check"><div class="checkbox-box" data-class-checked="checks.skill2_delay" data-event-click="muhelper_toggle('skill2_delay')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.delay}}</span></div>
 			<div id="skill2_plate" class="mh-number-plate"></div>
-			<input id="skill2_delay" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="skill2_delay" data-style-font-size="text_px + 'px'"/>
+			<input id="skill2_delay" data-enter-done="true" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="skill2_delay" data-style-font-size="text_px + 'px'"/>
 			<span id="skill2_unit" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.seconds}}</span>
 			<div id="cb_skill2_condition" class="mh-check"><div class="checkbox-box" data-class-checked="checks.skill2_condition" data-event-click="muhelper_toggle('skill2_condition')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.condition}}</span></div>
 			<div id="btn_skill2_setting" class="mh-btn-setting" data-event-click="muhelper_button('skill2_setting')"></div><span id="btn_skill2_setting_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-setting" data-style-font-size="text_px + 'px'">{{labels.setting}}</span>
@@ -69,7 +69,7 @@
 			<div id="slot_2" class="mh-slot" data-class-hidden="!features.skill3" data-event-click="muhelper_slot(2)" data-event-mouseup="muhelper_slot_clear(2)"><div class="mh-slot-icon" data-style-decorator="slots.s2"></div></div>
 			<div id="cb_skill3_delay" class="mh-check" data-class-hidden="!features.skill3"><div class="checkbox-box" data-class-checked="checks.skill3_delay" data-event-click="muhelper_toggle('skill3_delay')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.delay}}</span></div>
 			<div id="skill3_plate" class="mh-number-plate" data-class-hidden="!features.skill3"></div>
-			<input id="skill3_delay" type="text" class="sharp-text text-field text-field--numeric mh-field" data-class-hidden="!features.skill3" data-value="skill3_delay" data-style-font-size="text_px + 'px'"/>
+			<input id="skill3_delay" data-enter-done="true" type="text" class="sharp-text text-field text-field--numeric mh-field" data-class-hidden="!features.skill3" data-value="skill3_delay" data-style-font-size="text_px + 'px'"/>
 			<span id="skill3_unit" class="sharp-text mh-text marquee" data-class-hidden="!features.skill3" data-style-font-size="text_px + 'px'">{{labels.seconds}}</span>
 			<div id="cb_skill3_condition" class="mh-check" data-class-hidden="!features.skill3"><div class="checkbox-box" data-class-checked="checks.skill3_condition" data-event-click="muhelper_toggle('skill3_condition')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.condition}}</span></div>
 			<div id="btn_skill3_setting" class="mh-btn-setting" data-class-hidden="!features.skill3" data-event-click="muhelper_button('skill3_setting')"></div><span id="btn_skill3_setting_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-setting" data-class-hidden="!features.skill3" data-style-font-size="text_px + 'px'">{{labels.setting}}</span>
@@ -107,10 +107,10 @@
 			<div id="cb_pick_zen" class="mh-check"><div class="checkbox-box" data-class-checked="checks.pick_zen" data-event-click="muhelper_toggle('pick_zen')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.pick_zen}}</span></div>
 			<div id="cb_pick_excellent" class="mh-check"><div class="checkbox-box" data-class-checked="checks.pick_excellent" data-event-click="muhelper_toggle('pick_excellent')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.pick_excellent}}</span></div>
 			<div id="cb_pick_socket" class="mh-check" data-attr-data-hint="labels.pick_socket_hint"><div class="checkbox-box" data-class-checked="checks.pick_socket" data-event-click="muhelper_toggle('pick_socket')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.pick_socket}}</span></div>
-			<div id="pick_socket_plate" class="mh-number-plate"></div><input id="pick_socket_minimum" data-attr-data-hint="labels.pick_socket_hint" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="pick_socket_minimum" data-style-font-size="text_px + 'px'"/>
+			<div id="pick_socket_plate" class="mh-number-plate"></div><input id="pick_socket_minimum" data-enter-done="true" data-attr-data-hint="labels.pick_socket_hint" type="text" class="sharp-text text-field text-field--numeric mh-field" data-value="pick_socket_minimum" data-style-font-size="text_px + 'px'"/>
 			<div id="cb_pick_extra" class="mh-check"><div class="checkbox-box" data-class-checked="checks.pick_extra" data-event-click="muhelper_toggle('pick_extra')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.pick_extra}}</span></div>
 			<div id="item_plate" class="mh-string-plate"></div>
-			<input id="item_name" type="text" class="sharp-text text-field mh-field" data-value="item_name" data-style-font-size="text_px + 'px'"/>
+			<input id="item_name" data-enter-done="true" type="text" class="sharp-text text-field mh-field" data-value="item_name" data-style-font-size="text_px + 'px'"/>
 			<div id="btn_add_item" class="mh-btn-setting" data-event-click="muhelper_button('add_item')"></div><span id="btn_add_item_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-setting" data-style-font-size="text_px + 'px'">{{labels.add}}</span>
 			<div id="extra_list" class="sharp-text scroll-pane" data-style-font-size="text_px + 'px'">
 				<div class="mh-extra-row" data-for="it : extra_items" data-class-selected="it.selected" data-event-click="muhelper_extra_select(it.index)">{{it.name}}</div>

@@ -24,7 +24,7 @@
 				</div>
 			</div>
 			<span id="igs_recipient_label" class="sharp-text" data-style-font-size="text_px + 'px'">{{recipient_label}}</span>
-			<input id="igs_gift_id" type="text" class="text-field igs-field counter-scaled" data-value="recipient"
+			<input id="igs_gift_id" data-enter-next="igs_gift_message" type="text" class="text-field igs-field counter-scaled" data-value="recipient"
 			       maxlength="10"
 			       data-style-font-size="text_px + 'px'"/>
 			<div id="igs_message_label" class="igs-dialog-line">

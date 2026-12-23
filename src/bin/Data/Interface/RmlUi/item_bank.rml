@@ -47,7 +47,7 @@
 			     or set by a quick step; the buttons below then name it. -->
 			<div id="ib_amount" data-if="touch_amount">
 				<span class="ib-amount-label">{{amount_label}}</span>
-				<input id="ib_amount_field" type="text" inputmode="numeric" maxlength="5" data-value="amount_text"/>
+				<input id="ib_amount_field" data-enter-done="true" type="text" inputmode="numeric" maxlength="5" data-value="amount_text"/>
 				<div class="ib-steps">
 					<div class="ib-step" data-event-click="itembank_press(1101)"><span>1</span></div>
 					<div class="ib-step" data-event-click="itembank_press(1102)"><span>10</span></div>

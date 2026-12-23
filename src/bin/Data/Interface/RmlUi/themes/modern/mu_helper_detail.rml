@@ -107,7 +107,7 @@
 			</div>
 			<span class="mh-text" id="time_space">{{labels.time_space}}</span>
 			<div id="buff_plate" class="mh-number-plate"></div>
-			<input id="buff_interval" type="text" class="text-field text-field--numeric mh-field"
+			<input id="buff_interval" data-enter-done="true" type="text" class="text-field text-field--numeric mh-field"
 			       data-value="buff_interval"/>
 			<span class="mh-text" id="buff_unit">s</span>
 		</div>
@@ -132,7 +132,7 @@
 			</div>
 			<span class="mh-text" id="time_space_elf">{{labels.time_space}}</span>
 			<div id="buff_plate_elf" class="mh-number-plate"></div>
-			<input id="buff_interval_elf" type="text" class="text-field text-field--numeric mh-field"
+			<input id="buff_interval_elf" data-enter-done="true" type="text" class="text-field text-field--numeric mh-field"
 			       data-value="buff_interval"/>
 			<span class="mh-text" id="buff_unit_elf">s</span>
 		</div>

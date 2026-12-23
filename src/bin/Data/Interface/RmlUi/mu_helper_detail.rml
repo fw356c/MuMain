@@ -158,7 +158,7 @@
 			</div>
 			<span class="sharp-text mh-text" id="time_space" data-style-font-size="text_px + 'px'">{{labels.time_space}}</span>
 			<div id="buff_plate" class="mh-number-plate"></div>
-			<input id="buff_interval" type="text" class="sharp-text text-field text-field--numeric mh-field"
+			<input id="buff_interval" data-enter-done="true" type="text" class="sharp-text text-field text-field--numeric mh-field"
 			       data-value="buff_interval" data-style-font-size="text_px + 'px'"/>
 			<span class="sharp-text mh-text" id="buff_unit" data-style-font-size="text_px + 'px'">s</span>
 		</div>
@@ -184,7 +184,7 @@
 			</div>
 			<span class="sharp-text mh-text" id="time_space_elf" data-style-font-size="text_px + 'px'">{{labels.time_space}}</span>
 			<div id="buff_plate_elf" class="mh-number-plate"></div>
-			<input id="buff_interval_elf" type="text" class="sharp-text text-field text-field--numeric mh-field"
+			<input id="buff_interval_elf" data-enter-done="true" type="text" class="sharp-text text-field text-field--numeric mh-field"
 			       data-value="buff_interval" data-style-font-size="text_px + 'px'"/>
 			<span class="sharp-text mh-text" id="buff_unit_elf" data-style-font-size="text_px + 'px'">s</span>
 		</div>

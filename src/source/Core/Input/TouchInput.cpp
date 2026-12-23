@@ -10,6 +10,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 
 namespace Core::Input::Touch
 {
@@ -128,6 +129,15 @@ public:
         return PointerScrollAxesUi();
     }
 
+    std::optional<Point> TapTargetNear(Point at, float radius) const override
+    {
+        float x = at.x;
+        float y = at.y;
+        if (!TapTargetNearUi(x, y, radius))
+            return std::nullopt;
+        return Point{x, y};
+    }
+
     bool BeginContentScroll(Point at, ScrollAxis axis) override
     {
         return BeginPointerScrollUi(at.x, at.y, axis);
@@ -226,6 +236,7 @@ void RefreshSettings()
     const float scale = static_cast<float>(height) / SettingsReferenceHeight;
     GestureSettings settings;
     settings.slop *= scale;
+    settings.tapTargetRadius *= scale;
     settings.scrollUnitsPerNotch *= scale;
     settings.fling.minimumVelocity *= scale;
     settings.fling.maximumVelocity *= scale;

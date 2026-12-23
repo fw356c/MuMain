@@ -58,4 +58,9 @@ namespace Core::Input
         if (g_pUiInputConsumer)
             g_pUiInputConsumer->EndPointerScroll();
     }
+
+    bool TapTargetNearUi(float& x, float& y, float radius)
+    {
+        return g_pUiInputConsumer && g_pUiInputConsumer->TapTargetNear(x, y, radius);
+    }
 }
