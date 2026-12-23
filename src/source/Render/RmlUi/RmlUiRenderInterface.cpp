@@ -115,3 +115,101 @@ void RmlUiRenderInterface::ReleaseTexture(Rml::TextureHandle texture_handle)
     // glyph atlases). Let it manage that lifetime itself.
     RenderInterface_SDL_GPU::ReleaseTexture(texture_handle);
 }
+
+Rml::CompiledGeometryHandle RmlUiRenderInterface::CompileGeometry(Rml::Span<const Rml::Vertex> vertices,
+                                                                  Rml::Span<const int> indices)
+{
+    const Rml::CompiledGeometryHandle handle = RenderInterface_SDL_GPU::CompileGeometry(vertices, indices);
+    if (!handle || vertices.empty())
+        return handle;
+
+    Rml::Rectanglef bounds = Rml::Rectanglef::FromPosition(vertices[0].position);
+    for (const Rml::Vertex& vertex : vertices)
+        bounds = bounds.Join(vertex.position);
+    m_GeometryBounds[handle] = bounds;
+    return handle;
+}
+
+void RmlUiRenderInterface::ReleaseGeometry(Rml::CompiledGeometryHandle geometry)
+{
+    m_GeometryBounds.erase(geometry);
+    RenderInterface_SDL_GPU::ReleaseGeometry(geometry);
+}
+
+void RmlUiRenderInterface::EnableScissorRegion(bool enable)
+{
+    m_ClipScissor.EnableRmlScissor(enable);
+    UseClipScissor();
+}
+
+void RmlUiRenderInterface::SetScissorRegion(Rml::Rectanglei region)
+{
+    m_ClipScissor.SetRmlScissor(region);
+    UseClipScissor();
+}
+
+void RmlUiRenderInterface::SetTransform(const Rml::Matrix4f* transform)
+{
+    m_ClipScissor.SetTransform(transform);
+    RenderInterface_SDL_GPU::SetTransform(transform);
+}
+
+void RmlUiRenderInterface::EnableClipMask(bool enable)
+{
+    m_ClipScissor.EnableMask(enable);
+    UseClipScissor();
+    RenderInterface_SDL_GPU::EnableClipMask(enable);
+}
+
+void RmlUiRenderInterface::RenderToClipMask(Rml::ClipMaskOperation operation, Rml::CompiledGeometryHandle geometry,
+                                            Rml::Vector2f translation)
+{
+    ApplyScissor(m_ClipScissor.MaskDrawScissor(operation));
+    RenderInterface_SDL_GPU::RenderToClipMask(operation, geometry, translation);
+
+    const auto bounds = m_GeometryBounds.find(geometry);
+    if (bounds != m_GeometryBounds.end())
+        m_ClipScissor.AddMask(operation, bounds->second, translation);
+    UseClipScissor();
+}
+
+Rml::LayerHandle RmlUiRenderInterface::PushLayer()
+{
+    UseRmlScissor();
+    const Rml::LayerHandle layer = RenderInterface_SDL_GPU::PushLayer();
+    UseClipScissor();
+    return layer;
+}
+
+void RmlUiRenderInterface::CompositeLayers(Rml::LayerHandle source, Rml::LayerHandle destination,
+                                           Rml::BlendMode blend_mode,
+                                           Rml::Span<const Rml::CompiledFilterHandle> filters)
+{
+    UseRmlScissor();
+    RenderInterface_SDL_GPU::CompositeLayers(source, destination, blend_mode, filters);
+    UseClipScissor();
+}
+
+Rml::TextureHandle RmlUiRenderInterface::SaveLayerAsTexture()
+{
+    // RmlUi sizes the texture from its own scissor, so the copy has to be taken over that region.
+    UseRmlScissor();
+    const Rml::TextureHandle texture = RenderInterface_SDL_GPU::SaveLayerAsTexture();
+    UseClipScissor();
+    return texture;
+}
+
+Rml::CompiledFilterHandle RmlUiRenderInterface::SaveLayerAsMaskImage()
+{
+    UseRmlScissor();
+    const Rml::CompiledFilterHandle filter = RenderInterface_SDL_GPU::SaveLayerAsMaskImage();
+    UseClipScissor();
+    return filter;
+}
+
+void RmlUiRenderInterface::ApplyScissor(Render::RmlUi::ClipMaskScissor::Scissor scissor)
+{
+    // Both only mark the scissor for the next draw, and only when it changes.
+    RenderInterface_SDL_GPU::SetScissorRegion(scissor.region);
+    RenderInterface_SDL_GPU::EnableScissorRegion(scissor.enabled);
+}

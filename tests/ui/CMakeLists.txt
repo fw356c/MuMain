@@ -172,6 +172,15 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/Render/RmlUi/RmlPremultiply.cpp
 )
 
+# The scissor narrowed to the clip mask in force, which keeps the roulette's reel inside its window.
+mu_add_test(
+    NAME rml_clip_mask_scissor_tests
+    SOURCES
+        test_rml_clip_mask_scissor.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/RmlUi/RmlClipMaskScissor.cpp
+    LINK_LIBS RmlUi::Core
+)
+
 mu_add_test(
     NAME mini_map_layout_tests
     SOURCES
