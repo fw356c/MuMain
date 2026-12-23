@@ -82,10 +82,9 @@
 		<div id="btn_expand" data-class-hidden="!expand_visible" class="inv-btn inv-btn-expand" data-event-click="my_inventory_expand_click" data-attr-data-hint="expand_tooltip"></div>
 
 		<!-- The touch controls' Organizar: sorts the grid (UI/Inventory/Touch/InventorySorter.h). Only with the
-		     touch controls on; touch_windows.rcss places it, hanging off the panel's left edge. -->
-		<div id="btn_sort" data-if="touch_sort" data-event-click="my_inventory_sort_click">
-			<span class="touch-sort-label">{{sort_label}}</span>
-		</div>
+		     touch controls on; touch_windows.rcss places it beside the other buttons, in their art. -->
+		<div id="btn_sort" class="inv-btn inv-btn-sort" data-if="touch_sort" data-event-click="my_inventory_sort_click"
+		     data-attr-data-hint="sort_label"></div>
 
 
 		<!-- Set/Socket option header: one centred line with both labels at the same size (the native

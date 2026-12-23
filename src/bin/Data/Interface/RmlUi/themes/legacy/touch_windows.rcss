@@ -6,33 +6,12 @@
 
 /* ---- The inventory (my_inventory.rml): Organizar, the last of the buttons along the bottom ---- */
 
-/* It takes the place the expansion button has (shown only with inventory extensions), which moves to the top left. */
-#btn_sort {
-	position: absolute;
-	left: 124px;
-	top: 389px;
-	width: 54px;
-	height: 32px;
-	box-sizing: border-box;
-	border: 1px #9c7a36;
-	border-radius: 3px;
-	background-color: rgba(24, 18, 10, 225);
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 220), inset 0 0 6px rgba(255, 200, 90, 30);
-	pointer-events: auto;
-}
-#btn_sort:active { background-color: rgba(78, 58, 24, 235); border-color: #ffd86a; }
-.touch-sort-label {
-	display: block;
-	width: 100%;
-	height: 30px;
-	line-height: 30px;
-	font-size: 9px;
-	font-weight: bold;
-	color: #f0d48a;
-	text-align: center;
-	white-space: nowrap;
-	pointer-events: none;
-}
+/* A button like its neighbours (exit, repair, shop): the stone frame with the Chaos Machine's turning arrows, the
+   client's own "mix" art, in the place the expansion button has (shown only with inventory extensions), which moves to
+   the top left. */
+@spritesheet inv-btn-sort-sheet { src: "../../../newui_Bt_mix.tga"; inv-btn-sort: 0px 0px 44px 35px; }
+body.touch .inv-btn-sort { left: 124px; decorator: image(inv-btn-sort); }
+body.touch .inv-btn-sort:active { filter: brightness(1.4); }
 body.touch .inv-btn-expand { left: 12px; top: 6px; }
 
 /* ---- The chat commands (chat_command.rml): rows, values and actions a finger hits ---- */

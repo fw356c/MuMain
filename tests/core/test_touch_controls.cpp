@@ -59,7 +59,7 @@ TEST_CASE("Every button of touch_controls.rml names a known control")
                              "auto",    "skills",    "potion_1",  "potion_2", "potion_3", "potion_4",  "joystick",
                              "back",    "inventory", "character", "chat",     "names",    "invasions", "more",
                              "map",     "move",      "party",     "guild",    "friends",  "quests",    "helper_config",
-                             "command", "roulette",  "camera",    "menu",     "quick",    "dismiss"})
+                             "command", "roulette",  "jewel_bank", "camera",    "menu",     "quick",    "dismiss"})
     {
         CHECK(ControlFromName(name).has_value());
     }

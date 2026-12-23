@@ -168,7 +168,7 @@
 	right: calc(100% - var(--world-right, 100%) + 86dp);
 	top: 54dp;
 	width: 250dp;
-	height: 250dp;
+	height: 286dp;
 	pointer-events: auto;
 }
 /* A flat panel: only the back layer shows, framed. */
@@ -240,6 +240,7 @@
 #touch_quests .row-icon { decorator: image(touch-icon-quests); }
 #touch_command .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
+#touch_jewel_bank .row-icon { decorator: image(touch-icon-inventory); }
 #touch_quick .row-icon { decorator: image(touch-icon-command); }
 .more-row .alert-lamp { right: 6dp; top: 6dp; }
 #touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }

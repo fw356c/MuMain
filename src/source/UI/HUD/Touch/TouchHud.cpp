@@ -373,6 +373,7 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_helper_config", &model.labelHelperConfig);
     constructor.Bind("label_command", &model.labelCommand);
     constructor.Bind("label_roulette", &model.labelRoulette);
+    constructor.Bind("label_jewel_bank", &model.labelJewelBank);
     constructor.Bind("label_invasions", &model.labelInvasions);
     constructor.Bind("label_invasions_title", &model.labelInvasionsTitle);
     constructor.Bind("label_invasions_none", &model.labelInvasionsNone);
@@ -497,6 +498,7 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelHelperConfig, "label_helper_config", Narrow(I18N::Game::TouchHelperConfig));
     SyncField(binder, &Model::labelCommand, "label_command", Narrow(I18N::Game::TouchCommand));
     SyncField(binder, &Model::labelRoulette, "label_roulette", Narrow(I18N::Game::Roulette));
+    SyncField(binder, &Model::labelJewelBank, "label_jewel_bank", Narrow(I18N::Game::JewelBank));
     SyncField(binder, &Model::labelInvasions, "label_invasions", Narrow(I18N::Game::InvasionStatusButton));
     SyncField(binder, &Model::labelInvasionsTitle, "label_invasions_title", Narrow(I18N::Game::InvasionStatusTitle));
     SyncField(binder, &Model::labelInvasionsNone, "label_invasions_none", Narrow(I18N::Game::InvasionStatusNone));

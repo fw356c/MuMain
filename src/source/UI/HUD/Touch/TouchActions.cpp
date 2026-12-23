@@ -10,6 +10,7 @@
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
 #include "UI/Events/RouletteWindow.h"
+#include "UI/Inventory/ItemBankWindow.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -192,6 +193,9 @@ void Press(TouchControl control)
         break;
     case TouchControl::Roulette:
         UI::Roulette::RequestOpen();
+        break;
+    case TouchControl::JewelBank:
+        UI::JewelBank::Toggle();
         break;
     case TouchControl::Camera:
         ToggleCameraView();
