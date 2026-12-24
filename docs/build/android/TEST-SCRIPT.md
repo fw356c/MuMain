@@ -147,6 +147,18 @@ Never type the account's password through adb or into the chat: the player types
     them, then hold the attack button: the hero attacks the opponent, screenshot. Outside a duel (a peaceful player
     tapped, then the attack button): the hero attacks the nearest monster, never the player.
 
+30. Quest NPC (a Dark Knight of level 150 or more, the class-change quest; or any character at an NPC that gives a
+    quest, such as Sebina the Priest in Devias or Marlon): walk to the NPC, screenshot with the NPC on screen (note
+    where it stands: under the joystick's area, beside the hero...). Tap the middle of its body once, wait 2 s,
+    screenshot. Tap it again a second time from right beside it, screenshot. If a dialog opens, tap each answer in
+    turn up to the one that starts the quest, screenshot after each. Then talk to a shop NPC the same way, screenshot.
+    Write down the time of each tap. MuError.log gets a `[touch]` line for every step of a talk (with the touch
+    controls on only): `Finger at (x, y) taken by HUD control N` (a HUD button or the joystick's area took the finger),
+    `World press at (x, y): NPC i (number n) ...` (what was under the finger; NPC -1 means it missed the NPC),
+    `Click on NPC number n ...`, `Talk request to NPC key k`, the server's answer (`Quest dialog answer: quest q state s`,
+    `NPC window answer w`, or `NPC number n says: ...`), and `Quest dialog closed ...` / `A walk closes the quest dialog`.
+    Copy every `[touch]` line around those times into notes.md.
+
 The player tests by hand what adb can't do (two fingers): pinch zoom, twist to rotate the camera, two-finger tap to
 reset it; walking with the left thumb on the joystick while the right thumb holds the attack button or taps
 skills and potions; turning the camera and checking that up on the joystick still walks away from the camera;

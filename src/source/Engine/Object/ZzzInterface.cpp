@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "Core/Input/TouchPointer.h"
+#include "Core/Input/TouchTalkLog.h"
 #include <exception>
 #include "Core/Text/Utf8.h"
 #include "Guild/GuildTypes.h"
@@ -1383,7 +1384,12 @@ const GameLogic::Npcs::TalkWorld& GameTalkWorld()
         { return CharacterMachine->GetEffectiveEquipment(EQUIPMENT_HELPER)->Type == ITEM_DARK_HORSE_ITEM; },
         .hasDarkRaven = []
         { return CharacterMachine->GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT)->Type == ITEM_DARK_RAVEN_ITEM; },
-        .sendTalk = [](int key) { SocketClient->ToGameServer()->SendTalkToNpcRequest(key); },
+        .sendTalk =
+            [](int key)
+        {
+            Core::Input::Touch::LogNpcTalk("Talk request to NPC key {}", key);
+            SocketClient->ToGameServer()->SendTalkToNpcRequest(key);
+        },
         .sendEnterRefuge = [] { SocketClient->ToGameServer()->SendEnterOnWerewolfRequest(); },
         .sendEnterBarracks = [] { SocketClient->ToGameServer()->SendEnterOnGatekeeperRequest(); },
         .sendDarkHorseInfo =
@@ -1734,7 +1740,11 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
 
             // A rule that stops before the talk keeps the NPC as the target.
             if (!GameLogic::Npcs::Talk(CharactersClient[TargetNpc], GameTalkWorld()))
+            {
+                Core::Input::Touch::LogNpcTalk("Talk to NPC key {} stopped before the request",
+                                               CharactersClient[TargetNpc].Key);
                 break;
+            }
 
             TargetNpc = -1;
             break;
@@ -3380,6 +3390,10 @@ void MoveHero()
                 TargetX = (int)(CharactersClient[ActionTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[ActionTarget].Object.Position[1] / TERRAIN_SCALE);
                 TargetNpc = ActionTarget;
+                Core::Input::Touch::LogNpcTalk("Click on NPC number {} key {}: hero at ({}, {}), NPC at ({}, {})",
+                                               static_cast<int>(CharactersClient[ActionTarget].MonsterIndex),
+                                               CharactersClient[ActionTarget].Key, c->PositionX, c->PositionY, TargetX,
+                                               TargetY);
                 TargetType = CharactersClient[ActionTarget].Object.Type;
                 TargetAngle = CharactersClient[ActionTarget].Object.Angle[2];
 

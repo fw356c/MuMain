@@ -4,6 +4,7 @@
 #include "Core/Input/KeyState.h"
 #include "Core/Input/TouchGestures.h"
 #include "Core/Input/TouchPointer.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "Core/Input/UiInputRouter.h"
 
 #include <SDL3/SDL.h>
@@ -283,6 +284,7 @@ bool TakeControlFinger(SDL_FingerID finger, Point at)
     const int control = g_touch.provider->ControlAt(at.x, at.y);
     if (control < 0)
         return false;
+    LogNpcTalk("Finger at ({:.0f}, {:.0f}) taken by HUD control {}", at.x, at.y, control);
     for (ControlFinger& entry : g_touch.controlFingers)
     {
         if (entry.control < 0)

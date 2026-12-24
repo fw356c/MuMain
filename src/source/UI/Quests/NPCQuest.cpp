@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "UI/Quests/NPCQuest.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Quests/DialogStructure.h"
@@ -247,6 +248,7 @@ void CNPCQuest::ProcessOpening()
 
 bool CNPCQuest::ProcessClosing()
 {
+    Core::Input::Touch::LogNpcTalk("Quest dialog closed: NPC close request sent");
     SocketClient->ToGameServer()->SendCloseNpcRequest();
     return true;
 }

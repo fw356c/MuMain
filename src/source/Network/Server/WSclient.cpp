@@ -5,6 +5,7 @@
 #include "App/Control/ControlTaps.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Chat/IncomingFilters.h"
@@ -2196,6 +2197,9 @@ void ReceiveChatKey(const BYTE* ReceiveBuffer)
 
     wchar_t ChatText[sizeof Data->ChatText + 1]{};
     CMultiLanguage::ConvertFromUtf8(ChatText, Data->ChatText, sizeof Data->ChatText);
+    if (CharactersClient[Index].Object.Kind == KIND_NPC)
+        Core::Input::Touch::LogNpcTalk("NPC number {} says: {}", static_cast<int>(CharactersClient[Index].MonsterIndex),
+                                       std::string(Data->ChatText, strnlen(Data->ChatText, sizeof Data->ChatText)));
     UI::Chat::CreateChat(CharactersClient[Index].ID, ChatText, &CharactersClient[Index]);
 }
 
@@ -6649,6 +6653,7 @@ void ReceiveModifyItemExtended(std::span<const BYTE> ReceiveBuffer)
 BOOL ReceiveTalk(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
+    Core::Input::Touch::LogNpcTalk("NPC window answer {}", static_cast<int>(Data->Value));
 
     UI::Windows::HideAll();
 
@@ -10542,6 +10547,8 @@ void ReceiveQuestHistory(const BYTE* ReceiveBuffer)
 void ReceiveQuestState(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPRECEIVE_QUEST_STATE)ReceiveBuffer;
+    Core::Input::Touch::LogNpcTalk("Quest dialog answer: quest {} state {}", static_cast<int>(Data->m_byQuestIndex),
+                                   static_cast<int>(Data->m_byState));
 
     g_csQuest.setQuestList(Data->m_byQuestIndex, Data->m_byState);
     UI::Windows::HideAll();
@@ -10552,6 +10559,8 @@ void ReceiveQuestState(const BYTE* ReceiveBuffer)
 void ReceiveQuestResult(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPRECEIVE_QUEST_RESULT)ReceiveBuffer;
+    Core::Input::Touch::LogNpcTalk("Quest result: quest {} result {} state {}", static_cast<int>(Data->m_byQuestIndex),
+                                   static_cast<int>(Data->m_byResult), static_cast<int>(Data->m_byState));
 
     if (Data->m_byResult == 0)
     {

@@ -3,16 +3,26 @@
 
 #include "Camera/CameraManager.h"
 #include "Core/Input/TouchInput.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "GameLogic/Automation/QuickAttack.h"
 #include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 
+extern int MouseUpdateTime;
+extern int MouseUpdateTimeMax;
+
 namespace App::Platform::Touch
 {
 namespace
 {
+// The monster number of the character at `index`, or -1.
+int MonsterNumberAt(int index)
+{
+    return index >= 0 && index < MAX_CHARACTERS_CLIENT ? static_cast<int>(CharactersClient[index].MonsterIndex) : -1;
+}
+
 void Zoom(int steps)
 {
     CameraManager::Instance().AddGestureZoom(steps);
@@ -64,6 +74,10 @@ void HoldOnPlayer()
 // player for a command.
 void WorldPressed()
 {
+    Core::Input::Touch::LogNpcTalk(
+        "World press at ({}, {}): NPC {} (number {}), character {}, item {}, click wait {}/{}", MouseX, MouseY,
+        SelectedNpc, MonsterNumberAt(SelectedNpc), SelectedCharacter, SelectedItem, MouseUpdateTime,
+        MouseUpdateTimeMax);
     const bool onPlayer = SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT &&
                           CharactersClient[SelectedCharacter].Object.Kind == KIND_PLAYER &&
                           &CharactersClient[SelectedCharacter] != Hero;

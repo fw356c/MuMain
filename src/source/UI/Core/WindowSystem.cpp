@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -1984,6 +1985,7 @@ void CSystem::UpdateSendMoveInterface()
     }
     if (IsVisible(INTERFACE_NPCQUEST))
     {
+        Core::Input::Touch::LogNpcTalk("A walk closes the quest dialog");
         Hide(INTERFACE_NPCQUEST);
     }
     if (IsVisible(INTERFACE_NPCSHOP))
