@@ -753,6 +753,8 @@ struct Reader
             Gate(value, name, setup.gate);
         else if (key == "talks")
             Bool(value, name, setup.talks);
+        else if (key == "touchTalk")
+            Bool(value, name, setup.touchTalk);
         else if (key == "talkLevel")
             TalkLevel(value, name, setup.talkLevel);
         else if (key == "repairShop")
@@ -1460,6 +1462,8 @@ OrderedJson WriteField(std::string_view key, const MonsterSetup& setup)
     }
     if (key == "talks")
         return WriteOptional(setup.talks);
+    if (key == "touchTalk")
+        return WriteOptional(setup.touchTalk);
     if (key == "talkLevel")
     {
         OrderedJson talkLevel = OrderedJson::object();

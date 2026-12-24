@@ -5647,6 +5647,9 @@
   <data name="Talks" xml:space="preserve">
     <value>Talks</value>
   </data>
+  <data name="Touch talk button" xml:space="preserve">
+    <value>Touch talk button</value>
+  </data>
   <data name="Talk level" xml:space="preserve">
     <value>Minimum level to talk</value>
   </data>

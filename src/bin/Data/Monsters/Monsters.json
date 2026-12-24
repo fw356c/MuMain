@@ -3211,6 +3211,7 @@
           "number": 9
         }
       },
+      "touchTalk": false,
       "numbers": [
         {"number": 247, "maps": [0, 2]},
         {"number": 249, "maps": [0], "equipment": {"weapons": [{"group": 3, "number": 7}], "helm": {"group": 7, "number": 9}, "armor": {"group": 8, "number": 9}, "pants": {"group": 9, "number": 9}, "gloves": {"group": 10, "number": 9}, "boots": {"group": 11, "number": 9}}}

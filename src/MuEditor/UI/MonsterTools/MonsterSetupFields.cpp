@@ -68,6 +68,7 @@ constexpr std::array Fields{
     Field{"stateVariants", &I18N::Editor::StateVariants, GateAndHooks, AtOnce},
     // The talk rules are read when the hero talks to the NPC.
     Field{"talks", &I18N::Editor::Talks, NpcRules, AtOnce},
+    Field{"touchTalk", &I18N::Editor::TouchTalkButton, NpcRules, AtOnce},
     Field{"talkLevel", &I18N::Editor::TalkLevel, NpcRules, AtOnce},
     Field{"repairShop", &I18N::Editor::RepairShop, NpcRules, AtOnce},
     Field{"onTalk", &I18N::Editor::OnTalk, NpcRules, AtOnce},

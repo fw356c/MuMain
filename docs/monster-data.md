@@ -248,6 +248,7 @@ any character.
 | `hooks` | Code of the maps it hands over to when it appears, with the values that code fixed (Q-MN36d): `[{"hook": "EmpireGuardianRageReset", "boss": "Raymond"}]`. The hooks: `RaklionBossDrop` (Selupan drops down from where he waits), `Kanturu2ndEntrance` (Kanturu's entrance window takes the Gateway Machine, whose animations and the way in it runs), `EmpireGuardianRageReset` with `boss` `Raymond`, `Ercanne`, `Daesuler`, `Gallia`, `Bermont`, `Kato`, `Gaion` or `Jerint` (a new boss starts without the rage before it), `IllusionTempleStorageReset` with `storage` `allied` or `illusion` (a new storage shows no point effect its team had). A hook or value the maps do not know is an Error and does nothing |
 | `stateVariants` | Fields that are other while a state of the game is on, each replacing the monster's: `[{"state": "castleSiegeNotRunning", "heightOffset": -100}]`. The states: `castleSiegeRunning`, `castleSiegeNotRunning`, `raklionBossWaiting` (Selupan above the map, from standby to ready), `playerTransformed` (a player transformed into the monster comes into view, packet 0x45: the Giant is smaller then), `crywolfReady` (Crywolf's battle is about to start: its monsters come in at once, without the thunder), `crywolfElfTime` (on Crywolf only elves may make the altar contracts: the Werewolf Guardsman 407 only talks then). A state variant changes fields and clears none, and has no state variants of its own. A map variant's `stateVariants` replace the monster's on its maps |
 | `talks` | Whether the NPC talks when the hero clicks it (MN5, D66): `false` for the Wolf Status 204; every other NPC talks |
+| `touchTalk` | `false`: with the touch controls on, the attack button never turns into **Falar** for this NPC in a safe zone ([touch controls](touch-controls.md#the-touch-hud)): the town guards 247 and 249, who stand by the gates and only say a line. Every other NPC that talks it offers. A click talks to it as before |
 | `talkLevel` | The level the hero needs to talk to it, and the message below it, with `%d` for the level: `{"level": 10, "message": {"en": "Only level above %d can do the Chaos Combination."}}` (the Chaos Goblin 238). Below it the hero gets the message and keeps the NPC as the target |
 | `repairShop` | Its shop shows the repair buttons: the five repair shops 243, 246, 251, 416 and 578 |
 | `onTalk` | What talking to it does, in order ([Talking to NPCs](#talking-to-npcs)); without it the NPC sends the talk request |
@@ -1161,7 +1162,7 @@ item tools.
   show as itself ([Unknown monsters](#unknown-monsters)), and **Shared talk
   texts** the sets of [Shared talk texts](#shared-talk-texts): each set's
   texts in English with **x**, and **Add a set** with its name. The section **NPC
-  rules** has `talks`, the minimum level to talk with its message,
+  rules** has `talks`, `touchTalk`, the minimum level to talk with its message,
   `repairShop`, `crywolfContract` and **On talk, in order**: a row per step,
   opened to its kind and values (a dialog's title, lines with **Add a line**,
   and **OK sends a request** with its request, quest and states, zen and the

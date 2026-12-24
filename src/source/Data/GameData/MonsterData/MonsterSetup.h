@@ -423,6 +423,9 @@ struct MonsterSetup
     // does), its minimum level, whether its shop repairs, and its talk's
     // steps (none: it sends the talk request).
     std::optional<bool> talks;
+    // False: the touch HUD's attack button never offers to talk to it in a
+    // safe zone (the town guards); every other NPC that talks it offers.
+    std::optional<bool> touchTalk;
     std::optional<MonsterTalkLevel> talkLevel;
     std::optional<bool> repairShop;
     std::vector<MonsterTalkBlock> onTalk;

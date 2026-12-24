@@ -291,7 +291,7 @@ TEST_CASE("Monster data: reads and writes the talk fields of an NPC (D66) [data]
 {
     const GroupsResult read = ReadGroups(File(R"({
         "name": "Gatekeeper", "kind": "npc",
-        "talks": true, "repairShop": true,
+        "talks": true, "touchTalk": false, "repairShop": true,
         "talkLevel": {"level": 10, "message": {"en": "Only level %d or above", "de": "Erst ab Stufe %d"}},
         "onTalk": [
           {"send": "talk"},
@@ -308,6 +308,7 @@ TEST_CASE("Monster data: reads and writes the talk fields of an NPC (D66) [data]
     REQUIRE(read.monsters.size() == 1);
     const MonsterSetup& setup = read.monsters[0].numbers[0].setup;
     CHECK(setup.talks == true);
+    CHECK(setup.touchTalk == false);
     CHECK(setup.repairShop == true);
     REQUIRE(setup.talkLevel.has_value());
     CHECK(setup.talkLevel->level == 10);

@@ -101,6 +101,7 @@ const MonsterSetupField SetupFields[] = {
     MONSTER_SETUP_LIST(stateVariants),
     MONSTER_SETUP_LIST(hooks),
     MONSTER_SETUP_OPTIONAL(talks),
+    MONSTER_SETUP_OPTIONAL(touchTalk),
     MONSTER_SETUP_OPTIONAL(talkLevel),
     MONSTER_SETUP_OPTIONAL(repairShop),
     MONSTER_SETUP_LIST(onTalk),

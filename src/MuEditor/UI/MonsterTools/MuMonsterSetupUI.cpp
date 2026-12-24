@@ -100,6 +100,7 @@ MonsterSetup MakeStartValues()
     setup.teleport = Data::Monsters::MonsterAppear{};
     setup.gate = Data::Monsters::MonsterGate{};
     setup.talks = true;
+    setup.touchTalk = false;
     setup.talkLevel = Data::Monsters::MonsterTalkLevel{1, {}};
     setup.repairShop = true;
     setup.crywolfContract = true;
@@ -265,6 +266,8 @@ std::string Describe(std::string_view key, const MonsterSetup& setup)
         return RowCount(setup.hooks.size());
     if (key == "talks")
         return YesNo(*setup.talks);
+    if (key == "touchTalk")
+        return YesNo(*setup.touchTalk);
     if (key == "talkLevel")
         return std::to_string(setup.talkLevel->level);
     if (key == "repairShop")
@@ -1270,6 +1273,8 @@ bool MuMonsterSetupUI::RenderValue(std::string_view key, MonsterSetup& setup, co
         return intField(setup.deathEffect);
     if (key == "talks")
         return boolField(setup.talks);
+    if (key == "touchTalk")
+        return boolField(setup.touchTalk);
     if (key == "repairShop")
         return boolField(setup.repairShop);
     if (key == "crywolfContract")
