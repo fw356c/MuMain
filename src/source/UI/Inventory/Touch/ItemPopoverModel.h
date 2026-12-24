@@ -45,5 +45,8 @@ struct ItemPopoverModel
     bool moving = false;
     Rml::String movingText;
     Rml::String cancelLabel;
+    // The item windows stand side by side in the workspace's item stage: the bar goes to the popover's column
+    // beside them, off the grids.
+    bool besideItems = false;
 };
 } // namespace UI::Inventory::Touch

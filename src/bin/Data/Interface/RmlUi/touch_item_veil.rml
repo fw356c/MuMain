@@ -1,0 +1,13 @@
+<rml>
+<head>
+	<title>Touch Item Veil</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="touch_item_veil.rcss"/>
+</head>
+<body>
+	<!-- The veil behind the touch HUD's item windows (UI::Inventory::Touch::ItemWindowVeil), only with the touch
+	     controls on, while the workspace shows the item windows side by side: it dims the world and takes the
+	     fingers there, so a tap beside the windows walks nowhere; C++ reads such a tap as the Back key. -->
+	<div id="veil"></div>
+</body>
+</rml>

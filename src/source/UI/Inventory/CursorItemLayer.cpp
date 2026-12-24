@@ -30,6 +30,16 @@ struct CursorItemLayer
                                        }};
 };
 
+// The cells of the grid the item is sized by (its width in cells over its box), in window pixels: the item on the
+// cursor is drawn at that grid's size.
+float CellPitchOf(const CPickedItem* picked)
+{
+    if (picked == nullptr || picked->GetItem() == nullptr)
+        return 0.f;
+    const int columns = ItemAttribute[picked->GetItem()->Type].Width;
+    return columns > 0 ? static_cast<float>(picked->GetSize().cx) / static_cast<float>(columns) : 0.f;
+}
+
 // Outlives static destruction order: released explicitly while RmlUi is still up.
 CursorItemLayer* g_Layer = nullptr;
 } // namespace
@@ -42,6 +52,7 @@ void UI::Items::SyncCursorItemLayer()
     Rml::ElementDocument* document = g_Layer->view.Document();
     const bool shown = ShownPickedItem() != nullptr;
     UI::RmlBridge::SyncDocumentVisibilityInFront(document, shown);
+    g_Layer->target.SetTouchCellPitch(CellPitchOf(ShownPickedItem()));
     g_Layer->target.Sync(document ? document->GetElementById("cursor_item") : nullptr, shown);
 }
 

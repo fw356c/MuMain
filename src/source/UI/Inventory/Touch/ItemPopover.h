@@ -13,6 +13,7 @@
 #include "UI/Inventory/Touch/InventorySorter.h"
 #include "UI/Inventory/Touch/ItemPopoverModel.h"
 #include "UI/Inventory/Touch/ItemTargets.h"
+#include "UI/Inventory/Touch/ItemWindowVeil.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <optional>
@@ -26,6 +27,9 @@ bool ClosePopover();
 bool HoldRightClicksAtPointer();
 // The inventory's Organizar button.
 void SortInventory();
+// Whether the item windows leave out their items' tooltips: with the touch controls on, a tap or a hold on an item
+// opens the popover, which says what the tooltip says (the repair cost still shows as on a PC).
+[[nodiscard]] bool HidesItemTooltips();
 // Whether the popover shows an item, or one is being moved: the item's own tooltip, drawn where the finger rests as
 // on a PC, is then left out (the popover already says it).
 [[nodiscard]] bool ShowsItem();
@@ -51,6 +55,8 @@ private:
 
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     bool HandleTap();
+    bool HandlePressOff(bool popoverWasOpen);
+    void HandleHold();
     bool HandleMoving();
     void Open(const ItemTarget& target);
     void Hide();
@@ -75,7 +81,12 @@ private:
     std::optional<ItemAction> m_pendingAction;
     bool m_pendingClose = false;
     bool m_pendingCancel = false;
+    // A tap on the veil, sent as the Back key in the next frame's input.
+    bool m_pendingBack = false;
     bool m_moving = false;
+    // A finger holding still on an item opened its popover: once per hold.
+    bool m_holdOpened = false;
     InventorySorter m_sorter;
+    ItemWindowVeil m_veil;
 };
 } // namespace UI::Inventory::Touch

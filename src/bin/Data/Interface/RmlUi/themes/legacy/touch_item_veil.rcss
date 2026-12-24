@@ -1,0 +1,10 @@
+/* touch_item_veil.rml: the dimmed world behind the touch HUD's item windows, the whole screen, taking the fingers. */
+#veil {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	background-color: rgba(0, 0, 0, 140);
+	pointer-events: auto;
+}

@@ -573,7 +573,9 @@ void CMyInventory::DeleteAllItems() const
         m_pNewInventoryCtrl->RemoveAllItems();
 }
 
-// The paperdoll's slots and their items' boxes where the theme draws them, in window pixels.
+// The paperdoll's slots and their items' boxes where the theme draws them, in window pixels. A slot the theme
+// hides (the touch HUD's inventory beside another item window shows only its bag) has no box: nothing is drawn,
+// hit or dropped there.
 void CMyInventory::SyncNativeLayout()
 {
     Rml::ElementDocument* document = m_RmlView.Document();
@@ -583,12 +585,18 @@ void CMyInventory::SyncNativeLayout()
         Rml::Element* box = document != nullptr ? document->GetElementById(anchor.id) : nullptr;
         Rml::Vector2f offset;
         Rml::Vector2f size;
-        if (box == nullptr || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
+        const bool shown = box != nullptr && box->IsVisible(true);
+        if (!shown || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
             offset = size = Rml::Vector2f(0.f, 0.f);
         slot.x = offset.x;
         slot.y = offset.y;
         slot.width = size.x;
         slot.height = size.y;
+        if (!shown)
+        {
+            slot.itemX = slot.itemY = slot.itemWidth = slot.itemHeight = 0.f;
+            continue;
+        }
 
         const std::string itemId = std::string(anchor.id) + "_item";
         Rml::Element* item = document != nullptr ? document->GetElementById(itemId) : nullptr;
@@ -1072,7 +1080,7 @@ void CMyInventory::Render3D()
     for (int i = 0; i < MAX_EQUIPMENT_INDEX; i++)
     {
         const ITEM* pEquippedItem = &CharacterMachine->Equipment[i];
-        if (pEquippedItem->Type >= 0)
+        if (pEquippedItem->Type >= 0 && m_EquipmentSlots[i].itemWidth > 0.f)
         {
             float y = 0.f;
             if (i == EQUIPMENT_ARMOR)
@@ -1745,7 +1753,8 @@ void CMyInventory::RenderItemToolTip(int iSlotIndex) const
 
             if (m_RepairMode == SEASON3B::REPAIR_MODE_OFF)
             {
-                RenderItemInfoAtPx(targetX, targetY, pEquipmentItemSlot, false);
+                if (!UI::Inventory::Touch::HidesItemTooltips())
+                    RenderItemInfoAtPx(targetX, targetY, pEquipmentItemSlot, false);
             }
             else
             {

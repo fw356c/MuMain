@@ -4,6 +4,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/JewelDropRules.h"
+#include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/Inventory/ItemMng.h"
@@ -1579,6 +1580,8 @@ void mu::ui::window::CInventoryCtrl::RenderItemToolTip()
 
         const auto itemInfo = [&](bool sell, int inventype)
         {
+            if (UI::Inventory::Touch::HidesItemTooltips())
+                return;
             RenderItemInfoAtPx(static_cast<float>(iTargetX), static_cast<float>(iTargetY), m_pToolTipItem, sell,
                                inventype);
         };

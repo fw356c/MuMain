@@ -115,6 +115,15 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 
+# The touch HUD's item windows side by side: the contain slots' scale, the items' size and the popover's place.
+mu_add_test(
+    NAME touch_item_stage_tests
+    SOURCES
+        test_touch_item_stage.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemModelScale.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/Touch/PopoverPlacement.cpp
+)
+
 mu_add_test(
     NAME item_grid_geometry_tests
     SOURCES

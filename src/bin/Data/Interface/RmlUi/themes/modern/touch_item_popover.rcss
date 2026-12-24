@@ -137,3 +137,8 @@
 	pointer-events: none;
 }
 #ip_cancel { position: absolute; right: 6dp; top: 5dp; margin-top: 0; width: 120dp; }
+/* Beside the touch HUD's item windows (the workspace's item stage): in the popover's column on the right, level with
+   the screen's middle, the text over a full-width Cancel, so the bar covers no grid. */
+#ip_moving.beside-items { left: auto; right: 8dp; top: 50%; width: 276dp; height: 112dp; margin-left: 0; margin-top: -56dp; }
+#ip_moving.beside-items #ip_moving_text { width: 248dp; text-align: center; }
+#ip_moving.beside-items #ip_cancel { left: 8dp; right: 8dp; top: auto; bottom: 8dp; width: auto; }

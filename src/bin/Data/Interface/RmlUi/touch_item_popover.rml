@@ -27,7 +27,8 @@
 		</div>
 	</div>
 
-	<div id="ip_moving" data-if="moving">
+	<!-- With the item windows side by side (beside_items), the bar stands in the popover's column beside them. -->
+	<div id="ip_moving" data-if="moving" data-class-beside-items="beside_items">
 		<span id="ip_moving_text">{{moving_text}}</span>
 		<div id="ip_cancel" class="ip-btn" data-event-click="item_popover_cancel">
 			<span class="ip-btn-label text-fit">{{cancel_label}}</span>

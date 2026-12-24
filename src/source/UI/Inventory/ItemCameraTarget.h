@@ -35,12 +35,24 @@ public:
     // The camera's vertical field of view, in degrees: the item camera's 1 unless a window drew
     // its items through another.
     void SetFieldOfView(float degrees) { m_fieldOfView = degrees; }
+    // With the touch controls on, the items fill their cells at the size the window draws them
+    // (ItemModelScale.h): an item window's .item-view image follows its own scale by itself; a
+    // target drawing items of another window's grid (the item on the cursor) gives that grid's
+    // cell pitch, in window pixels, before each Sync(); 0 leaves it to the image.
+    void SetTouchCellPitch(float pitch)
+    {
+        m_touchCellPitch = pitch;
+    }
 
 private:
     void Render(std::uint32_t width, std::uint32_t height);
+    [[nodiscard]] float TouchModelScale(Rml::Element& image) const;
 
     Drawer m_drawer;
     float m_fieldOfView = 1.f;
+    float m_touchCellPitch = 0.f;
+    // How much larger than the camera draws them the items are drawn (touch only; 1 on a PC).
+    float m_modelScale = 1.f;
     // The image's box in window pixels as of the last Sync().
     Rml::Vector2f m_offset{0.f, 0.f};
     Rml::Vector2f m_size{0.f, 0.f};

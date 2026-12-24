@@ -13,6 +13,8 @@
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/PurchaseShopInventory.h"
 #include "UI/NPCs/NPCShop.h"
+#include "UI/Inventory/Touch/PopoverPlacement.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 
@@ -40,9 +42,11 @@ constexpr int ExtensionOrder = 110;
 constexpr const char* DocumentName = "touch_item_popover.rml";
 constexpr const char* PanelId = "ip_panel";
 // Over every item window (6.6 at most) and the HUD's windows, under the tooltips (10.69) and the confirm dialogs
-// (10.7) the popover's buttons open.
+// (10.7) the popover's buttons open. The veil: over the touch HUD (1.06) and the event boards, under every item
+// window (2.1 and up).
 constexpr UI::RmlBridge::DocumentPlacement Placements[] = {
     {DocumentName, 8.45f, UI::RmlBridge::DocumentScene::Main},
+    {ItemWindowVeil::DocumentName, 2.05f, UI::RmlBridge::DocumentScene::Main},
 };
 // The gap between the item and the popover, and the popover's least distance from the screen's edges, in px.
 constexpr float ItemGap = 8.f;
@@ -160,6 +164,11 @@ bool HoldRightClicksAtPointer()
     return !ItemAtPointer().has_value();
 }
 
+bool HidesItemTooltips()
+{
+    return Core::Input::Touch::IsEnabled();
+}
+
 bool ShowsItem()
 {
     return g_popover.ShowsItem();
@@ -190,11 +199,14 @@ void ItemPopover::Release()
     m_target.reset();
     m_pressed.reset();
     m_pendingAction.reset();
+    m_pendingBack = false;
     m_moving = false;
+    m_holdOpened = false;
     m_sorter.Stop();
     CInventoryCtrl::SetTouchSelection(0);
     CInventoryCtrl::SetTouchMoveTargets({});
     m_view.Release();
+    m_veil.Release();
 }
 
 void ItemPopover::BindModel(Rml::DataModelConstructor& constructor, Model& model)
@@ -220,6 +232,7 @@ void ItemPopover::BindModel(Rml::DataModelConstructor& constructor, Model& model
     constructor.Bind("moving", &model.moving);
     constructor.Bind("moving_text", &model.movingText);
     constructor.Bind("cancel_label", &model.cancelLabel);
+    constructor.Bind("beside_items", &model.besideItems);
 
     constructor.BindEventCallback("item_popover_act",
                                   [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -238,11 +251,18 @@ bool ItemPopover::TakesWindowMouseInput()
 {
     if (!Core::Input::Touch::IsEnabled())
         return false;
-    if (SceneFlag != MAIN_SCENE || g_pNewUISystem == nullptr || g_pMyInventory == nullptr)
+    const bool inWorld = SceneFlag == MAIN_SCENE && g_pNewUISystem != nullptr && g_pMyInventory != nullptr;
+    m_veil.Sync(inWorld);
+    if (!inWorld)
     {
         if (m_target || m_moving)
             Release();
         return false;
+    }
+    if (m_pendingBack)
+    {
+        m_pendingBack = false;
+        Core::Input::Touch::PressKey(VK_ESCAPE);
     }
 
     if (m_pendingCancel)
@@ -263,9 +283,11 @@ bool ItemPopover::TakesWindowMouseInput()
     return HandleTap();
 }
 
-// A press on an item is held back until the finger lifts: lifted on the same item, it opens the popover.
+// A press on an item is held back until the finger lifts: lifted on the same item, it opens the popover. A finger
+// held still on an item opens it at once.
 bool ItemPopover::HandleTap()
 {
+    HandleHold();
     if (m_pressed)
     {
         if (IsRelease(VK_LBUTTON))
@@ -292,9 +314,42 @@ bool ItemPopover::HandleTap()
     if (!IsPress(VK_LBUTTON) || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode())
         return false;
     m_pressed = ItemAtPointer();
-    if (!m_pressed && m_target)
+    if (m_pressed)
+        return true;
+    const bool popoverWasOpen = m_target.has_value();
+    if (popoverWasOpen)
         Hide();
-    return m_pressed.has_value();
+    return HandlePressOff(popoverWasOpen);
+}
+
+// A press beside the items: on the veil it closes the popover, or else the windows, as Back does; elsewhere it
+// goes on to whatever it pressed.
+bool ItemPopover::HandlePressOff(bool popoverWasOpen)
+{
+    if (!m_veil.IsPointerOnVeil())
+        return false;
+    if (!popoverWasOpen)
+        m_pendingBack = true;
+    return true;
+}
+
+// Holding still on an item shows its popover rather than the PC's tooltip, once per hold; lifting then does nothing
+// (the touch controls click nothing after a hold).
+void ItemPopover::HandleHold()
+{
+    if (!Core::Input::Touch::IsInspecting())
+    {
+        m_holdOpened = false;
+        return;
+    }
+    if (m_holdOpened || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode())
+        return;
+    const std::optional<ItemTarget> here = ItemAtPointer();
+    if (!here)
+        return;
+    m_holdOpened = true;
+    if (m_target != here)
+        Open(*here);
 }
 
 // The held item drops where the next tap on a grid or slot puts it, as a click does; a tap off them puts it back.
@@ -366,6 +421,7 @@ void ItemPopover::Sync()
             Hide();
         }
     }
+    SyncField(m_view.Binder(), &Model::besideItems, "beside_items", UI::Placement::AnyContainSlotOpen());
     const Model& model = m_view.GetModel();
     UI::RmlBridge::SyncDocumentVisibility(m_view.Document(), model.open || model.moving);
 }
@@ -386,7 +442,8 @@ void ItemPopover::SyncContent(const ITEM& item)
     SyncField(binder, &Model::cancelLabel, "cancel_label", Narrow(I18N::Game::TouchItemCancel));
 }
 
-// Beside the item's grid, on the side with more room, its middle level with the item's, kept on the screen.
+// Beside the item windows when the workspace shows them side by side (in the column it leaves for the popover),
+// else beside the item's grid on the side with more room; its middle level with the item's, kept on the screen.
 void ItemPopover::Place()
 {
     Rml::ElementDocument* document = m_view.Document();
@@ -399,15 +456,18 @@ void ItemPopover::Place()
     if (size.x <= 0.f || size.y <= 0.f)
         return;
 
-    float gridLeft = x;
-    float gridRight = x + width;
-    if (!TargetGridSpan(*m_target, gridLeft, gridRight))
+    Span keep{x, x + width};
+    bool preferLeft = false;
+    if (!UI::Placement::ContainSlotsSpan(keep.left, keep.right))
     {
-        gridLeft = x;
-        gridRight = x + width;
+        float gridLeft = x;
+        float gridRight = x + width;
+        if (TargetGridSpan(*m_target, gridLeft, gridRight))
+            keep = {std::min(x, gridLeft), std::max(x + width, gridRight)};
+        preferLeft = x + width / 2.f > static_cast<float>(screen.x) / 2.f;
     }
-    const bool onLeft = x + width / 2.f > static_cast<float>(screen.x) / 2.f;
-    float left = onLeft ? std::min(x, gridLeft) - ItemGap - size.x : std::max(x + width, gridRight) + ItemGap;
+    const PopoverRoom room{static_cast<float>(screen.x), ItemGap, ScreenMargin};
+    float left = PopoverLeftBeside(keep, size.x, preferLeft, room);
     float top = y + height / 2.f - size.y / 2.f;
     left = std::clamp(left, ScreenMargin, std::max(ScreenMargin, static_cast<float>(screen.x) - size.x - ScreenMargin));
     top = std::clamp(top, ScreenMargin, std::max(ScreenMargin, static_cast<float>(screen.y) - size.y - ScreenMargin));

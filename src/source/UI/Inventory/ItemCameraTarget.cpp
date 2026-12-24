@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/Inventory/ItemCamera.h"
+#include "UI/Inventory/ItemModelScale.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 
 #include <cmath>
@@ -22,6 +24,7 @@ void UI::Items::ItemCameraTarget::Sync(Rml::Element* image, bool enabled)
     }
     const bool placed = UI::RmlBridge::DrawnContentBox(*image, m_offset, m_size);
     const bool drawing = enabled && placed && m_size.x >= 1.f && m_size.y >= 1.f;
+    m_modelScale = drawing ? TouchModelScale(*image) : 1.f;
     m_target.SetEnabled(drawing);
     // Drawn at the size it is shown, never upscaled.
     if (drawing)
@@ -37,12 +40,23 @@ void UI::Items::ItemCameraTarget::Sync(Rml::Element* image, bool enabled)
         image->SetAttribute("src", source);
 }
 
+// An item window's image (.item-view) lays its cells out at the original's 20 units, drawn at the image's scale.
+float UI::Items::ItemCameraTarget::TouchModelScale(Rml::Element& image) const
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return 1.f;
+    float pitch = m_touchCellPitch;
+    if (pitch <= 0.f && image.IsClassSet("item-view"))
+        pitch = ReferenceCellPitch * UI::RmlBridge::DrawnScale(image);
+    return ModelScaleForCell(pitch, static_cast<float>(WindowHeight));
+}
+
 void UI::Items::ItemCameraTarget::Render(std::uint32_t width, std::uint32_t height)
 {
     if (width == 0 || height == 0 || !m_drawer)
         return;
     if (m_size.x < 1.f || m_size.y < 1.f)
         return;
-    DrawUnderItemCamera(m_offset.x, m_offset.y, m_size.x, m_size.y, m_fieldOfView,
-                        [this] { m_drawer(m_offset, m_size); });
+    DrawUnderItemCamera(m_offset.x, m_offset.y, m_size.x, m_size.y,
+                        FieldOfViewForModelScale(m_fieldOfView, m_modelScale), [this] { m_drawer(m_offset, m_size); });
 }
