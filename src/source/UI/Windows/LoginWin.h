@@ -64,6 +64,10 @@ public:
     void RmlClickCancel();
     void RmlToggleRememberMe();
     void RmlToggleSavePassword();
+    void RmlToggleShowPassword();
+    // With the touch controls on, the panel moves to the top of the screen while a credential field has the focus, so
+    // the phone's keyboard covers none of it (body.touch #panel.typing in the themes).
+    void RmlCredentialFieldFocused(bool focused);
 
     // mu::ui::window::IObject
     bool Render() override;
@@ -120,6 +124,11 @@ private:
         Rml::String trustWarning;
         Rml::String okLabel;
         Rml::String cancelLabel;
+        // The touch layout's labels: its big log-in button and the hint of the eye that shows the password.
+        Rml::String enterLabel;
+        Rml::String showPasswordLabel;
+        // The password shown as text (the touch layout's eye); never kept from one visit to the next.
+        bool showPassword = false;
 
         // Two-way bound to #input_account/#input_password. RmlUi owns the edit buffers, caret,
         // selection, masking and IME; these carry the committed values that SubmitCredentials()

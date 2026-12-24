@@ -29,9 +29,14 @@
 		     so a field sitting where the old zero-size anchors were rendered behind the frame, which
 		     hid its own text and caret. -->
 		<input id="input_account" type="text" class="text-field login-field login-field-account"
-		       data-value="username"/>
+		       data-value="username" data-event-focus="login_field_focus" data-event-blur="login_field_blur"/>
 		<input id="input_password" type="password" class="text-field login-field login-field-password"
-		       data-value="password"/>
+		       data-value="password" data-attr-type="show_password ? 'text' : 'password'"
+		       data-event-focus="login_field_focus" data-event-blur="login_field_blur"/>
+		<!-- The touch layout's eye beside the password: shows it as text, or hides it again (login.rcss hides it on a
+		     PC). A field's focus and blur let C++ move the touch layout to the top while the keyboard is up. -->
+		<div class="password-eye" data-class-shown="show_password" data-event-click="login_toggle_show_password"
+		     data-attr-data-hint="show_password_label"></div>
 
 		<div class="checkbox-row checkbox-remember-me" data-event-click="login_toggle_remember_me">
 			<div class="checkbox-box" data-class-checked="remember_me_checked">
@@ -60,7 +65,7 @@
 
 		<div class="separator"></div>
 
-		<div class="btn btn-ok" data-event-click="login_ok_click">{{ok_label}}</div>
+		<div class="btn btn-ok" data-event-click="login_ok_click"><span class="btn-caption">{{ok_label}}</span><span class="btn-caption-touch">{{enter_label}}</span></div>
 		<div class="btn btn-cancel" data-event-click="login_cancel_click">{{cancel_label}}</div>
 
 		<span class="trust-warning">{{trust_warning}}</span>

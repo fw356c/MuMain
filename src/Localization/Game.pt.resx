@@ -9252,6 +9252,12 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="LoginRememberPassword" xml:space="preserve">
     <value>Lembrar senha</value>
   </data>
+  <data name="LoginEnter" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="LoginShowPassword" xml:space="preserve">
+    <value>Mostrar senha</value>
+  </data>
   <data name="LoginTrustWarning" xml:space="preserve">
     <value>Só salve a senha em um PC de confiança.</value>
   </data>

@@ -181,6 +181,150 @@ body {
 .btn-ok { click-sound: confirm; }
 .btn-cancel { click-sound: cancel; }
 
+/* The touch layout's parts (below) that a PC never shows. */
+.password-eye, .btn-caption-touch { display: none; }
+
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): a check box also takes a tap on its label, as a phone's do. */
-body.touch .checkbox-row { padding-right: 110rem; }
+/* With the touch controls on (body.touch, never on a PC) the login is a phone's: a 400dp panel in the frame every
+   window wears on the phone (base.rcss), centred on the screen, with the server's name on top, two 48dp fields with
+   their labels over them (the password's with an eye that shows it), the two check boxes a finger wide, labels
+   included, and a big Entrar beside Cancelar.
+
+   C++ places #panel at the PC box's place with an inline left/top no theme can move, so the touch layout's parts are
+   fixed to the screen instead, each at its place in the panel (--tl-top, the panel's top). While a field has the
+   focus (#panel.typing, set by C++), the panel moves to the top of the screen and the server's name hides, so both
+   fields stay above the phone's keyboard, which covers about the lower half of a landscape phone. */
+@spritesheet login-touch-eye-sheet { src: "../../../CursorEye.tga"; login-touch-eye: 0px 0px 32px 32px; }
+@spritesheet login-touch-btn-sheet
+{
+	src: "../../../op1_b_all.tga";
+	login-touch-btn: 0px 0px 108px 30px;
+	login-touch-btn-inner: 8px 7px 92px 16px;
+	login-touch-btn-active: 0px 60px 108px 30px;
+	login-touch-btn-active-inner: 8px 67px 92px 16px;
+	login-touch-btn-gold: 0px 90px 108px 30px;
+	login-touch-btn-gold-inner: 8px 97px 92px 16px;
+}
+
+body.touch #panel {
+	decorator: none;
+	--tl-top: calc(50% - 160dp);
+	--tl-shift: 0dp;
+}
+body.touch #panel.typing {
+	--tl-top: 6dp;
+	--tl-shift: -26dp;
+}
+body.touch .input-frame { display: none; }
+
+body.touch .frame-accent {
+	display: block;
+	position: fixed;
+	left: calc(50% - 200dp);
+	top: var(--tl-top);
+	width: 400dp;
+	height: 320dp;
+	pointer-events: auto;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+
+body.touch .label {
+	position: fixed;
+	white-space: nowrap;
+	font-size: 13dp;
+	color: #d8c8a0;
+	font-effect: shadow(1dp 1dp black);
+}
+body.touch .label-server {
+	left: calc(50% - 160dp);
+	top: calc(var(--tl-top) + 20dp);
+	width: 320dp;
+	text-align: center;
+	font-size: 16dp;
+	font-weight: bold;
+	color: #ffcc19;
+}
+body.touch #panel.typing .label-server { display: none; }
+body.touch #panel.typing .frame-accent { height: 294dp; }
+body.touch .label-account  { left: calc(50% - 168dp); top: calc(var(--tl-top) + var(--tl-shift) + 50dp); }
+body.touch .label-password { left: calc(50% - 168dp); top: calc(var(--tl-top) + var(--tl-shift) + 124dp); }
+
+/* The fields: 48dp, the text large and centred in them, a silver line round them like the frame's. */
+body.touch .login-field {
+	position: fixed;
+	left: calc(50% - 170dp);
+	width: 340dp;
+	height: 48dp;
+	box-sizing: border-box;
+	padding: 14dp 12dp 0 12dp;
+	font-size: 17dp;
+	color: #ffffff;
+	background-color: rgba(8, 8, 8, 225);
+	border: 1dp #8c8c8c;
+	border-radius: 4dp;
+}
+body.touch .login-field:focus { border-color: #ffcc19; }
+body.touch .login-field-account  { top: calc(var(--tl-top) + var(--tl-shift) + 68dp); }
+body.touch .login-field-password { top: calc(var(--tl-top) + var(--tl-shift) + 142dp); padding-right: 56dp; }
+
+/* The eye: 48dp at the password field's right end, dim while the password is hidden, lit while it shows. */
+body.touch .password-eye {
+	display: block;
+	position: fixed;
+	left: calc(50% + 122dp);
+	top: calc(var(--tl-top) + var(--tl-shift) + 142dp);
+	width: 48dp;
+	height: 48dp;
+	box-sizing: border-box;
+	padding: 9dp;
+	cursor: pointer;
+	pointer-events: auto;
+	decorator: image(login-touch-eye fill) content-box;
+	image-color: #8c8c8c;
+}
+body.touch .password-eye.shown { image-color: #ffffff; }
+body.touch .password-eye:active { image-color: #ffcc19; }
+
+/* The check boxes: side by side, each a 44dp row a finger takes anywhere, its box 26dp. */
+body.touch .checkbox-row {
+	position: fixed;
+	top: calc(var(--tl-top) + var(--tl-shift) + 202dp);
+	width: 166dp;
+	height: 44dp;
+	padding: 0;
+}
+body.touch .checkbox-remember-me   { left: calc(50% - 170dp); }
+body.touch .checkbox-save-password { left: calc(50% + 4dp); }
+body.touch .checkbox-box { margin-top: 9dp; width: 26dp; height: 26dp; }
+body.touch .checkbox-label { left: 34dp; top: 13dp; font-size: 14dp; color: #ffffff; }
+
+/* Entrar, big and gold, and Cancelar (back to the server list) beside it, both 48dp; their captions are text. */
+body.touch .btn {
+	position: fixed;
+	top: calc(var(--tl-top) + var(--tl-shift) + 256dp);
+	bottom: auto;
+	height: 48dp;
+	line-height: 48dp;
+	font-size: 16dp;
+	font-weight: bold;
+	color: #ffe6a0;
+	font-effect: outline(1dp black);
+	decorator: ninepatch(login-touch-btn, login-touch-btn-inner, 7dp 8dp 7dp 8dp);
+}
+body.touch .btn:active { decorator: ninepatch(login-touch-btn-active, login-touch-btn-active-inner, 7dp 8dp 7dp 8dp); }
+body.touch .btn-ok, body.touch .btn-ok:hover { left: calc(50% - 170dp); width: 218dp; decorator: ninepatch(login-touch-btn-gold, login-touch-btn-gold-inner, 7dp 8dp 7dp 8dp); }
+body.touch .btn-ok:active { decorator: ninepatch(login-touch-btn-active, login-touch-btn-active-inner, 7dp 8dp 7dp 8dp); }
+body.touch .btn-cancel, body.touch .btn-cancel:hover { left: calc(50% + 58dp); width: 112dp; decorator: ninepatch(login-touch-btn, login-touch-btn-inner, 7dp 8dp 7dp 8dp); }
+body.touch .btn-ok .btn-caption { display: none; }
+body.touch .btn-ok .btn-caption-touch { display: inline; font-size: 18dp; color: #ffffff; }
+
+/* The trust warning, when there is one, under the panel. */
+body.touch .trust-warning {
+	position: fixed;
+	left: calc(50% - 190dp);
+	top: calc(var(--tl-top) + 326dp);
+	width: 380dp;
+	text-align: center;
+	font-size: 12dp;
+}
+body.touch #panel.typing .trust-warning { display: none; }

@@ -197,3 +197,10 @@
 .stat-row-2 { top: 44px; }
 .stat-row-3 { top: 61px; }
 .stat-row-4 { top: 78px; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the name field takes a finger over its whole frame right of
+   the label (its keyboard pans the screen so the field and OK stay above it), and OK and Cancel are 44 high, taller
+   than their art row. The class buttons keep their places: the 3D preview's place depends on the panel's. */
+body.touch .char-make-name-field { top: 322px; width: 214px; height: 30px; padding-top: 8px; font-size: 14px; }
+body.touch #btn_ok, body.touch #btn_cancel { top: 318px; height: 44px; line-height: 44px; }

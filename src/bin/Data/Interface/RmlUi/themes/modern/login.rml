@@ -1,4 +1,7 @@
 <rml>
+<!-- rml-contract-optional-callback: login_toggle_show_password: the eye that shows the password is the Season 2 theme's touch layout's -->
+<!-- rml-contract-optional-callback: login_field_focus: only the Season 2 theme's touch layout moves the panel while a field has the focus -->
+<!-- rml-contract-optional-callback: login_field_blur: only the Season 2 theme's touch layout moves the panel while a field has the focus -->
 <head>
 	<title>Login</title>
 	<link type="text/rcss" href="base.rcss"/>

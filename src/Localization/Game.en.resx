@@ -1704,6 +1704,14 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Remember Password</value>
     <comment>Login screen: remember-password checkbox label.</comment>
   </data>
+  <data name="LoginEnter" xml:space="preserve">
+    <value>Log in</value>
+    <comment>Login screen with the touch controls: the big button that logs in.</comment>
+  </data>
+  <data name="LoginShowPassword" xml:space="preserve">
+    <value>Show password</value>
+    <comment>Login screen with the touch controls: hint of the eye button that shows or hides the password.</comment>
+  </data>
   <data name="LoginTrustWarning" xml:space="preserve">
     <value>Only save the password on a PC you trust.</value>
     <comment>Login screen: warning under the remember-password checkbox.</comment>

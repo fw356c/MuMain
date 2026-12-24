@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "UI/Windows/LoginWin.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/CreditWin.h"
 #include "UI/Windows/SysMenuWin.h"
@@ -60,6 +61,22 @@ float LoginUIScaleRatio()
     {
         return static_cast<int>(std::lround(value * ratio));
     }
+
+    // The login panel's class while a credential field has the focus with the touch controls on (the themes' touch
+    // layout moves the panel to the top of the screen then).
+    constexpr const char* TypingClass = "typing";
+
+    // Announces the focused field's caret again, so the phone's keyboard pans the screen for the field where it is now.
+    void ReannounceCaret(Rml::ElementDocument& document)
+    {
+        auto* field = rmlui_dynamic_cast<Rml::ElementFormControlInput*>(document.GetFocusLeafNode());
+        if (field == nullptr)
+            return;
+        int selectionStart = 0;
+        int selectionEnd = 0;
+        field->GetSelection(&selectionStart, &selectionEnd, nullptr);
+        field->SetSelectionRange(selectionStart, selectionEnd);
+    }
 }
 
 extern int g_iChatInputType;
@@ -110,6 +127,8 @@ void CLoginWin::Create()
     // fresh values into the fields, or they keep what an earlier visit typed.
     m_RmlView.MarkDirty("username");
     m_RmlView.MarkDirty("password");
+    model.showPassword = false;
+    m_RmlView.MarkDirty("show_password");
 
     // The password is only pre-filled and re-saved when the player previously
     // opted in on a trusted machine.
@@ -144,6 +163,9 @@ void CLoginWin::BindRmlModel(Rml::DataModelConstructor& c, LoginRmlModel& model)
     c.Bind("cancel_label", &model.cancelLabel);
     c.Bind("username", &model.username);
     c.Bind("password", &model.password);
+    c.Bind("enter_label", &model.enterLabel);
+    c.Bind("show_password_label", &model.showPasswordLabel);
+    c.Bind("show_password", &model.showPassword);
 
     c.BindEventCallback("login_ok_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickOk(); });
@@ -153,6 +175,12 @@ void CLoginWin::BindRmlModel(Rml::DataModelConstructor& c, LoginRmlModel& model)
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleRememberMe(); });
     c.BindEventCallback("login_toggle_save_password",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleSavePassword(); });
+    c.BindEventCallback("login_toggle_show_password", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { RmlToggleShowPassword(); });
+    c.BindEventCallback("login_field_focus", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { RmlCredentialFieldFocused(true); });
+    c.BindEventCallback("login_field_blur", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { RmlCredentialFieldFocused(false); });
 }
 
 void CLoginWin::OnRmlReloaded()
@@ -230,6 +258,30 @@ void CLoginWin::RmlToggleSavePassword()
 	m_bSavePasswordChecked = !m_bSavePasswordChecked;
 	if (UI::Login::RememberPasswordChoiceState() != UI::Login::RememberPasswordChoice::Pending)
 		ApplySavePasswordChange();
+}
+
+void CLoginWin::RmlToggleShowPassword()
+{
+    auto& model = m_RmlView.GetModel();
+    model.showPassword = !model.showPassword;
+    m_RmlView.MarkDirty("show_password");
+}
+
+void CLoginWin::RmlCredentialFieldFocused(bool focused)
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    Rml::ElementDocument* document = m_RmlView.Document();
+    Rml::Element* panel = document != nullptr ? document->GetElementById("panel") : nullptr;
+    if (panel == nullptr || panel->IsClassSet(TypingClass) == focused)
+        return;
+
+    panel->SetClass(TypingClass, focused);
+    if (!focused)
+        return;
+    // The field asked for the keyboard where it was before the panel moved: lay the panel out at its new place first.
+    document->UpdateDocument();
+    ReannounceCaret(*document);
 }
 
 bool CLoginWin::UpdateWhileActive()
@@ -518,6 +570,8 @@ void CLoginWin::SyncRmlModel()
     syncLabel(&LoginRmlModel::trustWarning, "trust_warning", I18N::Game::LoginTrustWarning);
     syncLabel(&LoginRmlModel::okLabel, "ok_label", I18N::Game::OK);
     syncLabel(&LoginRmlModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
+    syncLabel(&LoginRmlModel::enterLabel, "enter_label", I18N::Game::LoginEnter);
+    syncLabel(&LoginRmlModel::showPasswordLabel, "show_password_label", I18N::Game::LoginShowPassword);
 }
 
 bool CLoginWin::UpdateMouseEvent()

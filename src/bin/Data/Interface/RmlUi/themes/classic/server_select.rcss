@@ -243,3 +243,31 @@ body {
    a finger that lands between two takes the nearer (the touch controls tap the nearest button beside a finger). */
 body.touch .group-btn { margin-bottom: calc(12 * var(--px)); }
 body.touch .server-row { margin-bottom: calc(8 * var(--px)); }
+
+/* And a phone's list (a unit here is about a dp on a phone): the groups a column of 132x44 buttons left of the
+   middle, the picked one lit gold instead of pushed aside; the channels 48 high and at least 200 wide right of it,
+   the name large over its load bar. One tap picks a group, one tap on a channel joins it. Up to five channels show
+   at once; more scroll with a finger. */
+body.touch #group_col { top: calc(130 * var(--px)); margin-left: calc(-176 * var(--px)); width: calc(140 * var(--px)); }
+body.touch .group-btn {
+	width: calc(132 * var(--px));
+	height: calc(44 * var(--px));
+	line-height: calc(44 * var(--px));
+	margin-bottom: calc(10 * var(--px));
+	font-size: 15dp;
+	font-weight: bold;
+}
+body.touch .group-btn.checked { margin-left: 0; image-color: #ffd890; color: #ffe6a0; }
+body.touch #server_col { top: calc(130 * var(--px)); margin-left: calc(-24 * var(--px)); max-height: calc(290 * var(--px)); }
+body.touch .server-row {
+	min-width: calc(160 * var(--px));
+	height: calc(48 * var(--px));
+	padding: calc(8 * var(--px)) calc(20 * var(--px)) 0;
+	line-height: calc(20 * var(--px));
+	font-size: 16dp;
+}
+body.touch .server-row .button-label { height: calc(20 * var(--px)); }
+body.touch .server-gauge-slot { left: calc(20 * var(--px)); right: calc(20 * var(--px)); top: calc(33 * var(--px)); height: calc(5 * var(--px)); }
+body.touch .server-load-line { left: calc(20 * var(--px)); right: calc(20 * var(--px)); top: calc(35.5 * var(--px) - 6rem); }
+body.touch .server-row-sizer { height: 0; padding-top: 0; }
+body.touch #pvp_notice { top: calc(110 * var(--px)); margin-left: calc(-176 * var(--px)); font-size: 14dp; }
