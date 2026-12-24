@@ -161,7 +161,12 @@ bool ClosePopover()
 
 bool HoldRightClicksAtPointer()
 {
-    return !ItemAtPointer().has_value();
+    return !g_popover.IsMoving() && !ItemAtPointer().has_value();
+}
+
+bool HoldInspectsAtPointer()
+{
+    return !g_popover.IsMoving();
 }
 
 bool HidesItemTooltips()

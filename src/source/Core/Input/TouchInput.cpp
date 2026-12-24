@@ -138,6 +138,11 @@ public:
         return m_platform.holdRightClicks == nullptr || m_platform.holdRightClicks();
     }
 
+    bool HoldInspectsUnderPointer() const override
+    {
+        return m_platform.holdInspects == nullptr || m_platform.holdInspects();
+    }
+
     ScrollAxes ScrollableAxesUnderPointer() const override
     {
         return PointerScrollAxesUi();

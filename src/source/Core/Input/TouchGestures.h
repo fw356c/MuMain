@@ -99,6 +99,13 @@ public:
     {
         return true;
     }
+    // Asked while a finger holds still on a window: whether the hold shows what is under the pointer (and the lift
+    // that follows clicks nothing). False while an item is being placed: a finger resting on the cell it goes to
+    // still drops it there when lifted, however long it rested.
+    [[nodiscard]] virtual bool HoldInspectsUnderPointer() const
+    {
+        return true;
+    }
     // Asked when a finger lands on a window but on nothing that takes a tap there (the space between
     // a window's buttons): the point inside the nearest thing that does, within `radius` window units,
     // which the finger's tap then presses. None: the tap goes where the finger is.

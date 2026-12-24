@@ -111,7 +111,11 @@ DropOutcome CInventoryActionController::DropOutcomeOn(CInventoryCtrl* targetCont
         return DropOutcome::None;
     }
 
-    return iTargetIndex == pPickedItem->GetSourceLinealPos() ? DropOutcome::PutBack : DropOutcome::Move;
+    // Back on the cells it came from: only in the grid it came from, as another grid's index (the vault's, the
+    // equipment's) can be the same number for another cell.
+    const bool backWhereItCameFrom =
+        pPickedItem->GetOwnerInventory() == targetControl && iTargetIndex == pPickedItem->GetSourceLinealPos();
+    return backWhereItCameFrom ? DropOutcome::PutBack : DropOutcome::Move;
 }
 
 bool CInventoryActionController::HandlePickedItemPlacement(CInventoryCtrl* targetControl) const

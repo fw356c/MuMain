@@ -91,6 +91,12 @@ bool HoldRightClicks()
 {
     return UI::Inventory::Touch::HoldRightClicksAtPointer();
 }
+
+// While an item is being placed a resting finger drops it where it lifts (UI/Inventory/Touch/ItemPopover.h).
+bool HoldInspects()
+{
+    return UI::Inventory::Touch::HoldInspectsAtPointer();
+}
 } // namespace
 
 void Start(SDL_Window* window, void (*deliver)(SDL_Event& event))
@@ -102,6 +108,7 @@ void Start(SDL_Window* window, void (*deliver)(SDL_Event& event))
     platform.resetCamera = ResetCamera;
     platform.pointerOverCharacter = PointerOverCharacter;
     platform.holdRightClicks = HoldRightClicks;
+    platform.holdInspects = HoldInspects;
     platform.pointerOverPlayer = PointerOverPlayer;
     platform.holdOnPlayer = HoldOnPlayer;
     platform.worldPressed = WorldPressed;

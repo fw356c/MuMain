@@ -34,6 +34,8 @@ struct Platform
     void (*worldPressed)() = nullptr;
     // Whether a long hold where the pointer is would be a right click; unset: everywhere on the windows.
     bool (*holdRightClicks)() = nullptr;
+    // Whether a finger held still on a window shows what is under it, its lift then clicking nothing; unset: always.
+    bool (*holdInspects)() = nullptr;
 };
 
 // The on-screen controls (the touch HUD). A finger that lands on one belongs to it until lifted;

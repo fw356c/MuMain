@@ -23,8 +23,12 @@ namespace UI::Inventory::Touch
 // Closes the popover, or puts back the item being moved, or stops sorting; false when none of them was going on
 // (Escape and the phone's Back key, which then go on to the windows).
 bool ClosePopover();
-// Whether a long hold where the pointer is would be a right click: not over an item, whose actions a tap offers.
+// Whether a long hold where the pointer is would be a right click: not over an item, whose actions a tap offers, nor
+// while an item is being moved.
 bool HoldRightClicksAtPointer();
+// Whether a finger held still shows what is under it, its lift then clicking nothing: not while an item is being
+// moved, whose drop is the finger's lift however long it rested on the cell.
+bool HoldInspectsAtPointer();
 // The inventory's Organizar button.
 void SortInventory();
 // Whether the item windows leave out their items' tooltips: with the touch controls on, a tap or a hold on an item
@@ -48,6 +52,10 @@ public:
     [[nodiscard]] bool ShowsItem() const
     {
         return m_target.has_value() || m_moving;
+    }
+    [[nodiscard]] bool IsMoving() const
+    {
+        return m_moving;
     }
 
 private:

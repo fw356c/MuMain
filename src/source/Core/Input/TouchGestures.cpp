@@ -555,7 +555,7 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
         Press(PointerButton::Right);
         return;
     }
-    if (heldMs >= m_settings.inspectMs)
+    if (heldMs >= m_settings.inspectMs && m_host.HoldInspectsUnderPointer())
         m_pointer.inspecting = true;
 }
 

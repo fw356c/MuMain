@@ -25,6 +25,7 @@ public:
     bool overPlayer = false;
     int playerMenus = 0;
     bool holdRightClicks = true;
+    bool holdInspects = true;
     ScrollAxes scrollAxes;
     // The content a drag scrolls: its offset follows the finger (positive when moved down or right)
     // between the two ends, as a list's scroll position does, inverted.
@@ -104,6 +105,10 @@ public:
     bool HoldRightClicksUnderPointer() const override
     {
         return holdRightClicks;
+    }
+    bool HoldInspectsUnderPointer() const override
+    {
+        return holdInspects;
     }
     std::optional<Point> TapTargetNear(Point, float radius) const override
     {
@@ -398,6 +403,24 @@ TEST_CASE("Holding long on an item only shows what it is, and lifting then click
     CHECK(recognizer.IsInspecting());
     recognizer.FingerUp(First, {100, 100}, now);
     CHECK(host.Buttons() == Log{"leave"});
+}
+
+TEST_CASE("While an item is placed, a finger resting on a window still taps where it lifts")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.holdRightClicks = false;
+    host.holdInspects = false;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, 1500);
+    CHECK_FALSE(recognizer.IsInspecting());
+    CHECK(host.Buttons().empty());
+    recognizer.FingerUp(First, {100, 100}, now);
+    CHECK(host.Buttons() == Log{"press-left"});
+    RunFrames(recognizer, now, now + FrameMs * 3);
+    CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
 }
 
 TEST_CASE("A drag on a window presses where the finger landed and follows it")
