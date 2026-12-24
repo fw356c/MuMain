@@ -163,7 +163,7 @@
 							<span class="mht-label">{{labels.range}}</span>
 							<div class="mht-stepper">
 								<div class="mht-step" data-event-click="muhelper_button('hunt_minus')">-</div>
-								<div class="mht-value">{{hunt_range}}</div>
+								<div class="mht-value"><span class="mht-number">{{hunt_range}}</span></div>
 								<div class="mht-step" data-event-click="muhelper_button('hunt_add')">+</div>
 							</div>
 						</div>
@@ -322,7 +322,7 @@
 							<span class="mht-label">{{labels.range}}</span>
 							<div class="mht-stepper">
 								<div class="mht-step" data-event-click="muhelper_button('pick_minus')">-</div>
-								<div class="mht-value">{{pick_range}}</div>
+								<div class="mht-value"><span class="mht-number">{{pick_range}}</span></div>
 								<div class="mht-step" data-event-click="muhelper_button('pick_add')">+</div>
 							</div>
 						</div>
