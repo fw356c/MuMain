@@ -76,6 +76,17 @@ body {
 }
 .chat-stack .slot[data-window="chat_log"] { position: absolute; left: 0; top: 0; }
 .chat-stack .slot[data-window="chat_input"] { position: absolute; left: 50%; bottom: -29dp; margin-left: -134dp; }
+/* While the player types (body.chat-typing, which the input box sets while it is open), the log stands on the box,
+   their left edges in line, so what is typed and what was said are read in one place; it goes back to the corner
+   when the box closes. The box's slot is 47 units of the HUD tall, its foot 29dp under the region's bottom; the log
+   stands 15 units higher, the foot the framed window (F5) draws under its slot (chat_log.rcss), so the frame rests
+   on the box. Not with the touch controls, whose chat has its own place (below). */
+body.chat-typing:not(.touch-hud) .chat-stack .slot[data-window="chat_log"] {
+	top: auto;
+	left: 50%;
+	bottom: calc(62px * var(--hud-scale) - 29dp);
+	margin-left: -134dp;
+}
 
 /* The event HUDs: the original's 640x480 frame standing on the HUD, in its units (one unit is
    --hud-scale px), its top 429 units above the HUD, each at the original's place in it. Classic:

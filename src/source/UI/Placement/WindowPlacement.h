@@ -68,7 +68,8 @@ bool AnyContainSlotOpen();
 bool ContainSlotAt(float x, float y);
 bool ContainSlotsSpan(float& left, float& right);
 // A layout mode of the whole workspace, which a theme's workspace.rcss styles as a class on its body (the touch
-// controls' HUD sets "touch-hud": the chat and the messages move where the PC bar was). Kept across theme reloads.
+// controls' HUD sets "touch-hud": the chat and the messages move where the PC bar was; the chat input box sets
+// "chat-typing" while it is open). Kept across theme reloads.
 // A slot or region marked data-mode="m" in workspace.rml is there only in mode m, one marked data-not-mode="m"
 // only outside it.
 void SetWorkspaceMode(std::string_view mode, bool on);

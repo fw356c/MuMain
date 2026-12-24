@@ -300,6 +300,67 @@ TEST_CASE(
 
 // A theme can remove the original dock height and let one fill-capable window occupy a fraction
 // of the safe area. The service reads this resolved border box and hands it to the window.
+// Classic (and Season 2, which uses its workspace): the log rests in the top-left corner, and while the player
+// types (body.chat-typing) it stands on the input box, their left edges in line, its slot 15 units up for the foot
+// the framed window draws under it. The touch HUD's chat keeps its
+// place whether or not the player types.
+TEST_CASE("Classic's chat log stands on the input box while the player types [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    constexpr float Width = 1920.f;
+    constexpr float Height = 1080.f;
+    auto* context = Rml::CreateContext("workspace-chat-typing", {static_cast<int>(Width), static_cast<int>(Height)});
+    REQUIRE(context != nullptr);
+    constexpr float Scale = 1.6f;
+    constexpr float HudScale = 2.f;
+    context->SetDensityIndependentPixelRatio(Scale);
+    context->GetRootElement()->SetProperty("--hud-scale", std::to_string(HudScale));
+    auto* document = context->LoadDocumentFromMemory(WorkspaceFor("classic"));
+    REQUIRE(document != nullptr);
+    const auto openSized = [&](const char* window, float width, float height)
+    {
+        Rml::Element* slot = Slot(document, window);
+        REQUIRE(slot != nullptr);
+        slot->SetClass("open", true);
+        slot->SetProperty(Rml::PropertyId::Width, Rml::Property(width * HudScale, Rml::Unit::PX));
+        slot->SetProperty(Rml::PropertyId::Height, Rml::Property(height * HudScale, Rml::Unit::PX));
+    };
+    openSized("main_hud", 640.f, 51.f);
+    openSized("chat_log", 268.f, 120.f);
+    openSized("chat_input", 281.f, 47.f);
+    document->UpdateDocument();
+    Rml::Element* chat = Slot(document, "chat_log");
+    Rml::Element* input = Slot(document, "chat_input");
+    const Rml::Vector2f corner = document->GetElementById("safe_area")->GetAbsoluteOffset();
+    CHECK(chat->GetAbsoluteOffset().x == doctest::Approx(corner.x));
+    CHECK(chat->GetAbsoluteOffset().y == doctest::Approx(corner.y));
+
+    document->SetClass("chat-typing", true);
+    document->UpdateDocument();
+    CHECK(chat->GetAbsoluteOffset().x == doctest::Approx(input->GetAbsoluteOffset().x));
+    CHECK(chat->GetAbsoluteOffset().y + (120.f + 15.f) * HudScale == doctest::Approx(input->GetAbsoluteOffset().y));
+
+    document->SetClass("chat-typing", false);
+    document->UpdateDocument();
+    CHECK(chat->GetAbsoluteOffset().y == doctest::Approx(corner.y));
+
+    document->SetClass("touch-hud", true);
+    document->UpdateDocument();
+    const Rml::Vector2f touchChat = chat->GetAbsoluteOffset();
+    document->SetClass("chat-typing", true);
+    document->UpdateDocument();
+    CHECK(chat->GetAbsoluteOffset().x == doctest::Approx(touchChat.x));
+    CHECK(chat->GetAbsoluteOffset().y == doctest::Approx(touchChat.y));
+
+    context->UnloadDocument(document);
+    context->Update();
+    Rml::RemoveContext("workspace-chat-typing");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
 TEST_CASE("A theme-sized slot fills the safe area's height [ui][window-placement]")
 {
     NullRenderer renderer;

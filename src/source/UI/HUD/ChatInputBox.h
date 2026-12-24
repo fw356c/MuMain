@@ -144,6 +144,8 @@ namespace mu::ui::window
         bool UpdateMouseEvent() override;
         bool UpdateKeyEvent() override;
         bool Update() override;
+        // Also tells the workspace the player is typing (its chat-typing mode), so a theme can move the chat log.
+        void Show(bool bShow) override;
         // Enter, Escape and the history keys while the player types a line.
         bool TakesTypingFrom(const Rml::ElementDocument* document) const override
         {

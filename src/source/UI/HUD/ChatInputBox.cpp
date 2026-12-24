@@ -56,6 +56,9 @@ const wchar_t* GetButtonHint(size_t index)
         return L"";
     return *kButtonHints[index];
 }
+
+// The workspace mode while the box is open: a theme's workspace.rcss can place the chat log by the box (classic).
+constexpr const char* ChatTypingMode = "chat-typing";
 } // namespace
 
 mu::ui::window::CChatInputBox::CChatInputBox()
@@ -482,6 +485,12 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
     }
 
     return true;
+}
+
+void mu::ui::window::CChatInputBox::Show(bool bShow)
+{
+    CObject::Show(bShow);
+    UI::Placement::SetWorkspaceMode(ChatTypingMode, bShow);
 }
 
 bool mu::ui::window::CChatInputBox::Update()

@@ -73,7 +73,9 @@ part, inside **regions** the theme defines with ordinary RCSS:
   bar, so its slot collapses. Modern keeps the header at least 25 dp tall so it stays steady while
   the MU Helper bar hides.
 - **Chat**: a `chat-stack` overlay region on the content area's bottom-left stacks `chat_log` on
-  `chat_input` (the log overlaps by 1 dp, as the original drew them).
+  `chat_input` (the log overlaps by 1 dp, as the original drew them). Classic (and Season 2) keeps
+  the log in the top-left corner and moves it onto the input box while the player types (the
+  `chat-typing` workspace mode, below).
 - **Event HUDs**: an `event-hud` region, the original's 640x480 frame standing on the HUD (1 dp per
   unit), so a theme writes the original coordinates. Both themes centre it like the HUD
   (`left: 50%; margin-left: -320dp`), so they keep their places beside the HUD at any UI scale and
@@ -168,7 +170,8 @@ Example — character info as a 35 %-wide full-height column inside `#safe_area`
 ### Slots of a workspace mode
 
 `UI::Placement::SetWorkspaceMode()` sets a class on the workspace's body (the touch controls' HUD
-sets `touch-hud`). A region or slot marked `data-mode="touch-hud"` is there only in that mode, one
+sets `touch-hud`; the chat input box sets `chat-typing` while it is open, which classic's
+`workspace.rcss` uses to stand the chat log on the box outside `touch-hud`). A region or slot marked `data-mode="touch-hud"` is there only in that mode, one
 marked `data-not-mode="touch-hud"` only outside it, so a window can have another slot in a mode:
 the touch HUD's item windows leave the right dock for the `item-stage` region, where they stand side
 by side in contain slots (docs/touch-controls.md, Items).
