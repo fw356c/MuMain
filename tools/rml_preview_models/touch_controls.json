@@ -32,7 +32,9 @@
       "skill_2_arc": 1,
       "skill_3_arc": 2,
       "skill_4_arc": -1,
-      "skill_5_arc": -1
+      "skill_5_arc": -1,
+      "talk_name": "",
+      "label_talk": "Falar"
     },
     "drawer_open": {
       "attack_icon": "image(skill-icon-skill1-lit-2-0)",
@@ -66,7 +68,9 @@
       "skill_2_arc": 1,
       "skill_3_arc": 2,
       "skill_4_arc": -1,
-      "skill_5_arc": -1
+      "skill_5_arc": -1,
+      "talk_name": "",
+      "label_talk": "Falar"
     },
     "five_skills": {
       "attack_icon": "image(skill-icon-skill1-lit-2-0)",
@@ -100,7 +104,9 @@
       "skill_2_arc": 1,
       "skill_3_arc": 2,
       "skill_4_arc": 3,
-      "skill_5_arc": 4
+      "skill_5_arc": 4,
+      "talk_name": "",
+      "label_talk": "Falar"
     },
     "no_skills": {
       "attack_icon": "none",
@@ -134,7 +140,46 @@
       "skill_2_arc": -1,
       "skill_3_arc": -1,
       "skill_4_arc": -1,
-      "skill_5_arc": -1
+      "skill_5_arc": -1,
+      "talk_name": "",
+      "label_talk": "Falar"
+    },
+    "talk": {
+      "attack_icon": "image(skill-icon-skill1-lit-2-0)",
+      "attack_cooldown": 0.35,
+      "skill_1_icon": "image(skill-icon-skill1-lit-2-0)",
+      "skill_2_icon": "image(skill-icon-skill1-lit-4-0)",
+      "skill_3_icon": "image(skill-icon-skill1-lit-6-1)",
+      "skill_4_icon": "none",
+      "skill_5_icon": "none",
+      "skill_1_selected": true,
+      "helper_active": false,
+      "names_on": true,
+      "more_open": false,
+      "label_inventory": "Inventário",
+      "label_character": "Personagem",
+      "label_chat": "Chat",
+      "label_helper": "MU Helper",
+      "label_names": "Nomes dos itens",
+      "label_more": "Mais",
+      "label_map": "Mapa",
+      "label_move": "Mover",
+      "label_party": "Grupo",
+      "label_guild": "Guilda",
+      "label_friends": "Amigos",
+      "label_quests": "Missões",
+      "label_helper_config": "Config. Helper",
+      "label_camera": "Câmera",
+      "label_menu": "Menu",
+      "label_pick": "Pegar",
+      "skill_1_arc": 0,
+      "skill_2_arc": 1,
+      "skill_3_arc": 2,
+      "skill_4_arc": -1,
+      "skill_5_arc": -1,
+      "talk_name": "Sebina the Priest",
+      "label_talk": "Falar",
+      "hero_place": "Devias  219, 30"
     }
   }
 }

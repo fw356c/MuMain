@@ -263,6 +263,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME talk_target_picker_tests
+    SOURCES
+        test_talk_target_picker.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Touch/TalkTargetPicker.cpp
+)
+
+mu_add_test(
     NAME message_toasts_tests
     SOURCES
         test_message_toasts.cpp

@@ -37,6 +37,7 @@
 @spritesheet touch-eye-sheet { src: "../../../CursorEye.tga"; touch-icon-names: 0px 0px 32px 32px; }
 @spritesheet touch-get-sheet { src: "../../../CursorGet.tga"; touch-icon-pick: 0px 0px 32px 32px; }
 @spritesheet touch-sword-sheet { src: "../../../CursorAttack.tga"; touch-icon-attack: 0px 0px 32px 32px; }
+@spritesheet touch-talk-sheet { src: "../../../CursorTalk.tga"; touch-icon-talk: 0px 0px 32px 32px; }
 
 /* The back arrow: the quest window's gold page arrow (17x18: normal, lit). The skill list button:
    the first four icons of the skill sheet. The status frame: the stone panel with silver scrolls
@@ -439,6 +440,60 @@
 	height: 48dp;
 	pointer-events: none;
 	decorator: image(touch-icon-attack);
+}
+
+/* Near an NPC in a safe zone, the talk button: the game's talk cursor (its first frame), Falar under
+   it and the NPC's name on a plate under the button, in place of the skill. */
+#attack_talk,
+#attack_talk_label,
+#attack_talk_name { display: none; }
+#touch_attack.talk {
+	background-color: rgba(14, 34, 40, 200);
+	box-shadow:
+		inset 0 0 0 2dp rgba(0, 0, 0, 220),
+		inset 0 0 18dp rgba(110, 210, 255, 80),
+		0 2dp 8dp rgba(0, 0, 0, 170);
+}
+#touch_attack.talk #attack_face,
+#touch_attack.talk #attack_plain { display: none; }
+#touch_attack.talk #attack_talk {
+	display: block;
+	position: absolute;
+	left: 22dp;
+	top: 10dp;
+	width: 44dp;
+	height: 44dp;
+	pointer-events: none;
+	decorator: image(touch-icon-talk);
+}
+#touch_attack.talk #attack_talk_label {
+	display: block;
+	position: absolute;
+	left: 10dp;
+	top: 56dp;
+	width: 68dp;
+	height: 16dp;
+	line-height: 16dp;
+	text-align: center;
+	font-size: 14dp;
+	font-weight: bold;
+	color: #f6dc8c;
+	pointer-events: none;
+}
+#touch_attack.talk #attack_talk_name {
+	display: block;
+	position: absolute;
+	left: -18dp;
+	top: 92dp;
+	width: 124dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: 12dp;
+	color: #e8f6ff;
+	background-color: rgba(0, 0, 0, 170);
+	border-radius: 9dp;
+	pointer-events: none;
 }
 
 /* The skills on an arc of 106dp round the attack button's centre, 29 degrees apart from straight

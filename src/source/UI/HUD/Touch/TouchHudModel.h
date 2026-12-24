@@ -17,6 +17,9 @@ struct TouchHudModel
     // The fight buttons.
     Rml::String attackIcon = "none";
     float attackCooldown = 0.0f;
+    // In a safe zone near a talkable NPC the attack button talks (Falar): the NPC's name, empty while
+    // it attacks.
+    Rml::String talkName;
     Rml::String skill1Icon = "none", skill2Icon = "none", skill3Icon = "none", skill4Icon = "none", skill5Icon = "none";
     bool skill1Selected = false, skill2Selected = false, skill3Selected = false, skill4Selected = false,
          skill5Selected = false;
@@ -69,6 +72,6 @@ struct TouchHudModel
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelChatCommands,
         labelRoulette, labelJewelBank, labelShop, labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera,
-        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone;
+        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone, labelTalk;
 };
 } // namespace UI::Touch

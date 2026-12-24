@@ -9885,6 +9885,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchSkills" xml:space="preserve">
     <value>Habilidades</value>
   </data>
+  <data name="TouchTalk" xml:space="preserve">
+    <value>Falar</value>
+  </data>
   <data name="TouchBack" xml:space="preserve">
     <value>Voltar</value>
   </data>

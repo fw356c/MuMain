@@ -61,6 +61,20 @@ extern int Attacking;
 
 namespace Input::Selection
 {
+bool CanPickFromHeroTile(const OBJECT& object)
+{
+    if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.WorldActive != WD_2DEVIAS)
+        return true;
+    const int index =
+        ((int)object.Position[1] / (int)TERRAIN_SCALE) * 256 + ((int)object.Position[0] / (int)TERRAIN_SCALE);
+    const bool onRoofTile = (gMapManager.WorldActive == WD_0LORENCIA && TerrainMappingLayer1[index] == 4) ||
+                            (gMapManager.WorldActive == WD_2DEVIAS && TerrainMappingLayer1[index] == 3);
+    if (!onRoofTile)
+        return true;
+    // As the Season 6 client: only Devias refuses, and not from its tile 11.
+    return !(TerrainMappingLayer1[index] != HeroTile && (gMapManager.WorldActive == WD_2DEVIAS && HeroTile != 11));
+}
+
 int SelectItem()
 {
     for (int i = 0; i < MAX_ITEMS; i++)
@@ -194,18 +208,7 @@ int SelectCharacter(BYTE Kind)
 
                     if (fNewDist < fNearestDist)
                     {
-                        BOOL bCanTalk = TRUE;
-                        if (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS)
-                        {
-                            int Index = ((int)o->Position[1] / (int)TERRAIN_SCALE) * 256 + ((int)o->Position[0] / (int)TERRAIN_SCALE);
-                            if ((gMapManager.WorldActive == WD_0LORENCIA && TerrainMappingLayer1[Index] == 4) ||
-                                (gMapManager.WorldActive == WD_2DEVIAS && TerrainMappingLayer1[Index] == 3))
-                            {
-                                if (TerrainMappingLayer1[Index] != HeroTile && (gMapManager.WorldActive == WD_2DEVIAS && HeroTile != 11))
-                                    bCanTalk = FALSE;
-                            }
-                        }
-                        if (bCanTalk == TRUE)
+                        if (CanPickFromHeroTile(*o))
                         {
                             iSelected = i;
                             fNearestDist = fNewDist;

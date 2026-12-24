@@ -153,12 +153,17 @@
 			<div class="pick-icon"></div>
 		</div>
 
-		<!-- Without a skill (attack_icon 'none') the theme shows #attack_plain, a plain attack. -->
-		<div id="touch_attack" class="touch-btn" data-class-empty="attack_icon == 'none'" data-touch="attack" data-event-click="touch_click('attack')">
+		<!-- Without a skill (attack_icon 'none') the theme shows #attack_plain, a plain attack. In a safe
+		     zone near an NPC that talks (talk_name not empty) it is the talk button (.talk): the theme
+		     shows #attack_talk, the word Falar and the NPC's name instead of the skill. -->
+		<div id="touch_attack" class="touch-btn" data-class-empty="attack_icon == 'none'" data-class-talk="talk_name != ''" data-touch="attack" data-event-click="touch_click('attack')">
 			<div id="attack_plain"></div>
 			<div id="attack_face" data-style-decorator="attack_icon">
 				<div id="attack_cooldown" data-style-height="attack_cooldown * 100 + '%'"></div>
 			</div>
+			<div id="attack_talk"></div>
+			<span id="attack_talk_label" class="text-fit">{{label_talk}}</span>
+			<span id="attack_talk_name" class="text-fit">{{talk_name}}</span>
 		</div>
 	</div>
 

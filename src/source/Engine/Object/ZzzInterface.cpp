@@ -3019,6 +3019,56 @@ void SnapToCursor(CHARACTER* c, int heroX, int heroY, bool lookAtMouse)
 }
 } // namespace
 
+// The hero walks to the NPC and talks to it once there (MOVEMENT_TALK, then Action's talk): what a
+// click on an NPC does, which the touch HUD's talk button does too.
+void TalkToNpc(int npcIndex)
+{
+    CHARACTER* c = Hero;
+    OBJECT* o = &c->Object;
+
+    if (g_isCharacterBuff(o, eBuff_CrywolfNPCHide) == false)
+        c->MovementType = MOVEMENT_TALK;
+
+    ActionTarget = npcIndex;
+    TargetX = (int)(CharactersClient[ActionTarget].Object.Position[0] / TERRAIN_SCALE);
+    TargetY = (int)(CharactersClient[ActionTarget].Object.Position[1] / TERRAIN_SCALE);
+    TargetNpc = ActionTarget;
+    Core::Input::Touch::LogNpcTalk("Click on NPC number {} key {}: hero at ({}, {}), NPC at ({}, {})",
+                                   static_cast<int>(CharactersClient[ActionTarget].MonsterIndex),
+                                   CharactersClient[ActionTarget].Key, c->PositionX, c->PositionY, TargetX, TargetY);
+    TargetType = CharactersClient[ActionTarget].Object.Type;
+    TargetAngle = CharactersClient[ActionTarget].Object.Angle[2];
+
+    if (TargetType == MODEL_KANTURU2ND_ENTER_NPC)
+    {
+        vec3_t vHero, vTarget, vSubstract;
+        VectorCopy(o->Position, vHero);
+        vHero[2] = 0.f;
+        VectorCopy(CharactersClient[ActionTarget].Object.Position, vTarget);
+        vTarget[2] = 0.f;
+        VectorSubtract(vHero, vTarget, vSubstract);
+        float fLength = VectorLength(vSubstract);
+        if (fLength <= 550.f)
+        {
+            Action(c, o, true);
+        }
+        else
+        {
+            if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
+                SendMove(c, o);
+            else
+                Action(c, o, true);
+        }
+    }
+    else
+    {
+        if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
+            SendMove(c, o);
+        else
+            Action(c, o, true);
+    }
+}
+
 void MoveHero()
 {
     CHARACTER* c = Hero;
@@ -3383,48 +3433,7 @@ void MoveHero()
                 s_bIgnoreHeldClickAfterNpcTalk = true;
                 MouseUpdateTime = 0;
 
-                if (g_isCharacterBuff(o, eBuff_CrywolfNPCHide) == false)
-                    c->MovementType = MOVEMENT_TALK;
-
-                ActionTarget = SelectedNpc;
-                TargetX = (int)(CharactersClient[ActionTarget].Object.Position[0] / TERRAIN_SCALE);
-                TargetY = (int)(CharactersClient[ActionTarget].Object.Position[1] / TERRAIN_SCALE);
-                TargetNpc = ActionTarget;
-                Core::Input::Touch::LogNpcTalk("Click on NPC number {} key {}: hero at ({}, {}), NPC at ({}, {})",
-                                               static_cast<int>(CharactersClient[ActionTarget].MonsterIndex),
-                                               CharactersClient[ActionTarget].Key, c->PositionX, c->PositionY, TargetX,
-                                               TargetY);
-                TargetType = CharactersClient[ActionTarget].Object.Type;
-                TargetAngle = CharactersClient[ActionTarget].Object.Angle[2];
-
-                if (TargetType == MODEL_KANTURU2ND_ENTER_NPC)
-                {
-                    vec3_t vHero, vTarget, vSubstract;
-                    VectorCopy(o->Position, vHero);
-                    vHero[2] = 0.f;
-                    VectorCopy(CharactersClient[ActionTarget].Object.Position, vTarget);
-                    vTarget[2] = 0.f;
-                    VectorSubtract(vHero, vTarget, vSubstract);
-                    float fLength = VectorLength(vSubstract);
-                    if (fLength <= 550.f)
-                    {
-                        Action(c, o, true);
-                    }
-                    else
-                    {
-                        if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
-                            SendMove(c, o);
-                        else
-                            Action(c, o, true);
-                    }
-                }
-                else
-                {
-                    if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
-                        SendMove(c, o);
-                    else
-                        Action(c, o, true);
-                }
+                TalkToNpc(SelectedNpc);
             }
             else if (SelectedItem != -1)
             {

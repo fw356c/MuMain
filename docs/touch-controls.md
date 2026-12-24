@@ -255,6 +255,17 @@ line also closes when its keyboard closes, a tap lands outside it or Enter is pr
 written stays open), **Item names** (the eye: which names of the items on the ground show, see
 below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
 lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
+- **Falar** (the attack button, near an NPC in a town or another safe zone): with an NPC that talks within 6 tiles
+  of the hero, the attack button shows the game's talk cursor, the word Falar and, on a plate under it, the NPC's
+  name; a tap walks to the NPC and talks to it exactly as a tap on the NPC does (its shop, dialog or quest
+  opens). It is the nearest such NPC, kept until another is strictly nearer; the button turns back into the
+  attack button only once none is within 7 tiles, so it doesn't flicker at the edge. A second tap within 2 s, before
+  any NPC window opened, talks to the next nearest instead (and round again), and the plate names it; once a
+  window opened, or 2 s later, a tap starts from the nearest again. While an NPC's window (a shop, the vault, a
+  dialog...) is open the button does nothing. It offers the NPCs a click could talk to (not one inside a house the
+  hero is outside of), except those whose data says `touchTalk: false`: the town guards, who only say a line
+  ([monster data](monster-data.md)). Outside safe zones it is always the attack button; pick-up is unchanged.
+  A PC has no touch HUD, so nothing changes there.
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Comandos de chat** (O: the chat commands window, its commands and their values),
 **Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;

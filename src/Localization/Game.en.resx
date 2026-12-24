@@ -9896,6 +9896,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="TouchBack" xml:space="preserve">
     <value>Back</value>
+  <data name="TouchTalk" xml:space="preserve">
+    <value>Talk</value>
+  </data>
   </data>
   <data name="TouchChatCommands" xml:space="preserve">
     <value>Chat commands</value>

@@ -56,6 +56,8 @@ extern int ItemKey;
 extern bool g_bGMObservation;
 
 void Action(CHARACTER* c, OBJECT* o, bool Now);
+// The hero walks to the NPC (a CharactersClient index) and talks to it, as a click on it does.
+void TalkToNpc(int npcIndex);
 void SendRequestAction(OBJECT& obj, BYTE action);
 
 bool PressKey(int Key);

@@ -17,6 +17,7 @@
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
 #include "UI/HUD/Touch/TouchQuickCommands.h"
+#include "UI/HUD/Touch/TouchTalk.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -268,6 +269,7 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
 
     constructor.Bind("attack_icon", &model.attackIcon);
     constructor.Bind("attack_cooldown", &model.attackCooldown);
+    constructor.Bind("talk_name", &model.talkName);
     constructor.Bind("skill_1_icon", &model.skill1Icon);
     constructor.Bind("skill_2_icon", &model.skill2Icon);
     constructor.Bind("skill_3_icon", &model.skill3Icon);
@@ -385,6 +387,7 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_back", &model.labelBack);
     constructor.Bind("label_quick", &model.labelQuick);
     constructor.Bind("label_quick_none", &model.labelQuickNone);
+    constructor.Bind("label_talk", &model.labelTalk);
 }
 
 void TouchHud::SyncModel()
@@ -412,6 +415,7 @@ void TouchHud::SyncSkills()
     auto& binder = m_view.Binder();
     SyncField(binder, &Model::attackIcon, "attack_icon", g_pSkillList->GetCurrentSkillIconDecorator());
     SyncField(binder, &Model::attackCooldown, "attack_cooldown", g_pSkillList->GetCurrentSkillCooldownFraction());
+    SyncField(binder, &Model::talkName, "talk_name", Rml::String(Talk::OfferedName()));
 
     struct SkillFields
     {
@@ -508,6 +512,7 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelBack, "label_back", Narrow(I18N::Game::TouchBack));
     SyncField(binder, &Model::labelQuick, "label_quick", Narrow(I18N::Game::TouchQuick));
     SyncField(binder, &Model::labelQuickNone, "label_quick_none", Narrow(I18N::Game::TouchQuickNone));
+    SyncField(binder, &Model::labelTalk, "label_talk", Narrow(I18N::Game::TouchTalk));
 }
 
 void TouchHud::OnClick(const Rml::String& controlName)
@@ -559,6 +564,9 @@ void TouchHud::Act(TouchControl control)
     // screen behind them, which does nothing else. The buttons that open one toggle it.
     ClosePopovers();
     ClosePlayerMenu();
+    // Near an NPC in a safe zone the attack button talks instead (docs/touch-controls.md).
+    if (control == TouchControl::Attack && Talk::Press())
+        return;
     switch (control)
     {
     case TouchControl::More:
@@ -678,6 +686,7 @@ void TouchHud::ReleaseEverything()
     m_fingersOn.fill(0);
     m_joystick.Release();
     Actions::ReleaseAll();
+    Talk::Reset();
     Core::Input::Touch::SetControlProvider(nullptr);
 }
 

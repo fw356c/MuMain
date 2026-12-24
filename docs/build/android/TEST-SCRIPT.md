@@ -172,3 +172,12 @@ ask them how it felt and write it down.
 3. Write `mu-test/notes.md`: each step, what you saw, anything wrong, and the player's notes on the gestures.
 4. Zip `mu-test` (without passwords; MuError.log and config.ini hold none in plain text) and tell the player
    where the zip is, to send it.
+31. Talk button (Devias, any character): walk into the church to about 4 tiles from Sebina the Priest and stop
+    (from outside the church she is not offered, as a click outside doesn't pick her).
+    Screenshot: the big attack button shows the talk cursor, **Falar** and Sebina's name on a plate under it. Tap it
+    once: the hero walks to her and her dialog opens, screenshot; MuError.log gets `Talk button: NPC i (number 235)
+    ...` and the usual `Click on NPC number 235 ...` and `Talk request ...` lines. Close the dialog. Stand where two
+    NPCs are near (by the shops), tap the button twice quickly before a window opens: the second tap goes to the
+    other NPC, screenshot. Walk slowly away from the NPCs: the button turns back into the attack button a tile
+    later than it turned into Falar, without flickering at the edge, screenshot. Near a town guard, or outside
+    the town, it stays the attack button.
