@@ -413,12 +413,15 @@ class StylesheetConverter:
         if value == "none":
             return "background-image: none;"
         layers = []  # (image, size, position, repeat)
+        areas = []  # each layer's paint area
         for layer in split_top_level(value):
             function = re.match(r"([\w-]+)\((.*)\)(?:\s+(border-box|padding-box|content-box))?$", layer, re.S)
             if not function:
                 warn(f"unsupported decorator: {layer}")
                 continue
             kind, arguments = function.group(1), function.group(2).strip()
+            area = function.group(3) or "padding-box"
+            first = len(layers)
             if kind in ("linear-gradient", "radial-gradient", "repeating-linear-gradient", "repeating-radial-gradient"):
                 layers.append((f"{kind}({arguments})", "100% 100%", "0 0", "no-repeat"))
             elif kind in ("image", "additive-image"):
@@ -429,6 +432,7 @@ class StylesheetConverter:
                 layers.extend(self.tiled_box_layers(arguments, directory))
             else:
                 warn(f"unsupported decorator: {kind}")
+            areas.extend([area] * (len(layers) - first))
         if not layers:
             return "background-image: none;"
         image = ", ".join(l[0] for l in layers)
@@ -436,7 +440,7 @@ class StylesheetConverter:
         position = ", ".join(l[2] for l in layers)
         repeat = ", ".join(l[3] for l in layers)
         return (f"background-image: {image}; background-size: {size}; background-position: {position}; "
-                f"background-repeat: {repeat}; background-origin: padding-box; background-clip: padding-box;")
+                f"background-repeat: {repeat}; background-origin: {', '.join(areas)}; background-clip: {', '.join(areas)};")
 
     def image_layer(self, kind, arguments, directory):
         words = arguments.split()
@@ -483,19 +487,43 @@ class StylesheetConverter:
         right, bottom = ox + ow - (ix + iw), oy + oh - (iy + ih)
         f = self.ratio * scale
         L, T, R, B = left * f, top * f, right * f, bottom * f
+        if len(names) > 2:  # the rendered edges: top right bottom left, as a box shorthand
+            edges = self.ninepatch_edges(names[2])
+            if edges:
+                T, R, B, L = edges
         columns = [(ox, left, "left 0", f"{L:.3f}px"), (ix, iw, f"left {L:.3f}px", f"calc(100% - {L + R:.3f}px)"),
                    (ix + iw, right, "right 0", f"{R:.3f}px")]
         rows = [(oy, top, "top 0", f"{T:.3f}px"), (iy, ih, f"top {T:.3f}px", f"calc(100% - {T + B:.3f}px)"),
                 (iy + ih, bottom, "bottom 0", f"{B:.3f}px")]
         layers = []
-        for ry, rh, rpos, rsize in rows:
-            for cx, cw, cpos, csize in columns:
-                if cw <= 0 or rh <= 0:
+        drawn_columns = [cw > 0 and size > 0 for cw, size in ((left, L), (iw, 1), (right, R))]
+        drawn_rows = [rh > 0 and size > 0 for rh, size in ((top, T), (ih, 1), (bottom, B))]
+        for (ry, rh, rpos, rsize), row_drawn in zip(rows, drawn_rows):
+            for (cx, cw, cpos, csize), column_drawn in zip(columns, drawn_columns):
+                if not (row_drawn and column_drawn):
                     continue
                 url = self.textures.crop(sheet, (cx, ry, cw, rh))
                 if url:
                     layers.append((f"url({url})", f"{csize} {rsize}", f"{cpos} {rpos}", "no-repeat"))
         return layers
+
+    def ninepatch_edges(self, value):
+        """A ninepatch's edge sizes (1 to 4 lengths in px or dp) as screen px: top, right, bottom, left."""
+        sizes = []
+        for word in value.split():
+            match = re.fullmatch(r"(-?[\d.]+)(px|dp)?", word)
+            if not match:
+                warn(f"unsupported ninepatch edge: {word}")
+                return None
+            number = float(match.group(1))
+            sizes.append(number * self.ratio if match.group(2) == "dp" else number)
+        if not 1 <= len(sizes) <= 4:
+            return None
+        top = sizes[0]
+        right = sizes[1] if len(sizes) > 1 else top
+        bottom = sizes[2] if len(sizes) > 2 else top
+        left = sizes[3] if len(sizes) > 3 else right
+        return top, right, bottom, left
 
 
     def tiled_box_layers(self, arguments, directory):

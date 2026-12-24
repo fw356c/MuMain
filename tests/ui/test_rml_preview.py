@@ -105,6 +105,19 @@ class StylesheetTest(unittest.TestCase):
         self.assertIn("left 4.000px bottom 0", css)
         self.assertIn("calc(100% - 12.000px) calc(100% - 16.000px)", css)
 
+    def test_ninepatch_edges_replace_the_natural_size_and_drop_zero_rows(self):
+        sheet = pathlib.Path(self.temp.name) / "patch.tga"
+        sheet.write_bytes(tga((255, 0, 0, 255)))
+        css = self.converter.convert(f'@spritesheet s {{ src: "{sheet.as_posix()}"; o: 0px 0px 30px 20px; '
+                                     "i: 10px 8px 10px 4px; } "
+                                     ".a { decorator: ninepatch(o, i, 12px 5dp 0px 5dp) content-box; }", ROOT)
+        # The bottom row is 0 high, so only the top and middle rows' three tiles each are drawn.
+        self.assertEqual(css.count("url("), 6)
+        # The corners 10px wide (5dp at the converter's dp ratio of 2) and 12px high (px stays px).
+        self.assertIn("10.000px 12.000px", css)
+        self.assertIn("calc(100% - 20.000px) 12.000px", css)
+        self.assertIn("background-origin: content-box", css)
+
 
 def tga(rgba):
     """A 1x1 uncompressed 32-bit TGA of one RGBA pixel."""
