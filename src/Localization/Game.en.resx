@@ -1704,6 +1704,26 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Remember Password</value>
     <comment>Login screen: remember-password checkbox label.</comment>
   </data>
+  <data name="MuHelperTabSkills" xml:space="preserve">
+    <value>Skills</value>
+    <comment>MU Helper setup with the touch controls: the tab with the attack skills and their timing.</comment>
+  </data>
+  <data name="MuHelperTabRecovery" xml:space="preserve">
+    <value>Heal/Buffs</value>
+    <comment>MU Helper setup with the touch controls: the tab with the potion, the heal, the buffs and the party support.</comment>
+  </data>
+  <data name="MuHelperTabExtraItems" xml:space="preserve">
+    <value>Extra items</value>
+    <comment>MU Helper setup with the touch controls: the tab with the list of extra items to pick up.</comment>
+  </data>
+  <data name="MuHelperSectionMovement" xml:space="preserve">
+    <value>Movement</value>
+    <comment>MU Helper setup with the touch controls: heading over the counter attack, return and distance options.</comment>
+  </data>
+  <data name="MuHelperSectionBuffs" xml:space="preserve">
+    <value>Buffs</value>
+    <comment>MU Helper setup with the touch controls: heading over the buff options and slots.</comment>
+  </data>
   <data name="LoginEnter" xml:space="preserve">
     <value>Log in</value>
     <comment>Login screen with the touch controls: the big button that logs in.</comment>

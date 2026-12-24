@@ -31,6 +31,7 @@ namespace mu::ui::window
     struct MuHelperDetailRmlModel
     {
         float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
+        bool touch = false; // the touch controls are on: the touch layout shows instead of the original's
 
         int page = -1;       // EMuHelperDetailPage
         int precon = -1;     // 0 = monster within hunting range, 1 = monster attacking me
@@ -61,6 +62,9 @@ namespace mu::ui::window
     public:
         static constexpr int WindowWidth = 190;
         static constexpr int WindowHeight = 429;
+        // The touch layout's copy of the buff-interval field, and the largest interval it holds (MaxNumberDigits).
+        static constexpr const char* TouchBuffIntervalFieldId = "t_buff_interval";
+        static constexpr int MaxBuffInterval = 999;
 
         CMuHelperDetailWindow();
         ~CMuHelperDetailWindow() override;
@@ -94,6 +98,11 @@ namespace mu::ui::window
     private:
         // RmlUi owns each gauge's hit area; C++ keeps the 0..10 threshold behavior.
         void HandleGaugeEvent(Rml::Event& event, int gauge);
+        // The level gauge `gauge` (0 potion, 1 heal or drain life, 2 party heal) edits on this page, or nullptr.
+        int* GaugeLevel(int gauge);
+        // The touch layout's - and + beside a gauge and the buff interval.
+        void StepGauge(int gauge, int delta);
+        void StepBuffInterval(int delta);
 
         void SetPreCondition(int index);
         void SetSubCondition(int index);

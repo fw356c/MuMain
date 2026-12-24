@@ -1,4 +1,7 @@
 <rml>
+<!-- rml-contract-optional-id: mht_body: the touch layout is the legacy themes' (mu_helper_touch.rcss); this theme keeps its own layout with the touch controls on -->
+<!-- rml-contract-optional-id: mht_extra_list: the touch layout is the legacy themes' (mu_helper_touch.rcss); this theme keeps its own layout with the touch controls on -->
+<!-- rml-contract-optional-callback: muhelper_step: the touch layout is the legacy themes' (mu_helper_touch.rcss); this theme keeps its own layout with the touch controls on -->
 <head>
 	<title>MU Helper</title>
 	<link type="text/rcss" href="base.rcss"/>

@@ -164,3 +164,6 @@
 #cb_pick_socket .checkbox-label { width: calc(94px * var(--root-scale)); }
 #pick_socket_minimum { width: calc(17px * var(--root-scale)); height: calc(12px * var(--root-scale)); }
 #extension_used, #extension_none { width: calc(151px * var(--root-scale)); }
+
+/* With the touch controls on, the config window is 440 units wide for the touch layout (mu_helper_touch.rcss). */
+body.touch #panel { width: 440px; }

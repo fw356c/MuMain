@@ -309,13 +309,3 @@
 
 /* Skill slots: a plain box; 0.97's icons carry their own frame. */
 .mh-slot { decorator: none; box-sizing: border-box; border: 1px rgb(146, 134, 121); background-color: rgba(0, 0, 0, 150); }
-
-/* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): a check box also takes a tap on its label (its box reaches
-   over the label, up to the next column; the art stays at its left), as a phone's check boxes do. */
-body.touch .mh-check .checkbox-box { padding: 0 46px 0 0; decorator: image(mh-check-off scale-none left top); }
-body.touch .mh-check .checkbox-box.checked { decorator: image(mh-check-on scale-none left top); }
-body.touch .mh-check.mh-radio .checkbox-box { decorator: image(mh-radio-off scale-none left top); }
-body.touch .mh-check.mh-radio .checkbox-box.checked { decorator: image(mh-radio-on scale-none left top); }
-/* The extra items' rows 22 units tall (the list scrolls by dragging). */
-body.touch .mh-extra-row { height: calc(22px * var(--root-scale)); padding-top: calc(6px * var(--root-scale)); }

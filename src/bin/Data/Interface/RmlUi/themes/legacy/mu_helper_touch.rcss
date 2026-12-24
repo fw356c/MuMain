@@ -1,0 +1,363 @@
+/* Legacy theme (also the Season 2 and Classic themes'): the MU Helper's setup with the touch controls on -- the
+   config window (mu_helper_config.rml), its detail panel (mu_helper_detail.rml) and the skill picker
+   (mu_helper_skill_picker.rml). Every rule starts with body.touch, and the touch markup is behind data-if="touch",
+   so a PC keeps the original's windows as they are.
+
+   The windows grow (the config 440 units wide, the detail 250: in mu_helper_config.rcss and mu_helper_detail.rcss), keep the window menu's frame (base.rcss) and hide
+   the original's controls; the touch markup lays its rows out in three counter-scaled layers (.sharp-text
+   .sharp-flow: tabs, page, buttons), whose lengths are physical px, so every one is its size in the panel's
+   reference px times --root-scale. A row is 44 units, a field or a step 40, a button 44. */
+
+@spritesheet mht-btn-sheet
+{
+	src: "../../../op1_b_all.tga";
+	mht-btn: 0px 0px 108px 30px;
+	mht-btn-inner: 8px 7px 92px 16px;
+	mht-btn-active: 0px 60px 108px 30px;
+	mht-btn-active-inner: 8px 67px 92px 16px;
+	mht-btn-gold: 0px 90px 108px 30px;
+	mht-btn-gold-inner: 8px 97px 92px 16px;
+}
+@spritesheet mht-skillbox-sheet { src: "../../../newui_skillbox.jpg"; mht-skillbox: 0px 0px 32px 38px; }
+
+/* ---- The config window ---- */
+
+body.touch #title, body.touch .mh-tab, body.touch .mh-tab-label, body.touch .mhc-tab,
+body.touch .mh-btn-igs, body.touch .mh-btn-label-igs, body.touch #btn_exit { display: none; }
+
+/* The title in the frame's top band, gold; the tabs under it, the page, then the buttons above the bottom band,
+   clear of its corner ornaments. */
+body.touch #mht_title {
+	position: absolute;
+	left: 0;
+	top: 13px;
+	width: calc(440px * var(--root-scale));
+	text-align: center;
+	font-weight: bold;
+	color: #ffcc19;
+	font-effect: shadow(1px 1px black);
+	pointer-events: none;
+}
+body.touch #mht_tabs, body.touch #mht_body, body.touch #mht_footer, body.touch #mhd_body, body.touch #mhd_footer {
+	position: absolute;
+	display: flex;
+	pointer-events: auto;
+}
+body.touch #mht_tabs { left: 14px; top: 38px; --flow-w: 412px; height: calc(42px * var(--root-scale)); }
+body.touch #mht_body {
+	left: 14px;
+	top: 86px;
+	--flow-w: 412px;
+	height: calc(288px * var(--root-scale));
+	display: block;
+}
+body.touch #mht_footer { left: 44px; top: 378px; --flow-w: 352px; height: calc(44px * var(--root-scale)); }
+
+/* The tabs: one row of buttons, the open one gold. */
+body.touch .mht-tab {
+	flex: 1 1 0;
+	height: calc(42px * var(--root-scale));
+	margin: 0 calc(1px * var(--root-scale));
+	line-height: calc(42px * var(--root-scale));
+	text-align: center;
+	white-space: nowrap;
+	color: #b8a888;
+	cursor: pointer;
+	decorator: ninepatch(mht-btn, mht-btn-inner, 7px 8px 7px 8px);
+}
+body.touch .mht-tab:active { decorator: ninepatch(mht-btn-active, mht-btn-active-inner, 7px 8px 7px 8px); }
+body.touch .mht-tab.active {
+	color: #ffffff;
+	font-weight: bold;
+	font-effect: outline(1px black);
+	decorator: ninepatch(mht-btn-gold, mht-btn-gold-inner, 7px 8px 7px 8px);
+}
+
+/* A page: sections of rows on a darker ground, a gold heading over some of them. */
+body.touch .mht-page { display: block; padding-right: calc(4px * var(--root-scale)); }
+body.touch .mht-sec {
+	display: block;
+	margin-bottom: calc(4px * var(--root-scale));
+	padding: 0 calc(8px * var(--root-scale));
+	background-color: rgba(0, 0, 0, 110);
+	border: 1px rgb(96, 84, 62);
+	border-radius: 3px;
+}
+body.touch .mht-head {
+	display: block;
+	height: calc(16px * var(--root-scale));
+	padding-left: calc(4px * var(--root-scale));
+	color: #ffcc19;
+	font-weight: bold;
+}
+
+/* A row: 44 units, its parts in a line. A toggle row takes a tap anywhere on it; in a row with a stepper or a button
+   only the switch and its label do. */
+body.touch .mht-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	min-height: calc(44px * var(--root-scale));
+	border-bottom: 1px rgba(255, 255, 255, 20);
+}
+body.touch .mht-sec .mht-row:last-child { border-bottom-width: 0; }
+body.touch .mht-toggle {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	min-height: calc(44px * var(--root-scale));
+	cursor: pointer;
+}
+body.touch .mht-grow { flex: 1 1 auto; }
+body.touch .mht-toggle:active { background-color: rgba(255, 204, 25, 30); }
+body.touch .mht-label {
+	display: block;
+	flex: 1 1 auto;
+	padding: 0 calc(6px * var(--root-scale));
+	color: #e6dcc8;
+	line-height: 1.2em;
+}
+
+/* The switch: a 40x22 track, dark while off with its knob left, gold while on with the knob right. */
+body.touch .mht-switch {
+	position: relative;
+	flex: 0 0 auto;
+	width: calc(40px * var(--root-scale));
+	height: calc(22px * var(--root-scale));
+	box-sizing: border-box;
+	background-color: rgb(40, 36, 30);
+	border: 1px rgb(120, 110, 90);
+	border-radius: calc(11px * var(--root-scale));
+}
+body.touch .mht-switch.on { background-color: rgb(196, 148, 30); border-color: #ffe08a; }
+body.touch .mht-knob {
+	position: absolute;
+	left: calc(2px * var(--root-scale));
+	top: calc(2px * var(--root-scale));
+	width: calc(16px * var(--root-scale));
+	height: calc(16px * var(--root-scale));
+	background-color: rgb(150, 140, 120);
+	border-radius: calc(8px * var(--root-scale));
+}
+body.touch .mht-switch.on .mht-knob { left: calc(20px * var(--root-scale)); background-color: #ffffff; }
+
+/* A choice of one (the raven's modes): a round mark, the picked one gold with a dot. */
+body.touch .mht-choice {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: row;
+	align-items: center;
+	min-height: calc(44px * var(--root-scale));
+	cursor: pointer;
+}
+body.touch .mht-choice:active { background-color: rgba(255, 204, 25, 30); }
+body.touch .mht-radio {
+	flex: 0 0 auto;
+	width: calc(22px * var(--root-scale));
+	height: calc(22px * var(--root-scale));
+	box-sizing: border-box;
+	background-color: rgb(40, 36, 30);
+	border: 2px rgb(120, 110, 90);
+	border-radius: calc(11px * var(--root-scale));
+}
+body.touch .mht-radio.on { background-color: rgb(196, 148, 30); border-color: #ffffff; }
+
+/* A number with - and + beside it: 40-unit steps round a 52-unit value box (a field opens the number keyboard). */
+body.touch .mht-stepper { display: flex; flex: 0 0 auto; flex-direction: row; align-items: center; }
+body.touch .mht-step {
+	width: calc(40px * var(--root-scale));
+	height: calc(40px * var(--root-scale));
+	line-height: calc(38px * var(--root-scale));
+	text-align: center;
+	font-size: 1.6em;
+	font-weight: bold;
+	color: #ffe6a0;
+	cursor: pointer;
+	decorator: ninepatch(mht-btn, mht-btn-inner, 7px 8px 7px 8px);
+}
+body.touch .mht-step:active { decorator: ninepatch(mht-btn-active, mht-btn-active-inner, 7px 8px 7px 8px); }
+body.touch .mht-value {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	width: calc(52px * var(--root-scale));
+	height: calc(40px * var(--root-scale));
+	margin: 0 calc(3px * var(--root-scale));
+	box-sizing: border-box;
+	background-color: rgba(8, 8, 8, 225);
+	border: 1px rgb(140, 140, 140);
+	border-radius: 3px;
+	text-align: center;
+	font-size: 1.3em;
+	font-weight: bold;
+	color: #ffffff;
+}
+body.touch .mht-field {
+	width: calc(30px * var(--root-scale));
+	height: calc(38px * var(--root-scale));
+	padding: calc(10px * var(--root-scale)) 0 0 0;
+	text-align: center;
+	color: #ffffff;
+	background-color: transparent;
+	border-width: 0;
+}
+body.touch .mht-field:focus { color: #ffcc19; }
+body.touch .mht-value .mht-unit { font-size: 0.75em; font-weight: normal; color: #b8a888; }
+
+/* A button: 44 tall in the footer, 40 beside a row's switch. */
+body.touch .mht-btn {
+	flex: 1 1 0;
+	height: calc(44px * var(--root-scale));
+	margin: 0 calc(3px * var(--root-scale));
+	line-height: calc(44px * var(--root-scale));
+	text-align: center;
+	white-space: nowrap;
+	font-weight: bold;
+	color: #ffe6a0;
+	font-effect: outline(1px black);
+	cursor: pointer;
+	decorator: ninepatch(mht-btn, mht-btn-inner, 7px 8px 7px 8px);
+}
+body.touch .mht-btn:active { decorator: ninepatch(mht-btn-active, mht-btn-active-inner, 7px 8px 7px 8px); }
+body.touch .mht-btn-gold { color: #ffffff; decorator: ninepatch(mht-btn-gold, mht-btn-gold-inner, 7px 8px 7px 8px); }
+body.touch .mht-btn-side {
+	flex: 0 0 auto;
+	width: calc(84px * var(--root-scale));
+	height: calc(40px * var(--root-scale));
+	line-height: calc(40px * var(--root-scale));
+}
+
+/* The skills: a tile per slot, its icon twice the original's, its name under it; the options beside it. */
+body.touch .mht-skillblock { display: flex; flex-direction: row; align-items: center; padding-left: calc(4px * var(--root-scale)); }
+body.touch .mht-skill {
+	position: relative;
+	flex: 0 0 auto;
+	width: calc(64px * var(--root-scale));
+	height: calc(84px * var(--root-scale));
+	cursor: pointer;
+}
+body.touch .mht-skill-icon {
+	position: absolute;
+	left: calc(10px * var(--root-scale));
+	top: calc(4px * var(--root-scale));
+	width: calc(44px * var(--root-scale));
+	height: calc(60px * var(--root-scale));
+	box-sizing: border-box;
+	background-color: rgba(0, 0, 0, 180);
+	border: 1px rgb(160, 150, 130);
+}
+body.touch .mht-skill:active .mht-skill-icon { border-color: #ffcc19; }
+body.touch .mht-skill-cap {
+	position: absolute;
+	left: 0;
+	top: calc(66px * var(--root-scale));
+	width: calc(64px * var(--root-scale));
+	text-align: center;
+	white-space: nowrap;
+	color: #ffcc19;
+}
+body.touch .mht-skillopts { display: block; flex: 1 1 auto; padding-left: calc(6px * var(--root-scale)); }
+body.touch .mht-buffs { display: flex; flex-direction: row; align-items: center; }
+body.touch .mht-skill.mht-buff { width: calc(56px * var(--root-scale)); height: calc(68px * var(--root-scale)); }
+body.touch .mht-buff .mht-skill-icon { left: calc(6px * var(--root-scale)); }
+
+/* Two toggles a row (the kinds of item picked up), and a row across both columns. */
+body.touch .mht-grid { display: flex; flex-direction: row; flex-wrap: wrap; }
+body.touch .mht-half { width: 50%; box-sizing: border-box; }
+body.touch .mht-wide { width: 100%; }
+body.touch .mht-grid .mht-row { border-bottom-width: 0; }
+
+/* The extra items: the name field fills the row before Incluir and Excluir; the list's rows are 40 units and
+   scroll with a finger, the picked one gold. */
+body.touch .mht-name {
+	flex: 1 1 auto;
+	width: auto;
+	height: calc(40px * var(--root-scale));
+	margin-right: calc(3px * var(--root-scale));
+	padding: calc(12px * var(--root-scale)) calc(8px * var(--root-scale)) 0 calc(8px * var(--root-scale));
+	text-align: left;
+	background-color: rgba(8, 8, 8, 225);
+	border: 1px rgb(140, 140, 140);
+	border-radius: 3px;
+}
+body.touch .mht-name:focus { color: #ffffff; border-color: #ffcc19; }
+body.touch #mht_extra_list { height: calc(186px * var(--root-scale)); padding: 0; }
+body.touch .mht-extra-row {
+	display: block;
+	height: calc(40px * var(--root-scale));
+	padding-left: calc(12px * var(--root-scale));
+	line-height: calc(40px * var(--root-scale));
+	white-space: nowrap;
+	color: rgb(230, 220, 200);
+	border-bottom: 1px rgba(255, 255, 255, 20);
+	cursor: pointer;
+}
+body.touch .mht-extra-row.selected { background-color: rgba(196, 148, 30, 200); color: #ffffff; font-weight: bold; }
+
+body.touch .mht-note { display: block; padding: calc(6px * var(--root-scale)) calc(8px * var(--root-scale)); line-height: 1.4em; color: #e6dcc8; }
+
+/* ---- The detail panel ---- */
+
+body.touch .mh-title, body.touch .mh-pane, body.touch .mhd-page { display: none; }
+body.touch #mhd_title {
+	position: absolute;
+	left: 0;
+	top: 13px;
+	width: calc(250px * var(--root-scale));
+	text-align: center;
+	font-weight: bold;
+	color: #ffcc19;
+	font-effect: shadow(1px 1px black);
+	pointer-events: none;
+}
+body.touch #mhd_body { left: 12px; top: 40px; --flow-w: 226px; height: calc(332px * var(--root-scale)); display: block; }
+body.touch #mhd_footer { left: 40px; top: 378px; --flow-w: 170px; height: calc(44px * var(--root-scale)); }
+
+/* A threshold: its caption and percent over a bar a finger drags, - and + at its ends. */
+body.touch .mhd-level-cap {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	padding: calc(6px * var(--root-scale)) calc(4px * var(--root-scale)) 0 calc(4px * var(--root-scale));
+	color: #e6dcc8;
+}
+body.touch .mhd-percent { font-size: 1.3em; font-weight: bold; color: #ffffff; }
+body.touch .mhd-bar {
+	position: relative;
+	flex: 1 1 auto;
+	height: calc(24px * var(--root-scale));
+	margin: 0 calc(6px * var(--root-scale));
+	box-sizing: border-box;
+	background-color: rgb(30, 26, 22);
+	border: 1px rgb(140, 130, 110);
+	border-radius: 3px;
+}
+body.touch .mhd-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(196, 60, 40); border-radius: 2px; }
+body.touch .mhd-bar-hit { left: 0; right: 0; top: calc(-10px * var(--root-scale)); bottom: calc(-10px * var(--root-scale)); }
+
+/* ---- The skill picker: bigger tiles in columns of seven, right to left from the config window's left edge, from
+   its top (the touch layout's slots are not where the original's fan-out starts). The selectors carry the entry's
+   three classes to outweigh the original's fan-out rules. ---- */
+
+body.touch #panel .mhsp-entry.slot.slot--filled { width: 46px; height: 54px; }
+body.touch #panel .mhsp-entry.slot.slot--filled .mhsp-icon { left: 8px; top: 6px; width: 30px; height: 42px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+1) { top: 40px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+2) { top: 96px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+3) { top: 152px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+4) { top: 208px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+5) { top: 264px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n+6) { top: 320px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(7n) { top: 376px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+1):nth-child(-n+7) { left: -48px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+8):nth-child(-n+14) { left: -96px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+15):nth-child(-n+21) { left: -144px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+22):nth-child(-n+28) { left: -192px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+29):nth-child(-n+35) { left: -240px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+36):nth-child(-n+42) { left: -288px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+43):nth-child(-n+49) { left: -336px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+50):nth-child(-n+56) { left: -384px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+57):nth-child(-n+63) { left: -432px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+64):nth-child(-n+70) { left: -480px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+71):nth-child(-n+77) { left: -528px; }
+body.touch #panel .mhsp-entry.slot.slot--filled:nth-child(n+78):nth-child(-n+84) { left: -576px; }

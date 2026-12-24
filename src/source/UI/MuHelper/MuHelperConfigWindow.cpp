@@ -2,6 +2,7 @@
 #include "UI/MuHelper/MuHelperConfigWindow.h"
 
 #include "Character/CharacterManager.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Data/GameData/ItemData/ItemStructs.h"
 #include "I18N/All.h"
@@ -36,7 +37,15 @@ namespace
     constexpr int MaxHuntingRange = 6;
     constexpr int MaxObtainingRange = 8;
 
-    constexpr const char* NumberFieldIds[] = { "distance_time", "skill2_delay", "skill3_delay" };
+    // The original's fields and the touch layout's copies of them (bound to the same values).
+    constexpr const char* NumberFieldIds[] = {"distance_time",   "skill2_delay",   "skill3_delay",
+                                              "t_distance_time", "t_skill2_delay", "t_skill3_delay"};
+    constexpr const char* PickSocketFieldIds[] = {"pick_socket_minimum", "t_pick_socket_minimum"};
+    constexpr const char* ItemNameFieldIds[] = {"item_name", "t_item_name"};
+    // The touch layout's tab with the extra-item list, and its page, which the wheel scrolls.
+    constexpr int TouchExtraItemsTab = 5;
+    // The largest number a delay or distance field holds (UI::MuHelper::MaxNumberDigits digits).
+    constexpr int MaxNumberFieldValue = 999;
 
     // The fields only accept digits as they are typed, but a paste bypasses that filter.
     int ParseNumberField(const Rml::String& text)
@@ -153,8 +162,13 @@ bool CMuHelperConfigWindow::UpdateMouseEvent()
     if (!UI::RmlBridge::IsPointerOver(document))
         return true;
 
-    // The wheel scrolls the extra-item list, not the camera.
-    if (m_iCurrentOpenTab == 1 && UI::RmlBridge::IsPointerOver(document->GetElementById("extra_list")))
+    // The wheel scrolls the extra-item list (and the touch layout's page), not the camera.
+    const bool overList =
+        (m_iCurrentOpenTab == 1 && UI::RmlBridge::IsPointerOver(document->GetElementById("extra_list"))) ||
+        (m_iCurrentOpenTab == TouchExtraItemsTab &&
+         UI::RmlBridge::IsPointerOver(document->GetElementById("mht_extra_list"))) ||
+        UI::RmlBridge::IsPointerOver(document->GetElementById("mht_body"));
+    if (overList)
         MouseWheel = 0;
 
     return false;
@@ -195,7 +209,8 @@ float CMuHelperConfigWindow::GetKeyEventOrder()
 
 void CMuHelperConfigWindow::SelectTab(int tab)
 {
-    if (tab < 0 || tab > 2 || tab == m_iCurrentOpenTab)
+    const int tabCount = Core::Input::Touch::IsEnabled() ? TouchTabCount : PcTabCount;
+    if (tab < 0 || tab >= tabCount || tab == m_iCurrentOpenTab)
         return;
 
     // A field on the tab being left would stay focused while hidden.
@@ -341,6 +356,33 @@ void CMuHelperConfigWindow::OnSlotClick(int slot)
         g_pNewUISystem->Hide(INTERFACE_MUHELPER_SKILL_LIST);
     else
         g_pNewUISystem->Show(INTERFACE_MUHELPER_SKILL_LIST);
+}
+
+void CMuHelperConfigWindow::StepNumberField(const Rml::String& field, int delta)
+{
+    MuHelperConfigRmlModel& model = m_RmlView.GetModel();
+    Rml::String* text = nullptr;
+    int minimum = 0;
+    int maximum = MaxNumberFieldValue;
+    if (field == "distance_time")
+        text = &model.distanceTime;
+    else if (field == "skill2_delay")
+        text = &model.skill2Delay;
+    else if (field == "skill3_delay")
+        text = &model.skill3Delay;
+    else if (field == "pick_socket_minimum")
+    {
+        text = &model.pickSocketMinimum;
+        minimum = 1;
+        maximum = MaxPickSocketMinimum;
+    }
+    if (text == nullptr)
+        return;
+
+    // Committed as typing is: by Save, or by ticking "Socket items" for its minimum.
+    const int value = std::clamp(ParseNumberField(*text) + delta, minimum, maximum);
+    *text = std::to_string(value);
+    m_RmlView.MarkDirty(field);
 }
 
 void CMuHelperConfigWindow::OnSlotClear(int slot)
@@ -544,6 +586,7 @@ void CMuHelperConfigWindow::SaveConfig()
 void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperConfigRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    c.Bind("touch", &model.touch);
 
     c.Bind("active_tab", &model.activeTab);
     c.Bind("hunt_range", &model.huntRange);
@@ -658,6 +701,12 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     labels.RegisterMember("save", &MuHelperConfigLabels::save);
     labels.RegisterMember("init", &MuHelperConfigLabels::init);
     labels.RegisterMember("close_tip", &MuHelperConfigLabels::closeTip);
+    labels.RegisterMember("tab_skills", &MuHelperConfigLabels::tabSkills);
+    labels.RegisterMember("tab_recovery", &MuHelperConfigLabels::tabRecovery);
+    labels.RegisterMember("tab_extra_items", &MuHelperConfigLabels::tabExtraItems);
+    labels.RegisterMember("section_movement", &MuHelperConfigLabels::sectionMovement);
+    labels.RegisterMember("section_recovery", &MuHelperConfigLabels::sectionRecovery);
+    labels.RegisterMember("section_buffs", &MuHelperConfigLabels::sectionBuffs);
     c.Bind("labels", &model.labels);
 
     c.BindEventCallback("muhelper_tab",
@@ -684,6 +733,12 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
             if (args.size() == 1)
                 OnButton(args[0].Get<Rml::String>());
         });
+    c.BindEventCallback("muhelper_step",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 2)
+                                StepNumberField(args[0].Get<Rml::String>(), args[1].Get<int>(0));
+                        });
     c.BindEventCallback("muhelper_slot",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
         {
@@ -759,6 +814,12 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     l.save = Narrow(I18N::Game::SaveSetting);
     l.init = Narrow(I18N::Game::Initialization);
     l.closeTip = Narrow(I18N::Game::Close388);
+    l.tabSkills = Narrow(I18N::Game::MuHelperTabSkills);
+    l.tabRecovery = Narrow(I18N::Game::MuHelperTabRecovery);
+    l.tabExtraItems = Narrow(I18N::Game::MuHelperTabExtraItems);
+    l.sectionMovement = Narrow(I18N::Game::MuHelperSectionMovement);
+    l.sectionRecovery = Narrow(I18N::Game::AutoRecovery);
+    l.sectionBuffs = Narrow(I18N::Game::MuHelperSectionBuffs);
 }
 
 void CMuHelperConfigWindow::OnRmlBuilt()
@@ -770,10 +831,16 @@ void CMuHelperConfigWindow::OnRmlBuilt()
         if (Rml::Element* field = m_RmlView.Document()->GetElementById(id))
             field->SetAttribute("maxlength", UI::MuHelper::MaxNumberDigits);
     }
-    if (Rml::Element* field = m_RmlView.Document()->GetElementById("pick_socket_minimum"))
-        field->SetAttribute("maxlength", PickSocketMinimumDigits);
-    if (Rml::Element* field = m_RmlView.Document()->GetElementById("item_name"))
-        field->SetAttribute("maxlength", MAX_ITEM_NAME);
+    for (const char* id : PickSocketFieldIds)
+    {
+        if (Rml::Element* field = m_RmlView.Document()->GetElementById(id))
+            field->SetAttribute("maxlength", PickSocketMinimumDigits);
+    }
+    for (const char* id : ItemNameFieldIds)
+    {
+        if (Rml::Element* field = m_RmlView.Document()->GetElementById(id))
+            field->SetAttribute("maxlength", MAX_ITEM_NAME);
+    }
 
     m_bExtraItemsDirty = true;
 }
@@ -804,6 +871,15 @@ void CMuHelperConfigWindow::RebuildExtraItems()
     m_RmlView.MarkDirty("extra_items");
 }
 
+// The touch layout shows while the touch controls are on; turned off, a touch-only tab falls back to the first.
+void CMuHelperConfigWindow::SyncTouchLayout()
+{
+    const bool touch = Core::Input::Touch::IsEnabled();
+    if (!touch && m_iCurrentOpenTab >= PcTabCount)
+        m_iCurrentOpenTab = 0;
+    SyncField(m_RmlView.Binder(), &MuHelperConfigRmlModel::touch, "touch", touch);
+}
+
 void CMuHelperConfigWindow::SyncRmlModel()
 {
     BuildRmlUi();
@@ -819,6 +895,7 @@ void CMuHelperConfigWindow::SyncRmlModel()
     MuHelperConfigRmlModel& model = m_RmlView.GetModel();
     const ConfigData& c = UI::MuHelper::StagedConfig();
 
+    SyncTouchLayout();
     SyncField(m_RmlView.Binder(), &MuHelperConfigRmlModel::activeTab, "active_tab", m_iCurrentOpenTab);
     SyncField(m_RmlView.Binder(), &MuHelperConfigRmlModel::huntRange, "hunt_range", c.iHuntingRange);
     SyncField(m_RmlView.Binder(), &MuHelperConfigRmlModel::pickRange, "pick_range", c.iObtainingRange);

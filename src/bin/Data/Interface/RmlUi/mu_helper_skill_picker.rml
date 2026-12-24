@@ -7,6 +7,7 @@
 	<link type="text/rcss" href="skill_icons.rcss"/>
 	<link type="text/rcss" href="master_skill_icons.rcss"/>
 	<link type="text/rcss" href="mu_helper_skill_picker.rcss"/>
+	<link type="text/rcss" href="mu_helper_touch.rcss"/>
 </head>
 <body>
 	<!-- The flyout beside the MU Helper config window's attack/buff slots. #panel sits on the config

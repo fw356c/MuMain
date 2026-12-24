@@ -7,6 +7,7 @@
 	<link type="text/rcss" href="master_skill_icons.rcss"/>
 	<link type="text/rcss" href="mu_helper_common.rcss"/>
 	<link type="text/rcss" href="mu_helper_config.rcss"/>
+	<link type="text/rcss" href="mu_helper_touch.rcss"/>
 </head>
 <body>
 	<!-- The MU Helper's configuration window (CMuHelperConfigWindow), docked in the first right-hand column.
@@ -136,6 +137,286 @@
 
 		<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_button('save')"></div><span id="btn_save_label" class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.save}}</span></span>
 		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_button('init')"></div><span id="btn_init_label" class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.init}}</span></span>
+
+		<!-- The touch layout (touch controls only: `touch` is false on a PC, which keeps the original's above). A
+		     finger-sized settings screen over the same model and events: six tabs -- Caça, Skills, Cura/Buffs,
+		     Coleta, Itens extras, Outros (active_tab 0, 3, 4, 1, 5, 2) -- each a column of 44-unit rows, every toggle a
+		     switch that takes a tap anywhere on its row, numbers in fields with - and + beside them, the skills big
+		     tiles. Three counter-scaled layers (the tabs, the page, the buttons) lay their rows out in physical px
+		     (mu_helper_touch.rcss); the page scrolls with a finger when it is taller than the window. -->
+		<div id="mht" data-if="touch">
+			<span id="mht_title" class="sharp-text" data-style-font-size="text_px + 'px'">{{labels.title}}</span>
+			<div id="mht_tabs" class="sharp-text sharp-flow" data-style-font-size="text_px + 'px'">
+				<div class="mht-tab" data-class-active="active_tab == 0" data-event-click="muhelper_tab(0)">{{labels.tab_hunting}}</div>
+				<div class="mht-tab" data-class-active="active_tab == 3" data-event-click="muhelper_tab(3)">{{labels.tab_skills}}</div>
+				<div class="mht-tab" data-class-active="active_tab == 4" data-event-click="muhelper_tab(4)">{{labels.tab_recovery}}</div>
+				<div class="mht-tab" data-class-active="active_tab == 1" data-event-click="muhelper_tab(1)">{{labels.tab_obtaining}}</div>
+				<div class="mht-tab" data-class-active="active_tab == 5" data-event-click="muhelper_tab(5)">{{labels.tab_extra_items}}</div>
+				<div class="mht-tab" data-class-active="active_tab == 2" data-event-click="muhelper_tab(2)">{{labels.tab_other}}</div>
+			</div>
+
+			<div id="mht_body" class="sharp-text sharp-flow scroll-pane" data-style-font-size="text_px + 'px'">
+				<!-- Caça: the hunting range, how far the hero strays, and the Dark Lord's raven. -->
+				<div class="mht-page" data-if="active_tab == 0">
+					<div class="mht-sec">
+						<div class="mht-row">
+							<span class="mht-label">{{labels.range}}</span>
+							<div class="mht-stepper">
+								<div class="mht-step" data-event-click="muhelper_button('hunt_minus')">-</div>
+								<div class="mht-value">{{hunt_range}}</div>
+								<div class="mht-step" data-event-click="muhelper_button('hunt_add')">+</div>
+							</div>
+						</div>
+					</div>
+					<div class="mht-head">{{labels.section_movement}}</div>
+					<div class="mht-sec">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('long_distance')">
+							<div class="mht-switch" data-class-on="checks.long_distance"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.long_distance}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('orig_position')">
+							<div class="mht-switch" data-class-on="checks.orig_position"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.orig_position}}</span>
+						</div>
+						<div class="mht-row">
+							<span class="mht-label">{{labels.distance}}</span>
+							<div class="mht-stepper">
+								<div class="mht-step" data-event-click="muhelper_step('distance_time', -1)">-</div>
+								<div class="mht-value"><input id="t_distance_time" data-enter-done="true" type="text" inputmode="numeric" class="text-field text-field--numeric mht-field" data-value="distance_time"/><span class="mht-unit">{{labels.seconds}}</span></div>
+								<div class="mht-step" data-event-click="muhelper_step('distance_time', 1)">+</div>
+							</div>
+						</div>
+					</div>
+					<div class="mht-sec" data-if="features.pet">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('use_pet')">
+							<div class="mht-switch" data-class-on="checks.use_pet"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.use_pet}}</span>
+						</div>
+						<div class="mht-row">
+							<div class="mht-choice" data-event-click="muhelper_raven_mode(0)"><div class="mht-radio" data-class-on="raven_mode == 0"></div><span class="mht-label">{{labels.raven_cease}}</span></div>
+							<div class="mht-choice" data-event-click="muhelper_raven_mode(1)"><div class="mht-radio" data-class-on="raven_mode == 1"></div><span class="mht-label">{{labels.raven_auto}}</span></div>
+							<div class="mht-choice" data-event-click="muhelper_raven_mode(2)"><div class="mht-radio" data-class-on="raven_mode == 2"></div><span class="mht-label">{{labels.raven_together}}</span></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Skills: a tile per slot (a tap opens the picker beside the window, a hold clears it), the second and
+				     third with their delay or condition beside them. -->
+				<div class="mht-page" data-if="active_tab == 3">
+					<div class="mht-sec mht-skillblock">
+						<div class="mht-skill" data-event-click="muhelper_slot(0)" data-event-mouseup="muhelper_slot_clear(0)">
+							<div class="mht-skill-icon" data-style-decorator="slots.s0"></div>
+							<span class="mht-skill-cap">{{labels.basic_skill}}</span>
+						</div>
+						<div class="mht-skillopts">
+							<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('fallback')">
+								<div class="mht-switch" data-class-on="checks.fallback"><div class="mht-knob"></div></div>
+								<span class="mht-label">{{labels.fallback}}</span>
+							</div>
+							<div class="mht-row mht-toggle" data-if="features.combo" data-event-click="muhelper_toggle('combo')">
+								<div class="mht-switch" data-class-on="checks.combo"><div class="mht-knob"></div></div>
+								<span class="mht-label">{{labels.combo}}</span>
+							</div>
+						</div>
+					</div>
+					<div class="mht-sec mht-skillblock">
+						<div class="mht-skill" data-event-click="muhelper_slot(1)" data-event-mouseup="muhelper_slot_clear(1)">
+							<div class="mht-skill-icon" data-style-decorator="slots.s1"></div>
+							<span class="mht-skill-cap">{{labels.activation_skill1}}</span>
+						</div>
+						<div class="mht-skillopts">
+							<div class="mht-row">
+								<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('skill2_delay')">
+									<div class="mht-switch" data-class-on="checks.skill2_delay"><div class="mht-knob"></div></div>
+									<span class="mht-label">{{labels.delay}}</span>
+								</div>
+								<div class="mht-stepper">
+									<div class="mht-step" data-event-click="muhelper_step('skill2_delay', -1)">-</div>
+									<div class="mht-value"><input id="t_skill2_delay" data-enter-done="true" type="text" inputmode="numeric" class="text-field text-field--numeric mht-field" data-value="skill2_delay"/><span class="mht-unit">{{labels.seconds}}</span></div>
+									<div class="mht-step" data-event-click="muhelper_step('skill2_delay', 1)">+</div>
+								</div>
+							</div>
+							<div class="mht-row">
+								<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('skill2_condition')">
+									<div class="mht-switch" data-class-on="checks.skill2_condition"><div class="mht-knob"></div></div>
+									<span class="mht-label">{{labels.condition}}</span>
+								</div>
+								<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('skill2_setting')">{{labels.setting}}</div>
+							</div>
+						</div>
+					</div>
+					<div class="mht-sec mht-skillblock" data-if="features.skill3">
+						<div class="mht-skill" data-event-click="muhelper_slot(2)" data-event-mouseup="muhelper_slot_clear(2)">
+							<div class="mht-skill-icon" data-style-decorator="slots.s2"></div>
+							<span class="mht-skill-cap">{{labels.activation_skill2}}</span>
+						</div>
+						<div class="mht-skillopts">
+							<div class="mht-row">
+								<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('skill3_delay')">
+									<div class="mht-switch" data-class-on="checks.skill3_delay"><div class="mht-knob"></div></div>
+									<span class="mht-label">{{labels.delay}}</span>
+								</div>
+								<div class="mht-stepper">
+									<div class="mht-step" data-event-click="muhelper_step('skill3_delay', -1)">-</div>
+									<div class="mht-value"><input id="t_skill3_delay" data-enter-done="true" type="text" inputmode="numeric" class="text-field text-field--numeric mht-field" data-value="skill3_delay"/><span class="mht-unit">{{labels.seconds}}</span></div>
+									<div class="mht-step" data-event-click="muhelper_step('skill3_delay', 1)">+</div>
+								</div>
+							</div>
+							<div class="mht-row">
+								<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('skill3_condition')">
+									<div class="mht-switch" data-class-on="checks.skill3_condition"><div class="mht-knob"></div></div>
+									<span class="mht-label">{{labels.condition}}</span>
+								</div>
+								<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('skill3_setting')">{{labels.setting}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Cura/Buffs: the potion and the class's heal, the buffs and their slots, and the party support. -->
+				<div class="mht-page" data-if="active_tab == 4">
+					<div class="mht-head">{{labels.section_recovery}}</div>
+					<div class="mht-sec">
+						<div class="mht-row">
+							<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('potion')">
+								<div class="mht-switch" data-class-on="checks.potion"><div class="mht-knob"></div></div>
+								<span class="mht-label">{{labels.potion}}</span>
+							</div>
+							<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('potion_setting')">{{labels.setting}}</div>
+						</div>
+						<div class="mht-row mht-toggle" data-if="features.auto_heal" data-event-click="muhelper_toggle('auto_heal')">
+							<div class="mht-switch" data-class-on="checks.auto_heal"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.auto_heal}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-if="features.drain_life" data-event-click="muhelper_toggle('drain_life')">
+							<div class="mht-switch" data-class-on="checks.drain_life"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.drain_life}}</span>
+						</div>
+					</div>
+					<div class="mht-head">{{labels.section_buffs}}</div>
+					<div class="mht-sec mht-buffs">
+						<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('buff_duration')">
+							<div class="mht-switch" data-class-on="checks.buff_duration"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.buff_duration}}</span>
+						</div>
+						<div class="mht-skill mht-buff" data-event-click="muhelper_slot(3)" data-event-mouseup="muhelper_slot_clear(3)"><div class="mht-skill-icon" data-style-decorator="slots.s3"></div></div>
+						<div class="mht-skill mht-buff" data-event-click="muhelper_slot(4)" data-event-mouseup="muhelper_slot_clear(4)"><div class="mht-skill-icon" data-style-decorator="slots.s4"></div></div>
+						<div class="mht-skill mht-buff" data-event-click="muhelper_slot(5)" data-event-mouseup="muhelper_slot_clear(5)"><div class="mht-skill-icon" data-style-decorator="slots.s5"></div></div>
+					</div>
+					<div class="mht-head" data-if="features.party">{{labels.party}}</div>
+					<div class="mht-sec" data-if="features.party">
+						<div class="mht-row">
+							<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('party')">
+								<div class="mht-switch" data-class-on="checks.party"><div class="mht-knob"></div></div>
+								<span class="mht-label">{{labels.party}}</span>
+							</div>
+							<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('party_setting')">{{labels.setting}}</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Coleta: the pick-up range and what is picked up. -->
+				<div class="mht-page" data-if="active_tab == 1">
+					<div class="mht-sec">
+						<div class="mht-row">
+							<span class="mht-label">{{labels.range}}</span>
+							<div class="mht-stepper">
+								<div class="mht-step" data-event-click="muhelper_button('pick_minus')">-</div>
+								<div class="mht-value">{{pick_range}}</div>
+								<div class="mht-step" data-event-click="muhelper_button('pick_add')">+</div>
+							</div>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('pick_all')">
+							<div class="mht-switch" data-class-on="checks.pick_all"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_all}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('pick_selected')">
+							<div class="mht-switch" data-class-on="checks.pick_selected"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_selected}}</span>
+						</div>
+					</div>
+					<div class="mht-sec mht-grid">
+						<div class="mht-row mht-toggle mht-half" data-event-click="muhelper_toggle('pick_jewel')">
+							<div class="mht-switch" data-class-on="checks.pick_jewel"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_jewel}}</span>
+						</div>
+						<div class="mht-row mht-toggle mht-half" data-event-click="muhelper_toggle('pick_ancient')">
+							<div class="mht-switch" data-class-on="checks.pick_ancient"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_ancient}}</span>
+						</div>
+						<div class="mht-row mht-toggle mht-half" data-event-click="muhelper_toggle('pick_zen')">
+							<div class="mht-switch" data-class-on="checks.pick_zen"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_zen}}</span>
+						</div>
+						<div class="mht-row mht-toggle mht-half" data-event-click="muhelper_toggle('pick_excellent')">
+							<div class="mht-switch" data-class-on="checks.pick_excellent"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_excellent}}</span>
+						</div>
+						<div class="mht-row mht-wide">
+							<div class="mht-toggle mht-grow" data-event-click="muhelper_toggle('pick_socket')" data-attr-data-hint="labels.pick_socket_hint">
+								<div class="mht-switch" data-class-on="checks.pick_socket"><div class="mht-knob"></div></div>
+								<span class="mht-label">{{labels.pick_socket}}</span>
+							</div>
+							<div class="mht-stepper">
+								<div class="mht-step" data-event-click="muhelper_step('pick_socket_minimum', -1)">-</div>
+								<div class="mht-value"><input id="t_pick_socket_minimum" data-enter-done="true" type="text" inputmode="numeric" class="text-field text-field--numeric mht-field" data-value="pick_socket_minimum" data-attr-data-hint="labels.pick_socket_hint"/></div>
+								<div class="mht-step" data-event-click="muhelper_step('pick_socket_minimum', 1)">+</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Itens extras: picking them up, a name to add, and the list (a tap picks a row for Excluir). -->
+				<div class="mht-page" data-if="active_tab == 5">
+					<div class="mht-sec">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('pick_extra')">
+							<div class="mht-switch" data-class-on="checks.pick_extra"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.pick_extra}}</span>
+						</div>
+						<div class="mht-row">
+							<input id="t_item_name" data-enter-done="true" type="text" class="text-field mht-field mht-name" data-value="item_name"/>
+							<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('add_item')">{{labels.add}}</div>
+							<div class="mht-btn mht-btn-side" data-event-click="muhelper_button('delete_item')">{{labels.remove}}</div>
+						</div>
+					</div>
+					<div id="mht_extra_list" class="mht-sec scroll-pane">
+						<div class="mht-extra-row" data-for="it : extra_items" data-class-selected="it.selected" data-event-click="muhelper_extra_select(it.index)">{{it.name}}</div>
+					</div>
+				</div>
+
+				<!-- Outros: repair, the automatic answers, the PVP counterattack and the extension note. -->
+				<div class="mht-page" data-if="active_tab == 2">
+					<div class="mht-sec">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('repair')">
+							<div class="mht-switch" data-class-on="checks.repair"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.repair}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('auto_friend')">
+							<div class="mht-switch" data-class-on="checks.auto_friend"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.auto_friend}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('auto_guild')">
+							<div class="mht-switch" data-class-on="checks.auto_guild"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.auto_guild}}</span>
+						</div>
+						<div class="mht-row mht-toggle" data-event-click="muhelper_toggle('auto_defend')">
+							<div class="mht-switch" data-class-on="checks.auto_defend"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.auto_defend}}</span>
+						</div>
+					</div>
+					<div class="mht-note">
+						<div>{{labels.extension_used}}</div>
+						<div class="mh-orange">{{labels.extension_none}}</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="mht_footer" class="sharp-text sharp-flow" data-style-font-size="text_px + 'px'">
+				<div class="mht-btn" data-event-click="muhelper_button('close')">{{labels.close_tip}}</div>
+				<div class="mht-btn" data-event-click="muhelper_button('init')">{{labels.init}}</div>
+				<div class="mht-btn mht-btn-gold" data-event-click="muhelper_button('save')">{{labels.save}}</div>
+			</div>
+		</div>
 
 		<div id="btn_exit" data-event-click="muhelper_button('close')" data-attr-data-hint="labels.close_tip"></div>
 		<div id="frame_corner_close" data-event-click="muhelper_button('close')"></div>

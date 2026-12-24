@@ -9252,6 +9252,21 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="LoginRememberPassword" xml:space="preserve">
     <value>Lembrar senha</value>
   </data>
+  <data name="MuHelperTabSkills" xml:space="preserve">
+    <value>Skills</value>
+  </data>
+  <data name="MuHelperTabRecovery" xml:space="preserve">
+    <value>Cura/Buffs</value>
+  </data>
+  <data name="MuHelperTabExtraItems" xml:space="preserve">
+    <value>Itens extras</value>
+  </data>
+  <data name="MuHelperSectionMovement" xml:space="preserve">
+    <value>Movimento</value>
+  </data>
+  <data name="MuHelperSectionBuffs" xml:space="preserve">
+    <value>Buffs</value>
+  </data>
   <data name="LoginEnter" xml:space="preserve">
     <value>Entrar</value>
   </data>

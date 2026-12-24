@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "UI/MuHelper/MuHelperDetailWindow.h"
 
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "I18N/All.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -115,27 +116,43 @@ bool CMuHelperDetailWindow::UpdateMouseEvent()
     return !UI::RmlBridge::IsPointerOver(m_RmlView.Document());
 }
 
-void CMuHelperDetailWindow::HandleGaugeEvent(Rml::Event& event, int gauge)
+int* CMuHelperDetailWindow::GaugeLevel(int gauge)
 {
-    if (!IsVisible())
-        return;
-
-    int* level = nullptr;
     switch (gauge)
     {
     case 0:
-        if (IsPotionPage(m_iCurrentPage))
-            level = &m_iCurrentPotionThreshold;
-        break;
+        return IsPotionPage(m_iCurrentPage) ? &m_iCurrentPotionThreshold : nullptr;
     case 1:
-        if (m_iCurrentPage == SUB_PAGE_POTION_CONFIG_ELF || m_iCurrentPage == SUB_PAGE_POTION_CONFIG_SUMMY)
-            level = &m_iCurrentHealThreshold;
-        break;
+        return (m_iCurrentPage == SUB_PAGE_POTION_CONFIG_ELF || m_iCurrentPage == SUB_PAGE_POTION_CONFIG_SUMMY)
+                   ? &m_iCurrentHealThreshold
+                   : nullptr;
     case 2:
-        if (m_iCurrentPage == SUB_PAGE_PARTY_CONFIG_ELF)
-            level = &m_iCurrentPartyHealThreshold;
-        break;
+        return m_iCurrentPage == SUB_PAGE_PARTY_CONFIG_ELF ? &m_iCurrentPartyHealThreshold : nullptr;
+    default:
+        return nullptr;
     }
+}
+
+void CMuHelperDetailWindow::StepGauge(int gauge, int delta)
+{
+    int* level = IsVisible() ? GaugeLevel(gauge) : nullptr;
+    if (level != nullptr)
+        *level = std::clamp(*level + delta, 0, GaugeMaxLevel);
+}
+
+void CMuHelperDetailWindow::StepBuffInterval(int delta)
+{
+    // Committed by Save, as typing is.
+    MuHelperDetailRmlModel& model = m_RmlView.GetModel();
+    const std::wstring digits = StringUtils::NarrowToWide(UI::RmlBridge::KeepDigitsOnly(model.buffInterval));
+    const int value = std::clamp(UI::MuHelper::ParseIntInput(digits.c_str()) + delta, 0, MaxBuffInterval);
+    model.buffInterval = std::to_string(value);
+    m_RmlView.MarkDirty("buff_interval");
+}
+
+void CMuHelperDetailWindow::HandleGaugeEvent(Rml::Event& event, int gauge)
+{
+    int* level = IsVisible() ? GaugeLevel(gauge) : nullptr;
     if (!level)
         return;
 
@@ -305,6 +322,7 @@ void CMuHelperDetailWindow::SetSubCondition(int index)
 void CMuHelperDetailWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperDetailRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    c.Bind("touch", &model.touch);
 
     c.Bind("page", &model.page);
     c.Bind("precon", &model.precon);
@@ -361,6 +379,18 @@ void CMuHelperDetailWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperD
             if (args.size() == 1)
                 HandleGaugeEvent(event, args[0].Get<int>(-1));
         });
+    c.BindEventCallback("muhelper_detail_step",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 2)
+                                StepGauge(args[0].Get<int>(-1), args[1].Get<int>(0));
+                        });
+    c.BindEventCallback("muhelper_detail_interval_step",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                StepBuffInterval(args[0].Get<int>(0));
+                        });
     c.BindEventCallback("muhelper_detail_party_heal",
         [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
@@ -423,6 +453,8 @@ void CMuHelperDetailWindow::OnRmlBuilt()
         if (Rml::Element* field = m_RmlView.Document()->GetElementById(id))
             field->SetAttribute("maxlength", UI::MuHelper::MaxNumberDigits);
     }
+    if (Rml::Element* field = m_RmlView.Document()->GetElementById(TouchBuffIntervalFieldId))
+        field->SetAttribute("maxlength", UI::MuHelper::MaxNumberDigits);
 }
 
 void CMuHelperDetailWindow::BuildRmlUi()
@@ -445,6 +477,7 @@ void CMuHelperDetailWindow::SyncRmlModel()
     MuHelperDetailRmlModel& model = m_RmlView.GetModel();
     const ConfigData& config = UI::MuHelper::StagedConfig();
 
+    SyncField(m_RmlView.Binder(), &MuHelperDetailRmlModel::touch, "touch", Core::Input::Touch::IsEnabled());
     SyncField(m_RmlView.Binder(), &MuHelperDetailRmlModel::page, "page", m_iCurrentPage);
 
     // The condition radios and the party checkboxes read the staged config live -- they write it

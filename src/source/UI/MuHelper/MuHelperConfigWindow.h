@@ -75,11 +75,14 @@ namespace mu::ui::window
             pickSocket, pickSocketHint;
         Rml::String autoFriend, autoGuild, autoDefend;
         Rml::String setting, add, remove, save, init, closeTip;
+        // The touch layout's own tabs and section headings.
+        Rml::String tabSkills, tabRecovery, tabExtraItems, sectionMovement, sectionRecovery, sectionBuffs;
     };
 
     struct MuHelperConfigRmlModel
     {
         float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
+        bool touch = false; // the touch controls are on: the touch layout shows instead of the original's
 
         int activeTab = 0;
         int huntRange = 0;
@@ -101,7 +104,7 @@ namespace mu::ui::window
     };
 
     // The MU Helper's configuration window (the bot's settings), docked in the first column: three
-    // tabs -- hunting, item pick-up, other -- over one staged copy of the settings
+    // tabs -- hunting, item pick-up, other; six with the touch controls on -- over one staged copy of the settings
     // (UI::MuHelper::StagedConfig()), pushed to the bot and the server by Save.
     //
     // Commits the way native did. Checkboxes, the two range steppers and the extra-item list write
@@ -115,6 +118,9 @@ namespace mu::ui::window
         static constexpr int SkillSlotCount = 6;
         static constexpr int DefaultPickSocketMinimum = 3;
         static constexpr int PickSocketMinimumDigits = 1;
+        // The original's tabs are 0-2 (hunting, item pick-up, other); the touch layout adds its own after them.
+        static constexpr int PcTabCount = 3;
+        static constexpr int TouchTabCount = 6;
 
         CMuHelperConfigWindow();
         ~CMuHelperConfigWindow() override;
@@ -153,6 +159,8 @@ namespace mu::ui::window
         void OnButton(const Rml::String& key);
         void OnSlotClick(int slot);
         void OnSlotClear(int slot);
+        // The touch layout's - and + beside a number field: steps the field's number within its range.
+        void StepNumberField(const Rml::String& field, int delta);
         void SelectTab(int tab);
         void AddExtraItem();
         void RemoveExtraItem();
@@ -163,6 +171,7 @@ namespace mu::ui::window
 
         void BuildRmlUi();
         void SyncRmlModel();
+        void SyncTouchLayout();
         void RebuildExtraItems();
         void BlurFocusedField();
 

@@ -6,6 +6,7 @@
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
 	<link type="text/rcss" href="mu_helper_common.rcss"/>
 	<link type="text/rcss" href="mu_helper_detail.rcss"/>
+	<link type="text/rcss" href="mu_helper_touch.rcss"/>
 </head>
 <body>
 	<!-- The MU Helper's detail panel (CMuHelperDetailWindow), docked in the second right-hand column beside the
@@ -193,6 +194,95 @@
 		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_save_label" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.save}}</span></span>
 		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_detail_init"></div>
 		<span class="sharp-text mh-text mh-center mh-btn-label mh-btn-label-igs" id="btn_init_label" data-style-font-size="text_px + 'px'"><span class="text-fit mh-fit-line">{{labels.init}}</span></span>
+
+		<!-- The touch layout (touch controls only: `touch` is false on a PC, which keeps the original's above): the
+		     page's options as 44-unit rows -- the conditions as choices a tap anywhere on the row picks, each threshold
+		     a bar a finger drags with - and + beside it and its percent, the party's options as a switch and a number
+		     with - and + -- and Inicialização and Salvar 44 units tall (mu_helper_touch.rcss). -->
+		<div id="mhd" data-if="touch">
+			<div id="frame_corner_close" data-event-click="muhelper_detail_close" data-attr-data-hint="labels.close_tip"></div>
+			<span id="mhd_title" class="sharp-text" data-style-font-size="text_px + 'px'">
+				<span data-if="page == 2 || page == 3">{{labels.title_activation}}</span>
+				<span data-if="page == 4 || page == 5 || page == 6">{{labels.title_recovery}}</span>
+				<span data-if="page == 7 || page == 8">{{labels.title_party}}</span>
+			</span>
+			<div id="mhd_body" class="sharp-text sharp-flow scroll-pane" data-style-font-size="text_px + 'px'">
+				<!-- A skill's activation condition. -->
+				<div class="mht-page" data-if="page == 2 || page == 3">
+					<div class="mht-head">{{labels.pane_precon}}</div>
+					<div class="mht-sec">
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_precon(0)"><div class="mht-radio" data-class-on="precon == 0"></div><span class="mht-label">{{labels.precon_hunt_range}}</span></div>
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_precon(1)"><div class="mht-radio" data-class-on="precon == 1"></div><span class="mht-label">{{labels.precon_attacking}}</span></div>
+					</div>
+					<div class="mht-head">{{labels.pane_subcon}}</div>
+					<div class="mht-sec">
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_subcon(0)"><div class="mht-radio" data-class-on="subcon == 0"></div><span class="mht-label">{{labels.subcon_two}}</span></div>
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_subcon(1)"><div class="mht-radio" data-class-on="subcon == 1"></div><span class="mht-label">{{labels.subcon_three}}</span></div>
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_subcon(2)"><div class="mht-radio" data-class-on="subcon == 2"></div><span class="mht-label">{{labels.subcon_four}}</span></div>
+						<div class="mht-row mht-choice" data-event-click="muhelper_detail_subcon(3)"><div class="mht-radio" data-class-on="subcon == 3"></div><span class="mht-label">{{labels.subcon_five}}</span></div>
+					</div>
+				</div>
+
+				<!-- Recovery: the potion threshold, and the elf's heal or the summoner's drain life. -->
+				<div class="mht-page" data-if="page == 4 || page == 5 || page == 6">
+					<div class="mht-head">{{labels.pane_auto_potion}}</div>
+					<div class="mht-sec">
+						<div class="mhd-level-cap"><span>{{labels.hp_status}}</span><span class="mhd-percent">{{potion_level * 10}}%</span></div>
+						<div class="mht-row">
+							<div class="mht-step" data-event-click="muhelper_detail_step(0, -1)">-</div>
+							<div class="mhd-bar"><div class="mhd-bar-fill" data-style-width="(potion_level * 10) + '%'"></div><div class="level-gauge-hit mhd-bar-hit" data-event-mousedown="muhelper_detail_gauge(0)" data-event-drag="muhelper_detail_gauge(0)" data-event-mousescroll="muhelper_detail_gauge(0)"></div></div>
+							<div class="mht-step" data-event-click="muhelper_detail_step(0, 1)">+</div>
+						</div>
+					</div>
+					<div class="mht-head" data-if="page == 4">{{labels.pane_auto_heal}}</div>
+					<div class="mht-head" data-if="page == 5">{{labels.pane_drain_life}}</div>
+					<div class="mht-sec" data-if="page == 4 || page == 5">
+						<div class="mhd-level-cap"><span>{{labels.hp_status}}</span><span class="mhd-percent">{{heal_level * 10}}%</span></div>
+						<div class="mht-row">
+							<div class="mht-step" data-event-click="muhelper_detail_step(1, -1)">-</div>
+							<div class="mhd-bar"><div class="mhd-bar-fill" data-style-width="(heal_level * 10) + '%'"></div><div class="level-gauge-hit mhd-bar-hit" data-event-mousedown="muhelper_detail_gauge(1)" data-event-drag="muhelper_detail_gauge(1)" data-event-mousescroll="muhelper_detail_gauge(1)"></div></div>
+							<div class="mht-step" data-event-click="muhelper_detail_step(1, 1)">+</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Party support: the elf's heal preference and threshold, then every party class's buff options. -->
+				<div class="mht-page" data-if="page == 7 || page == 8">
+					<div class="mht-head" data-if="page == 8">{{labels.pane_heal_support}}</div>
+					<div class="mht-sec" data-if="page == 8">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_detail_party_heal">
+							<div class="mht-switch" data-class-on="party_heal"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.party_heal}}</span>
+						</div>
+						<div class="mhd-level-cap"><span>{{labels.hp_status_party}}</span><span class="mhd-percent">{{party_heal_level * 10}}%</span></div>
+						<div class="mht-row">
+							<div class="mht-step" data-event-click="muhelper_detail_step(2, -1)">-</div>
+							<div class="mhd-bar"><div class="mhd-bar-fill" data-style-width="(party_heal_level * 10) + '%'"></div><div class="level-gauge-hit mhd-bar-hit" data-event-mousedown="muhelper_detail_gauge(2)" data-event-drag="muhelper_detail_gauge(2)" data-event-mousescroll="muhelper_detail_gauge(2)"></div></div>
+							<div class="mht-step" data-event-click="muhelper_detail_step(2, 1)">+</div>
+						</div>
+					</div>
+					<div class="mht-head">{{labels.pane_buff_support}}</div>
+					<div class="mht-sec">
+						<div class="mht-row mht-toggle" data-event-click="muhelper_detail_party_duration">
+							<div class="mht-switch" data-class-on="party_duration"><div class="mht-knob"></div></div>
+							<span class="mht-label">{{labels.party_duration}}</span>
+						</div>
+						<div class="mht-row">
+							<span class="mht-label">{{labels.time_space}}</span>
+							<div class="mht-stepper">
+								<div class="mht-step" data-event-click="muhelper_detail_interval_step(-1)">-</div>
+								<div class="mht-value"><input id="t_buff_interval" data-enter-done="true" type="text" inputmode="numeric" class="text-field text-field--numeric mht-field" data-value="buff_interval"/><span class="mht-unit">s</span></div>
+								<div class="mht-step" data-event-click="muhelper_detail_interval_step(1)">+</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="mhd_footer" class="sharp-text sharp-flow" data-style-font-size="text_px + 'px'">
+				<div class="mht-btn" data-event-click="muhelper_detail_init">{{labels.init}}</div>
+				<div class="mht-btn mht-btn-gold" data-event-click="muhelper_detail_save">{{labels.save}}</div>
+			</div>
+		</div>
 
 		<div id="btn_exit" data-event-click="muhelper_detail_close" data-attr-data-hint="labels.close_tip"></div>
 	</div>

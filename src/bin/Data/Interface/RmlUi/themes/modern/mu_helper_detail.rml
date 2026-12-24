@@ -1,5 +1,7 @@
 <rml>
 	<!-- bound-geometry: the three gauges' fill levels -->
+<!-- rml-contract-optional-callback: muhelper_detail_step: the touch layout is the legacy themes' (mu_helper_touch.rcss); this theme keeps its own layout with the touch controls on -->
+<!-- rml-contract-optional-callback: muhelper_detail_interval_step: the touch layout is the legacy themes' (mu_helper_touch.rcss); this theme keeps its own layout with the touch controls on -->
 <head>
 	<title>MU Helper Detail</title>
 	<link type="text/rcss" href="base.rcss"/>

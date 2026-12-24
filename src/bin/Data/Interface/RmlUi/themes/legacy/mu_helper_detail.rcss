@@ -56,3 +56,6 @@
 #buff_interval_elf { width: calc(17px * var(--root-scale)); height: calc(12px * var(--root-scale)); }
 #btn_save_label { width: calc(52px * var(--root-scale)); height: calc(26px * var(--root-scale)); line-height: calc(26px * var(--root-scale)); }
 #btn_init_label { width: calc(52px * var(--root-scale)); height: calc(26px * var(--root-scale)); line-height: calc(26px * var(--root-scale)); }
+
+/* With the touch controls on, the detail window is 250 units wide for the touch layout (mu_helper_touch.rcss). */
+body.touch #panel { width: 250px; }
