@@ -106,6 +106,18 @@ decided in `UI/HUD/Touch/PlayerCommands.cpp`.
 
 ## Windows for fingers
 
+**One frame for every window.** On the phone every window wears the frame of the Season 2 HUD's window menu (U): its
+silver scroll corners and lines over the message box's dark stone, the corner ornaments at their size whatever the
+window's size. A window whose frame had a close mark in its top-right corner shows the S6 window's gold close mark in
+its silver ring there, which closes it. Only the frame changes: every window keeps its size, its content and its item
+grids where they were. It covers the inventory and its extensions, the character, quests, pet, party, guild, vault,
+NPC, personal and own shops, trade, chaos machine and lucky items, NPC dialogue, MU Helper setup and detail, chat
+commands, the bank, the event windows (Blood Castle, Devil Square...), Move, roulette, cash shop, invasions, options,
+friends, letters and chat rooms, menu dialogs and confirmations, the server's message boxes, the reconnect and
+remember-password boxes, the game menu, the item popover and the player menu. Not (yet): the full-screen map (Tab),
+whose frame is the screen's edge, the cash shop's buy and gift dialogs, whose art draws their inner boxes, and the
+touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).
+
 - **Chat commands** (More → Comandos de chat, O on a keyboard): the commands and the saved templates are 42dp
   buttons (six at a time, still scrolled by dragging), a template's remove mark a 42dp red square; a parameter's value
   is a 32dp box whose field opens the phone's keyboard, its number keyboard for a number; "Add to / Remove from
@@ -128,7 +140,17 @@ decided in `UI/HUD/Touch/PlayerCommands.cpp`.
   machine's sockets**: rows 30 to 38 units tall, an answer with a line under it.
 - **MU Helper setup**: a check box also takes a tap on its label; the extra items' rows are 22 units. Its layout stays
   the original's, so the boxes stand 15 units apart and the nearest-button tap above helps most.
-- **Server list**: room between the group buttons and between the channels.
+- **Server list**: the groups a column of 132x44 buttons left of the middle (the picked one lit gold), the channels
+  48 high and at least 200 wide right of it, the name large over its load bar; one tap picks a group, one tap on a
+  channel joins it. Five channels show at once; more scroll with a finger.
+- **Login**: a 400dp panel in the frame above, centred: the server's name in gold, Conta and Senha over 48dp fields,
+  an eye at the password's end that shows it as text (and hides it again; a new visit starts hidden), Lembrar conta
+  and Lembrar senha side by side, each a 44dp row a tap takes anywhere, and a big gold **Entrar** beside Cancelar.
+  While a field has the focus the panel moves to the top of the screen and the server's name hides, so both fields
+  stay above the keyboard; the keyboard's Enter still goes from the account to the password, then logs in.
+- **Character selection**: Criar, Menu, Entrar and Apagar are 112x48dp buttons along the bottom; a character is
+  picked with a tap on it. **Character creation**: the name field takes a tap on its whole frame, OK and Cancelar are
+  44 units tall; its keyboard pans the screen as for any field.
 - **Jewel bank**: taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
   1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
   inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
@@ -324,7 +346,12 @@ and moved names apart made them jump and flicker as the hero moved, and was take
 With the touch controls on, every document's body has the class `touch`; the themes' finger-sized rules for the
 windows (`themes/legacy/touch_windows.rcss`, `themes/modern/touch_windows.rcss`, and the item grids' marks in
 `item_grid.rcss`) all start with `body.touch`, so a PC, where the class never appears, keeps its windows as they
-are. The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. `tools/rml_preview.py
+are. The one frame for every window is in the legacy theme's `base.rcss` (its `body.touch` section at the end, which
+the Season 2 and Classic themes share): one layer of each window's own frame carries it, by the frame families'
+shared classes (the docked windows' `.frame-top`, the item windows' `.bg-fill`, the wide windows' `.wf-fill`, the
+shell's `.window-shell-sprite-back`, the confirmations' `.gcd-sprite-back`), and the other pieces hide; a window
+outside those families sets it in its own sheet with the same sprites (`tf-top`, `tf-bottom`, `tf-back`,
+`tf-close`). The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. `tools/rml_preview.py
 --body-class touch` previews a window as a phone shows it.
 
 `touch_controls.rml`, styled by `themes/legacy/touch_controls.rcss` (the Season 2, Classic and

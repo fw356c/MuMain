@@ -23,10 +23,19 @@ Never type the account's password through adb or into the chat: the player types
 
 ## Steps (screenshot after each one, named in order)
 
-1. Loading screen, then the server list: screenshot. The picture must fill the whole screen.
-2. Pick the server, tap the account field: screenshot with the keyboard open (the field must stay visible).
-   Ask the player to type the account and password on the phone and log in, then continue.
-3. Character selection, enter the game: screenshot.
+1. Loading screen, then the server list: screenshot. The picture must fill the whole screen. The groups are a column
+   of big buttons left of the middle (the picked one gold), the channels big rows right of it, each name over its
+   load bar.
+2. Pick the server: the login is a framed panel in the middle (silver scroll corners, as the HUD's window menu), the
+   server's name in gold on top, Conta and Senha over two tall fields, an eye at the password's end, Lembrar conta
+   and Lembrar senha side by side, a gold Entrar and Cancelar: screenshot. Tap the eye: the password shows as text,
+   screenshot; tap it again: dots. Tap the account field: the panel jumps to the top of the screen, the server's
+   name hides, and both fields stay above the keyboard: screenshot with the keyboard open. Tap Lembrar conta's label
+   (not its box): it toggles. Ask the player to type the account and password on the phone (the keyboard's Enter
+   goes from the account to the password, then logs in), then continue.
+3. Character selection: Criar, Menu, Entrar and Apagar are big buttons along the bottom, screenshot. Open Criar:
+   the name field takes a tap anywhere on its frame and the screen pans so it and OK stay above the keyboard,
+   screenshot; Cancelar. Enter the game: screenshot.
 4. Touch HUD: screenshot of the whole screen in the town. Note every touch button you see. The PC bar
    (dragons, orbs, Q/W/E/R) and the map's bar (map name, wrench/pause, Invasions) must be gone; check the
    status frame top left (emblem, name, level, four bars with "current / max" that fit, the map and position
@@ -44,6 +53,11 @@ Never type the account's password through adb or into the chat: the player types
    the window must sit left of the inventory. With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
    the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
    Initialization buttons' labels must show whole.
+   Every window that opens (inventory, character, vault, shops, trade, chaos machine, NPC dialogue, quests, party,
+   guild, friends, options, MU Helper, Move, chat commands, roulette, cash shop, bank, invasions, a confirmation,
+   the item popover, the player menu, the game menu) must wear the same frame: the window menu's silver scroll
+   corners and lines over dark stone, and (where it had one) a gold close mark in a silver ring at its top right
+   that closes it. Item grids must still sit on their cells.
 6. Item names: in a map with many drops, screenshot (lamp lit: every drop's name, still while walking); tap it:
    none, screenshot; tap it: back on.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
