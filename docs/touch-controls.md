@@ -160,8 +160,31 @@ touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).
   tabs, buttons, fields and rows 36 to 40dp tall, the parts of the window moved to make room.
 - **Guild** (the member and alliance lists), **NPC answers** (the NPC's dialogue, the quest dialogues) and the **chaos
   machine's sockets**: rows 30 to 38 units tall, an answer with a line under it.
-- **MU Helper setup**: a check box also takes a tap on its label; the extra items' rows are 22 units. Its layout stays
-  the original's, so the boxes stand 15 units apart and the nearest-button tap above helps most.
+- **MU Helper setup** (More → Helper setup, Z): a settings screen of its own, 440 units wide (the window keeps the
+  docked windows' height, so it fits between the status frame and the screen's bottom), every option of the PC
+  window in six tabs of 44-unit rows; each on/off option is a switch that a tap anywhere on its row turns (a row with
+  a number or a button beside it turns with a tap on the switch or its label), each number has 40-unit - and + beside
+  its field (the field opens the number keyboard), and Fechar, Inicialização and the gold Salvar are 44 units tall.
+  - **Caça**: the hunting range (- 0 to 6 +), long-distance counter attack, return to the original position, the
+    distance in seconds; the Dark Lord also gets Dark Spirit and its three modes, picked with a tap.
+  - **Skills**: a big tile for the basic skill and the two activation skills (the second only for classes that have
+    it): a tap opens the skill picker beside the window (bigger tiles, in columns of seven from the window's top), a
+    hold of one second clears the tile. Beside the basic skill: the basic-attack fallback and (Dark Knight) Combo;
+    beside each activation skill: its delay switch and seconds, its condition switch and Config., which opens the
+    condition's page.
+  - **Cura/Buffs**: the potion and Config. (its threshold page), the elf's auto heal or the summoner's drain life,
+    the buff duration with the three buff tiles beside it, and for the classes with party support its switch and
+    Config.
+  - **Coleta**: the pick-up range (- 1 to 8 +), all items or the selected ones, two to a row jewels, set items, zen
+    and excellent items, and socket items with their minimum sockets (- 1 to 5 +).
+  - **Itens extras**: picking them up, the name field with Incluir and Excluir, and the list, 40-unit rows that
+    scroll with a finger (a tap picks the row Excluir removes).
+  - **Outros**: repairing items, accepting friends and guild members, the PVP counterattack, and the extension note.
+  The detail panel a Config. opens beside it is 250 units wide: a condition's choices are 44-unit rows a tap anywhere
+  picks; a threshold is a bar a finger drags with - and + at its ends (a tenth each) and its percent above it; the
+  party's options are a switch and the buff interval with - and +; Inicialização and Salvar are 44 units tall, its
+  gold close mark at the top right. What each option does and when it is kept is the PC window's: the switches and
+  choices write the settings at once, the numbers and the thresholds on Salvar.
 - **Server list**: the groups a column of 132x44 buttons left of the middle (the picked one lit gold), the channels
   48 high and at least 200 wide right of it, the name large over its load bar; one tap picks a group, one tap on a
   channel joins it. Five channels show at once; more scroll with a finger.
@@ -181,7 +204,7 @@ touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).
 
 A tap on a text field focuses it and opens the phone's keyboard; the screen pans so the whole field, where the window
 draws it (a docked window is drawn larger than it is laid out), stays above the keyboard with a little room under it.
-A field for numbers (the MU Helper's distance and delays, a dialog's amount of zen for the trade, the vault or a shop
+A field for numbers (the MU Helper's distance, delays, socket count and buff interval, a dialog's amount of zen for the trade, the vault or a shop
 price, the jewel bank's amount, a chat command's number) opens the number keyboard. The keyboard's action key (Enter):
 the window's own Enter where it has one (log in, create the character, send the chat line, confirm a dialog, run a
 chat command); in a letter it moves To → Subject → text; in the gift's recipient it moves to the message; in the
@@ -375,7 +398,9 @@ the Season 2 and Classic themes share): one layer of each window's own frame car
 shared classes (the docked windows' `.frame-top`, the item windows' `.bg-fill`, the wide windows' `.wf-fill`, the
 shell's `.window-shell-sprite-back`, the confirmations' `.gcd-sprite-back`), and the other pieces hide; a window
 outside those families sets it in its own sheet with the same sprites (`tf-top`, `tf-bottom`, `tf-back`,
-`tf-close`). The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. `tools/rml_preview.py
+`tf-close`). The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. The MU Helper's touch layout
+is markup of its own in `mu_helper_config.rml` and `mu_helper_detail.rml` (shown only with the touch controls on),
+styled by the legacy theme's `mu_helper_touch.rcss`; the Modern theme keeps its own MU Helper windows. `tools/rml_preview.py
 --body-class touch` previews a window as a phone shows it.
 
 The larger item windows are the workspace's: `workspace.rml`'s `item-stage` region (`data-mode="touch-hud"`, its slots

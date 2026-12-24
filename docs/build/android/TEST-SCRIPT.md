@@ -50,8 +50,9 @@ Never type the account's password through adb or into the chat: the player types
    with it like More (not the old window at the top left over the status frame), listing the running
    invasions with their monsters alive, or "Nenhuma invasão ativa."; tapping outside it, tapping a
    monster row and `KEYCODE_BACK` each close it, screenshot each. With the inventory open, screenshot: the
-   inventory stands large in the middle, the world and the HUD's buttons dimmed behind it (step 33). Open the MU Helper setup (More → Helper setup): its Save and
-   Initialization buttons' labels must show whole.
+   inventory stands large in the middle, the world and the HUD's buttons dimmed behind it (step 33). Open the MU Helper setup (More → Helper setup): it must fit between the status frame
+   and the screen's bottom, with six tabs (Caça, Skills, Cura/Buffs, Coleta, Itens extras, Outros) and Fechar,
+   Inicialização and Salvar whole along its bottom; tap each tab, screenshot each.
    Every window that opens (inventory, character, vault, shops, trade, chaos machine, NPC dialogue, quests, party,
    guild, friends, options, MU Helper, Move, chat commands, roulette, cash shop, bank, invasions, a confirmation,
    the item popover, the player menu, the game menu) must wear the same frame: the window menu's silver scroll
@@ -132,7 +133,7 @@ Never type the account's password through adb or into the chat: the player types
 25. Small buttons: tap just beside (a few mm off) a window's close mark (character, inventory, party, quests), the
     storage's page arrows, a stat's + in the character window and the MU Helper's +/-: each still works. Tap the
     empty space of the inventory's grid next to the buttons along its bottom while moving an item (Mover): the item
-    lands in the cell, no button acts. Tap the MU Helper's check box labels: the box toggles.
+    lands in the cell, no button acts.
 26. Windows for fingers, one screenshot each (`--body-class touch` look): Options (Menu → Options: taller rows,
     tabs and drop-downs; open a drop-down and pick a value), Friends (More → Friends: bigger window, tabs, rows,
     buttons and the window's corner buttons), a letter (write one: To, Subject, the text), the guild window's
@@ -194,6 +195,15 @@ ask them how it felt and write it down.
     other NPC, screenshot. Walk slowly away from the NPCs: the button turns back into the attack button a tile
     later than it turned into Falar, without flickering at the edge, screenshot. Near a town guard, or outside
     the town, it stays the attack button.
+32. MU Helper setup (More → Helper setup), one screenshot after each step: Caça: tap the label of "Posição Original":
+    its switch turns; tap + and - beside Alcance: the number moves (0 to 6); tap the seconds' field: the number
+    keyboard, the field above it; tap -/+: the number steps. Skills: tap Skill 1's tile: the picker opens left of
+    the window with big tiles; tap one: it shows in the tile; hold the tile 1 s: it clears. Turn Atraso on: Cond turns
+    off; tap Config. beside Cond: the condition page opens beside the window; tap a whole choice row: it is picked.
+    Cura/Buffs: Config. beside Poção: the threshold page; drag the bar and tap - and +: the percent follows. Coleta:
+    turn "Pegar todos" on: "Pegar itens selecionados" turns off. Itens extras: type a name, Incluir: it is listed;
+    drag the list (with several names); tap a row, Excluir: it goes. Salvar: the window closes; open it again: every
+    change is still there. On a PC the MU Helper window must look exactly as before.
 33. Larger item windows (Lorencia, the vault's NPC and a shop's): open the inventory: it opens in the middle in two
     panes, the equipment and Zen/WC/WP/GP on the left, the grid with Fechar, Reparar, the shop button and Organizar
     under it on the right, the world dimmed around it, a free column on its right, screenshot. Its cells must be about
