@@ -63,10 +63,13 @@
 	pointer-events: none;
 }
 
+/* Anchored by its right edge at 0.97's frame, so a long level ("Lv.Cerca de 300") grows to the left instead of
+   running past the window's edge. */
 .level-text {
 	position: absolute;
-	left: 140px;
+	right: 12px;
 	top: 45px;
+	transform-origin: right top;
 	font-weight: bold;
 	font-size: 1em;
 	white-space: nowrap;
@@ -106,7 +109,6 @@
 .checkbox-row { position: absolute; width: 24px; height: 24px; }
 .checkbox-box { width: 24px; height: 24px; decorator: image(trade-classic-accept); }
 .checkbox-box.checked { decorator: image(trade-classic-accepted); }
-.confirm-your { left: 140px; top: 185px; cursor: default; pointer-events: none; }
 .confirm-my { left: 97px; top: 390px; cursor: pointer; pointer-events: auto; }
 .confirm-my.waiting .checkbox-box { image-color: rgb(255, 0, 0); }
 
@@ -127,28 +129,37 @@
 .trade-btn-zen  { left: 26px; decorator: image(trade-classic-zen); }
 .trade-btn-zen:active { decorator: image(trade-classic-zen-pressed); }
 
-.warning-label {
+/* The warning, the notice and the partner's accept mark (0.97: "Warning!" and the lines from (20, 185), the mark at
+   (140, 185)): the document flows them in one counter-scaled layer (#trade_help), so a translated notice wraps beside
+   the mark instead of running over it, between the partner's Zen and my name. Lengths inside it are physical px. */
+#trade_help {
 	position: absolute;
-	left: 20px;
-	top: 185px;
+	left: 18px;
+	top: 183px;
+	--flow-w: 156px;
+	line-height: 1.1;
+	white-space: normal;
+	pointer-events: none;
+}
+.warning-label {
+	display: inline-block;
 	color: #d20000;
 	font-weight: bold;
-	font-size: 1em;
-	white-space: nowrap;
-	pointer-events: none;
 }
 .notice-line {
-	position: absolute;
-	left: 20px;
 	color: rgb(255, 230, 210);
 	font-weight: bold;
-	font-size: 1em;
-	white-space: nowrap;
+}
+.confirm-your {
+	position: static;
+	float: right;
+	width: calc(24px * var(--root-scale));
+	height: calc(24px * var(--root-scale));
+	margin-left: calc(6px * var(--root-scale));
+	cursor: default;
 	pointer-events: none;
 }
-.notice-line1 { left: 45px; top: 185px; }
-.notice-line2 { top: 200px; }
-.notice-line3 { top: 215px; }
+.confirm-your .checkbox-box { width: 100%; height: 100%; }
 
 .item-warning-badge {
 	position: absolute;
