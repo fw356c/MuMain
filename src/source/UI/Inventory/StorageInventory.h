@@ -133,6 +133,9 @@ namespace mu::ui::window
         int GetPointedItemIndex();
 
         void SetItemAutoMove(bool bItemAutoMove, int nSourceInvenIndex = -1);
+        // The right click on a vault item: moves the item under the pointer to the first free inventory place;
+        // false when nothing was asked of the server.
+        bool ProcessStorageItemAutoMove();
         void SendRequestItemToStorage(ITEM* pItemObj, int nInvenIndex, int nStorageIndex);
     private:
         void DeleteAllItems();
@@ -149,7 +152,6 @@ namespace mu::ui::window
         int GetBackupInvenIndex() { return m_nBackupInvenIndex; }
 
         void ProcessInventoryCtrl();
-        void ProcessStorageItemAutoMove();
     };
 }
 

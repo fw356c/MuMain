@@ -10057,4 +10057,19 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchPlayerUnreachable" xml:space="preserve">
     <value>Could not reach %s.</value>
   </data>
+  <data name="TouchItemToInventory" xml:space="preserve">
+    <value>To the inventory</value>
+  </data>
+  <data name="TouchItemToVault" xml:space="preserve">
+    <value>To the vault</value>
+  </data>
+  <data name="TouchItemToTrade" xml:space="preserve">
+    <value>To the trade</value>
+  </data>
+  <data name="TouchItemToMix" xml:space="preserve">
+    <value>To the machine</value>
+  </data>
+  <data name="TouchItemNoRoom" xml:space="preserve">
+    <value>There is no room for this item there.</value>
+  </data>
 </root>

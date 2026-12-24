@@ -182,6 +182,10 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     facts.jewelBankKeeps =
         IsOpen(INTERFACE_ITEM_BANK) && g_pItemBankWindow != nullptr && g_pItemBankWindow->BalanceOf(item) >= 0;
     facts.dropAllowed = facts.rightClickFree && Hero != nullptr && Hero->Dead == 0;
+    facts.inventoryOpen = IsOpen(INTERFACE_INVENTORY);
+    facts.vaultOpen = IsOpen(INTERFACE_STORAGE);
+    facts.tradeOpen = IsOpen(INTERFACE_TRADE);
+    facts.mixOpen = IsOpen(INTERFACE_MIXINVENTORY);
     return facts;
 }
 } // namespace UI::Inventory::Touch

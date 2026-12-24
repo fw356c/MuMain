@@ -109,6 +109,55 @@ TEST_CASE("Shops offer to buy, the other player's trade offer only shows")
     CHECK(ActionsFor(facts) == Actions{ItemAction::Move});
 }
 
+TEST_CASE("An item goes in one tap between the inventory and the vault, the trade or the chaos machine")
+{
+    ItemFacts facts;
+    facts.place = ItemPlace::Storage;
+    facts.inventoryOpen = true;
+    facts.vaultOpen = true;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);
+    CHECK(ActionsFor(facts) == Actions{ItemAction::Transfer, ItemAction::Move});
+
+    facts.place = ItemPlace::Inventory;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Vault);
+    CHECK(ActionsFor(facts) == Actions{ItemAction::Transfer, ItemAction::Move});
+
+    facts.vaultOpen = false;
+    facts.tradeOpen = true;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Trade);
+    facts.place = ItemPlace::TradeOwn;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);
+
+    facts.tradeOpen = false;
+    facts.mixOpen = true;
+    facts.place = ItemPlace::Inventory;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Mix);
+    facts.place = ItemPlace::Mix;
+    CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);
+}
+
+TEST_CASE("No one-tap move with a shop, for equipment, or with nothing to move to")
+{
+    ItemFacts facts = InventoryItem();
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.npcShopOpen = true;
+    facts.vaultOpen = true;
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+
+    facts = {};
+    facts.place = ItemPlace::Equipment;
+    facts.vaultOpen = true;
+    facts.inventoryOpen = true;
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.place = ItemPlace::MyShop;
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.place = ItemPlace::TradeOther;
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.place = ItemPlace::Storage;
+    facts.inventoryOpen = false;
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+}
+
 TEST_CASE("Every action has a name that leads back to it")
 {
     for (int i = 0; i < static_cast<int>(ItemAction::Count); ++i)

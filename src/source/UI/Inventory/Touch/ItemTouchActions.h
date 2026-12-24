@@ -25,6 +25,8 @@ enum class ItemAction : std::uint8_t
     Move,
     // At the hero's feet, after asking.
     Drop,
+    // In one tap to the first free place of the window it is open with (ItemFacts::transferTo).
+    Transfer,
     Count,
 };
 
@@ -44,6 +46,16 @@ enum class ItemPlace : std::uint8_t
     Mix,
 };
 
+// The window an item goes to in one tap, the right click's move between two open windows.
+enum class TransferTarget : std::uint8_t
+{
+    None,
+    Inventory,
+    Vault,
+    Trade,
+    Mix,
+};
+
 struct ItemFacts
 {
     ItemPlace place = ItemPlace::Inventory;
@@ -60,7 +72,17 @@ struct ItemFacts
     bool jewelBankKeeps = false;
     // Dropping is allowed here (no other window is open, the hero is alive).
     bool dropAllowed = false;
+    // The open windows, for TransferTargetFor().
+    bool inventoryOpen = false;
+    bool vaultOpen = false;
+    bool tradeOpen = false;
+    bool mixOpen = false;
 };
+
+// Where the item goes in one tap: from the vault, the own trade offer or the chaos machine to the inventory; from the
+// inventory to the vault, the trade or the chaos machine open with it. None for the shops (they buy and sell) and the
+// equipment (Unequip).
+[[nodiscard]] TransferTarget TransferTargetFor(const ItemFacts& facts);
 
 // The actions for the item, in the order the popover lists them.
 [[nodiscard]] std::vector<ItemAction> ActionsFor(const ItemFacts& facts);

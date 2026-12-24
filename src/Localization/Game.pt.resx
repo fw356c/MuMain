@@ -10041,4 +10041,19 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchPlayerUnreachable" xml:space="preserve">
     <value>Não deu para chegar até %s.</value>
   </data>
+  <data name="TouchItemToInventory" xml:space="preserve">
+    <value>Para o inventário</value>
+  </data>
+  <data name="TouchItemToVault" xml:space="preserve">
+    <value>Para o baú</value>
+  </data>
+  <data name="TouchItemToTrade" xml:space="preserve">
+    <value>Para a troca</value>
+  </data>
+  <data name="TouchItemToMix" xml:space="preserve">
+    <value>Para a máquina</value>
+  </data>
+  <data name="TouchItemNoRoom" xml:space="preserve">
+    <value>Não há espaço para este item lá.</value>
+  </data>
 </root>

@@ -674,31 +674,27 @@ void CStorageInventory::ProcessInventoryCtrl()
     }
 }
 
-void CStorageInventory::ProcessStorageItemAutoMove()
+bool CStorageInventory::ProcessStorageItemAutoMove()
 {
-    if (g_pPickedItem)
-        if (g_pPickedItem->GetItem())
-            return;
+    if (g_pPickedItem && g_pPickedItem->GetItem())
+        return false;
 
     if (IsItemAutoMove())
-        return;
+        return false;
 
     ITEM* pItemObj = m_pNewInventoryCtrl->FindItemAtPointer();
-    if (pItemObj)
-    {
-        int nDstIndex = g_pMyInventory->FindEmptySlotIncludingExtensions(pItemObj);
-        if (-1 != nDstIndex)
-        {
-            SetItemAutoMove(true);
+    if (pItemObj == nullptr)
+        return false;
 
-            int nSrcIndex
-                = pItemObj->y * m_pNewInventoryCtrl->GetNumberOfColumn()
-                + pItemObj->x;
-            SendRequestItemToMyInven(pItemObj, nSrcIndex, nDstIndex);
+    const int nDstIndex = g_pMyInventory->FindEmptySlotIncludingExtensions(pItemObj);
+    if (-1 == nDstIndex)
+        return false;
 
-            PlayBuffer(SOUND_GET_ITEM01);
-        }
-    }
+    SetItemAutoMove(true);
+    const int nSrcIndex = pItemObj->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pItemObj->x;
+    SendRequestItemToMyInven(pItemObj, nSrcIndex, nDstIndex);
+    PlayBuffer(SOUND_GET_ITEM01);
+    return true;
 }
 
 bool CStorageInventory::ProcessMyInvenItemAutoMove(CInventoryCtrl* sourceCtrl)

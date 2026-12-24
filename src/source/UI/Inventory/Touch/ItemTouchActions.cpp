@@ -7,7 +7,7 @@ namespace UI::Inventory::Touch
 namespace
 {
 constexpr std::array<std::string_view, static_cast<std::size_t>(ItemAction::Count)> ActionNames = {
-    "use", "apply", "equip", "unequip", "buy", "sell", "deposit", "move", "drop",
+    "use", "apply", "equip", "unequip", "buy", "sell", "deposit", "move", "drop", "transfer",
 };
 
 void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& actions)
@@ -22,6 +22,8 @@ void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& action
         actions.push_back(ItemAction::Sell);
     if (facts.jewelBankKeeps)
         actions.push_back(ItemAction::Deposit);
+    if (TransferTargetFor(facts) != TransferTarget::None)
+        actions.push_back(ItemAction::Transfer);
     actions.push_back(ItemAction::Move);
     if (facts.dropAllowed)
         actions.push_back(ItemAction::Drop);
@@ -47,9 +49,13 @@ std::vector<ItemAction> ActionsFor(const ItemFacts& facts)
         actions.push_back(ItemAction::Buy);
         break;
     case ItemPlace::Storage:
-    case ItemPlace::MyShop:
     case ItemPlace::TradeOwn:
     case ItemPlace::Mix:
+        if (TransferTargetFor(facts) != TransferTarget::None)
+            actions.push_back(ItemAction::Transfer);
+        actions.push_back(ItemAction::Move);
+        break;
+    case ItemPlace::MyShop:
         actions.push_back(ItemAction::Move);
         break;
     case ItemPlace::TradeOther:
@@ -57,6 +63,35 @@ std::vector<ItemAction> ActionsFor(const ItemFacts& facts)
         break;
     }
     return actions;
+}
+
+TransferTarget TransferTargetFor(const ItemFacts& facts)
+{
+    switch (facts.place)
+    {
+    case ItemPlace::Inventory:
+        // One window at a time takes the inventory's items, in the right click's order.
+        if (facts.npcShopOpen)
+            return TransferTarget::None;
+        if (facts.vaultOpen)
+            return TransferTarget::Vault;
+        if (facts.mixOpen)
+            return TransferTarget::Mix;
+        if (facts.tradeOpen)
+            return TransferTarget::Trade;
+        return TransferTarget::None;
+    case ItemPlace::Storage:
+    case ItemPlace::TradeOwn:
+    case ItemPlace::Mix:
+        return facts.inventoryOpen ? TransferTarget::Inventory : TransferTarget::None;
+    case ItemPlace::Equipment:
+    case ItemPlace::NpcShop:
+    case ItemPlace::PersonalShop:
+    case ItemPlace::MyShop:
+    case ItemPlace::TradeOther:
+        break;
+    }
+    return TransferTarget::None;
 }
 
 std::string_view ActionName(ItemAction action)

@@ -13,6 +13,7 @@
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/PurchaseShopInventory.h"
 #include "UI/NPCs/NPCShop.h"
+#include "UI/Inventory/Touch/ItemTransfer.h"
 #include "UI/Inventory/Touch/PopoverPlacement.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -99,7 +100,26 @@ const wchar_t* LabelOf(ItemAction action)
         return I18N::Game::TouchItemMove;
     case ItemAction::Drop:
         return I18N::Game::TouchItemDrop;
+    case ItemAction::Transfer:
     case ItemAction::Count:
+        break;
+    }
+    return L"";
+}
+
+const wchar_t* TransferLabelOf(TransferTarget to)
+{
+    switch (to)
+    {
+    case TransferTarget::Inventory:
+        return I18N::Game::TouchItemToInventory;
+    case TransferTarget::Vault:
+        return I18N::Game::TouchItemToVault;
+    case TransferTarget::Trade:
+        return I18N::Game::TouchItemToTrade;
+    case TransferTarget::Mix:
+        return I18N::Game::TouchItemToMix;
+    case TransferTarget::None:
         break;
     }
     return L"";
@@ -433,9 +453,14 @@ void ItemPopover::Sync()
 
 void ItemPopover::SyncContent(const ITEM& item)
 {
+    const ItemFacts facts = FactsFor(*m_target, item);
     std::vector<ItemPopoverButton> buttons;
-    for (const ItemAction action : ActionsFor(FactsFor(*m_target, item)))
-        buttons.push_back({Rml::String(ActionName(action)), Narrow(LabelOf(action)), action == ItemAction::Drop});
+    for (const ItemAction action : ActionsFor(facts))
+    {
+        const wchar_t* label =
+            action == ItemAction::Transfer ? TransferLabelOf(TransferTargetFor(facts)) : LabelOf(action);
+        buttons.push_back({Rml::String(ActionName(action)), Narrow(label), action == ItemAction::Drop});
+    }
     Model& model = m_view.GetModel();
     if (model.buttons != buttons)
     {
@@ -523,6 +548,9 @@ void ItemPopover::Perform(ItemAction action)
         return;
     case ItemAction::Drop:
         AskToDrop(*item);
+        break;
+    case ItemAction::Transfer:
+        TransferItem(target, *item, TransferTargetFor(FactsFor(target, *item)));
         break;
     case ItemAction::Count:
         break;
