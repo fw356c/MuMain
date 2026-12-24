@@ -22,7 +22,9 @@
 	     close when a slot's window opens, because the theme gives them no room beside it. Open
 	     slots in a data-covers-world region narrow the world area HUD widgets centre in. A window
 	     that moves itself (the friend list) only asks its slot where it first opens; the player's
-	     moves win after that. -->
+	     moves win after that. A region or slot marked data-mode="m" is there only in the workspace
+	     mode m (a class the game sets on the body, as touch-hud), one marked data-not-mode="m" only
+	     outside it. -->
     <div class="region system-log-stack" data-scale="hud" data-participation="overlay">
         <div class="slot" data-window="system_log"></div>
     </div>
@@ -70,20 +72,39 @@
 					<div class="slot" data-window="my_quest" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list inventory pet"></div>
 					<div class="slot" data-window="pet" data-closes="inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
 					<div class="slot" data-window="quest_progress_etc" data-closes="inventory my_quest"></div>
-					<div class="slot" data-window="inventory"
+					<div class="slot" data-window="inventory" data-not-mode="touch-hud"
 					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest"></div>
-					<div class="slot" data-window="inventory_extension" data-closes="storage_extension my_quest character"></div>
-					<div class="slot" data-window="storage"></div>
-					<div class="slot" data-window="storage_extension"></div>
-					<div class="slot" data-window="npc_shop"></div>
-					<div class="slot" data-window="mix"></div>
-					<div class="slot" data-window="trade"></div>
-					<div class="slot" data-window="my_shop"></div>
-					<div class="slot" data-window="purchase_shop"></div>
+					<div class="slot" data-window="inventory_extension" data-not-mode="touch-hud" data-closes="storage_extension my_quest character"></div>
+					<div class="slot" data-window="storage" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="storage_extension" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="npc_shop" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="mix" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="trade" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="my_shop" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="purchase_shop" data-not-mode="touch-hud"></div>
 					<div class="slot" data-window="lucky_coin_registration"></div>
 					<div class="slot" data-window="lucky_coin_exchange"></div>
-					<div class="slot" data-window="item_bank"></div>
-					<div class="slot" data-window="lucky_item"></div>
+					<div class="slot" data-window="item_bank" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="lucky_item" data-not-mode="touch-hud"></div>
+				</div>
+				<!-- The touch controls' HUD (data-mode="touch-hud"; the dock above leaves these windows to it, by
+				     data-not-mode): the item windows larger, side by side, the inventory on the right and the window
+				     it is open with (vault, shop, trade, chaos machine...) on its left. data-fit="contain": the theme
+				     gives each slot its room and the window is drawn at the largest scale that fits it there; its
+				     panel gets the class slot-contain, and slot-shared while another window is open beside it. -->
+				<div class="region item-stage" data-mode="touch-hud">
+					<div class="slot" data-window="storage" data-fit="contain"></div>
+					<div class="slot" data-window="storage_extension" data-fit="contain"></div>
+					<div class="slot" data-window="npc_shop" data-fit="contain"></div>
+					<div class="slot" data-window="mix" data-fit="contain"></div>
+					<div class="slot" data-window="trade" data-fit="contain"></div>
+					<div class="slot" data-window="my_shop" data-fit="contain"></div>
+					<div class="slot" data-window="purchase_shop" data-fit="contain"></div>
+					<div class="slot" data-window="item_bank" data-fit="contain"></div>
+					<div class="slot" data-window="lucky_item" data-fit="contain"></div>
+					<div class="slot" data-window="inventory_extension" data-fit="contain" data-closes="storage_extension my_quest character"></div>
+					<div class="slot" data-window="inventory" data-fit="contain"
+					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest character pet"></div>
 				</div>
 				<!-- Fills from the left edge. Not data-covers-world: the original centred nothing around
 				     the warp list. -->

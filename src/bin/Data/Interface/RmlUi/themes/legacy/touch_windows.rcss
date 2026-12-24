@@ -14,6 +14,51 @@ body.touch .inv-btn-sort { left: 124px; decorator: image(inv-btn-sort); }
 body.touch .inv-btn-sort:active { filter: brightness(1.4); }
 body.touch .inv-btn-expand { left: 12px; top: 6px; }
 
+/* The inventory (#panel.inventory-panel) in the touch HUD's item stage (workspace.rml's item-stage region
+   gives #panel the class slot-contain): two panes, 380 x 250, the equipment, the title and the wallet (moved up
+   under the equipment) on the left, the grid beside the equipment and the buttons under it on the right, a line
+   between them. The workspace draws the panel at the scale that fits the stage: on a phone its cells are about 1.7
+   times their docked size. Every box keeps its own size, so the grid's cells, the slots and the items' 3D boxes
+   (read back from these boxes) grow together. */
+body.touch #panel.inventory-panel.slot-contain { width: 380px; height: 250px; }
+body.touch #panel.inventory-panel.slot-contain #item_grid,
+body.touch #panel.inventory-panel.slot-contain #item_grid_counts { margin-left: 190px; margin-top: -156px; }
+body.touch #panel.inventory-panel.slot-contain #btn_exit,
+body.touch #panel.inventory-panel.slot-contain #btn_repair,
+body.touch #panel.inventory-panel.slot-contain #btn_myshop,
+body.touch #panel.inventory-panel.slot-contain #btn_sort { margin-left: 190px; margin-top: -180px; }
+body.touch #panel.inventory-panel.slot-contain .wallet-box,
+body.touch #panel.inventory-panel.slot-contain #gold_text { margin-top: -156px; }
+/* The amount is placed from the panel's right edge: from the left pane's, as it was. */
+body.touch #panel.inventory-panel.slot-contain #gold_text { right: 288px; }
+body.touch #panel.inventory-panel.slot-contain #item_view { width: 420px; height: 290px; }
+body.touch #panel.inventory-panel.slot-contain .bg-right {
+	display: block;
+	left: 189px;
+	top: 40px;
+	width: 1px;
+	height: 205px;
+	background-color: rgba(150, 120, 64, 150);
+	decorator: none;
+}
+
+/* With another item window open beside it (slot-shared: the vault, a shop, the trade...), which takes the left
+   pane: only the bag, 190 x 275, the grid, the wallet and the buttons in their order, moved up where the equipment
+   was. */
+body.touch #panel.inventory-panel.slot-contain.slot-shared { width: 190px; height: 275px; }
+body.touch #panel.inventory-panel.slot-contain.slot-shared .equip-slot,
+body.touch #panel.inventory-panel.slot-contain.slot-shared .option-labels,
+body.touch #panel.inventory-panel.slot-contain.slot-shared .option-hover,
+body.touch #panel.inventory-panel.slot-contain.slot-shared .bg-right { display: none; }
+body.touch #panel.inventory-panel.slot-contain.slot-shared #item_grid,
+body.touch #panel.inventory-panel.slot-contain.slot-shared #item_grid_counts,
+body.touch #panel.inventory-panel.slot-contain.slot-shared #btn_exit,
+body.touch #panel.inventory-panel.slot-contain.slot-shared #btn_repair,
+body.touch #panel.inventory-panel.slot-contain.slot-shared #btn_myshop,
+body.touch #panel.inventory-panel.slot-contain.slot-shared #btn_sort { margin-left: 0; margin-top: -156px; }
+body.touch #panel.inventory-panel.slot-contain.slot-shared #gold_text { right: 98px; }
+body.touch #panel.inventory-panel.slot-contain.slot-shared #item_view { width: 230px; height: 315px; }
+
 /* ---- The chat commands (chat_command.rml): rows, values and actions a finger hits ---- */
 
 /* The commands and the templates: 42px buttons 2 apart, six of them (ChatCommandWindow.h's TOUCH_*_VISIBLE_ROWS). */

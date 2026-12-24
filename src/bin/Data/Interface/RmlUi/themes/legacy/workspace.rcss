@@ -152,3 +152,20 @@ body.touch-hud .system-log-stack {
 	left: 12dp;
 	top: calc(var(--workspace-top, 25dp) + 4dp);
 }
+/* The touch HUD's item windows (the item-stage region, only in body.touch-hud): over the content area under the
+   status frame, a little in from the left, leaving a column on the right for the item popover (its 280dp and its
+   gap), which so never covers them. The open windows share the room equally (the inventory alone takes it all);
+   each is drawn at the largest scale that fits its share (data-fit="contain"), then they pack against the popover's
+   column, centred top to bottom, a few dp apart. */
+body.touch-hud .item-stage {
+	left: 8dp;
+	top: 4dp;
+	right: 294dp;
+	bottom: 4dp;
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-end;
+	align-items: center;
+}
+body.touch-hud .item-stage .slot.open { flex: 1 1 0; min-width: 0; height: 100%; margin: 0 3dp; }
+body.touch-hud .item-stage .slot.open.fitted { flex: 0 0 auto; }
