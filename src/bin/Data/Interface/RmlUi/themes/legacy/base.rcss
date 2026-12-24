@@ -595,3 +595,89 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	pointer-events: auto;
 	z-index: 1;
 }
+
+/* ---- Touch: one frame for every window ----
+   With the touch controls on (body.touch, which UI/RmlBridge/RmlTheme.cpp gives every document only then), every
+   window wears the frame of the Season 2 HUD's window menu (U, window_menu.rcss): the command frame's silver scroll
+   corners and lines (newui_commamd01 on top, newui_commamd03 at the bottom) over the message box's dark stone
+   (newui_msgbox_back), and the S6 window's gold close mark in its silver ring. A PC never has the class and keeps
+   every window as it is.
+
+   One layer of each window's own frame carries the whole frame, stretched over the window; the window's other frame
+   pieces hide. Only the frame changes: the window's size, its content and its item grids stay where they are. The
+   ninepatches keep the corner ornaments at their size (40 x 44) and stretch only the lines between them; their
+   edges are given in the window's units (px in the docked panels, under their slot's scale; dp in the dialogs),
+   since a ninepatch's natural size would be scaled twice under a panel's scale. The two ninepatches both draw the
+   side lines (only one texture each), so the inner shadow along the sides is a little darker than the menu's. */
+@spritesheet tf-top-sheet { src: "../../../newui_commamd01.tga"; tf-top: 0px 0px 112px 45px; tf-top-inner: 40px 44px 32px 1px; }
+@spritesheet tf-bottom-sheet { src: "../../../newui_commamd03.tga"; tf-bottom: 0px 0px 112px 45px; tf-bottom-inner: 40px 0px 32px 1px; }
+@spritesheet tf-back-sheet { src: "../../../newui_msgbox_back.jpg"; tf-back: 0px 0px 222px 512px; }
+@spritesheet tf-close-sheet { src: "../../../newui_item_back01.tga"; tf-close: 165px 3px 20px 20px; }
+@spritesheet tf-line-sheet { src: "../../../newui_commamd_Line.jpg"; tf-line: 0px 0px 82px 2px; }
+
+/* The docked windows (docked_panel_frame.rcss: character, quests, pet, party, guild, NPC dialogue, MU Helper, chat
+   commands, the bank, the event windows...): .frame-top carries the frame. */
+body.touch .frame-piece.frame-top {
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	decorator: ninepatch(tf-top, tf-top-inner, 44px 40px 0px 40px), ninepatch(tf-bottom, tf-bottom-inner, 0px 40px 44px 40px), image(tf-back cover);
+}
+body.touch .frame-piece.frame-left, body.touch .frame-piece.frame-right, body.touch .frame-piece.frame-bottom { display: none; }
+
+/* The item windows (inventory and its extensions, vault, NPC, personal and own shop, trade, chaos machine, lucky
+   items): .bg-fill carries the frame. */
+body.touch .bg-fill {
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	decorator: ninepatch(tf-top, tf-top-inner, 44px 40px 0px 40px), ninepatch(tf-bottom, tf-bottom-inner, 0px 40px 44px 40px), image(tf-back cover);
+}
+body.touch .bg-top, body.touch .bg-left, body.touch .bg-right, body.touch .bg-bottom { display: none; }
+
+/* The wide windows (wide_panel_frame.rcss: Move, roulette, cash shop, invasions): .wf-fill already spans the frame,
+   so it keeps its place and carries the frame. */
+body.touch .wf-piece.wf-fill {
+	decorator: ninepatch(tf-top, tf-top-inner, 44px 40px 0px 40px), ninepatch(tf-bottom, tf-bottom-inner, 0px 40px 44px 40px), image(tf-back cover);
+}
+body.touch .wf-piece.wf-top, body.touch .wf-piece.wf-left, body.touch .wf-piece.wf-right, body.touch .wf-piece.wf-bottom { display: none; }
+
+/* The windows on the shared shell (window_shell.rml, in dp: options, friends, letters, chat rooms, menu dialogs):
+   its back layer carries the frame; the message box's caps and title banner hide, the title stays. */
+body.touch .window-shell-sprite-back {
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch .window-shell-sprite-top, body.touch .window-shell-sprite-middle, body.touch .window-shell-sprite-bottom,
+body.touch .window-shell-header-rail { display: none; }
+
+/* The frame's corner close: the gold mark in its silver ring, drawn now that the frame art has no close of its own;
+   a little larger than the PC's hit box (each window keeps placing it). */
+body.touch #frame_corner_close {
+	display: block;
+	width: 26px;
+	height: 26px;
+	decorator: image(tf-close fill);
+}
+body.touch #frame_corner_close:active { filter: brightness(1.35); }
+
+/* The confirmations and prompts (generic_confirm_dialog.rml, in dp): its back layer carries the frame. */
+body.touch .gcd-sprite-back {
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch .gcd-sprite-top, body.touch .gcd-sprite-middle, body.touch .gcd-sprite-bottom, body.touch .gcd-header-rail { display: none; }

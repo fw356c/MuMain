@@ -159,3 +159,10 @@
 #panel[data-kind="guild-appoint"] .box-btn:nth-child(2) { left: 57px; top: 57px; width: 114px; }
 #panel[data-kind="guild-appoint"] .box-btn:nth-child(3) { left: 48px; top: 127px; }
 #panel[data-kind="guild-appoint"] .box-btn:nth-child(4) { left: 112px; top: 127px; }
+
+/* Touch: base.rcss's one frame for every window, on #frame (the box's whole height); the box's own art hides. */
+body.touch #frame {
+	decorator: ninepatch(tf-top, tf-top-inner, 44px 40px 0px 40px), ninepatch(tf-bottom, tf-bottom-inner, 0px 40px 44px 40px), image(tf-back cover);
+}
+body.touch #back { display: none; }
+body.touch #box_top, body.touch #box_bottom, body.touch .box-strip--middle { decorator: none; }

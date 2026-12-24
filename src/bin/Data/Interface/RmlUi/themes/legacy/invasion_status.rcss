@@ -30,3 +30,11 @@
 .is-row.header .is-name { left: 0dp; color: #ffa538; font-weight: bold; }
 .is-row.dead .is-name, .is-row.dead .is-count { color: #787878; }
 .is-empty { display: block; padding-top: 12dp; text-align: center; color: #b4b4b4; }
+
+/* Touch: base.rcss's one frame for every window, its edges in dp as this window is; the close is drawn now that the
+   frame art has none. */
+body.touch .wf-piece.wf-fill {
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch #is_close { width: 26dp; height: 26dp; decorator: image(tf-close fill); }
+body.touch #is_close:active { filter: brightness(1.35); }

@@ -79,3 +79,16 @@ body { --px: calc(100vh / 480); }
    column. */
 #panel.compact #btn_option { top: calc(30 * var(--px)); }
 #panel.compact #btn_close  { top: calc(60 * var(--px)); }
+
+/* Touch: base.rcss's one frame for every window round the plates, on the art layer 0.97 leaves empty, reaching past
+   the column so the corner ornaments stay clear of the plates. */
+body.touch #panel .panel-middle {
+	display: block;
+	position: absolute;
+	left: calc(-22 * var(--px));
+	right: calc(-22 * var(--px));
+	top: calc(-22 * var(--px));
+	bottom: calc(-14 * var(--px));
+	pointer-events: none;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}

@@ -145,3 +145,18 @@
 	pointer-events: none;
 }
 #ip_cancel { position: absolute; right: 6dp; top: 5dp; margin-top: 0; width: 120dp; }
+
+/* base.rcss's one frame for every window (the window menu's), on the back layer stretched over the panel; the
+   message box's caps hide. The close is the S6 window's gold mark in its silver ring, still a finger wide. */
+body.touch .panel-back {
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	opacity: 1;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch .panel-top, body.touch .panel-middle, body.touch .panel-bottom { display: none; }
+body.touch #ip_close { box-sizing: border-box; padding: 7dp; decorator: image(tf-close fill) content-box; }
+body.touch #ip_close span { display: none; }
+body.touch #ip_close:active { filter: brightness(1.35); }

@@ -222,3 +222,10 @@
 .scroll-pane scrollbarvertical sliderarrowinc { decorator: image(mbv-scroll-down); }
 .scroll-pane scrollbarvertical sliderarrowdec:active,
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
+
+/* Touch: base.rcss's one frame for every window, on #frame (the box's whole height); the box's own art hides. */
+body.touch #frame {
+	decorator: ninepatch(tf-top, tf-top-inner, 44px 40px 0px 40px), ninepatch(tf-bottom, tf-bottom-inner, 0px 40px 44px 40px), image(tf-back cover);
+}
+body.touch #back { display: none; }
+body.touch #box_top, body.touch #box_bottom, body.touch .box-strip--middle { decorator: none; }
