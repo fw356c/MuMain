@@ -25,8 +25,8 @@ One finger is the mouse pointer.
 | A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would. On an item in an item window it opens the item's popover instead (see Items below). |
 | A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. Items are moved with the popover's Move instead. |
 | A list or box that scrolls (an options list, an open drop-down, the chat history, the Move list...) | Drag | The content follows the finger, as a phone's lists do, and glides on after a flick (see Scrolling below); a tap there still clicks. Its scroll bar takes a drag as above. |
-| A window | Hold still about half a second | Shows what is under the finger (an item's tooltip, a button's hint); lifting then clicks nothing. |
-| A window | Hold still one second | Right click, except over an item: there a hold only shows its tooltip, however long (the popover uses or equips it). |
+| A window | Hold still about half a second | Shows what is under the finger (a button's hint); on an item in an item window it opens the item's popover, as a tap does. Lifting then clicks nothing. |
+| A window | Hold still one second | Right click, except over an item: there the hold only opened its popover, however long. |
 | A text field | Tap | Focuses it and opens the phone's keyboard. A tap outside the field's window takes the focus away and closes the keyboard. |
 | A window, just beside a small button (a close mark, a page arrow, a stat's +) | Tap | Taps the nearest button, check box, row or field of that window within about 12 units (a third of a fingertip) of the finger, when the finger landed on nothing that takes a tap; the art keeps its size. Not on an item grid or an equipment slot (a tap there is the cell's), and a drag starts where the finger is. |
 | The world | Tap | Left click: walk there, attack the monster, talk to the NPC, pick up the item. |
@@ -41,10 +41,32 @@ One finger is the mouse pointer.
 
 ## Items
 
-In the item windows (the inventory and its extensions, the equipment, the vault, the NPC shop, a player's personal
-shop, your own shop, the trade and the mix window) a tap on an item no longer picks it up: it selects it (its cells
-light gold) and opens a small framed popover beside the item's grid, on the side with more room, with what the item's
-tooltip says (scrolling with a finger when long) and a 44dp button for each thing that can be done with it:
+**Larger, side by side.** With the touch HUD, the item windows leave the right edge: they open larger over the middle
+of the screen, between the status frame and the bottom edge, from a little in from the left to a column left free on
+the right for the item popover. The world behind them dims and takes no fingers: a tap there is Back (it closes the
+popover first, or puts back the item being moved; else the window on top, and the inventory takes its companions
+along as on a PC), so a finger beside the windows never walks the hero.
+
+- **The inventory alone** has two panes: on the left the equipment, its slots as on a PC, the title and under them
+  Zen, WCoin and Goblin points; on the right the 8x8 grid and under it Close, Repair, the personal shop and
+  Organizar. It is drawn as large as the room allows: on a 6.4" phone its cells are about 40 units, 1.7 times the
+  docked inventory's.
+- **With another item window** (the vault and its extension, the NPC shop, a player's personal shop, your own shop,
+  the trade, the chaos machine, the lucky items, the jewel bank, the inventory's extensions) that window takes the
+  left pane and the inventory shows only its bag on the right: the grid, the wallet and the buttons. Each is drawn as
+  large as its half allows: the bag about 1.5 times its docked size; the vault and the shops, whose 8x15 grids are
+  tall, about their docked size (the screen's height decides). The equipment comes back when the other window
+  closes.
+- **The items** are drawn as large as the cells, and taps, moves, the drop marks, Organizar and the popover all follow
+  the larger cells.
+- Opening the inventory closes the character window and the pet's (they would stand over it). On a PC, and with the
+  touch controls off, the windows dock on the right as before.
+
+In the item windows a tap on an item no longer picks it up: it selects it (its cells light gold) and opens a small
+framed popover in the column beside the windows (without the larger windows, beside the item's grid on the side with
+more room), level with the item, with what the item's tooltip says (scrolling with a finger when long) and a 44dp
+button for each thing that can be done with it. A finger held still on an item opens it too; the PC's tooltip never
+shows over the item windows (the repair cost still does, in repair mode):
 
 | Button | Shows for | Does |
 |---|---|---|
@@ -55,13 +77,13 @@ tooltip says (scrolling with a finger when long) and a 44dp button for each thin
 | Comprar | an item of the NPC shop or of a player's shop | buys it as a click does (a gambling shop and a player's shop ask first) |
 | Vender | an inventory item while an NPC shop is open | sells it as the right click does; an expensive item asks first |
 | Depositar no banco | a jewel the open jewel bank keeps | deposits one of that kind (the bank takes it from the inventory) |
-| Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar at the top says to tap where it goes and the free places light green in the grids it can go to; the next tap on a cell or a slot drops it there, as a click does (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
+| Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar (at the top, or in the popover's column beside the larger windows) says to tap where it goes and the free places light green in the grids it can go to; the next tap on a cell or a slot drops it there, as a click does (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
 | Largar | an inventory item, with no shop, vault, trade or mix open | drops it at the hero's feet after asking; expensive items are refused as on a PC |
 
 Use, equip, unequip and drop follow the PC's rules for when the right click does them (for instance not while the
-vault or a shop is open). A tap on the same item, on another item (which it opens for), on the world, the close mark
-or Back closes it. With the right click gone, a long hold over an item only shows its tooltip, and items are moved with
-Mover rather than dragged.
+vault or a shop is open). A tap on the same item, on another item (which it opens for), beside the windows (which then
+stay open), the close mark or Back closes it. With the right click gone, a long hold over an item opens its popover,
+and items are moved with Mover rather than dragged.
 
 **Organizar** (the last button along the inventory's bottom, only with the touch controls on) sorts the inventory's
 grid: the biggest items first (cells, then height), then by kind and level, each in the first free place reading left
@@ -110,7 +132,7 @@ decided in `UI/HUD/Touch/PlayerCommands.cpp`.
 silver scroll corners and lines over the message box's dark stone, the corner ornaments at their size whatever the
 window's size. A window whose frame had a close mark in its top-right corner shows the S6 window's gold close mark in
 its silver ring there, which closes it. Only the frame changes: every window keeps its size, its content and its item
-grids where they were. It covers the inventory and its extensions, the character, quests, pet, party, guild, vault,
+grids where they were, except the item windows, which open larger side by side (Items above). It covers the inventory and its extensions, the character, quests, pet, party, guild, vault,
 NPC, personal and own shops, trade, chaos machine and lucky items, NPC dialogue, MU Helper setup and detail, chat
 commands, the bank, the event windows (Blood Castle, Devil Square...), Move, roulette, cash shop, invasions, options,
 friends, letters and chat rooms, menu dialogs and confirmations, the server's message boxes, the reconnect and
@@ -260,23 +282,6 @@ phone's Back key below).
 - **Auto** (the big round button left of the arc): the MU Helper, start or stop (Home); lit green
   with the stop sign while it runs. In a town or another safe zone it does not start, and a tap says
   so in the system messages.
-- **Pick up** (the hand, right of the arc's top end): Space, picks up the nearest item.
-- **Skills** (above pick up): opens the list of every learned skill and the pet's commands, as the
-  PC bar's current-skill slot did; a tap on one makes it the current skill (the attack button's)
-  and closes the list. The hotkeys' numbers show on their skills.
-- **Potions** (a strip of four above them, Q, W, E and R): the PC bar's item slots, with the item's
-  picture and its count; a tap uses it, as its key does.
-
-With a window docked on the right (inventory, character, party, the MU Helper setup...), the fight
-buttons and the menu row move left of it, so it never covers them.
-
-**Top right, a row of icons** (left of where the party list docks): **Inventory** (V),
-**Character** (C; an orange lamp blinks when a quest waits, as the PC bar's button blinked),
-**Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
-line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
-written stays open), **Item names** (the eye: which names of the items on the ground show, see
-below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
-lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 - **Falar** (the attack button, near an NPC in a town or another safe zone): with an NPC that talks within 6 tiles
   of the hero, the attack button shows the game's talk cursor, the word Falar and, on a plate under it, the NPC's
   name; a tap walks to the NPC and talks to it exactly as a tap on the NPC does (its shop, dialog or quest
@@ -288,6 +293,24 @@ lamp blinks for a new letter or chat), which opens a small window under the row 
   hero is outside of), except those whose data says `touchTalk: false`: the town guards, who only say a line
   ([monster data](monster-data.md)). Outside safe zones it is always the attack button; pick-up is unchanged.
   A PC has no touch HUD, so nothing changes there.
+- **Pick up** (the hand, right of the arc's top end): Space, picks up the nearest item.
+- **Skills** (above pick up): opens the list of every learned skill and the pet's commands, as the
+  PC bar's current-skill slot did; a tap on one makes it the current skill (the attack button's)
+  and closes the list. The hotkeys' numbers show on their skills.
+- **Potions** (a strip of four above them, Q, W, E and R): the PC bar's item slots, with the item's
+  picture and its count; a tap uses it, as its key does.
+
+With a window docked on the right (character, party, the MU Helper setup...), the fight buttons and the
+menu row move left of it, so it never covers them; the item windows open over the middle instead, over the dimmed
+world and its buttons (Items above).
+
+**Top right, a row of icons** (left of where the party list docks): **Inventory** (V),
+**Character** (C; an orange lamp blinks when a quest waits, as the PC bar's button blinked),
+**Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty
+line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
+written stays open), **Item names** (the eye: which names of the items on the ground show, see
+below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
+lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Comandos de chat** (O: the chat commands window, its commands and their values),
 **Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;
@@ -330,7 +353,8 @@ What took the PC bar's place:
 
 Back is Escape: it closes the More, Invasions or quick commands popover or the skill list, then the player menu,
 then the item popover
-(or puts back the item being moved, or stops Organizar), the full-screen map, the chat line or the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same. It never closes the app (use the phone's Home or app
+(or puts back the item being moved, or stops Organizar), the full-screen map, the chat line or the window on top, and with nothing open it opens the game menu. The HUD's back arrow does the same, and so does a tap on the dimmed world behind the larger item
+windows. It never closes the app (use the phone's Home or app
 switcher for that). While the phone's keyboard is open, Back first closes the keyboard, as on any
 Android app.
 
@@ -353,6 +377,13 @@ shell's `.window-shell-sprite-back`, the confirmations' `.gcd-sprite-back`), and
 outside those families sets it in its own sheet with the same sprites (`tf-top`, `tf-bottom`, `tf-back`,
 `tf-close`). The item popover is `touch_item_popover.rml` with `touch_item_popover.rcss`. `tools/rml_preview.py
 --body-class touch` previews a window as a phone shows it.
+
+The larger item windows are the workspace's: `workspace.rml`'s `item-stage` region (`data-mode="touch-hud"`, its slots
+`data-fit="contain"`; the right dock's item slots are `data-not-mode="touch-hud"`), which each theme's
+`workspace.rcss` places under `body.touch-hud` and which draws each window at the scale that fits its share
+([window placement](rmlui-ui-system/window-placement.md)). The window's panel gets the class `slot-contain`, and
+`slot-shared` beside another window: the inventory's two panes and its bag alone are `touch_windows.rcss`'s
+`#panel.inventory-panel.slot-contain` rules. The dimmed world is `touch_item_veil.rml`.
 
 `touch_controls.rml`, styled by `themes/legacy/touch_controls.rcss` (the Season 2, Classic and
 Legacy themes) and `themes/modern/touch_controls.rcss`. Each button names its action in its

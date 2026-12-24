@@ -49,9 +49,8 @@ Never type the account's password through adb or into the chat: the player types
    no Commands and no Windows entry), and the Invasions icon: it opens a small window under the row, right-aligned
    with it like More (not the old window at the top left over the status frame), listing the running
    invasions with their monsters alive, or "Nenhuma invasão ativa."; tapping outside it, tapping a
-   monster row and `KEYCODE_BACK` each close it, screenshot each. With the inventory open, tap Invasions:
-   the window must sit left of the inventory. With the inventory open, screenshot: the top-right row and the fight buttons must sit left of
-   the inventory, not under it. Open the MU Helper setup (More → Helper setup): its Save and
+   monster row and `KEYCODE_BACK` each close it, screenshot each. With the inventory open, screenshot: the
+   inventory stands large in the middle, the world and the HUD's buttons dimmed behind it (step 33). Open the MU Helper setup (More → Helper setup): its Save and
    Initialization buttons' labels must show whole.
    Every window that opens (inventory, character, vault, shops, trade, chaos machine, NPC dialogue, quests, party,
    guild, friends, options, MU Helper, Move, chat commands, roulette, cash shop, bank, invasions, a confirmation,
@@ -62,12 +61,12 @@ Never type the account's password through adb or into the chat: the player types
    none, screenshot; tap it: back on.
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
-8. Inventory: open it; tap an item: it lights gold and a framed popover opens beside the grid with the item's
+8. Inventory: open it; tap an item: it lights gold and a framed popover opens right of the inventory with the item's
    tooltip and its buttons (a potion: Usar, Mover, Largar; a weapon: Equipar...), screenshot. Tap Mover: the
-   popover closes, a bar at the top says "Toque onde o item vai" and the free cells light green, screenshot; tap an
-   empty cell: the item lands there, screenshot. Tap an item, Mover, then tap the world: the item goes back. Tap
-   an item and press `KEYCODE_BACK`: only the popover closes. Hold an item 2 s (`swipe X Y X Y 2000`): the tooltip
-   shows and nothing is used or equipped. Tap Largar on a cheap item: a confirmation asks first; cancel it. Tap an
+   popover closes, a bar right of the inventory says "Toque onde o item vai" and the free cells light green, screenshot; tap an
+   empty cell: the item lands there, screenshot. Tap an item, Mover, then tap the dimmed world: the item goes back. Tap
+   an item and press `KEYCODE_BACK`: only the popover closes. Hold an item 2 s (`swipe X Y X Y 2000`): its popover
+   opens (the PC's big tooltip never shows), lifting leaves it open, and nothing is used or equipped. Tap Largar on a cheap item: a confirmation asks first; cancel it. Tap an
    equipped item (a slot): Desequipar and Mover. Tap Organizar (bottom row of the inventory): the items move one by
    one into a packed order and the system messages say it is sorted, screenshot before and after.
 9. Potions and skills: tap the Q potion of the strip (lose some life first if you can), screenshot: its
@@ -195,3 +194,18 @@ ask them how it felt and write it down.
     other NPC, screenshot. Walk slowly away from the NPCs: the button turns back into the attack button a tile
     later than it turned into Falar, without flickering at the edge, screenshot. Near a town guard, or outside
     the town, it stays the attack button.
+33. Larger item windows (Lorencia, the vault's NPC and a shop's): open the inventory: it opens in the middle in two
+    panes, the equipment and Zen/WC/WP/GP on the left, the grid with Fechar, Reparar, the shop button and Organizar
+    under it on the right, the world dimmed around it, a free column on its right, screenshot. Its cells must be about
+    1.7 times as big as before (about 40 units on a 6.4" phone) and every item must sit on its cells, as large as them
+    (check a 1x1 potion, a 2x3 armour and a 2x4 weapon), and in its equipment slot; screenshot, zoomed crops welcome.
+    Tap an item in each corner cell of the grid: each opens its own popover in the column on the right, level with
+    it, never over the grid, screenshot. Hold an equipped item 2 s: its popover opens, no tooltip. Tap the dimmed
+    world: the inventory closes; open it, tap an item, tap the dimmed world: only the popover closes. Open the
+    vault: the vault takes the left pane, the inventory shows only its bag on the right (no equipment), screenshot.
+    Mover an item from the bag into the vault and one back: the green cells show in both, the item lands where tapped,
+    screenshot each. Close the vault (its close mark): the inventory closes too, as on a PC. Open an NPC shop: the
+    same two panes, shop left; buy with Comprar and sell with Vender, screenshot. Tap Organizar with the shop open:
+    the items move inside the bag. Open the trade with the second character (if online): the trade left, the bag
+    right. On a PC (or `MU_TOUCH_CONTROLS=0`) the inventory, the vault and the shops must dock on the right exactly as
+    before, with the PC's tooltips.
