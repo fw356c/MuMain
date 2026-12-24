@@ -3,6 +3,8 @@
 
 #include "UI/Placement/WindowPlacement.h"
 
+#include "UI/Placement/ContainFit.h"
+
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "UI/Core/WindowObject.h"
@@ -41,6 +43,9 @@ struct Entry
     bool lastVisible = false;
     bool placed = false;
     bool warnedUnsupportedFill = false;
+    // In a data-fit="contain" slot: the scale that fits the window in it, 0 until fitted.
+    bool contained = false;
+    float fitScale = 0.f;
 };
 
 std::unordered_map<std::string, Entry> g_windows;
@@ -116,6 +121,37 @@ bool IsOpen(const Entry& entry)
 {
     return entry.participant.visible ? entry.participant.visible()
         : g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(entry.windowId);
+}
+
+// A slot or region marked data-mode="m" is there only in the workspace mode m (SetWorkspaceMode()), one marked
+// data-not-mode="m" only outside it: a theme can give a window another slot in a mode.
+bool MatchesModes(const Rml::Element* element)
+{
+    const Rml::String only = element->GetAttribute<Rml::String>("data-mode", "");
+    if (!only.empty() && !g_workspaceModes.contains(only))
+        return false;
+    const Rml::String unless = element->GetAttribute<Rml::String>("data-not-mode", "");
+    return unless.empty() || !g_workspaceModes.contains(unless);
+}
+
+bool IsSlotActive(Rml::Element* slot)
+{
+    const Rml::Element* region = slot->GetParentNode();
+    return MatchesModes(slot) && (region == nullptr || MatchesModes(region));
+}
+
+// The slots of the current workspace modes.
+Rml::ElementList ActiveSlots(Rml::ElementDocument* workspace)
+{
+    Rml::ElementList slots;
+    workspace->QuerySelectorAll(slots, ".slot");
+    std::erase_if(slots, [](Rml::Element* slot) { return !IsSlotActive(slot); });
+    return slots;
+}
+
+bool IsContainSlot(const Rml::Element* slot)
+{
+    return slot->GetAttribute<Rml::String>("data-fit", "") == "contain";
 }
 
 Entry* EntryFor(Rml::Element* slot)
@@ -260,9 +296,7 @@ void CloseForOpening(std::uint32_t windowId)
     if (workspace == nullptr || g_pNewUISystem == nullptr)
         return;
 
-    Rml::ElementList slots;
-    workspace->QuerySelectorAll(slots, ".slot");
-    for (Rml::Element* slot : slots)
+    for (Rml::Element* slot : ActiveSlots(workspace))
     {
         const Entry* opening = EntryFor(slot);
         if (opening == nullptr || opening->windowId != windowId)
@@ -318,11 +352,58 @@ static bool FitRegions(Rml::ElementDocument* workspace, const UI::Scaling::Trans
     return changed;
 }
 
-static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::Scaling::Transform& dock)
+// A slot of another workspace mode holds nothing.
+static void CloseInactiveSlots(Rml::ElementDocument* workspace)
 {
     Rml::ElementList slots;
     workspace->QuerySelectorAll(slots, ".slot");
     CheckNames(slots);
+    for (Rml::Element* slot : slots)
+    {
+        if (IsSlotActive(slot))
+            continue;
+        slot->SetClass("open", false);
+        slot->RemoveProperty(Rml::PropertyId::Width);
+        slot->RemoveProperty(Rml::PropertyId::Height);
+    }
+}
+
+// Whether another window is open in the slot's region.
+static bool SharesRegion(Rml::Element* slot, const Rml::ElementList& slots)
+{
+    return std::any_of(
+        slots.begin(), slots.end(), [slot](Rml::Element* other)
+        { return other != slot && other->GetParentNode() == slot->GetParentNode() && other->IsClassSet("open"); });
+}
+
+// An open contain slot takes the size its theme gives it; its window learns how it is held (slot-contain,
+// slot-shared on its panel) before it is measured, so the theme can lay the panel out for it.
+static void PrepareContainSlots(const Rml::ElementList& slots)
+{
+    for (Rml::Element* slot : slots)
+    {
+        Entry* entry = EntryFor(slot);
+        if (!IsContainSlot(slot) || entry == nullptr)
+            continue;
+        mu::ui::window::CObject* window = entry->getWindow ? entry->getWindow() : nullptr;
+        const bool open = slot->IsClassSet("open");
+        slot->SetClass("fitted", false);
+        slot->RemoveProperty(Rml::PropertyId::Width);
+        slot->RemoveProperty(Rml::PropertyId::Height);
+        if (window == nullptr || !window->SetSlotFit(open, open && SharesRegion(slot, slots)))
+            continue;
+        if (Rml::ElementDocument* document = window->GetPlacedDocument())
+        {
+            FRAME_PROFILE(UILayout);
+            document->UpdateDocument();
+        }
+    }
+}
+
+static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::Scaling::Transform& dock)
+{
+    CloseInactiveSlots(workspace);
+    Rml::ElementList slots = ActiveSlots(workspace);
     for (Rml::Element* slot : slots)
     {
         Entry* entry = EntryFor(slot);
@@ -340,6 +421,11 @@ static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::
         }
         if (window != nullptr)
             window->SetFillPlacementSize(0.f, 0.f);
+        if (entry != nullptr)
+        {
+            entry->contained = open && IsContainSlot(slot);
+            entry->fitScale = 0.f;
+        }
         slot->RemoveProperty(Rml::PropertyId::MinWidth);
         slot->RemoveProperty(Rml::PropertyId::MinHeight);
         if (fill)
@@ -353,7 +439,7 @@ static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::
             SetLength(slot, Rml::PropertyId::MinWidth, content.x * scale);
             SetLength(slot, Rml::PropertyId::MinHeight, content.y * scale);
         }
-        else if (open)
+        else if (open && !entry->contained)
         {
             const float scale = RegionScale(slot->GetParentNode(), dock);
             const Rml::Vector2f size = PanelSize(*entry);
@@ -361,8 +447,32 @@ static Rml::ElementList PrepareSlots(Rml::ElementDocument* workspace, const UI::
             SetLength(slot, Rml::PropertyId::Height, size.y * scale);
         }
     }
+    PrepareContainSlots(slots);
 
     return slots;
+}
+
+// Each open contain slot shrinks to its window drawn at the scale that fits it in the room the theme gave the
+// slot, so the theme's alignment packs the windows. True when a slot was fitted.
+static bool FitContainSlots(const Rml::ElementList& slots)
+{
+    bool fitted = false;
+    for (Rml::Element* slot : slots)
+    {
+        Entry* entry = EntryFor(slot);
+        if (entry == nullptr || !entry->contained)
+            continue;
+        const Rml::Vector2f room = slot->GetBox().GetSize(Rml::BoxArea::Border);
+        const Rml::Vector2f panel = PanelSize(*entry);
+        entry->fitScale = ContainScale(room.x, room.y, panel.x, panel.y);
+        if (entry->fitScale <= 0.f)
+            continue;
+        SetLength(slot, Rml::PropertyId::Width, panel.x * entry->fitScale);
+        SetLength(slot, Rml::PropertyId::Height, panel.y * entry->fitScale);
+        slot->SetClass("fitted", true);
+        fitted = true;
+    }
+    return fitted;
 }
 
 static void PublishWorkspaceBounds(Rml::ElementDocument* workspace, Rml::Element* content)
@@ -444,7 +554,7 @@ static void PlaceSlots(const Rml::ElementList& slots, const UI::Scaling::Transfo
             continue;
         }
 
-        const float scale = RegionScale(slot->GetParentNode(), dock);
+        const float scale = entry->fitScale > 0.f ? entry->fitScale : RegionScale(slot->GetParentNode(), dock);
         const Rml::Vector2f offset = slot->GetAbsoluteOffset(Rml::BoxArea::Border);
         const Rml::Vector2f size = slot->GetBox().GetSize(Rml::BoxArea::Border);
         entry->box = {offset.x, offset.y, size.x, size.y, scale};
@@ -520,6 +630,11 @@ static void ArrangeNow()
             workspace->UpdateDocument();
         }
     }
+    if (FitContainSlots(slots))
+    {
+        FRAME_PROFILE(UILayout);
+        workspace->UpdateDocument();
+    }
     UpdateUncoveredArea(workspace, slots);
     PlaceSlots(slots, dock);
     RestoreUnslotted(slots);
@@ -572,9 +687,7 @@ bool InitialPosition(std::string_view slotName, float width, float height, float
     if (workspace == nullptr)
         return false;
 
-    Rml::ElementList slots;
-    workspace->QuerySelectorAll(slots, ".slot");
-    for (Rml::Element* slot : slots)
+    for (Rml::Element* slot : ActiveSlots(workspace))
     {
         if (slot->GetAttribute<Rml::String>("data-window", "") != slotName)
             continue;
@@ -613,6 +726,38 @@ void SetWorkspaceMode(std::string_view mode, bool on)
     if (Rml::ElementDocument* workspace = g_workspaceView.Document())
         workspace->SetClass(name, on);
     Invalidate();
+}
+
+bool AnyContainSlotOpen()
+{
+    return std::any_of(g_windows.begin(), g_windows.end(),
+                       [](const auto& item) { return item.second.hasBox && item.second.contained; });
+}
+
+bool ContainSlotAt(float x, float y)
+{
+    return std::any_of(g_windows.begin(), g_windows.end(),
+                       [x, y](const auto& item)
+                       {
+                           const Entry& entry = item.second;
+                           const PlacementParticipant::Box& box = entry.box;
+                           return entry.hasBox && entry.contained && x >= box.left && x < box.left + box.width &&
+                                  y >= box.top && y < box.top + box.height;
+                       });
+}
+
+bool ContainSlotsSpan(float& left, float& right)
+{
+    bool any = false;
+    for (const auto& [name, entry] : g_windows)
+    {
+        if (!entry.hasBox || !entry.contained)
+            continue;
+        left = any ? std::min(left, entry.box.left) : entry.box.left;
+        right = any ? std::max(right, entry.box.left + entry.box.width) : entry.box.left + entry.box.width;
+        any = true;
+    }
+    return any;
 }
 
 float UncoveredWorldLeftIn(const UI::Scaling::Transform& transform)

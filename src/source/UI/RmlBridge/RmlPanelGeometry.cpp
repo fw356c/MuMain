@@ -63,6 +63,24 @@ bool UI::RmlBridge::SlotPlacement::Set(float newLeft, float newTop, float newSca
     return true;
 }
 
+bool UI::RmlBridge::SlotPlacement::SetFit(bool newContained, bool newShared)
+{
+    if (contained == newContained && shared == newShared)
+        return false;
+    contained = newContained;
+    shared = newShared;
+    return true;
+}
+
+void UI::RmlBridge::SlotPlacement::ApplyFit(Rml::ElementDocument* doc, const char* panelId) const
+{
+    Rml::Element* panel = doc != nullptr ? doc->GetElementById(panelId) : nullptr;
+    if (panel == nullptr)
+        return;
+    panel->SetClass("slot-contain", contained);
+    panel->SetClass("slot-shared", shared);
+}
+
 void UI::RmlBridge::SlotPlacement::Apply(Rml::ElementDocument* doc, const char* panelId) const
 {
     Rml::Element* panel = doc != nullptr ? doc->GetElementById(panelId) : nullptr;
@@ -93,7 +111,10 @@ void UI::RmlBridge::SlotPlacement::Sync(Rml::ElementDocument* doc, const char* p
         return;
     Rml::Element* panel = doc->GetElementById(panelId);
     if (panel != nullptr && !panel->IsClassSet("slot-placed"))
+    {
         Apply(doc, panelId);
+        ApplyFit(doc, panelId);
+    }
 }
 
 void UI::RmlBridge::SlotPlacement::ResetDrag(Rml::ElementDocument* doc, const char* panelId)

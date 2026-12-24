@@ -125,7 +125,7 @@ theme reload, a HUD part shown or hidden, the chat log resizing) call `Invalidat
   out bigger than its slot and ran under the HUD.
 - Without a slot, `place(nullptr)` restores the component's own placement.
 
-## 4. Slot sizing: content or fill
+## 4. Slot sizing: content, fill or contain
 
 - **`data-fit="content"`** (default): the slot takes the window's `#panel` layout box (reference
   px) times the region's scale.
@@ -134,6 +134,14 @@ theme reload, a HUD part shown or hidden, the chat log resizing) call `Invalidat
   `CObject::GetFillDocument()`, using `UI::RmlBridge::FillPlacementSize`, and a top-right
   `#frame_corner_close` element (base.rcss), so its close follows the filled panel. A
   window without fill support falls back to content and logs a warning.
+
+- **`data-fit="contain"`**: the theme sizes the slot (its room), and the window is drawn at the
+  largest scale at which its whole `#panel` fits there; the slot then shrinks to the drawn window, so
+  the region's alignment packs the windows. While a contain slot holds it, the window's panel has the
+  class `slot-contain`, and `slot-shared` while another window is open in the same region; the
+  workspace measures the panel with them, so a theme can lay the panel out for the room (the touch
+  HUD's inventory shows its equipment beside its grid alone, only its grid beside the vault). Any
+  placed window can be contained: its native grids and 3D items follow the drawn boxes.
 
 24 windows can fill: the docked RmlUi windows (character, pet, party, guild info and make,
 command and command list, NPC dialogue, quest log and progress, MU Helper config and detail,
@@ -156,6 +164,14 @@ Example — character info as a 35 %-wide full-height column inside `#safe_area`
 .side-panel { left: 0; right: 0; top: 0; bottom: 0; display: flex; }
 .character-fill { width: 35%; height: 100%; }
 ```
+
+### Slots of a workspace mode
+
+`UI::Placement::SetWorkspaceMode()` sets a class on the workspace's body (the touch controls' HUD
+sets `touch-hud`). A region or slot marked `data-mode="touch-hud"` is there only in that mode, one
+marked `data-not-mode="touch-hud"` only outside it, so a window can have another slot in a mode:
+the touch HUD's item windows leave the right dock for the `item-stage` region, where they stand side
+by side in contain slots (docs/touch-controls.md, Items).
 
 ## 5. Uncovered world area
 

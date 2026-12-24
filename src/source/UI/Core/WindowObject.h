@@ -93,6 +93,16 @@ namespace mu::ui::window
         {
             if (m_slotPlacement.Set(0.f, 0.f, 0.f))
                 m_slotPlacement.Apply(GetPlacedDocument(), PlacedRootId());
+            SetSlotFit(false, false);
+        }
+        // How the workspace's slot holds this window (UI::RmlBridge::SlotPlacement::contained and shared), as
+        // classes on the placed panel. Returns whether they changed, so the panel needs laying out again.
+        bool SetSlotFit(bool contained, bool shared)
+        {
+            if (!m_slotPlacement.SetFit(contained, shared))
+                return false;
+            m_slotPlacement.ApplyFit(GetPlacedDocument(), PlacedRootId());
+            return true;
         }
         // The workspace opens this window's slot again: a drag the player made ends.
         void ResetSlotDrag() const { UI::RmlBridge::SlotPlacement::ResetDrag(GetPlacedDocument(), PlacedRootId()); }

@@ -34,11 +34,19 @@ namespace UI::RmlBridge
         float left = 0.f;
         float top = 0.f;
         float scale = 0.f;
+        // A data-fit="contain" slot holds the window (class "slot-contain"), and other windows share its region
+        // (class "slot-shared"): the theme may lay the panel out for that, the workspace measuring it as laid out.
+        bool contained = false;
+        bool shared = false;
 
         // Returns whether the placement changed.
         bool Set(float newLeft, float newTop, float newScale);
+        // Returns whether the fit changed.
+        bool SetFit(bool newContained, bool newShared);
         // Places `panelId` in `doc` and sets its "slot-placed" class, or clears both while unplaced.
         void Apply(Rml::ElementDocument* doc, const char* panelId) const;
+        // Sets the fit's classes on `panelId` in `doc`.
+        void ApplyFit(Rml::ElementDocument* doc, const char* panelId) const;
         // Applies the placement again to a document that lost it (rebuilt by a theme switch).
         void Sync(Rml::ElementDocument* doc, const char* panelId) const;
         // Returns a panel the player dragged (MakeDraggable()) to where its slot puts it.
