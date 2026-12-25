@@ -76,7 +76,9 @@ along as on a PC), so a finger beside the windows never walks the hero.
 - Opening the inventory closes the character window and the pet's (they would stand over it). On a PC, and with the
   touch controls off, the windows dock on the right as before.
 
-In the item windows a tap on an item no longer picks it up: it selects it (its cells light gold) and opens a small
+In the item windows (the bag and the equipment, the vault on either page, the NPC shop, your own and other players'
+shops, both sides of the trade, the Chaos Machine and the lucky items) a single quick tap on an item no longer picks
+it up: at once, with no hold, it selects it (its cells light gold) and opens a small
 framed popover in the column beside the windows (without the larger windows, beside the item's grid on the side with
 more room), level with the item, with what the item's tooltip says (scrolling with a finger when long) and a 44dp
 button for each thing that can be done with it. A finger held still on an item opens it too; the PC's tooltip never
@@ -96,9 +98,12 @@ shows over the item windows (the repair cost still does, in repair mode):
 | Largar | an inventory item, with no shop, vault, trade or mix open | drops it at the hero's feet after asking; expensive items are refused as on a PC |
 
 Use, equip, unequip and drop follow the PC's rules for when the right click does them (for instance not while the
-vault or a shop is open). A tap on the same item, on another item (which it opens for), beside the windows (which then
-stay open), the close mark or Back closes it. With the right click gone, a long hold over an item opens its popover,
-and items are moved with Mover rather than dragged.
+vault or a shop is open). A tap on another item shows that one; a tap on the item it shows keeps it open. A tap on an
+empty cell or slot, beside the windows (which then stay open), the close mark or Back closes it; the windows never act
+on a tap the popover took (an empty cell's click, a shop's buy). The tap opens the item where the finger landed as soon as it
+lifts, even if it slid a little on the way. The other trader's items show what they are, with no buttons. A long hold over an
+item opens its popover too, and items are moved with Mover rather than dragged; while an item is being moved, a tap
+drops it where it lands.
 
 **Organizar** (the last button along the inventory's bottom, only with the touch controls on) sorts the inventory's
 grid: the biggest items first (cells, then height), then by kind and level, each in the first free place reading left

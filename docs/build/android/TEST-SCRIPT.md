@@ -234,3 +234,11 @@ ask them how it felt and write it down.
     bag's, its texts inside its frame (none cut at the right edge), "Please upload the assembly" under the grid and
     Mix at the bottom right, screenshot; put a chaos item in and mix. On a PC the vault, the shops, the Chaos Machine
     and the menu must look exactly as before (15 rows, no strip).
+35. One tap opens an item (any item window): tap an item quickly once, without holding, in the bag, an equipment
+    slot, the vault (both pages), an NPC shop, another player's shop and your own, the trade (yours and the partner's:
+    the partner's shows only its text, no buttons), the Chaos Machine and the lucky items: each time the popover
+    opens at once, screenshot each. Tap the same item again: it stays open. Tap another item: it shows that one. Tap
+    an empty cell: it closes and nothing else happens (nothing bought, nothing picked up). Tap with a finger that slides
+    a little while tapping: it still opens. Hold an item 1 s: it opens too, no right click. Mover an item and tap a
+    free cell: it drops there (also after resting the finger on the cell). Jewel bank: tap a row: its page opens (a
+    list, not a grid). On a PC a click still picks an item up as before.

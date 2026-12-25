@@ -109,6 +109,15 @@ TEST_CASE("Shops offer to buy, the other player's trade offer only shows")
     CHECK(ActionsFor(facts) == Actions{ItemAction::Move});
 }
 
+TEST_CASE("An item of the lucky items window is only moved")
+{
+    ItemFacts facts;
+    facts.place = ItemPlace::LuckyItem;
+    facts.inventoryOpen = true;
+    CHECK(ActionsFor(facts) == Actions{ItemAction::Move});
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+}
+
 TEST_CASE("An item goes in one tap between the inventory and the vault, the trade or the chaos machine")
 {
     ItemFacts facts;

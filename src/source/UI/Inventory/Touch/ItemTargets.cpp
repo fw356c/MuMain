@@ -9,6 +9,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryExtension.h"
 #include "UI/Inventory/ItemBankWindow.h"
+#include "UI/Inventory/LuckyItemWnd.h"
 #include "UI/Inventory/MixInventory.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/MyShopInventory.h"
@@ -97,6 +98,8 @@ std::vector<OpenGrid> OpenGrids()
     }
     if (IsOpen(INTERFACE_MIXINVENTORY))
         AddGrid(grids, g_pMixInventory->GetInventoryCtrl(), ItemPlace::Mix);
+    if (IsOpen(INTERFACE_LUCKYITEMWND))
+        AddGrid(grids, g_pLuckyItemWnd->GetInventoryCtrl(), ItemPlace::LuckyItem);
     return grids;
 }
 

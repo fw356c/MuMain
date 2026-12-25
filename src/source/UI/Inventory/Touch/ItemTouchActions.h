@@ -44,6 +44,8 @@ enum class ItemPlace : std::uint8_t
     TradeOwn,
     TradeOther,
     Mix,
+    // The lucky items window's grid (the items traded in or refined).
+    LuckyItem,
 };
 
 // The window an item goes to in one tap, the right click's move between two open windows.

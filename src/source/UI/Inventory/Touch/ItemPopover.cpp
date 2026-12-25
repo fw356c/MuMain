@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
+#include "UI/Inventory/Touch/ItemTapDecision.h"
 
 #include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
@@ -222,7 +223,7 @@ void ItemPopover::OnWindowSystemReleased()
 void ItemPopover::Release()
 {
     m_target.reset();
-    m_pressed.reset();
+    m_swallowing = false;
     m_pendingAction.reset();
     m_pendingBack = false;
     m_moving = false;
@@ -308,53 +309,54 @@ bool ItemPopover::TakesWindowMouseInput()
     return HandleTap();
 }
 
-// A press on an item is held back until the finger lifts: lifted on the same item, it opens the popover. A finger
-// held still on an item opens it at once.
+// A tap on an item opens its popover at once: the touch controls press a window only when a tap's finger lifts, so
+// the press is the whole tap (ItemTapDecision.h). The windows then see nothing of it until the button is up again.
 bool ItemPopover::HandleTap()
 {
     HandleHold();
-    if (m_pressed)
-    {
-        if (IsRelease(VK_LBUTTON))
-        {
-            const std::optional<ItemTarget> here = ItemAtPointer();
-            if (here && *here == *m_pressed)
-            {
-                if (m_target == here)
-                    Hide();
-                else
-                    Open(*here);
-            }
-            m_pressed.reset();
-            return true;
-        }
-        if (IsNone(VK_LBUTTON))
-        {
-            m_pressed.reset();
-            return false;
-        }
-        return true;
-    }
-
-    if (!IsPress(VK_LBUTTON) || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode())
+    if (m_swallowing)
+        return SwallowUntilUp();
+    if (!IsPress(VK_LBUTTON))
         return false;
-    m_pressed = ItemAtPointer();
-    if (m_pressed)
-        return true;
-    const bool popoverWasOpen = m_target.has_value();
-    if (popoverWasOpen)
+
+    const std::optional<ItemTarget> here = ItemAtPointer();
+    PressFacts facts;
+    facts.onItem = here.has_value();
+    facts.popoverOpen = m_target.has_value();
+    facts.onItemCells = facts.onItem || IsPointerOverItemCells();
+    facts.onVeil = m_veil.IsPointerOnVeil();
+    facts.windowDecides = CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode();
+    const PressOutcome outcome = DecidePress(facts);
+    switch (outcome)
+    {
+    case PressOutcome::OpenItem:
+        if (m_target != here)
+            Open(*here);
+        break;
+    case PressOutcome::Close:
+    case PressOutcome::CloseAndPassOn:
         Hide();
-    return HandlePressOff(popoverWasOpen);
+        break;
+    case PressOutcome::Back:
+        m_pendingBack = true;
+        break;
+    case PressOutcome::PassOn:
+        break;
+    }
+    m_swallowing = SwallowsRelease(outcome);
+    return m_swallowing;
 }
 
-// A press beside the items: on the veil it closes the popover, or else the windows, as Back does; elsewhere it
-// goes on to whatever it pressed.
-bool ItemPopover::HandlePressOff(bool popoverWasOpen)
+// The rest of a tap the popover took: the windows get neither its held button nor its release.
+bool ItemPopover::SwallowUntilUp()
 {
-    if (!m_veil.IsPointerOnVeil())
+    if (IsNone(VK_LBUTTON))
+    {
+        m_swallowing = false;
         return false;
-    if (!popoverWasOpen)
-        m_pendingBack = true;
+    }
+    if (IsRelease(VK_LBUTTON))
+        m_swallowing = false;
     return true;
 }
 
@@ -388,7 +390,7 @@ bool ItemPopover::HandleMoving()
     if (IsPress(VK_LBUTTON) && !IsPointerOverItemCells())
     {
         EndMoving(true);
-        m_pressed.reset();
+        m_swallowing = false;
         return true;
     }
     return false;

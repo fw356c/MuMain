@@ -1,7 +1,7 @@
 // The touch controls' item popover (docs/touch-controls.md, Items). With the touch controls on, a tap on an item in
-// an item window (inventory, vault, shops, trade, mix, the equipment) no longer picks it up: it selects it and opens
-// a small framed popover next to it with what the item's tooltip says and buttons for what can be done with it
-// (ItemTouchActions.h). Each button does what the mouse does: the right click's use, equip and drop, the click that
+// an item window (inventory, vault, shops, trade, mix, lucky items, the equipment) no longer picks it up: it selects it
+// and opens a small framed popover next to it with what the item's tooltip says and buttons for what can be done with
+// it (ItemTouchActions.h). Each button does what the mouse does: the right click's use, equip and drop, the click that
 // buys, the pick-up and drop that move. Move (and Apply, for a jewel) picks the item up and marks where it can go;
 // the next tap there drops it as a click would, and Back or a tap off the windows puts it back.
 //
@@ -63,7 +63,7 @@ private:
 
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     bool HandleTap();
-    bool HandlePressOff(bool popoverWasOpen);
+    bool SwallowUntilUp();
     void HandleHold();
     bool HandleMoving();
     void Open(const ItemTarget& target);
@@ -83,8 +83,8 @@ private:
                                             {{"Data/Interface/RmlUi/touch_item_popover.rml"}}};
     // The item the popover shows; none while it is closed.
     std::optional<ItemTarget> m_target;
-    // The item the finger pressed, until it lifts: a tap on it opens the popover.
-    std::optional<ItemTarget> m_pressed;
+    // The popover took a press: the windows get nothing of it until the button is up again.
+    bool m_swallowing = false;
     // A button tapped, done in the next frame's input (RmlUi reports it while it handles the event).
     std::optional<ItemAction> m_pendingAction;
     bool m_pendingClose = false;

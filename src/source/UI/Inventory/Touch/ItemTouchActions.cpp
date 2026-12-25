@@ -56,6 +56,7 @@ std::vector<ItemAction> ActionsFor(const ItemFacts& facts)
         actions.push_back(ItemAction::Move);
         break;
     case ItemPlace::MyShop:
+    case ItemPlace::LuckyItem:
         actions.push_back(ItemAction::Move);
         break;
     case ItemPlace::TradeOther:
@@ -89,6 +90,7 @@ TransferTarget TransferTargetFor(const ItemFacts& facts)
     case ItemPlace::PersonalShop:
     case ItemPlace::MyShop:
     case ItemPlace::TradeOther:
+    case ItemPlace::LuckyItem:
         break;
     }
     return TransferTarget::None;
