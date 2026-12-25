@@ -329,3 +329,9 @@
 	line-height: 15dp;
 }
 #panel[data-kind="chaos-mix"] .gmd-button-cell:nth-child(-n+3) .gmd-btn { margin-top: 3dp; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* The Chaos Goblin's menu opens over the Chaos Machine, which the touch HUD (body.touch, never on a PC) shows larger
+   beside the bag in the middle of the screen: the menu stands in the column the item stage leaves free on the right
+   (the item popover's, workspace.rcss), not over the two windows. */
+#panel.touch[data-kind="chaos-mix"] { left: auto; right: 32dp; margin-left: 0; top: 50dp; }

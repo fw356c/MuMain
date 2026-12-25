@@ -846,3 +846,21 @@
 #panel[data-kind="elpis"] .gmd-btn:active, #panel[data-kind="elpis-about"] .gmd-btn:active { image-color: rgb(153, 153, 153); decorator: image(classic-elpis-btn fill); }
 #panel[data-kind="elpis"] .gmd-btn-label, #panel[data-kind="elpis-about"] .gmd-btn-label { color: rgb(230, 220, 200); }
 #panel[data-kind="elpis"] .gmd-button-cell.compact, #panel[data-kind="elpis-about"] .gmd-button-cell.compact { display: none; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC) every window wears the touch frame on its back layer
+   (base.rcss), and the stone layers above hide; the boxes laid out like a native one put decorator: none on that
+   layer above, which left them with no back at all on a phone (their texts and buttons floating over the windows).
+   They get the touch frame back here. */
+#panel.touch.native-frame .window-shell-sprite-back,
+#panel.touch.system-menu .window-shell-sprite-back {
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+/* The Chaos Goblin's menu opens over the Chaos Machine, which the touch HUD shows larger beside the bag in the middle
+   of the screen: the menu stands in the column the item stage leaves free on the right (the item popover's,
+   workspace.rcss), not over the two windows. */
+#panel.touch[data-kind="chaos-mix"] { left: auto; right: 40dp; margin-left: 0; top: 50dp; }
