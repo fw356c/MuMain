@@ -2,7 +2,9 @@
 
 // Where an item grid's cells are, in window pixels: the theme's .item-grid box and
 // .item-cell pitch (CInventoryCtrl::FollowGridPx()), or the original's 20-unit cells until the
-// document has laid out.
+// document has laid out. A theme may draw fewer rows than the grid has (the touch layouts of the
+// 8x15 vault and shop): the grid then shows a page of its rows, and every point and box below is
+// that page's, in the grid's own row numbers.
 namespace UI::Items
 {
 struct GridRect
@@ -19,7 +21,11 @@ public:
     static constexpr float DefaultPitch = 20.f;
 
     GridGeometry() = default;
+    // (left, top) is where the first shown row starts.
     GridGeometry(float left, float top, float pitchX, float pitchY, int columns, int rows);
+
+    // The same grid showing `shownRows` rows from `firstRow` (clamped into the grid).
+    GridGeometry ShowingRows(int firstRow, int shownRows) const;
 
     float Left() const { return m_Left; }
     float Top() const { return m_Top; }
@@ -27,7 +33,21 @@ public:
     float PitchY() const { return m_PitchY; }
     int Columns() const { return m_Columns; }
     int Rows() const { return m_Rows; }
-    GridRect Bounds() const { return {m_Left, m_Top, m_Columns * m_PitchX, m_Rows * m_PitchY}; }
+    int FirstShownRow() const
+    {
+        return m_FirstRow;
+    }
+    int ShownRows() const
+    {
+        return m_ShownRows;
+    }
+    // Whether any of rows [row, row + height) is shown.
+    bool ShowsAnyOf(int row, int height) const;
+    // The shown rows' box.
+    GridRect Bounds() const
+    {
+        return {m_Left, m_Top, m_Columns * m_PitchX, m_ShownRows * m_PitchY};
+    }
 
     bool Contains(float x, float y) const;
     // The cell holding (x, y); false outside the grid.
@@ -35,7 +55,7 @@ public:
     // The cell (x, y) falls in, also outside the grid, one further out on the negative side as
     // the original counted it: where an item hanging off the grid starts.
     void CellOf(float x, float y, int& column, int& row) const;
-    // Whether (column, row) is one of the grid's cells.
+    // Whether (column, row) is one of the grid's cells, shown or not.
     bool HasCell(int column, int row) const;
     // The cell an item whose box starts at (left, top) lands on, also outside the grid (see CellOf):
     // the one holding the centre of its first cell, as the original counted it. A box a few pixels
@@ -56,7 +76,24 @@ private:
     float m_PitchY = DefaultPitch;
     int m_Columns = 0;
     int m_Rows = 0;
+    int m_FirstRow = 0;
+    int m_ShownRows = 0;
 };
+
+// The pages of a grid that shows fewer rows than it has. Two pages in a row share one row, so an
+// item standing on the line between them is whole on neither but seen on both, and the last page
+// ends on the grid's last row: the 8x15 vault shown 8 rows at a time has two pages, rows 0-7 and
+// 7-14.
+namespace Paging
+{
+// How many rows of a grid of `rows` rows a box `drawnHeight` tall at `pitchY` shows: all of them
+// unless the box is clearly shorter (at least one).
+int ShownRows(float drawnHeight, float pitchY, int rows);
+// How many pages it takes to show `rows` rows `shownRows` at a time (1 when they all show).
+int PageCount(int rows, int shownRows);
+// The first row of page `page` (from 0; clamped to the pages there are).
+int FirstRowOf(int page, int rows, int shownRows);
+} // namespace Paging
 
 // Where the pointer holds a dragged item, in cells from its top-left, so a drag keeps its hold
 // across grids of different pitches.

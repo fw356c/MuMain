@@ -2,6 +2,8 @@
 
 #include <RmlUi/Core/Types.h>
 
+#include <functional>
+#include <string>
 #include <vector>
 
 namespace Rml
@@ -30,4 +32,25 @@ using ItemGridCells = std::vector<ItemGridCell>;
 
 // Registers ItemGridCell and its array on a window's data model, once per constructor.
 void RegisterItemGridCells(Rml::DataModelConstructor& c);
+
+// The page of rows a grid shows when its theme draws fewer rows than it has (the touch layouts of
+// the 8x15 vault and shop, UI::Items::Paging): the cells above are that page's. One page when the
+// theme draws them all.
+struct ItemGridPage
+{
+    int page = 1; // from 1
+    int pages = 1;
+    // The items none of whose cells the page shows, on the rows before it and after it.
+    int before = 0;
+    int after = 0;
+
+    bool operator==(const ItemGridPage&) const = default;
+};
+
+// Binds `page` as "grid_page" (grid_page.page, .pages, .before, .after) and the document's
+// grid_page_turn(step) to `turn` (-1 the page before, 1 the page after).
+void BindItemGridPage(Rml::DataModelConstructor& c, ItemGridPage& page, std::function<void(int)> turn);
+
+// The window's title with the page it shows ("Baú 1/2 (Aberto) · pág. 1/2"), or as it is with one page.
+std::wstring PagedTitle(const std::wstring& title, const ItemGridPage& page);
 } // namespace UI::Items

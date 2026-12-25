@@ -64,6 +64,7 @@ namespace mu::ui::window
             Rml::String repairGoldTier; // UI::RmlBridge::GoldTierKey() of the amount
             // The grids as their documents draw them (CInventoryCtrl::Cells()).
             UI::Items::ItemGridCells gridCells;
+            UI::Items::ItemGridPage gridPage; // the rows shown, on touch (ItemGridModel.h)
         };
         void BindRmlModel(Rml::DataModelConstructor& c, NPCShopRmlModel& model);
         UI::RmlBridge::ThemedView<NPCShopRmlModel> m_RmlView{"npc_shop",

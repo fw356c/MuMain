@@ -73,6 +73,12 @@ void CStorageInventoryExt::BindRmlModel(Rml::DataModelConstructor& c, StorageExt
     UI::RmlBridge::BindWindowClose(c, [] { g_pNewUISystem->Hide(INTERFACE_STORAGE); });
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    UI::Items::BindItemGridPage(c, model.gridPage,
+                                [this](int step)
+                                {
+                                    if (m_pNewInventoryCtrl)
+                                        m_pNewInventoryCtrl->TurnPage(step);
+                                });
     c.Bind("text_px", &model.textPx);
     c.Bind("title", &model.title);
     c.Bind("exit_tooltip", &model.exitTooltip);
@@ -189,6 +195,11 @@ void CStorageInventoryExt::SyncRmlModel()
         m_RmlView.GetModel().gridCells = m_pNewInventoryCtrl->Cells();
         m_RmlView.MarkDirty("grid_cells");
     }
+    if (m_pNewInventoryCtrl && m_RmlView.GetModel().gridPage != m_pNewInventoryCtrl->Page())
+    {
+        m_RmlView.GetModel().gridPage = m_pNewInventoryCtrl->Page();
+        m_RmlView.MarkDirty("grid_page");
+    }
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
 
     auto& model = m_RmlView.GetModel();
@@ -198,7 +209,8 @@ void CStorageInventoryExt::SyncRmlModel()
         if (model.*field != value) { model.*field = value; m_RmlView.MarkDirty(boundName); }
     };
 
-    syncWide(&StorageExtRmlModel::title, "title", I18N::Game::ExpandedVault);
+    syncWide(&StorageExtRmlModel::title, "title",
+             UI::Items::PagedTitle(I18N::Game::ExpandedVault, model.gridPage).c_str());
     syncWide(&StorageExtRmlModel::exitTooltip, "exit_tooltip", I18N::Game::Close388);
 }
 

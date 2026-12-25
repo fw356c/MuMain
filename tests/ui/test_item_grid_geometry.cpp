@@ -209,3 +209,114 @@ TEST_CASE("a held item keeps each axis's own pitch in a grid of non-square cells
     CHECK(place.column == 2);
     CHECK(place.row == 1);
 }
+
+TEST_CASE("an 8x15 grid shown 8 rows at a time has two pages sharing a row")
+{
+    using namespace UI::Items::Paging;
+    CHECK(PageCount(15, 8) == 2);
+    CHECK(FirstRowOf(0, 15, 8) == 0);
+    CHECK(FirstRowOf(1, 15, 8) == 7);
+    // Out-of-range pages clamp to the pages there are.
+    CHECK(FirstRowOf(5, 15, 8) == 7);
+    CHECK(FirstRowOf(-1, 15, 8) == 0);
+}
+
+TEST_CASE("a grid whose rows all show has one page")
+{
+    using namespace UI::Items::Paging;
+    CHECK(PageCount(15, 15) == 1);
+    CHECK(PageCount(8, 8) == 1);
+    CHECK(FirstRowOf(1, 15, 15) == 0);
+    // Taller pages, and a page of one row (no shared row possible), never page.
+    CHECK(PageCount(4, 9) == 1);
+    CHECK(PageCount(15, 1) == 1);
+}
+
+TEST_CASE("every row of a paged grid is on some page and the last page ends on the last row")
+{
+    using namespace UI::Items::Paging;
+    for (int rows = 2; rows <= 30; ++rows)
+    {
+        for (int shown = 2; shown <= rows; ++shown)
+        {
+            const int pages = PageCount(rows, shown);
+            CHECK(FirstRowOf(0, rows, shown) == 0);
+            CHECK(FirstRowOf(pages - 1, rows, shown) + shown == rows);
+            for (int page = 1; page < pages; ++page)
+            {
+                // Each page starts on or before the row the page before ended on: no row is skipped.
+                CHECK(FirstRowOf(page, rows, shown) <= FirstRowOf(page - 1, rows, shown) + shown - 1);
+                CHECK(FirstRowOf(page, rows, shown) > FirstRowOf(page - 1, rows, shown));
+            }
+        }
+    }
+}
+
+TEST_CASE("a grid's drawn height tells how many of its rows show")
+{
+    using namespace UI::Items::Paging;
+    CHECK(ShownRows(300.f, 20.f, 15) == 15);
+    CHECK(ShownRows(160.f, 20.f, 15) == 8);
+    // A fraction of a pixel short still shows the row.
+    CHECK(ShownRows(159.6f, 20.f, 15) == 8);
+    CHECK(ShownRows(400.f, 20.f, 15) == 15);
+    // Not laid out yet: all of them.
+    CHECK(ShownRows(0.f, 20.f, 15) == 15);
+    CHECK(ShownRows(5.f, 20.f, 15) == 1);
+}
+
+TEST_CASE("a grid showing a page of its rows finds and places cells in the grid's own rows")
+{
+    const GridGeometry whole{100.f, 200.f, 20.f, 20.f, 8, 15};
+    const GridGeometry page = whole.ShowingRows(7, 8);
+    CHECK(page.FirstShownRow() == 7);
+    CHECK(page.ShownRows() == 8);
+    CHECK(page.Rows() == 15);
+
+    int column = -1;
+    int row = -1;
+    // The page's top-left cell is row 7.
+    REQUIRE(page.CellAt(100.f, 200.f, column, row));
+    CHECK(column == 0);
+    CHECK(row == 7);
+    REQUIRE(page.CellAt(259.f, 359.f, column, row));
+    CHECK(column == 7);
+    CHECK(row == 14);
+    // Only the shown rows are under the grid's box.
+    CHECK_FALSE(page.CellAt(110.f, 360.f, column, row));
+    CHECK(page.Bounds().height == doctest::Approx(160.f));
+
+    // Boxes are drawn from the page's top.
+    const auto box = page.CellsRect(2, 9, 1, 2);
+    CHECK(box.x == doctest::Approx(140.f));
+    CHECK(box.y == doctest::Approx(240.f));
+    // An item standing above the page starts above its box.
+    CHECK(page.CellsRect(0, 5, 1, 4).y == doctest::Approx(160.f));
+
+    // A held item whose first cell is above the page lands on the hidden row it is over.
+    REQUIRE(page.ItemCellAt(100.f, 180.f, column, row));
+    CHECK(row == 6);
+    // Off the grid entirely, above row 0, it is outside as before.
+    const GridGeometry first = whole.ShowingRows(0, 8);
+    CHECK_FALSE(first.ItemCellAt(100.f, 180.f, column, row));
+    CHECK(row == -1);
+
+    // Which items the page shows any of.
+    CHECK(page.ShowsAnyOf(5, 3));
+    CHECK_FALSE(page.ShowsAnyOf(5, 2));
+    CHECK(page.ShowsAnyOf(14, 1));
+    CHECK_FALSE(first.ShowsAnyOf(8, 4));
+    CHECK(first.ShowsAnyOf(7, 4));
+}
+
+TEST_CASE("a page of rows stays inside the grid")
+{
+    const GridGeometry whole{0.f, 0.f, 20.f, 20.f, 8, 15};
+    CHECK(whole.ShownRows() == 15);
+    CHECK(whole.FirstShownRow() == 0);
+    const GridGeometry tooLow = whole.ShowingRows(12, 8);
+    CHECK(tooLow.FirstShownRow() == 7);
+    const GridGeometry tooMany = whole.ShowingRows(3, 40);
+    CHECK(tooMany.ShownRows() == 15);
+    CHECK(tooMany.FirstShownRow() == 0);
+}

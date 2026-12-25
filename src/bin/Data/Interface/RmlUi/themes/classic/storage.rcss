@@ -156,3 +156,25 @@
 
 /* A page of the vault above the page count of the account: items can only be withdrawn. */
 #title.withdraw-only { color: rgb(255, 170, 60); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* In the touch HUD's item stage (slot-contain, beside the bag; body.touch never matches on a PC) the vault is as
+   tall as the bag (190 x 275, touch_windows.rcss), so the workspace draws both at one scale and the vault's cells
+   are the bag's size: the grid shows 8 of its 15 rows (CInventoryCtrl pages them: rows 0-7 and 7-14), the page
+   strip (item_grid.rcss) stands at its right, and the wallet and the buttons move up under it. The items' image is
+   the shown rows' box, so an item across the page's edge is cut there. */
+body.touch #panel.slot-contain { width: 224px; height: 275px; }
+/* The title (and the vault's page arrows) centred over the wider panel; the touch frame (base.rcss) spans it. */
+body.touch #panel.slot-contain #title { left: 52px; }
+body.touch #panel.slot-contain .stor-page-prev { left: 43px; }
+body.touch #panel.slot-contain .stor-page-next { left: 168px; }
+body.touch #panel.slot-contain #item_grid,
+body.touch #panel.slot-contain #item_grid_counts { top: 44px; height: calc(8 * var(--item-cell)); }
+body.touch #panel.slot-contain #item_view { top: 44px; height: 160px; }
+body.touch #panel.slot-contain #grid_pages { left: 190px; top: 44px; height: 160px; }
+body.touch #panel.slot-contain #money_bg { top: 208px; }
+body.touch #panel.slot-contain .bg-left { top: 210px; }
+body.touch #panel.slot-contain #zen_text { top: 211px; right: 66px; }
+body.touch #panel.slot-contain #fee_label { top: 230px; }
+body.touch #panel.slot-contain #fee_value { top: 230px; right: 56px; }
+body.touch #panel.slot-contain .stor-btn { top: 247px; }

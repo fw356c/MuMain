@@ -101,3 +101,19 @@
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
 #panel { font-size: calc(var(--text-px, 12px) / var(--root-scale)); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* In the touch HUD's item stage (slot-contain, beside the bag; body.touch never matches on a PC) the shop is as tall
+   as the bag (275, touch_windows.rcss), so the workspace draws both at one scale and the shop's cells are the bag's
+   size: the grid shows 8 of its 15 rows (CInventoryCtrl pages them: rows 0-7 and 7-14; the items keep the places the
+   server gave them), the page strip (item_grid.rcss) stands at its right, and the repair cost and buttons move up
+   under it. The items' image is the shown rows' box, so an item across the page's edge is cut there. */
+body.touch #panel.slot-contain { width: 224px; height: 275px; }
+body.touch #panel.slot-contain #item_grid,
+body.touch #panel.slot-contain #item_grid_counts { top: 44px; height: calc(8 * var(--item-cell)); }
+body.touch #panel.slot-contain #item_view { top: 44px; height: 160px; }
+body.touch #panel.slot-contain #grid_pages { left: 190px; top: 44px; height: 160px; }
+body.touch #panel.slot-contain .repair-money { top: 208px; }
+body.touch #panel.slot-contain .repair-money-label,
+body.touch #panel.slot-contain .repair-money-value { top: 215px; }
+body.touch #panel.slot-contain .shop-btn { top: 238px; }

@@ -226,6 +226,12 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
     UI::RmlBridge::BindWindowClose(c, INTERFACE_STORAGE);
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    UI::Items::BindItemGridPage(c, model.gridPage,
+                                [this](int step)
+                                {
+                                    if (m_pNewInventoryCtrl)
+                                        m_pNewInventoryCtrl->TurnPage(step);
+                                });
     c.Bind("text_px", &model.textPx);
 
     c.Bind("title", &model.title);
@@ -510,6 +516,11 @@ void CStorageInventory::SyncRmlModel()
         m_RmlView.GetModel().gridCells = m_pNewInventoryCtrl->Cells();
         m_RmlView.MarkDirty("grid_cells");
     }
+    if (m_pNewInventoryCtrl && m_RmlView.GetModel().gridPage != m_pNewInventoryCtrl->Page())
+    {
+        m_RmlView.GetModel().gridPage = m_pNewInventoryCtrl->Page();
+        m_RmlView.MarkDirty("grid_page");
+    }
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
 
     auto syncBool = [this](bool StorageRmlModel::* field, const char* boundName, bool value)
@@ -536,7 +547,7 @@ void CStorageInventory::SyncRmlModel()
     {
         mu_swprintf(titleBuf, L"%ls (%ls)", I18N::Game::Storage, m_bLock ? I18N::Game::Close : I18N::Game::Open);
     }
-    syncWide(&StorageRmlModel::title, "title", titleBuf);
+    syncWide(&StorageRmlModel::title, "title", UI::Items::PagedTitle(titleBuf, m_RmlView.GetModel().gridPage).c_str());
     syncBool(&StorageRmlModel::titleLocked, "title_locked", m_bLock);
     syncBool(&StorageRmlModel::pagesVisible, "pages_visible", m_vaultPageCount > 1);
     syncBool(&StorageRmlModel::prevPageEnabled, "prev_page_enabled", m_vaultPage > 1);

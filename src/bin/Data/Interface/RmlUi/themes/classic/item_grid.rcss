@@ -65,3 +65,56 @@ body.touch .item-cell.drop-target .item-cell-drop { background-color: rgba(60, 1
 }
 
 .item-view { position: absolute; left: -20px; top: -20px; width: 230px; height: 469px; pointer-events: none; }
+
+/* The grid's pages (#grid_pages, the 8x15 vault and shop with the touch controls on, whose layouts draw 8 rows at a
+   time): a strip down the grid's right side, the page before at its top, the page after at its bottom, the page in
+   between. Each arrow carries a red count of the items wholly on the rows it goes to. The window's rcss places the
+   strip; the grid's documents only show it while there is more than one page, which never happens on a PC. */
+@spritesheet grid-page-up-sheet { src: "../../../newui_Bt_scroll_up.jpg"; grid-page-up: 0px 0px 15px 13px; grid-page-up-down: 0px 26px 15px 13px; }
+@spritesheet grid-page-dn-sheet { src: "../../../newui_Bt_scroll_dn.jpg"; grid-page-dn: 0px 0px 15px 13px; grid-page-dn-down: 0px 26px 15px 13px; }
+.grid-pages {
+	position: absolute;
+	width: 30px;
+	box-sizing: border-box;
+	border: 1px rgb(150, 120, 64);
+	border-radius: 0 4px 4px 0;
+	background-color: rgba(18, 14, 8, 235);
+	pointer-events: none;
+}
+.grid-page {
+	position: absolute;
+	left: 1px;
+	width: 26px;
+	height: 60px;
+	box-sizing: border-box;
+	border: 1px rgb(110, 88, 48);
+	border-radius: 3px;
+	background-color: rgba(40, 32, 18, 230);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.grid-page-prev { top: 1px; }
+.grid-page-next { bottom: 1px; }
+.grid-page:active { background-color: rgba(110, 82, 34, 240); border-color: rgb(255, 220, 140); }
+.grid-page.disabled { opacity: 0.35; pointer-events: none; }
+.grid-page-arrow { position: absolute; left: 2.5px; top: 20px; width: 19px; height: 17px; }
+.grid-page-prev .grid-page-arrow { decorator: image(grid-page-up); }
+.grid-page-next .grid-page-arrow { decorator: image(grid-page-dn); }
+.grid-page-prev:active .grid-page-arrow { decorator: image(grid-page-up-down); }
+.grid-page-next:active .grid-page-arrow { decorator: image(grid-page-dn-down); }
+.grid-page-count {
+	position: absolute;
+	right: -3px;
+	top: -3px;
+	width: 14px;
+	height: 14px;
+	border-radius: 7px;
+	background-color: rgb(200, 40, 28);
+	border: 1px rgb(255, 210, 160);
+	box-sizing: border-box;
+	text-align: center;
+	pointer-events: none;
+}
+.grid-page-count span { display: block; line-height: 12px; font-size: 0.8em; font-weight: bold; color: #ffffff; }
+.grid-page-number { position: absolute; left: 0; right: 0; top: 50%; height: 16px; margin-top: -8px; text-align: center; pointer-events: none; }
+.grid-page-number span { display: block; line-height: 16px; font-size: 0.85em; font-weight: bold; color: rgb(255, 220, 150); }

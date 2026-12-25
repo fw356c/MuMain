@@ -94,6 +94,12 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
         });
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    UI::Items::BindItemGridPage(c, model.gridPage,
+                                [this](int step)
+                                {
+                                    if (m_pNewInventoryCtrl)
+                                        m_pNewInventoryCtrl->TurnPage(step);
+                                });
     c.Bind("text_px", &model.textPx);
 
     c.Bind("title", &model.title);
@@ -301,6 +307,11 @@ void mu::ui::window::CNPCShop::SyncRmlModel()
         m_RmlView.GetModel().gridCells = m_pNewInventoryCtrl->Cells();
         m_RmlView.MarkDirty("grid_cells");
     }
+    if (m_pNewInventoryCtrl && m_RmlView.GetModel().gridPage != m_pNewInventoryCtrl->Page())
+    {
+        m_RmlView.GetModel().gridPage = m_pNewInventoryCtrl->Page();
+        m_RmlView.MarkDirty("grid_page");
+    }
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
 
     auto& model = m_RmlView.GetModel();
@@ -317,7 +328,7 @@ void mu::ui::window::CNPCShop::SyncRmlModel()
         syncText(field, boundName, StringUtils::WideToNarrow(text));
     };
 
-    syncWide(&NPCShopRmlModel::title, "title", I18N::Game::Merchant);
+    syncWide(&NPCShopRmlModel::title, "title", UI::Items::PagedTitle(I18N::Game::Merchant, model.gridPage).c_str());
 
     wchar_t taxRateBuf[256];
     mu_swprintf(taxRateBuf, I18N::Game::TaxRateDChangedInRealTime, m_iTaxRate);

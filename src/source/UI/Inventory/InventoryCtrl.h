@@ -186,7 +186,12 @@ namespace mu::ui::window
         bool m_bCanPushItem;
 
         UI::Items::ItemGridCells m_Cells;
+        // The page of rows shown (from 0) when the theme draws fewer rows than the grid has.
+        int m_Page;
         void UpdateCells();
+        // Every row's cells, before UpdateCells() keeps the shown page's.
+        void UpdateAllCells();
+        void KeepShownRows();
         // The touch controls' marks on the cells: the item the popover shows, and where the held item can go.
         static constexpr const char* TouchSelectedClass = "drop-selected";
         static constexpr const char* TouchMoveTargetClass = "drop-target";
@@ -278,8 +283,16 @@ namespace mu::ui::window
         // (Render3D()) into its own render target; this updates the cells and the tooltip.
         void Render();
 
-        // As of the last Render(); empty until then.
+        // As of the last Render(); empty until then. Only the shown page's rows (Geometry()).
         const UI::Items::ItemGridCells& Cells() const { return m_Cells; }
+
+        // A theme may draw fewer rows than the grid has (the touch layouts of the 8x15 vault and
+        // shop): the grid then shows a page of them (UI::Items::Paging), and its cells, hit tests,
+        // drop marks and items are that page's. The page stays across frames; a new list of items
+        // (RemoveAllItems()) starts on the first.
+        UI::Items::ItemGridPage Page() const;
+        // Shows the page `step` pages on (-1 back), within the pages there are.
+        void TurnPage(int step);
 
         const UI::Items::GridGeometry& Geometry() const { return m_Geometry; }
         // Each frame, in window pixels: the grid where the theme draws `gridId` in `doc`, transforms

@@ -9979,6 +9979,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchItemClose" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="TouchGridPage" xml:space="preserve">
+    <value>p. %d/%d</value>
+    <comment>An item grid shown a page of rows at a time on touch: the page and the page count, after the window's title.</comment>
+  </data>
   <data name="TouchItemMoving" xml:space="preserve">
     <value>Tap where the item goes</value>
   </data>

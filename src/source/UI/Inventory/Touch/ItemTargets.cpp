@@ -18,6 +18,8 @@
 #include "UI/Inventory/Trade.h"
 #include "UI/NPCs/NPCShop.h"
 
+#include <algorithm>
+
 namespace UI::Inventory::Touch
 {
 namespace
@@ -148,12 +150,16 @@ bool TargetBox(const ItemTarget& target, float& x, float& y, float& width, float
     if (item == nullptr)
         return false;
     const ITEM_ATTRIBUTE& attribute = ItemAttribute[item->Type];
-    const UI::Items::GridRect box =
-        target.grid->Geometry().CellsRect(item->x, item->y, attribute.Width, attribute.Height);
+    const UI::Items::GridGeometry& geometry = target.grid->Geometry();
+    const UI::Items::GridRect box = geometry.CellsRect(item->x, item->y, attribute.Width, attribute.Height);
+    // The part on the page the grid shows (an item across a page's edge).
+    const UI::Items::GridRect shown = geometry.Bounds();
+    const float top = std::max(box.y, shown.y);
+    const float bottom = std::min(box.y + box.height, shown.y + shown.height);
     x = box.x;
-    y = box.y;
+    y = top;
     width = box.width;
-    height = box.height;
+    height = std::max(0.f, bottom - top);
     return true;
 }
 

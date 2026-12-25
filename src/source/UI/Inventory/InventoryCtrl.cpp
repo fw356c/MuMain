@@ -306,6 +306,7 @@ void mu::ui::window::CInventoryCtrl::Init()
     m_pNewItemMng = nullptr;
     m_pOwner = nullptr;
     m_Geometry = {};
+    m_Page = 0;
     m_nColumn = m_nRow = 0;
     m_pdwItemCheckBox = nullptr;
     m_EventState = EVENT_NONE;
@@ -701,6 +702,7 @@ void mu::ui::window::CInventoryCtrl::RequestInventoryRefresh() const
 
 void mu::ui::window::CInventoryCtrl::RemoveAllItems()
 {
+    m_Page = 0;
     memset(m_pdwItemCheckBox, 0, sizeof(DWORD) * m_nColumn * m_nRow);
 
     auto li = m_vecItem.begin();
@@ -1197,6 +1199,22 @@ void mu::ui::window::CInventoryCtrl::MarkTouchCells()
 
 void mu::ui::window::CInventoryCtrl::UpdateCells()
 {
+    UpdateAllCells();
+    KeepShownRows();
+}
+
+void mu::ui::window::CInventoryCtrl::KeepShownRows()
+{
+    if (m_Geometry.ShownRows() >= m_nRow)
+        return;
+    const auto first = m_Cells.begin() + static_cast<std::ptrdiff_t>(m_Geometry.FirstShownRow()) * m_nColumn;
+    const auto last = first + static_cast<std::ptrdiff_t>(m_Geometry.ShownRows()) * m_nColumn;
+    m_Cells.erase(last, m_Cells.end());
+    m_Cells.erase(m_Cells.begin(), first);
+}
+
+void mu::ui::window::CInventoryCtrl::UpdateAllCells()
+{
     m_Cells.assign(static_cast<std::size_t>(m_nColumn * m_nRow), UI::Items::ItemGridCell{});
 
     for (int iCurSquareIndex = 0; iCurSquareIndex < m_nColumn * m_nRow; ++iCurSquareIndex)
@@ -1323,7 +1341,9 @@ bool UI::Items::DrawnGridGeometry(Rml::Element* grid, int columns, int rows, flo
             pitchY = cellSize.y * scale;
         }
     }
-    geometry = {offset.x, offset.y, pitchX, pitchY, columns, rows};
+    // A theme that draws the grid shorter than its rows shows a page of them.
+    const UI::Items::GridGeometry whole{offset.x, offset.y, pitchX, pitchY, columns, rows};
+    geometry = whole.ShowingRows(0, UI::Items::Paging::ShownRows(size.y, pitchY, rows));
     return true;
 }
 
@@ -1333,7 +1353,36 @@ void mu::ui::window::CInventoryCtrl::FollowGridPx(Rml::ElementDocument* doc, con
     if (!UI::Items::DrawnGridGeometry(doc ? doc->GetElementById(gridId) : nullptr, m_nColumn, m_nRow,
                                       m_Geometry.PitchX(), m_Geometry.PitchY(), geometry))
         return;
-    m_Geometry = geometry;
+    const int shownRows = geometry.ShownRows();
+    m_Page = std::clamp(m_Page, 0, UI::Items::Paging::PageCount(m_nRow, shownRows) - 1);
+    m_Geometry = geometry.ShowingRows(UI::Items::Paging::FirstRowOf(m_Page, m_nRow, shownRows), shownRows);
+}
+
+UI::Items::ItemGridPage mu::ui::window::CInventoryCtrl::Page() const
+{
+    UI::Items::ItemGridPage page;
+    page.page = m_Page + 1;
+    page.pages = UI::Items::Paging::PageCount(m_nRow, m_Geometry.ShownRows());
+    if (page.pages <= 1)
+        return page;
+    const int firstShown = m_Geometry.FirstShownRow();
+    for (const ITEM* pItem : m_vecItem)
+    {
+        const int height = ItemAttribute[pItem->Type].Height;
+        if (pItem->y + height <= firstShown)
+            ++page.before;
+        else if (!m_Geometry.ShowsAnyOf(pItem->y, height))
+            ++page.after;
+    }
+    return page;
+}
+
+void mu::ui::window::CInventoryCtrl::TurnPage(int step)
+{
+    const int shownRows = m_Geometry.ShownRows();
+    const int pages = UI::Items::Paging::PageCount(m_nRow, shownRows);
+    m_Page = std::clamp(m_Page + step, 0, pages - 1);
+    m_Geometry = m_Geometry.ShowingRows(UI::Items::Paging::FirstRowOf(m_Page, m_nRow, shownRows), shownRows);
 }
 
 POINT mu::ui::window::CInventoryCtrl::PointerPos()
@@ -1681,6 +1730,10 @@ void mu::ui::window::CInventoryCtrl::Render3D()
     {
         const ITEM* pItem = (*li);
         const ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
+        // An item on another page; one standing across the page's edge is cut there by the
+        // window's .item-view box.
+        if (!m_Geometry.ShowsAnyOf(pItem->y, pItemAttr->Height))
+            continue;
 
         const UI::Items::GridRect box = m_Geometry.CellsRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height);
 

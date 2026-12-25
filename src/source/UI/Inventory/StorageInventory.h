@@ -74,6 +74,7 @@ namespace mu::ui::window
             Rml::String lockTooltip;
             // The grids as their documents draw them (CInventoryCtrl::Cells()).
             UI::Items::ItemGridCells gridCells;
+            UI::Items::ItemGridPage gridPage; // the rows shown, on touch (ItemGridModel.h)
         };
         void BindRmlModel(Rml::DataModelConstructor& c, StorageRmlModel& model);
         UI::RmlBridge::ThemedView<StorageRmlModel> m_RmlView{"storage",
