@@ -221,3 +221,26 @@
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
 #panel { font-size: calc(var(--text-px, 12px) / var(--root-scale)); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* In the touch HUD's item stage (slot-contain, beside the bag; body.touch never matches on a PC) the Chaos Machine is
+   as tall as the bag (275, touch_windows.rcss), so the workspace draws both at one scale and its cells are the bag's
+   size: the tax and recipe lines under the title, then the grid, the lists under it and the Mix button at the bottom
+   right, in a column beside the lists. The texts wrap within their boxes rather than run past the frame. The mixes
+   with descriptions or a socket list (long-text) keep the tall layout, which has room for them. */
+body.touch #panel.slot-contain .mix-row,
+body.touch #panel.slot-contain .mix-row.mix-row-wide,
+body.touch #panel.slot-contain .mix-row.mix-row-wide.mix-required-zen {
+	height: auto;
+	white-space: normal;
+	line-height: calc(11px * var(--root-scale));
+}
+body.touch #panel.slot-contain .mix-list-line.mix-unwrapped { white-space: normal; }
+body.touch #panel.slot-contain:not(.long-text) { width: 224px; height: 275px; }
+body.touch #panel.slot-contain:not(.long-text) .mix-head { top: 40px; width: calc(194px * var(--root-scale)); }
+body.touch #panel.slot-contain:not(.long-text) #item_grid,
+body.touch #panel.slot-contain:not(.long-text) #item_grid_counts { top: 84px; }
+body.touch #panel.slot-contain:not(.long-text) .mix-list { top: 170px; width: calc(156px * var(--root-scale)); line-height: calc(13px * var(--root-scale)); }
+body.touch #panel.slot-contain:not(.long-text) .mix-list-line.mix-unwrapped { width: calc(156px * var(--root-scale)); }
+body.touch #panel.slot-contain:not(.long-text) .mix-advice { margin-top: calc(6px * var(--root-scale)); }
+body.touch #panel.slot-contain:not(.long-text) .mix-btn { left: 172px; top: 232px; }

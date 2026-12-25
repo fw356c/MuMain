@@ -9,7 +9,10 @@
 	<!-- CMixInventory: the frame, the item grid, the items and the mix sparkle C++ draws live into
 	     #item_view, the stack counts, title, Mix button, recipe-result content and the socket list
 	     box (SyncMixContentModel(), SyncSocketListModel(), MixInventory.cpp). -->
-	<div id="panel" data-style---text-px="text_px + 'px'">
+	<!-- long-text: the mixes with their own descriptions or a socket list, which keep the tall layout under the touch
+	     controls (mix_inventory.rcss). -->
+	<div id="panel" data-style---text-px="text_px + 'px'"
+	     data-class-long-text="description_lines.size > 0 || show_socket_list || show_socket_prompt">
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 		<!-- The frame. -->
 		<div class="bg-fill"></div>
