@@ -54,9 +54,23 @@ along as on a PC), so a finger beside the windows never walks the hero.
 - **With another item window** (the vault and its extension, the NPC shop, a player's personal shop, your own shop,
   the trade, the chaos machine, the lucky items, the jewel bank, the inventory's extensions) that window takes the
   left pane and the inventory shows only its bag on the right: the grid, the wallet and the buttons. Each is drawn as
-  large as its half allows: the bag about 1.5 times its docked size; the vault and the shops, whose 8x15 grids are
-  tall, about their docked size (the screen's height decides). The equipment comes back when the other window
+  large as its half allows, the bag about 1.5 times its docked size. The equipment comes back when the other window
   closes.
+- **The 8x15 grids** (the vault, its extension and the NPC shop) are as tall as the bag beside them, so their cells
+  are exactly the bag's size: they show 8 rows at a time, in two pages, rows 1-8 and 8-15 (row 8 is on both, so no
+  row is ever out of reach; the shop's items stay where the server put them). A strip down the grid's right side
+  turns the pages: ▲ the page before, ▼ the page after, the page between them, and the title ends with it ("Baú 1/2
+  (Aberto) · pág. 1/2"). A red number on an arrow counts the items wholly on the page it goes to. An item standing
+  across the page's edge (a tall one on rows 7-9) is cut at the grid's edge on both pages, and a tap on any part of
+  it that shows selects it. Taps, Mover's green cells and drops are the shown page's; Para o baú, Comprar, Vender
+  and the shop's drops act as on a PC (the one-tap move finds the first free place in all 15 rows, on either page).
+  A new list of items (opening the vault or the shop again, the vault's own pages) starts on page 1. The theme
+  decides: a grid drawn shorter than its rows is paged, so a PC, whose grids show all their rows, never is.
+- **The Chaos Machine** is as tall as the bag too, with cells of the bag's size: its recipe lines under the title,
+  the grid, the lists under it and Mix at the bottom right; its texts wrap inside the frame. The mixes with
+  descriptions or a socket list (the Osbourne, Jerridon, Elpis, seed and socket mixes) keep the tall window. The Chaos
+  Goblin's "Select method of combination" opens with its frame in the free column on the right, not over the
+  windows.
 - **The items** are drawn as large as the cells, and taps, moves, the drop marks, Organizar and the popover all follow
   the larger cells.
 - Opening the inventory closes the character window and the pet's (they would stand over it). On a PC, and with the
@@ -136,7 +150,8 @@ its silver ring there, which closes it. Only the frame changes: every window kee
 grids where they were, except the item windows, which open larger side by side (Items above). It covers the inventory and its extensions, the character, quests, pet, party, guild, vault,
 NPC, personal and own shops, trade, chaos machine and lucky items, NPC dialogue, MU Helper setup and detail, chat
 commands, the bank, the event windows (Blood Castle, Devil Square...), Move, roulette, cash shop, invasions, options,
-friends, letters and chat rooms, menu dialogs and confirmations, the server's message boxes, the reconnect and
+friends, letters and chat rooms, menu dialogs (the Classic and Season 2 themes' NPC menus laid out like their
+native boxes too: the Chaos Goblin's, the trainer's, Lahap's, Elpis's...) and confirmations, the server's message boxes, the reconnect and
 remember-password boxes, the game menu, the item popover and the player menu. Not (yet): the full-screen map (Tab),
 whose frame is the screen's edge, the cash shop's buy and gift dialogs, whose art draws their inner boxes, and the
 touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).

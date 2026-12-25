@@ -219,3 +219,18 @@ ask them how it felt and write it down.
     the items move inside the bag. Open the trade with the second character (if online): the trade left, the bag
     right. On a PC (or `MU_TOUCH_CONTROLS=0`) the inventory, the vault and the shops must dock on the right exactly as
     before, with the PC's tooltips.
+34. Paged vault and shop, Chaos Machine (Lorencia's vault NPC and a shop, Noria's Chaos Goblin): open the vault: its
+    cells are exactly as big as the bag's beside it, it shows 8 rows, the title ends in "pág. 1/2" and a strip down
+    the grid's right side has ▲ (dim), "1/2" and ▼, with a red number on ▼ when items lie wholly on rows 9-15,
+    screenshot. Tap ▼: rows 8-15 show (row 8 on both pages), "pág. 2/2", the red number moves to ▲, screenshot. Put a
+    tall item (a 2x3 armour or a 1x4 staff) with Mover so it stands on rows 7-9: it is cut at the grid's edge on both
+    pages, never drawn over the zen bar or the title, and a tap on its visible part opens its popover, screenshot.
+    Mover an item from the bag to page 2: the green cells are page 2's, it lands where tapped. With the vault full on
+    page 1 and free on page 2, Para o baú on a bag item: it goes to page 2 (the number on ▼ goes up). Close and open
+    the vault: page 1 again. Open an NPC shop with more than 8 rows of items: the same, its items where the server put
+    them; buy from page 2 with Comprar, sell a bag item with Vender and by Mover onto the shop, screenshot each. Talk
+    to the Chaos Goblin: the "Select method of combination" menu opens with its frame in the column on the right, not
+    over the windows, screenshot; pick Regular Combination: the machine shows beside the bag with cells as big as the
+    bag's, its texts inside its frame (none cut at the right edge), "Please upload the assembly" under the grid and
+    Mix at the bottom right, screenshot; put a chaos item in and mix. On a PC the vault, the shops, the Chaos Machine
+    and the menu must look exactly as before (15 rows, no strip).
