@@ -2,6 +2,8 @@
 # together with the game data (Data/, fonts/) of the same commit, because the client needs the data of its own
 # version: extract it over a MuMain folder; config.ini isn't part of it and stays.
 # Based on the Windows job of fork-ci.yml.
+# Run on season2-custom with the MU_UPDATE_SIGNING_KEY secret, it also publishes the build as a GitHub Release that the
+# game VM serves to the launcher (the update pipeline: docs/auto-update.md).
 name: Season 2 Windows build
 
 # Started by hand (Actions > Season 2 Windows build > Run workflow, branch season2-custom), once a batch of
@@ -19,7 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  # Write: the GitHub Release of the update channel.
+  contents: write
 
 env:
   GIT_CONFIG_COUNT: 2
@@ -139,6 +142,22 @@ jobs:
           }
           Copy-Item -Path (Join-Path $crtDirectory.FullName "*.dll") -Destination $runtimeDirectory -Force
 
+      - name: Build the launcher
+        id: launcher
+        shell: bash
+        run: |
+          # The launcher sits at the client root, next to Main.exe: players start the game through it.
+          project=src/updater/launcher/MuLauncher.csproj
+          if [ ! -f "$project" ]; then
+            echo "::warning::No $project yet: the client ships without the launcher and no update channel is published."
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dotnet publish "$project" -c Release -r win-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:PublishTrimmed=false -o out/launcher
+          cp out/launcher/MuLauncher.exe out/build/season2-windows/src/Release/
+          echo "built=true" >> "$GITHUB_OUTPUT"
+
       - name: Archive runtime
         shell: bash
         run: >
@@ -153,3 +172,56 @@ jobs:
           path: MuMain-season2-windows-x64.tar.gz
           if-no-files-found: error
           retention-days: 14
+
+      # The update channel: a GitHub Release with the whole client (new players) and pc-update.zip (the signed
+      # manifest and the files the launcher downloads), which the game VM fetches (deploy/season2 of OpenMU).
+      - name: Check the update channel
+        id: channel
+        shell: bash
+        env:
+          MU_UPDATE_SIGNING_KEY: ${{ secrets.MU_UPDATE_SIGNING_KEY }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+          LAUNCHER_BUILT: ${{ steps.launcher.outputs.built }}
+        run: |
+          skip() {
+            echo "::warning::$1 No update channel or release is published; the build is still in the artifact."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [ "$GITHUB_REF" = "refs/heads/season2-custom" ] || skip "Branch ${GITHUB_REF#refs/heads/} isn't season2-custom."
+          # The update host comes from the built-in server: a build without one would never update again.
+          [ -n "$MU_BUILTIN_SERVER" ] || skip "No built-in server (input 'server'): the launcher wouldn't know the update host."
+          [ -n "$MU_UPDATE_SIGNING_KEY" ] || skip "No MU_UPDATE_SIGNING_KEY secret (src/updater/README.md)."
+          [ "$LAUNCHER_BUILT" = "true" ] || skip "The launcher wasn't built."
+          printf '%s\n' "$MU_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/mu-update-key.pem"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the update channel
+        if: steps.channel.outputs.publish == 'true'
+        shell: bash
+        run: |
+          client=out/package/client
+          mkdir -p "$client"
+          cp -R out/build/season2-windows/src/Release/. "$client/"
+          cp -R src/bin/Data src/bin/fonts "$client/"
+          trap 'rm -f "$RUNNER_TEMP/mu-update-key.pem"' EXIT
+          dotnet run --project src/updater/manifest-tool/src -c Release -- \
+            build "$client" out/package/pc-update --version "0.1.$GITHUB_RUN_NUMBER" --key "$RUNNER_TEMP/mu-update-key.pem"
+          (cd "$client" && 7z a -tzip -mx=5 -bso0 ../MuMain-season2-pc-full.zip .)
+          (cd out/package/pc-update && 7z a -tzip -mx=5 -bso0 ../pc-update.zip .)
+
+      - name: Publish the release
+        if: steps.channel.outputs.publish == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+        run: |
+          version="0.1.$GITHUB_RUN_NUMBER"
+          notes="Windows client $version of $GITHUB_SHA (built-in server: ${MU_BUILTIN_SERVER:-from config.ini}).
+
+          - MuMain-season2-pc-full.zip: the whole client with the launcher, for new players.
+          - pc-update.zip: the launcher's update channel (signed manifest and files), served by the game VM."
+          gh release create "season2-pc-$GITHUB_RUN_NUMBER" \
+            out/package/MuMain-season2-pc-full.zip out/package/pc-update.zip \
+            --target "$GITHUB_SHA" --title "Season 2 PC $version" --notes "$notes"

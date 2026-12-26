@@ -1,6 +1,8 @@
 # Builds the Android client (arm64-v8a) of the season2-custom branch and uploads the APK as artifact. The APK carries
 # the game data (Data/, fonts/, shaders/) of the same commit; it is signed with the repository's release key when the secrets hold one (else a debug key), to be installed directly.
 # How the pieces fit: docs/build/android/README.md.
+# Run on season2-custom with the release key and the MU_UPDATE_SIGNING_KEY secret, it also publishes the APK as a GitHub
+# Release that the game VM serves to the app's updater (the update pipeline: docs/auto-update.md).
 name: Season 2 Android build
 
 # Started by hand (Actions > Season 2 Android build > Run workflow, branch season2-custom).
@@ -17,7 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  # Write: the GitHub Release of the update channel.
+  contents: write
 
 env:
   GIT_CONFIG_COUNT: 2
@@ -96,6 +99,8 @@ jobs:
       - name: Build the APK
         working-directory: android
         env:
+          # The update channel's host (BuildConfig.UPDATE_URL): the game server's host, port 8082.
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
           MU_KEYSTORE_PASSWORD: ${{ secrets.MU_KEYSTORE_PASSWORD }}
           MU_KEY_ALIAS: ${{ secrets.MU_KEY_ALIAS }}
           MU_KEY_PASSWORD: ${{ secrets.MU_KEY_PASSWORD }}
@@ -110,3 +115,49 @@ jobs:
           retention-days: 14
           # The APK is mostly compressed content already.
           compression-level: 0
+
+      # The update channel: a GitHub Release with the APK and its signed android.json, which the game VM fetches
+      # (deploy/season2 of OpenMU). Only APKs signed with the fixed release key: Android installs no other over the
+      # last one, so the app would ask for an update it can't install.
+      - name: Check the update channel
+        id: channel
+        env:
+          MU_UPDATE_SIGNING_KEY: ${{ secrets.MU_UPDATE_SIGNING_KEY }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+        run: |
+          skip() {
+            echo "::warning::$1 No update channel or release is published; the APK is still in the artifact."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [ "$GITHUB_REF" = "refs/heads/season2-custom" ] || skip "Branch ${GITHUB_REF#refs/heads/} isn't season2-custom."
+          # The update host comes from the built-in server: a build without one would never update again.
+          [ -n "$MU_BUILTIN_SERVER" ] || skip "No built-in server (input 'server'): the APK wouldn't know the update host."
+          [ -n "$MU_UPDATE_SIGNING_KEY" ] || skip "No MU_UPDATE_SIGNING_KEY secret (src/updater/README.md)."
+          [ -n "${MU_KEYSTORE_FILE:-}" ] || skip "The APK is signed with a debug key, not the release key."
+          printf '%s\n' "$MU_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/mu-update-key.pem"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the update channel
+        if: steps.channel.outputs.publish == 'true'
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/mu-update-key.pem"' EXIT
+          dotnet run --project src/updater/manifest-tool/src -c Release -- \
+            android android/app/build/outputs/apk/release/app-release.apk out/package/android \
+            --version-code "$GITHUB_RUN_NUMBER" --version-name "0.1.$GITHUB_RUN_NUMBER" \
+            --key "$RUNNER_TEMP/mu-update-key.pem"
+
+      - name: Publish the release
+        if: steps.channel.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+        run: |
+          version="0.1.$GITHUB_RUN_NUMBER"
+          notes="Android client $version (versionCode $GITHUB_RUN_NUMBER) of $GITHUB_SHA (built-in server: ${MU_BUILTIN_SERVER:-from config.ini}).
+
+          The APK installs over earlier builds signed with the same release key; android.json and its signature are the app's update channel, served by the game VM."
+          gh release create "season2-android-$GITHUB_RUN_NUMBER" \
+            "out/package/android/MuMain-$GITHUB_RUN_NUMBER.apk" \
+            out/package/android/android.json out/package/android/android.json.sig \
+            --target "$GITHUB_SHA" --title "Season 2 Android $version" --notes "$notes"

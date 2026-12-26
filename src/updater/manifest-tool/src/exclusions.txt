@@ -1,0 +1,21 @@
+# Files of the client folder that the PC manifest never lists, so the launcher never touches them.
+# One pattern per line; '#' starts a comment. Matching ignores case (Windows paths).
+#   name or *.ext   a file name anywhere in the tree (wildcards: * and ?)
+#   a/b.txt         a path from the client root ('/' separators)
+#   folder/         everything under that folder of the client root
+
+# The player's settings and what the game writes while it runs.
+config.ini
+*.log
+Screenshots/
+Logs/
+
+# Build by-products the game doesn't need.
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# The update channel's own files.
+manifest.json
+manifest.json.sig

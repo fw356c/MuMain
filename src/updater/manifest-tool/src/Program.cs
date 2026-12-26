@@ -1,0 +1,112 @@
+namespace MuManifestTool;
+
+/// <summary>
+/// Builds the signed update channels the launcher (PC) and the app (Android) read. Used by CI; usage in
+/// src/updater/README.md.
+/// </summary>
+public static class Program
+{
+    private const int ExitSuccess = 0;
+    private const int ExitFailure = 1;
+    private const int ExitUsage = 2;
+
+    private const string Usage = """
+        Usage:
+          MuManifestTool build <clientDir> <outDir> --version X [--launch Main.exe] [--key <pkcs8 pem>]
+          MuManifestTool android <apk> <outDir> --version-code N --version-name S [--key <pkcs8 pem>]
+          MuManifestTool verify <file> <file.sig> <public key pem>
+        """;
+
+    public static int Main(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            Console.Error.WriteLine(Usage);
+            return ExitUsage;
+        }
+
+        try
+        {
+            var command = CommandLine.Parse(args.Skip(1));
+            return args[0] switch
+            {
+                "build" => RunBuild(command),
+                "android" => RunAndroid(command),
+                "verify" => RunVerify(command),
+                _ => UsageError($"Unknown command '{args[0]}'."),
+            };
+        }
+        catch (UsageException exception)
+        {
+            return UsageError(exception.Message);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+                                              or ArgumentException or System.Security.Cryptography.CryptographicException)
+        {
+            Console.Error.WriteLine($"error: {exception.Message}");
+            return ExitFailure;
+        }
+    }
+
+    private static int RunBuild(CommandLine command)
+    {
+        command.RequirePositionals(2);
+        var builder = new ClientManifestBuilder(ExclusionList.LoadDefault());
+        var result = builder.Build(command.Positionals[0], command.Positionals[1], command.Require("version"),
+                                   command.Optional("launch") ?? ClientManifestBuilder.DefaultLaunch);
+        Console.WriteLine($"manifest: {result.FileCount} files, {result.ExcludedCount} excluded, version {result.Version}");
+        if (!result.HasLauncher)
+        {
+            Console.WriteLine($"warning: no {ClientManifestBuilder.LauncherPath} in the client folder; the manifest has no launcher entry");
+        }
+
+        SignIfKeyGiven(command, result.ManifestPath);
+        return ExitSuccess;
+    }
+
+    private static int RunAndroid(CommandLine command)
+    {
+        command.RequirePositionals(2);
+        if (!int.TryParse(command.Require("version-code"), out var versionCode) || versionCode <= 0)
+        {
+            throw new UsageException("--version-code must be a positive integer.");
+        }
+
+        var manifestPath = AndroidManifestBuilder.Build(command.Positionals[0], command.Positionals[1], versionCode,
+                                                        command.Require("version-name"));
+        Console.WriteLine($"android: {manifestPath}");
+        SignIfKeyGiven(command, manifestPath);
+        return ExitSuccess;
+    }
+
+    private static int RunVerify(CommandLine command)
+    {
+        command.RequirePositionals(3);
+        var valid = ManifestSigner.Verify(File.ReadAllBytes(command.Positionals[0]),
+                                          File.ReadAllText(command.Positionals[1]),
+                                          File.ReadAllText(command.Positionals[2]));
+        Console.WriteLine(valid ? "signature: valid" : "signature: INVALID");
+        return valid ? ExitSuccess : ExitFailure;
+    }
+
+    private static void SignIfKeyGiven(CommandLine command, string filePath)
+    {
+        var keyPath = command.Optional("key");
+        if (keyPath is null)
+        {
+            Console.WriteLine("warning: no --key given; the manifest is not signed and clients will refuse it");
+            return;
+        }
+
+        var signaturePath = filePath + ManifestSigner.SignatureExtension;
+        File.WriteAllText(signaturePath, ManifestSigner.Sign(File.ReadAllBytes(filePath), File.ReadAllText(keyPath)));
+        Console.WriteLine($"signed: {signaturePath}");
+    }
+
+    private static int UsageError(string message)
+    {
+        Console.Error.WriteLine($"error: {message}");
+        Console.Error.WriteLine(Usage);
+        return ExitUsage;
+    }
+}
