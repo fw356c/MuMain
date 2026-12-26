@@ -10,6 +10,7 @@
 #include "UI/RmlBridge/RmlClickSounds.h"
 #include "UI/RmlBridge/RmlDocumentHints.h"
 #include "UI/RmlBridge/RmlMarquee.h"
+#include "UI/RmlBridge/RmlMemoryTexture.h"
 #include "UI/RmlBridge/RmlNativeText.h"
 #include "UI/RmlBridge/RmlNativeTextFit.h"
 #include "UI/RmlBridge/RmlRenderTarget.h"
@@ -61,6 +62,7 @@ void InstallRuntimeHooks()
     hooks.beforeUpdate = []
     {
         SuspendMainSceneDocumentsOutsideMainScene();
+        MemoryTexture::ReleaseRetired();
         ApplySceneStackingDepths();
         Tooltip::ExpireUnrefreshed();
         if (Rml::Context* context = RmlUiRuntime::Instance().GetContext())
@@ -77,10 +79,17 @@ void InstallRuntimeHooks()
     hooks.createFileInterface = [] { return std::make_unique<ThemeFileInterface>(); };
     hooks.resolveTexture = [](const Rml::String& source, void*& texture, int& width, int& height)
     {
-        if (!RenderTarget::IsSource(source))
-            return false;
-        texture = RenderTarget::Resolve(source, width, height);
-        return true;
+        if (RenderTarget::IsSource(source))
+        {
+            texture = RenderTarget::Resolve(source, width, height);
+            return true;
+        }
+        if (MemoryTexture::IsSource(source))
+        {
+            texture = MemoryTexture::Resolve(source, width, height);
+            return true;
+        }
+        return false;
     };
 
     RmlUiRuntime::Instance().SetHooks(std::move(hooks));
