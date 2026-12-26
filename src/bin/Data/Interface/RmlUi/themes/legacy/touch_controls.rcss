@@ -824,19 +824,22 @@
 	box-shadow: 0 0 8dp rgba(255, 200, 60, 170);
 	background-color: rgba(255, 216, 106, 40);
 }
+/* The name, then the master level and the resets right after it; the line stops short of the frame's
+   corner ornament. */
 #status_head {
 	position: absolute;
 	left: 66dp;
 	top: 8dp;
-	width: 152dp;
+	width: 138dp;
 	height: 13dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
 	pointer-events: none;
 }
 #status_name {
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: 84dp;
+	flex: 0 1 auto;
+	max-width: 92dp;
 	height: 13dp;
 	line-height: 13dp;
 	font-size: 11dp;
@@ -845,16 +848,13 @@
 	white-space: nowrap;
 	font-effect: shadow(1dp 1dp black);
 }
-/* Beside the name: the master level and the resets ("· R 774"), quieter than the name. */
+/* Right after the name: the master level and the resets ("R 774"), quieter than the name. */
 #status_level {
-	position: absolute;
-	right: 0;
-	top: 0;
-	width: 66dp;
+	flex: 0 0 auto;
+	margin-left: 6dp;
 	height: 13dp;
 	line-height: 13dp;
 	font-size: 9.5dp;
-	text-align: right;
 	color: #c8a06e;
 	white-space: nowrap;
 	font-effect: shadow(1dp 1dp black);
