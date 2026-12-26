@@ -147,8 +147,8 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
     inline constexpr int CfgDefaultServerPort = 44406;
     inline constexpr wchar_t CfgDefaultRelay[] = L"";
-    // The admin panel's port (OpenMU's deploy/season2: ASPNETCORE_URLS http://+:8080), for AvatarBaseUrl's default.
-    inline constexpr int CfgDefaultAvatarPort = 8080;
+    // The public avatar proxy on the game server (OpenMU's deploy/season2 avatar-proxy: only GET /api/avatar/{name}), for AvatarBaseUrl's default.
+    inline constexpr int CfgDefaultAvatarPort = 8081;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 

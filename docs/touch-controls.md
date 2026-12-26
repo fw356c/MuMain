@@ -294,7 +294,7 @@ is `config.ini`'s:
 
 ```ini
 [CONNECTION SETTINGS]
-AvatarBaseUrl=http://203.0.113.10:8080   ; empty: no avatars; without the line: http://<connect server's host>:8080
+AvatarBaseUrl=http://203.0.113.10:8081   ; empty: no avatars; without the line: http://<connect server's host>:8081
 ```
 
 The default is the admin panel's port on the connect server's host (the one built into the client with

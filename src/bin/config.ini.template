@@ -24,7 +24,7 @@ ServerPort=44406
 ; Use wss:// for a relay on the internet; ws:// is for a relay on your own machine or network.
 Relay=
 ; Where the heroes' avatars (the round portrait of the touch controls) come from: the server's admin panel, e.g.
-; AvatarBaseUrl=http://203.0.113.10:8080. Without the line: http://<the connect server's host>:8080. Empty: none.
+; AvatarBaseUrl=http://203.0.113.10:8081. Without the line: http://<the connect server's host>:8081. Empty: none.
 ;AvatarBaseUrl=
 [UI]
 Locale=en

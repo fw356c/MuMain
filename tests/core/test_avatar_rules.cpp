@@ -15,13 +15,13 @@ using namespace Network::Avatar;
 
 namespace
 {
-constexpr int PanelPort = 8080;
+constexpr int PanelPort = 8081;
 } // namespace
 
 TEST_CASE("The avatar address defaults to the admin panel on the server's host")
 {
-    CHECK(EffectiveBaseUrl(std::nullopt, "203.0.113.10", PanelPort) == "http://203.0.113.10:8080");
-    CHECK(EffectiveBaseUrl(std::nullopt, " mu.example.com ", PanelPort) == "http://mu.example.com:8080");
+    CHECK(EffectiveBaseUrl(std::nullopt, "203.0.113.10", PanelPort) == "http://203.0.113.10:8081");
+    CHECK(EffectiveBaseUrl(std::nullopt, " mu.example.com ", PanelPort) == "http://mu.example.com:8081");
     CHECK(EffectiveBaseUrl(std::nullopt, "", PanelPort).empty());
 }
 
