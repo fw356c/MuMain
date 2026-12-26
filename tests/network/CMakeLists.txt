@@ -331,3 +331,10 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient
 )
+
+mu_add_test(
+    NAME test_castle_hunt_fee_packets
+    SOURCES
+        test_castle_hunt_fee_packets.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Network/Server/CastleHuntFeePackets.cpp
+)

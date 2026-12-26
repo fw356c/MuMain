@@ -258,3 +258,11 @@ mu_add_test(
     LINK_LIBS
         MuClient
 )
+
+mu_add_test(
+    NAME test_castle_hunt_fee
+    SOURCES
+        test_castle_hunt_fee.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/NPCs/CastleHuntFeeDraft.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/NPCs/CastleHuntFeeText.cpp
+)
