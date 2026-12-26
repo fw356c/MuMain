@@ -36,6 +36,8 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     {"ConnectionManager_SendRouletteMultiSpin", true},
     {"ConnectionManager_SendInvasionStatusRequest", true},
     {"ConnectionManager_SendVaultPageChange", true},
+    // Plain HTTP downloads (Dotnet/HttpGet.cpp); libraries from before it download nothing.
+    {"ConnectionManager_HttpGet", true},
     {"ConnectionManager_SendAuthenticateExt"},
     {"ConnectionManager_SendChatMessageExt"},
 };
