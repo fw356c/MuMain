@@ -84,3 +84,21 @@ Changes play at once. **Save** writes the file after its checks (a fatal
 problem keeps the file as it was and says why); **Revert** reads it again.
 "Not saved yet" shows while the tab has changes the file lacks. Data Checks
 lists the problems under **Map sounds**; a click opens the Map Editor.
+
+## Terrain attributes
+
+The walls, safezones and other attributes of a map's tiles are in its
+`Data/World<n>/EncTerrain<n>.att`, read by `OpenTerrainAttribute`
+(`Render/Terrain/ZzzLodTerrain.cpp`). The server keeps its own copy of the
+attributes, and both have to agree: the client doesn't walk onto a tile it
+thinks blocked, the server refuses a walk onto a tile it thinks blocked.
+
+**Arena pens (season 2).** The fenced pens of the Arena
+(`Data/World7/EncTerrain7.att`) are leveling spots that the players walk in
+and out of. The gap between the two pillars in each pen's fence used to be
+blocked; these tiles are walkable now, the fences stay blocked and the pens
+aren't safezones: 16/38-39, 35/38-39, 53/38-39, 16/56-57, 35/56-57,
+53/56-57, 16/74-75, 35/74-75, 53/81-82 (the long pen), 16/86, 17/86, 16/87
+(the corner of the south-west pen) and 29-30/86. The server opens the same
+tiles (OpenMU's update "Update Season 2: enterable pens in the Arena") and
+keeps the monsters of the pens inside them.
