@@ -55,21 +55,26 @@ Rml::String Narrow(const wchar_t* text)
     return StringUtils::WideToNarrow(text);
 }
 
-// "Lv 350", then the master level and the resets when the hero has them.
+// The level alone, for the plate under the portrait: "350".
+Rml::String LevelNumber()
+{
+    return std::to_string(static_cast<int>(CharacterAttribute->Level));
+}
+
+// Beside the name: the master level and the resets when the hero has them ("NM 12 · R 774"); empty otherwise.
 Rml::String LevelLine()
 {
     wchar_t text[64] = {};
-    mu_swprintf(text, I18N::Game::TouchLevel, static_cast<int>(CharacterAttribute->Level));
-    Rml::String line = Narrow(text);
+    Rml::String line;
     if (gCharacterManager.IsMasterLevel(Hero->Class) && Master_Level_Data.nMLevel > 0)
     {
         mu_swprintf(text, I18N::Game::TouchMasterLevel, static_cast<int>(Master_Level_Data.nMLevel));
-        line += " " + Narrow(text);
+        line += Narrow(text);
     }
     if (CharacterAttribute->Resets > 0)
     {
         mu_swprintf(text, I18N::Game::TouchResets, static_cast<int>(CharacterAttribute->Resets));
-        line += " " + Narrow(text);
+        line += (line.empty() ? "" : " \xC2\xB7 ") + Narrow(text);
     }
     return line;
 }
@@ -97,6 +102,7 @@ void SyncHero(RmlModelBinder<Model>& binder)
         g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHARACTER);
     SyncField(binder, &Model::heroAvatar, "hero_avatar", g_heroAvatar.Update(heroName, characterWindowOpen));
     SyncField(binder, &Model::heroLevel, "hero_level", LevelLine());
+    SyncField(binder, &Model::heroLevelNumber, "hero_level_number", LevelNumber());
     SyncField(binder, &Model::heroPlace, "hero_place", PlaceLine());
 
     const UI::Hud::HeroGauges gauges = UI::Hud::ReadHeroGauges();

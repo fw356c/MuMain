@@ -52,7 +52,7 @@ struct TouchHudModel
     Rml::String heroClass = "wizard";
     // The source of the hero's own avatar (HeroAvatar.h), shown instead of the emblem; empty for none.
     Rml::String heroAvatar;
-    Rml::String heroName, heroLevel;
+    Rml::String heroName, heroLevel, heroLevelNumber;
     // The map and the hero's tile, under the frame ("Lorencia 146, 127").
     Rml::String heroPlace;
     float hpFraction = 0.f, mpFraction = 0.f, agFraction = 0.f, sdFraction = 0.f;

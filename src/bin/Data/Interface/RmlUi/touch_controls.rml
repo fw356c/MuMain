@@ -55,6 +55,8 @@
 			<div id="status_rim"></div>
 			<div id="touch_portrait" class="portrait-tap" data-attr-data-hint="label_character" data-touch="portrait" data-event-click="touch_click('portrait')"></div>
 		</div>
+		<!-- The level on a plate under the portrait; the master level and the resets go beside the name. -->
+		<div id="status_level_badge"><span>{{hero_level_number}}</span></div>
 		<div id="status_head">
 			<span id="status_name" class="text-fit">{{hero_name}}</span>
 			<span id="status_level" class="text-fit">{{hero_level}}</span>
