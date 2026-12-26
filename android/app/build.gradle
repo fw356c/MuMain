@@ -21,14 +21,25 @@ android {
             abiFilters 'arm64-v8a'
         }
     }
+    // A fixed release key, when the build is given one (MU_KEYSTORE_FILE and its passwords, from the CI's
+    // secrets), so every new APK installs over the last one. Without it: the SDK's debug key, which differs
+    // between machines, so such an APK only installs where no other build is.
+    def releaseKeystore = System.getenv('MU_KEYSTORE_FILE')
     signingConfigs {
-        // Builds signed with the SDK's debug key, so the APK installs without a store; a release key comes later.
         debug {}
+        if (releaseKeystore) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('MU_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('MU_KEY_ALIAS')
+                keyPassword System.getenv('MU_KEY_PASSWORD') ?: System.getenv('MU_KEYSTORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
     sourceSets.main {

@@ -1,5 +1,5 @@
 # Builds the Android client (arm64-v8a) of the season2-custom branch and uploads the APK as artifact. The APK carries
-# the game data (Data/, fonts/, shaders/) of the same commit; it is signed with a debug key, to be installed directly.
+# the game data (Data/, fonts/, shaders/) of the same commit; it is signed with the repository's release key when the secrets hold one (else a debug key), to be installed directly.
 # How the pieces fit: docs/build/android/README.md.
 name: Season 2 Android build
 
@@ -80,8 +80,25 @@ jobs:
       - name: Stage the APK's libraries and content
         run: android/stage.sh out/build/android-arm64
 
+      # The fixed release key, when the repository has it as secrets: every APK then installs over the last one.
+      # Without the secrets the APK is signed with this runner's own debug key, as before.
+      - name: Restore the release key
+        env:
+          MU_KEYSTORE_BASE64: ${{ secrets.MU_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$MU_KEYSTORE_BASE64" ]; then
+            printf '%s' "$MU_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mu-release.keystore"
+            echo "MU_KEYSTORE_FILE=$RUNNER_TEMP/mu-release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No MU_KEYSTORE_BASE64 secret: the APK is signed with a debug key and won't install over an earlier build."
+          fi
+
       - name: Build the APK
         working-directory: android
+        env:
+          MU_KEYSTORE_PASSWORD: ${{ secrets.MU_KEYSTORE_PASSWORD }}
+          MU_KEY_ALIAS: ${{ secrets.MU_KEY_ALIAS }}
+          MU_KEY_PASSWORD: ${{ secrets.MU_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease -PmuVersionCode=${{ github.run_number }} -PmuVersionName=0.1.${{ github.run_number }}
 
       - name: Upload APK artifact
