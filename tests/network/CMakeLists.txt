@@ -338,3 +338,10 @@ mu_add_test(
         test_castle_hunt_fee_packets.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Network/Server/CastleHuntFeePackets.cpp
 )
+
+mu_add_test(
+    NAME test_crafting_bonus_packet
+    SOURCES
+        test_crafting_bonus_packet.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Network/Server/CraftingBonusPacket.cpp
+)

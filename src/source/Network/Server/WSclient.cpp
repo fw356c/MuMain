@@ -152,6 +152,7 @@ using namespace mu::ui::window;
 #include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Events/RouletteWindow.h"
 #include "UI/NPCs/CastleHuntFeeClient.h"
+#include "Network/Server/CraftingBonusPacket.h"
 #include "UI/Events/InvasionStatusWindow.h"
 #include "Scenes/ClassicScenes.h"
 
@@ -13835,7 +13836,13 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
     }
     case 0xF4:
     {
-        // The castle hunt fee extension of the game server shares the head code with the connect server.
+        // The castle hunt fee and crafting bonus extensions of the game server share the head code with the connect
+        // server.
+        if (const auto craftingBonus = Network::Packets::CraftingBonus::Parse(received_span))
+        {
+            GameLogic::Crafting::SetCurrentCraftingBonus(*craftingBonus);
+            break;
+        }
         if (UI::CastleFee::HandlePacket(received_span))
             break;
         int subcode;

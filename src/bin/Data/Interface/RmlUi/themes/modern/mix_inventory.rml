@@ -56,6 +56,9 @@
 
 			<div class="mix-line mix-success-rate mix-success" data-class-hidden="!show_success_rate"
 			     data-class-boosted="success_boosted">{{success_rate_text}}</div>
+			<div class="mix-line mix-bonus-line" data-if="show_success_rate && bonus_parts.size > 0"><span class="mix-bonus"
+			     data-for="b : bonus_parts" data-class-positive="b.kind == 'bonus-positive'"
+			     data-class-negative="b.kind == 'bonus-negative'" data-class-total="b.kind == 'bonus-total'">{{b.text}}</span></div>
 
 			<div class="mix-line mix-required-zen" data-class-hidden="!show_required_zen">{{required_zen_text}}</div>
 

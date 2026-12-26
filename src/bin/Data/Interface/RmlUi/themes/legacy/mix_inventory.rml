@@ -55,7 +55,12 @@
 			<div class="mix-row"><span class="mix-text mix-recipe" data-class-ready="recipe_ready">{{recipe_line1}}</span></div>
 			<div class="mix-row"><span class="mix-text mix-recipe" data-class-ready="recipe_ready"
 			     data-class-hidden="!show_recipe_line2">{{recipe_line2}}</span></div>
-			<div class="mix-row mix-row-wide" data-class-hidden="!show_success_rate"><span class="mix-text mix-success" data-class-boosted="success_boosted">{{success_rate_text}}</span></div>
+			<!-- The server's crafting bonus goes in the second half of the success row ("+5% CS -10% Crywolf = 55%"),
+			     so the rows under it stay where they are. -->
+			<div class="mix-row mix-row-wide" data-class-hidden="!show_success_rate"><span class="mix-text mix-success" data-class-boosted="success_boosted">{{success_rate_text}}</span>
+				<div class="mix-bonus-line" data-if="bonus_parts.size > 0"><span class="mix-text mix-bonus" data-for="b : bonus_parts"
+				     data-class-positive="b.kind == 'bonus-positive'" data-class-negative="b.kind == 'bonus-negative'"
+				     data-class-total="b.kind == 'bonus-total'">{{b.text}}</span></div></div>
 			<!-- Native leaves the recipe colour set for the zen line unless a success line reset it. -->
 			<div class="mix-row mix-row-wide mix-required-zen" data-class-hidden="!show_required_zen"><span
 			     class="mix-text mix-zen" data-class-after-success="show_success_rate"

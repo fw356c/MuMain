@@ -81,6 +81,13 @@
 .mix-recipe.ready { color: token(accent-gold); }
 .mix-success { color: token(text-secondary); }
 .mix-success.boosted { color: token(accent-gold); }
+
+/* The server's crafting bonus under the success rate: a bonus green, a penalty red, the resulting rate in the success
+   rate's colour. */
+.mix-bonus { margin: 0 3px; }
+.mix-bonus.positive { color: rgb(110, 220, 110); }
+.mix-bonus.negative { color: rgb(240, 90, 90); }
+.mix-bonus.total { color: token(text-secondary); }
 .mix-kind.missing { color: token(semantic-danger); }
 .mix-kind.partial { color: token(text-secondary); }
 .mix-kind.ready { color: token(accent-gold); }

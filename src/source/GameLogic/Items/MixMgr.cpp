@@ -17,6 +17,8 @@
 #include "Data/GameData/ItemData/ItemDatabase.h"
 
 #include <algorithm>
+#include <array>
+#include <string>
 #include <iterator>
 
 using namespace SEASON3A;
@@ -92,6 +94,62 @@ constexpr MixRecipeText kMixRecipeTexts[] = {
     {3086, &I18N::Game::_14ItemCreation},
     {3087, &I18N::Game::_15ItemCreation},
 };
+// mix.bmd names a recipe of several texts in the Korean order, the thing first and then what is done with it ("3rd
+// wing" "Create"). The texts that say what is done, each with the format that puts it where the player's language
+// wants it ("Create %s").
+struct MixRecipeAction
+{
+    int textId;
+    const wchar_t* const* format;
+};
+constexpr MixRecipeAction kMixRecipeActions[] = {
+    {1212, &I18N::Game::MixRecipeResurrect},
+    {1412, &I18N::Game::MixRecipeCreate},
+};
+
+// Names whose texts can't be ordered that way: "Improve" "Equipment item" "Restore", the Jerridon's restoration of
+// an item with Jewel of Harmony options.
+struct MixRecipeWholeName
+{
+    std::array<int, MAX_MIX_NAMES> textIds;
+    const wchar_t* const* name;
+};
+constexpr MixRecipeWholeName kMixRecipeWholeNames[] = {
+    {{1550, 2336, 2062}, &I18N::Game::MixRecipeRestoreImproved},
+};
+
+// The name of a recipe of the texts `textIds` (0 ends them), in the player's language.
+std::wstring ComposeMixRecipeName(const int (&textIds)[MAX_MIX_NAMES])
+{
+    for (const MixRecipeWholeName& wholeName : kMixRecipeWholeNames)
+    {
+        if (std::equal(wholeName.textIds.begin(), wholeName.textIds.end(), std::begin(textIds)))
+            return *wholeName.name;
+    }
+
+    const int count = static_cast<int>(std::find(std::begin(textIds), std::end(textIds), 0) - std::begin(textIds));
+    const auto* const action =
+        count < 2 ? nullptr
+                  : std::find_if(std::begin(kMixRecipeActions), std::end(kMixRecipeActions),
+                                 [&](const MixRecipeAction& entry) { return entry.textId == textIds[count - 1]; });
+    const bool hasAction = action != nullptr && action != std::end(kMixRecipeActions);
+    const int thingCount = hasAction ? count - 1 : count;
+
+    std::wstring thing;
+    for (int i = 0; i < thingCount; ++i)
+    {
+        if (i > 0)
+            thing += L' ';
+        thing += SEASON3A::GetMixRecipeText(textIds[i]);
+    }
+    if (!hasAction)
+        return thing;
+
+    wchar_t name[256] = {};
+    mu_swprintf(name, *action->format, thing.c_str());
+    return name;
+}
+
 // GetMixRecipeText searches the table with std::lower_bound.
 static_assert(std::adjacent_find(std::begin(kMixRecipeTexts), std::end(kMixRecipeTexts),
                                  [](const MixRecipeText& left, const MixRecipeText& right)
@@ -740,14 +798,7 @@ BOOL CMixRecipes::GetRecipeName(MIX_RECIPE* pRecipe, wchar_t* pszNameOut, int iN
     {
         if (iNameLine == 1)
         {
-            if (pRecipe->m_iMixName[1] == 0)
-                mu_swprintf(pszNameOut, L"%ls", GetMixRecipeText(pRecipe->m_iMixName[0]));
-            else if (pRecipe->m_iMixName[2] == 0)
-                mu_swprintf(pszNameOut, L"%ls %ls", GetMixRecipeText(pRecipe->m_iMixName[0]),
-                            GetMixRecipeText(pRecipe->m_iMixName[1]));
-            else
-                mu_swprintf(pszNameOut, L"%ls %ls %ls", GetMixRecipeText(pRecipe->m_iMixName[0]),
-                            GetMixRecipeText(pRecipe->m_iMixName[1]), GetMixRecipeText(pRecipe->m_iMixName[2]));
+            mu_swprintf(pszNameOut, L"%ls", ComposeMixRecipeName(pRecipe->m_iMixName).c_str());
             return TRUE;
         }
         return FALSE;
@@ -794,6 +845,27 @@ void AppendRecipeDetail(wchar_t (&szName)[N], const wchar_t* pszFormat, Args... 
     Core::Text::AppendFormatted(szName, L" ");
     Core::Text::AppendFormatted(szName, pszFormat, args...);
 }
+
+/// Puts the kind of item a recipe ingredient has to be around its name ("Excellent %s"),
+/// where the player's language wants it. As in the original, a later kind wins: socket over
+/// harmony over set over excellent.
+template <size_t N> void QualifyMixSourceName(wchar_t (&szName)[N], DWORD dwSpecialItem)
+{
+    const wchar_t* pszFormat = nullptr;
+    if (dwSpecialItem & RCP_SP_SOCKETITEM)
+        pszFormat = I18N::Game::MixSocketItem;
+    else if (dwSpecialItem & RCP_SP_HARMONY)
+        pszFormat = I18N::Game::MixHarmonyItem;
+    else if (dwSpecialItem & RCP_SP_SETITEM)
+        pszFormat = I18N::Game::MixSetItem;
+    else if (dwSpecialItem & RCP_SP_EXCELLENT)
+        pszFormat = I18N::Game::MixExcellentItem;
+    if (pszFormat == nullptr)
+        return;
+
+    const std::wstring name = szName;
+    mu_swprintf(szName, pszFormat, name.c_str());
+}
 } // namespace
 
 int CMixRecipes::GetSourceName(int iItemNum, wchar_t* pszNameOut, int iNumMixItems, CMixItem* pMixItems)
@@ -815,6 +887,7 @@ int CMixRecipes::GetSourceName(int iItemNum, wchar_t* pszNameOut, int iNumMixIte
     {
         if (pMixRecipeItem->m_iDurabilityMin == pMixRecipeItem->m_iDurabilityMax)
             Core::Text::AppendFormatted(szTempName, L"(%d)", pMixRecipeItem->m_iDurabilityMin);
+        QualifyMixSourceName(szTempName, pMixRecipeItem->m_dwSpecialItem);
     }
     else
     {
@@ -855,6 +928,7 @@ int CMixRecipes::GetSourceName(int iItemNum, wchar_t* pszNameOut, int iNumMixIte
             for (int j = 1; j <= 3 && iNameLen - j - 1 >= 0; ++j)
                 if (szTempName[iNameLen - j] == '+') szTempName[iNameLen - j - 1] = '\0';
         }
+        QualifyMixSourceName(szTempName, pMixRecipeItem->m_dwSpecialItem);
         if (pMixRecipeItem->m_iDurabilityMin == pMixRecipeItem->m_iDurabilityMax)
             Core::Text::AppendFormatted(szTempName, L"(%d)", pMixRecipeItem->m_iDurabilityMin);
 
@@ -893,31 +967,7 @@ int CMixRecipes::GetSourceName(int iItemNum, wchar_t* pszNameOut, int iNumMixIte
         AppendRecipeDetail(szTempName, I18N::Game::MixCountRange, pMixRecipeItem->m_iCountMin,
                            pMixRecipeItem->m_iCountMax);
 
-    BOOL bPreName = FALSE;
-    if (pMixRecipeItem->m_dwSpecialItem & RCP_SP_EXCELLENT)
-    {
-        mu_swprintf(pszNameOut, L"%ls %ls", I18N::Game::Excellent, szTempName);
-        bPreName = TRUE;
-    }
-    if (pMixRecipeItem->m_dwSpecialItem & RCP_SP_SETITEM)
-    {
-        mu_swprintf(pszNameOut, L"%ls %ls", I18N::Game::Set, szTempName);
-        bPreName = TRUE;
-    }
-    if (pMixRecipeItem->m_dwSpecialItem & RCP_SP_HARMONY)
-    {
-        mu_swprintf(pszNameOut, L"%ls %ls", I18N::Game::Improve, szTempName);
-        bPreName = TRUE;
-    }
-    if (pMixRecipeItem->m_dwSpecialItem & RCP_SP_SOCKETITEM)
-    {
-        mu_swprintf(pszNameOut, L"%ls %ls", I18N::Game::Socket, szTempName);
-        bPreName = TRUE;
-    }
-    if (bPreName == FALSE)
-    {
-        wcscpy(pszNameOut, szTempName);
-    }
+    wcscpy(pszNameOut, szTempName);
 
     if (g_MixRecipeMgr.IsMixInit())
     {

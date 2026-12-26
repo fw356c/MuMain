@@ -266,3 +266,10 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/NPCs/CastleHuntFeeDraft.cpp
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/NPCs/CastleHuntFeeText.cpp
 )
+
+mu_add_test(
+    NAME test_crafting_bonus
+    SOURCES
+        test_crafting_bonus.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/CraftingBonus.cpp
+)

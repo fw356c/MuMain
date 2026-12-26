@@ -171,6 +171,14 @@
 .mix-recipe.ready { color: rgb(255, 255, 48); }
 .mix-success { color: rgb(210, 230, 255); }
 .mix-success.boosted { color: rgb(255, 255, 48); }
+
+/* The server's crafting bonus under the success rate: a bonus green, a penalty red, the resulting rate in the success
+   rate's colour. */
+.mix-bonus-line { display: block; white-space: nowrap; }
+.mix-bonus { margin-right: 0.4em; }
+.mix-bonus.positive { color: rgb(80, 230, 80); }
+.mix-bonus.negative { color: rgb(255, 64, 64); }
+.mix-bonus.total { color: rgb(210, 230, 255); }
 /* Native left the recipe colour set for the zen line unless a success line reset it. */
 .mix-zen { color: rgb(255, 48, 48); }
 .mix-zen.ready { color: rgb(255, 255, 48); }
@@ -254,6 +262,7 @@ body.touch #panel.slot-contain .mix-row.mix-row-wide.mix-required-zen {
 	line-height: calc(11px * var(--root-scale));
 }
 body.touch #panel.slot-contain .mix-list-line.mix-unwrapped { white-space: normal; }
+body.touch #panel.slot-contain .mix-bonus-line { white-space: normal; }
 body.touch #panel.slot-contain:not(.long-text) { width: 224px; height: 275px; }
 body.touch #panel.slot-contain:not(.long-text) #title { left: 52px; }
 body.touch #panel.slot-contain:not(.long-text) .mix-head { top: 30px; width: calc(194px * var(--root-scale)); }

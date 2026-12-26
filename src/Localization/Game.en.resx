@@ -9521,25 +9521,25 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>+%d or lower</value>
   </data>
   <data name="MixOption" xml:space="preserve">
-    <value>option +%d</value>
+    <value>with option +%d</value>
   </data>
   <data name="MixOptionAtLeast" xml:space="preserve">
-    <value>option +%d or higher</value>
+    <value>with option +%d or higher</value>
   </data>
   <data name="MixOptionAtMost" xml:space="preserve">
-    <value>option +%d or lower</value>
+    <value>with option +%d or lower</value>
   </data>
   <data name="MixOptionRange" xml:space="preserve">
-    <value>option +%d~%d</value>
+    <value>with option +%d~%d</value>
   </data>
   <data name="MixCount" xml:space="preserve">
     <value>x%d</value>
   </data>
   <data name="MixCountAtLeast" xml:space="preserve">
-    <value>x%d or more</value>
+    <value>(at least %d)</value>
   </data>
   <data name="MixCountAtMost" xml:space="preserve">
-    <value>x%d or fewer</value>
+    <value>(at most %d)</value>
   </data>
   <data name="MixCountRange" xml:space="preserve">
     <value>x%d~%d</value>
@@ -10177,5 +10177,41 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="CastleChestFailed" xml:space="preserve">
     <value>Couldn't take it out of the chest.</value>
+  </data>
+  <data name="MixSuccessRate" xml:space="preserve">
+    <value>Success rate: %d%%</value>
+  </data>
+  <data name="MixResurrectionRate" xml:space="preserve">
+    <value>Resurrection rate: %d%%</value>
+  </data>
+  <data name="MixRefiningRate" xml:space="preserve">
+    <value>Refining success rate: %d%%</value>
+  </data>
+  <data name="MixBonusCastle" xml:space="preserve">
+    <value>CS</value>
+  </data>
+  <data name="MixBonusCrywolf" xml:space="preserve">
+    <value>Crywolf</value>
+  </data>
+  <data name="MixRecipeCreate" xml:space="preserve">
+    <value>Create %s</value>
+  </data>
+  <data name="MixRecipeResurrect" xml:space="preserve">
+    <value>Resurrect %s</value>
+  </data>
+  <data name="MixRecipeRestoreImproved" xml:space="preserve">
+    <value>Restore improved equipment</value>
+  </data>
+  <data name="MixExcellentItem" xml:space="preserve">
+    <value>Excellent %s</value>
+  </data>
+  <data name="MixSetItem" xml:space="preserve">
+    <value>Set %s</value>
+  </data>
+  <data name="MixHarmonyItem" xml:space="preserve">
+    <value>Improved %s</value>
+  </data>
+  <data name="MixSocketItem" xml:space="preserve">
+    <value>Socket %s</value>
   </data>
 </root>

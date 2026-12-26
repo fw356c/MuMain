@@ -4465,7 +4465,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Condor's Feather</value>
   </data>
   <data name="3rd wing" xml:space="preserve">
-    <value>Asa de 3ª</value>
+    <value>Asa de 3º nível</value>
   </data>
   <data name="Blade Master" xml:space="preserve">
     <value>Blade Master</value>
@@ -4975,10 +4975,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Precisa da mudança de classe para usar.</value>
   </data>
   <data name="+Destroy" xml:space="preserve">
-    <value>+Destruir</value>
+    <value>+Destruição</value>
   </data>
   <data name="+Protect" xml:space="preserve">
-    <value>+Proteger</value>
+    <value>+Proteção</value>
   </data>
   <data name="Would you like to repair Fenrir's horn?" xml:space="preserve">
     <value>Quer consertar o Horn of Fenrir?</value>
@@ -6025,7 +6025,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>acima do nível %d, %s liberado e ligado.</value>
   </data>
   <data name="2nd Wing" xml:space="preserve">
-    <value>Asa de 2ª</value>
+    <value>Asa de 2º nível</value>
   </data>
   <data name="Do you wish to go to the Illusion Temple?" xml:space="preserve">
     <value>Quer ir para o Illusion Temple?</value>
@@ -8920,31 +8920,31 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Padrão</value>
   </data>
   <data name="MixLevelAtLeast" xml:space="preserve">
-    <value>+%d ou mais</value>
+    <value>+%d ou maior</value>
   </data>
   <data name="MixLevelAtMost" xml:space="preserve">
-    <value>+%d ou menos</value>
+    <value>+%d ou menor</value>
   </data>
   <data name="MixOption" xml:space="preserve">
-    <value>opção +%d</value>
+    <value>com opção +%d</value>
   </data>
   <data name="MixOptionAtLeast" xml:space="preserve">
-    <value>opção +%d ou mais</value>
+    <value>com opção +%d ou maior</value>
   </data>
   <data name="MixOptionAtMost" xml:space="preserve">
-    <value>opção +%d ou menos</value>
+    <value>com opção +%d ou menor</value>
   </data>
   <data name="MixOptionRange" xml:space="preserve">
-    <value>opção +%d~%d</value>
+    <value>com opção +%d~%d</value>
   </data>
   <data name="MixCount" xml:space="preserve">
     <value>x%d</value>
   </data>
   <data name="MixCountAtLeast" xml:space="preserve">
-    <value>x%d ou mais</value>
+    <value>(mín. %d)</value>
   </data>
   <data name="MixCountAtMost" xml:space="preserve">
-    <value>x%d ou menos</value>
+    <value>(máx. %d)</value>
   </data>
   <data name="MixCountRange" xml:space="preserve">
     <value>x%d~%d</value>
@@ -9031,10 +9031,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Item: %ls x %lu</value>
   </data>
   <data name="OperationRefining" xml:space="preserve">
-    <value>Refinando</value>
+    <value>Refino</value>
   </data>
   <data name="OperationRestoring" xml:space="preserve">
-    <value>Restaurando</value>
+    <value>Restauro</value>
   </data>
   <data name="OperationChaosCardCombination" xml:space="preserve">
     <value>Combinação do Chaos Card</value>
@@ -10161,5 +10161,41 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="CastleChestFailed" xml:space="preserve">
     <value>Não foi possível retirar do baú.</value>
+  </data>
+  <data name="MixSuccessRate" xml:space="preserve">
+    <value>Chance de sucesso: %d%%</value>
+  </data>
+  <data name="MixResurrectionRate" xml:space="preserve">
+    <value>Chance de ressurreição: %d%%</value>
+  </data>
+  <data name="MixRefiningRate" xml:space="preserve">
+    <value>Chance de refino: %d%%</value>
+  </data>
+  <data name="MixBonusCastle" xml:space="preserve">
+    <value>CS</value>
+  </data>
+  <data name="MixBonusCrywolf" xml:space="preserve">
+    <value>Crywolf</value>
+  </data>
+  <data name="MixRecipeCreate" xml:space="preserve">
+    <value>Criar %s</value>
+  </data>
+  <data name="MixRecipeResurrect" xml:space="preserve">
+    <value>Ressuscitar %s</value>
+  </data>
+  <data name="MixRecipeRestoreImproved" xml:space="preserve">
+    <value>Restaurar equipamento melhorado</value>
+  </data>
+  <data name="MixExcellentItem" xml:space="preserve">
+    <value>%s Excellent</value>
+  </data>
+  <data name="MixSetItem" xml:space="preserve">
+    <value>%s Set</value>
+  </data>
+  <data name="MixHarmonyItem" xml:space="preserve">
+    <value>%s com Harmony</value>
+  </data>
+  <data name="MixSocketItem" xml:space="preserve">
+    <value>%s Socket</value>
   </data>
 </root>
