@@ -145,6 +145,10 @@ jobs:
       - name: Build the launcher
         id: launcher
         shell: bash
+        env:
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+          # Optional repository variable: the address the launcher's Site button opens (empty: the button is off).
+          MU_SITE_URL: ${{ vars.MU_SITE_URL }}
         run: |
           # The launcher sits at the client root, next to Main.exe: players start the game through it.
           project=src/updater/launcher/MuLauncher.csproj
@@ -153,9 +157,19 @@ jobs:
             echo "built=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          dotnet publish "$project" -c Release -r win-x64 --self-contained true \
-            -p:PublishSingleFile=true -p:PublishTrimmed=false -o out/launcher
-          cp out/launcher/MuLauncher.exe out/build/season2-windows/src/Release/
+          release=out/build/season2-windows/src/Release
+          update_url=""
+          if [ -n "$MU_BUILTIN_SERVER" ]; then
+            # host:port of the connect server -> the update channel on the same host, port 8082.
+            host="${MU_BUILTIN_SERVER%:*}"
+            update_url="http://$host:8082/pc/"
+            printf '[Launcher]\r\nUpdateUrl=%s\r\nSiteUrl=%s\r\n' "$update_url" "$MU_SITE_URL" > "$release/launcher.ini"
+          fi
+          # Self-contained single file (src/updater/launcher/MuLauncher.csproj sets it): no -p:Version, so an
+          # unchanged launcher is byte-identical between builds and players don't download it again.
+          dotnet publish "$project" -c Release -o out/launcher \
+            "-p:MuDefaultUpdateUrl=$update_url" "-p:MuDefaultSiteUrl=$MU_SITE_URL"
+          cp out/launcher/MuLauncher.exe "$release/"
           echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Archive runtime

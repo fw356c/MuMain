@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The launcher's logic without any Windows UI, so its tests run on every OS. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MuLauncher.Core</RootNamespace>
+    <Deterministic>true</Deterministic>
+    <!-- No debug files: they would hold build paths and make the launcher's file differ between machines. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MuLauncher.Tests" />
+  </ItemGroup>
+
+</Project>
