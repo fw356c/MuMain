@@ -89,6 +89,9 @@ namespace mu::ui::window
             bool showSuccessRate = false;
             Rml::String successRateText;
             bool successBoosted = false; // a chaos-rate bonus is in the shown rate
+            // The server's crafting bonus after the success rate ("+5% CS", "-10% Crywolf", "= 55%"); kind is
+            // bonus-positive, bonus-negative or bonus-total. Empty without a bonus.
+            std::vector<MixLine> bonusParts;
 
             bool showRequiredZen = false;
             Rml::String requiredZenText;

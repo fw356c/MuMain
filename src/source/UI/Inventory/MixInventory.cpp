@@ -11,6 +11,7 @@
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Core/WindowCommon.h" // ShowChaosMixMenuDialog
 #include "GameLogic/Items/MixMgr.h"
+#include "GameLogic/Items/CraftingBonus.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Engine/Object/ZzzObject.h"
@@ -65,6 +66,76 @@ const wchar_t* const* const kCastleSeniorDescription[] = {
     &I18N::Game::MayTheBlessings, &I18N::Game::OfTheGuardian,    &I18N::Game::BeUponYou,
 };
 constexpr int kCastleSeniorDescriptionRows = static_cast<int>(std::size(kCastleSeniorDescription));
+
+// The success rate line of the mix window, for the mix types that show one.
+struct SuccessRateLine
+{
+    bool show = false;
+    std::wstring text;
+    // A chaos-rate bonus of the Crywolf fortress is in the shown rate (the event tickets).
+    bool boosted = false;
+    // The success rate the line shows, the bonus included.
+    int rate = 0;
+};
+
+// The format of the success rate line of a mix type that shows one; nullptr for the others.
+const wchar_t* SuccessRateFormat(int mixType)
+{
+    switch (mixType)
+    {
+    case SEASON3A::MIXTYPE_GOBLIN_NORMAL:
+    case SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM:
+    case SEASON3A::MIXTYPE_GOBLIN_ADD380:
+    case SEASON3A::MIXTYPE_EXTRACT_SEED:
+    case SEASON3A::MIXTYPE_SEED_SPHERE:
+        return I18N::Game::MixSuccessRate;
+    case SEASON3A::MIXTYPE_TRAINER:
+        return I18N::Game::MixResurrectionRate;
+    case SEASON3A::MIXTYPE_OSBOURNE:
+    case SEASON3A::MIXTYPE_ELPIS:
+        return I18N::Game::MixRefiningRate;
+    default:
+        return nullptr;
+    }
+}
+
+SuccessRateLine DescribeSuccessRate(int mixType)
+{
+    SuccessRateLine line;
+    const wchar_t* format = SuccessRateFormat(mixType);
+    if (format == nullptr)
+        return line;
+
+    line.show = true;
+    line.rate = g_MixRecipeMgr.GetSuccessRate();
+    wchar_t text[256] = {};
+    mu_swprintf(text, format, line.rate);
+    line.boosted = g_MixRecipeMgr.IsReadyToMix() && g_MixRecipeMgr.GetPlusChaosRate() > 0 &&
+                   g_MixRecipeMgr.GetCurRecipe()->m_bMixOption == 'F';
+    if (line.boosted)
+    {
+        Core::Text::AppendFormatted(text, L" + %d%%", g_MixRecipeMgr.GetPlusChaosRate());
+        constexpr int kMaximumSuccessRate = 100;
+        line.rate = std::min(line.rate + g_MixRecipeMgr.GetPlusChaosRate(), kMaximumSuccessRate);
+    }
+    line.text = text;
+    return line;
+}
+
+// The kind of a part of the bonus line, as the theme colours it.
+const char* BonusPartKind(GameLogic::Crafting::CraftingBonusPart::Kind kind)
+{
+    using Kind = GameLogic::Crafting::CraftingBonusPart::Kind;
+    switch (kind)
+    {
+    case Kind::Positive:
+        return "bonus-positive";
+    case Kind::Negative:
+        return "bonus-negative";
+    default:
+        return "bonus-total";
+    }
+}
 } // namespace
 
 CMixInventory::CMixInventory()
@@ -126,6 +197,7 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("show_success_rate", &model.showSuccessRate);
     c.Bind("success_rate_text", &model.successRateText);
     c.Bind("success_boosted", &model.successBoosted);
+    c.Bind("bonus_parts", &model.bonusParts);
 
     c.Bind("show_required_zen", &model.showRequiredZen);
     c.Bind("required_zen_text", &model.requiredZenText);
@@ -600,56 +672,22 @@ void CMixInventory::SyncMixContentModel()
     if (showRecipeLine2)
         syncWide(&MixInventoryRmlModel::recipeLine2, "recipe_line2", szText);
 
-    // Success rate -- type-gated exactly like RenderFrame()'s own second switch.
-    bool showSuccess = false;
-    switch (mixType)
+    // Success rate -- type-gated exactly like RenderFrame()'s own second switch -- and the server's crafting bonus
+    // after it.
+    const SuccessRateLine successRate = DescribeSuccessRate(mixType);
+    syncBool(&MixInventoryRmlModel::showSuccessRate, "show_success_rate", successRate.show);
+    std::vector<MixLine> bonusParts;
+    if (successRate.show)
     {
-    case SEASON3A::MIXTYPE_GOBLIN_NORMAL:
-    case SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM:
-    case SEASON3A::MIXTYPE_GOBLIN_ADD380:
-    case SEASON3A::MIXTYPE_OSBOURNE:
-    case SEASON3A::MIXTYPE_ELPIS:
-    case SEASON3A::MIXTYPE_TRAINER:
-    case SEASON3A::MIXTYPE_EXTRACT_SEED:
-    case SEASON3A::MIXTYPE_SEED_SPHERE:
-        showSuccess = true;
-        if (g_MixRecipeMgr.IsReadyToMix() &&
-            g_MixRecipeMgr.GetPlusChaosRate() > 0 && g_MixRecipeMgr.GetCurRecipe()->m_bMixOption == 'F')
-        {
-            mu_swprintf(szText, I18N::Game::SSuccessRateD, I18N::Game::Combining, g_MixRecipeMgr.GetSuccessRate());
-            Core::Text::AppendFormatted(szText, L" + %d%%", g_MixRecipeMgr.GetPlusChaosRate());
-            syncBool(&MixInventoryRmlModel::successBoosted, "success_boosted", true);
-        }
-        else
-        {
-            switch (mixType)
-            {
-            case SEASON3A::MIXTYPE_GOBLIN_NORMAL:
-            case SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM:
-            case SEASON3A::MIXTYPE_GOBLIN_ADD380:
-            case SEASON3A::MIXTYPE_EXTRACT_SEED:
-            case SEASON3A::MIXTYPE_SEED_SPHERE:
-                mu_swprintf(szText, I18N::Game::SSuccessRateD, I18N::Game::Combining, g_MixRecipeMgr.GetSuccessRate());
-                break;
-            case SEASON3A::MIXTYPE_TRAINER:
-                mu_swprintf(szText, I18N::Game::SSuccessRateD, I18N::Game::OperationResurrecting,
-                            g_MixRecipeMgr.GetSuccessRate());
-                break;
-            case SEASON3A::MIXTYPE_OSBOURNE:
-            case SEASON3A::MIXTYPE_ELPIS:
-                mu_swprintf(szText, I18N::Game::SSuccessRateD, I18N::Game::OperationRefining,
-                            g_MixRecipeMgr.GetSuccessRate());
-                break;
-            }
-            syncBool(&MixInventoryRmlModel::successBoosted, "success_boosted", false);
-        }
-        break;
-    default:
-        break;
+        syncWide(&MixInventoryRmlModel::successRateText, "success_rate_text", successRate.text.c_str());
+        syncBool(&MixInventoryRmlModel::successBoosted, "success_boosted", successRate.boosted);
+        // The server's crafting bonus (GameLogic/Items/CraftingBonus.h).
+        for (const auto& part : GameLogic::Crafting::DescribeCraftingBonus(
+                 successRate.rate, GameLogic::Crafting::CurrentCraftingBonus(), I18N::Game::MixBonusCastle,
+                 I18N::Game::MixBonusCrywolf))
+            bonusParts.push_back({StringUtils::WideToNarrow(part.text.c_str()), BonusPartKind(part.kind)});
     }
-    syncBool(&MixInventoryRmlModel::showSuccessRate, "show_success_rate", showSuccess);
-    if (showSuccess)
-        syncWide(&MixInventoryRmlModel::successRateText, "success_rate_text", szText);
+    syncLines(&MixInventoryRmlModel::bonusParts, "bonus_parts", std::move(bonusParts));
 
     // Required zen -- type-gated exactly like RenderFrame()'s own third switch. Always rendered in
     // the same (210,230,255) tone natively by the time this ran (every branch above it resets to
