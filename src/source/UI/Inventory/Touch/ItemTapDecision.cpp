@@ -2,9 +2,14 @@
 
 namespace UI::Inventory::Touch
 {
+bool HoldsPress(const TapSignals& signals)
+{
+    return signals.pressEdge || signals.uiTap;
+}
+
 PressOutcome DecidePress(const PressFacts& facts)
 {
-    if (facts.windowDecides)
+    if (facts.windowDecides || facts.onPopover)
         return PressOutcome::PassOn;
     if (facts.onItem)
         return PressOutcome::OpenItem;

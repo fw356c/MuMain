@@ -71,6 +71,10 @@ void BeginFrame();
 void OnPhysicalMouse();
 // Whether a finger holds still on a window to look at what it is over (hover hints show then).
 [[nodiscard]] bool IsInspecting();
+// A tap on a window in this frame, the frame its left press is in: true once, with the window point the press went
+// down at (where the finger landed, or the button beside it). The pointer is there too. False after a drag, a hold,
+// a tap on the world, or once taken.
+[[nodiscard]] bool TakeUiTap(float& x, float& y);
 
 // Sends one press and release of a key, as a keyboard would, through the same route as the
 // touch controls' mouse events. A key the game reads by virtual-key code (VK_*, 'A'..'Z', '0'..'9').

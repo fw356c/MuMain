@@ -145,6 +145,8 @@ void GestureRecognizer::FingerCancel(FingerId finger)
 
 void GestureRecognizer::Update(double nowMs)
 {
+    // A tap on a window is reported for the frame its press is in, and no longer.
+    m_uiTap.reset();
     UpdateFling(nowMs);
     if (m_mode == Mode::Pointer)
         UpdatePointer(nowMs);
@@ -159,6 +161,13 @@ void GestureRecognizer::Reset()
         FinishPointer();
     }
     m_mode = Mode::Idle;
+}
+
+std::optional<Point> GestureRecognizer::TakeUiTap()
+{
+    const std::optional<Point> tap = m_uiTap;
+    m_uiTap.reset();
+    return tap;
 }
 
 bool GestureRecognizer::IsInspecting() const
@@ -180,7 +189,7 @@ void GestureRecognizer::BeginPointer(FingerId finger, Point at, double nowMs)
     m_pointer.downMs = nowMs;
     m_pointer.fingerDown = true;
     m_mode = Mode::Pointer;
-    m_host.MovePointer(at);
+    AimPointer(at);
     m_pointer.overUi = m_host.IsPointerOverUi();
     if (!m_pointer.overUi)
         return;
@@ -194,7 +203,7 @@ void GestureRecognizer::AimAtTapTarget(Point at)
     if (!target)
         return;
     m_pointer.onTapTarget = true;
-    m_host.MovePointer(*target);
+    AimPointer(*target);
 }
 
 void GestureRecognizer::BeginTwoFinger(FingerId second, Point at, double nowMs)
@@ -239,7 +248,7 @@ void GestureRecognizer::MovePointerFinger(Point at, double nowMs)
         if (m_pointer.onTapTarget)
         {
             m_pointer.onTapTarget = false;
-            m_host.MovePointer(m_pointer.start);
+            AimPointer(m_pointer.start);
         }
         if (TryBeginContentScroll(at, nowMs))
             return;
@@ -248,14 +257,14 @@ void GestureRecognizer::MovePointerFinger(Point at, double nowMs)
     // On the world the pointer follows the finger: the hero walks towards it, a held skill aims at it.
     if (!m_pointer.overUi)
     {
-        m_host.MovePointer(at);
+        AimPointer(at);
         return;
     }
     // A window drag's pointer stays where the press went down until the press settled there.
     if (m_pointer.held)
     {
         if (IsDragSettled())
-            m_host.MovePointer(at);
+            AimPointer(at);
         return;
     }
     if (!m_pointer.moved)
@@ -280,7 +289,7 @@ void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
         {
             m_pointer.current = at;
             if (IsDragSettled())
-                m_host.MovePointer(at);
+                AimPointer(at);
         }
         // A button pressed this frame is released on the next, so the game sees it down once.
         if (IsReleaseDue())
@@ -319,12 +328,12 @@ void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
     if (!m_pointer.overUi)
     {
         m_pointer.current = at;
-        m_host.MovePointer(at);
+        AimPointer(at);
     }
+    // The press waits for the next frame's Update, right before the game reads its input, and goes up on the one
+    // after: pressed here, between two frames, the next Update would let it go before the game saw it held.
     m_pointer.tapOwed = true;
     m_pointer.dragOwed = false;
-    if (CanPress())
-        Press(PointerButton::Left);
 }
 
 void GestureRecognizer::LiftTwoFingerFinger(FingerId finger, double nowMs)
@@ -476,7 +485,7 @@ void GestureRecognizer::UpdatePointer(double nowMs)
         ++m_pointer.framesSincePress;
     // The press of a window drag settled where the finger landed: the pointer catches up with it.
     if (IsWindowDrag() && m_pointer.framesSincePress == m_settings.dragSettleFrames)
-        m_host.MovePointer(m_pointer.current);
+        AimPointer(m_pointer.current);
 
     if (!m_pointer.fingerDown)
     {
@@ -492,7 +501,7 @@ void GestureRecognizer::UpdatePointer(double nowMs)
         if (m_pointer.tapOwed)
         {
             if (CanPress())
-                Press(PointerButton::Left);
+                PressTap();
             return;
         }
         FinishPointer();
@@ -559,6 +568,13 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
         m_pointer.inspecting = true;
 }
 
+void GestureRecognizer::PressTap()
+{
+    Press(PointerButton::Left);
+    if (m_pointer.overUi)
+        m_uiTap = m_pointer.aim;
+}
+
 void GestureRecognizer::Press(PointerButton button)
 {
     m_host.PressButton(button);
@@ -581,6 +597,12 @@ void GestureRecognizer::FinishPointer()
     m_pointer = {};
     m_mode = Mode::Idle;
     m_host.LeavePointer();
+}
+
+void GestureRecognizer::AimPointer(Point at)
+{
+    m_pointer.aim = at;
+    m_host.MovePointer(at);
 }
 
 bool GestureRecognizer::CanPress() const

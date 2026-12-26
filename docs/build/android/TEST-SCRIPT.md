@@ -238,7 +238,11 @@ ask them how it felt and write it down.
     slot, the vault (both pages), an NPC shop, another player's shop and your own, the trade (yours and the partner's:
     the partner's shows only its text, no buttons), the Chaos Machine and the lucky items: each time the popover
     opens at once, screenshot each. Tap the same item again: it stays open. Tap another item: it shows that one. Tap
-    an empty cell: it closes and nothing else happens (nothing bought, nothing picked up). Tap with a finger that slides
+    an empty cell: it closes and nothing else happens (nothing bought, nothing picked up). Tap at a normal pace (not
+    a flick, the finger down about a tenth of a second) many times in a row on different items, in every item window:
+    each tap opens its item at once, the one before closes, never a hold needed. Tap an item in a cell next to a
+    button (Organizar, the close mark, a page arrow): the item opens, the button does nothing. With the popover open,
+    tap its buttons: they act on the item shown, not on an item under them. Tap with a finger that slides
     a little while tapping: it still opens. Hold an item 1 s: it opens too, no right click. Mover an item and tap a
     free cell: it drops there (also after resting the finger on the cell). Jewel bank: tap a row: its page opens (a
     list, not a grid). On a PC a click still picks an item up as before.

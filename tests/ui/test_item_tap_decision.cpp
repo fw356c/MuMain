@@ -2,9 +2,11 @@
 #include "UI/Inventory/Touch/ItemTapDecision.h"
 
 using UI::Inventory::Touch::DecidePress;
+using UI::Inventory::Touch::HoldsPress;
 using UI::Inventory::Touch::PressFacts;
 using UI::Inventory::Touch::PressOutcome;
 using UI::Inventory::Touch::SwallowsRelease;
+using UI::Inventory::Touch::TapSignals;
 
 namespace
 {
@@ -66,6 +68,24 @@ TEST_CASE("an item on the cursor or the repair mode leaves the press to the wind
 {
     PressFacts facts = OnItem(true);
     facts.windowDecides = true;
+    CHECK(DecidePress(facts) == PressOutcome::PassOn);
+    CHECK_FALSE(SwallowsRelease(PressOutcome::PassOn));
+}
+
+TEST_CASE("the touch controls' tap is a press even when the windows saw no press edge")
+{
+    // The UI can take a tap's press itself: the popover still opens on the tap the touch controls report.
+    CHECK(HoldsPress(TapSignals{false, true}));
+    CHECK(HoldsPress(TapSignals{true, true}));
+    // A drag's press where the finger landed, which the touch controls report as no tap.
+    CHECK(HoldsPress(TapSignals{true, false}));
+    CHECK_FALSE(HoldsPress(TapSignals{false, false}));
+}
+
+TEST_CASE("a tap on the popover itself is its buttons', never the item under it")
+{
+    PressFacts facts = OnItem(true);
+    facts.onPopover = true;
     CHECK(DecidePress(facts) == PressOutcome::PassOn);
     CHECK_FALSE(SwallowsRelease(PressOutcome::PassOn));
 }

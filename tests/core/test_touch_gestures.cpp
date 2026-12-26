@@ -239,9 +239,152 @@ TEST_CASE("The press and release of a tap fall in different frames")
     recognizer.FingerDown(First, {100, 100}, 0);
     const double now = RunFrames(recognizer, 0, FrameMs * 3);
     recognizer.FingerUp(First, {100, 100}, now);
-    CHECK(host.Buttons() == Log{"press-left"});
+    // Lifted between two frames: the press waits for the next frame, which the game then sees it held in. Pressed
+    // at once, the next frame would let it go before the game read its input.
+    CHECK(host.Buttons().empty());
     recognizer.Update(now + FrameMs);
+    CHECK(host.Buttons() == Log{"press-left"});
+    recognizer.Update(now + FrameMs * 2);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+}
+
+TEST_CASE("A tap on a window is reported once, in the frame of its press, where the press went")
+{
+    RecordingHost host;
+    host.overUi = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 120}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    CHECK_FALSE(recognizer.TakeUiTap());
+    // The finger slid a little: still a tap, at the point where it landed.
+    recognizer.FingerUp(First, {104, 123}, now);
+    CHECK_FALSE(recognizer.TakeUiTap());
+    now += FrameMs;
+    recognizer.Update(now);
+    REQUIRE(host.Buttons() == Log{"press-left"});
+    const std::optional<Point> tap = recognizer.TakeUiTap();
+    REQUIRE(tap);
+    CHECK(tap->x == 100.0f);
+    CHECK(tap->y == 120.0f);
+    CHECK_FALSE(recognizer.TakeUiTap());
+}
+
+TEST_CASE("A quick tap on a window is reported in the frame its owed press goes down")
+{
+    RecordingHost host;
+    host.overUi = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    recognizer.FingerUp(First, {100, 100}, 5);
+    double now = 5;
+    while (host.Buttons().empty() && now < 200)
+    {
+        CHECK_FALSE(recognizer.TakeUiTap());
+        now += FrameMs;
+        recognizer.Update(now);
+    }
+    CHECK(host.Buttons() == Log{"press-left"});
+    CHECK(recognizer.TakeUiTap());
+}
+
+TEST_CASE("A tap beside a small button is reported at the button")
+{
+    RecordingHost host;
+    host.overUi = true;
+    host.tapTarget = Point{110, 96};
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    const double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerUp(First, {100, 100}, now);
+    recognizer.Update(now + FrameMs);
+    const std::optional<Point> tap = recognizer.TakeUiTap();
+    REQUIRE(tap);
+    CHECK(tap->x == 110.0f);
+    CHECK(tap->y == 96.0f);
+}
+
+TEST_CASE("A tap nobody took is gone in the next frame")
+{
+    RecordingHost host;
+    host.overUi = true;
+    GestureRecognizer recognizer(host);
+
+    recognizer.FingerDown(First, {100, 100}, 0);
+    double now = RunFrames(recognizer, 0, FrameMs * 3);
+    recognizer.FingerUp(First, {100, 100}, now);
+    now += FrameMs;
+    recognizer.Update(now);
+    recognizer.Update(now + FrameMs);
+    CHECK_FALSE(recognizer.TakeUiTap());
+}
+
+TEST_CASE("A tap on the world, a drag, a hold or a scroll on a window reports no tap on a window")
+{
+    SUBCASE("a tap on the world")
+    {
+        RecordingHost host;
+        GestureRecognizer recognizer(host);
+        recognizer.FingerDown(First, {100, 100}, 0);
+        recognizer.FingerUp(First, {100, 100}, 5);
+        for (double now = 5; now < 200; now += FrameMs)
+        {
+            recognizer.Update(now);
+            CHECK_FALSE(recognizer.TakeUiTap());
+        }
+        CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
+    }
+    SUBCASE("a drag on a window")
+    {
+        RecordingHost host;
+        host.overUi = true;
+        GestureRecognizer recognizer(host);
+        recognizer.FingerDown(First, {100, 100}, 0);
+        double now = RunFrames(recognizer, 0, FrameMs * 3);
+        recognizer.FingerMove(First, {100, 160}, now);
+        for (int frame = 0; frame < 4; ++frame)
+        {
+            now += FrameMs;
+            recognizer.Update(now);
+            CHECK_FALSE(recognizer.TakeUiTap());
+        }
+        recognizer.FingerUp(First, {100, 160}, now);
+        RunFrames(recognizer, now, now + FrameMs * 4);
+        CHECK_FALSE(recognizer.TakeUiTap());
+    }
+    SUBCASE("a hold on a window")
+    {
+        RecordingHost host;
+        host.overUi = true;
+        GestureRecognizer recognizer(host);
+        recognizer.FingerDown(First, {100, 100}, 0);
+        const double now = RunFrames(recognizer, 0, 600);
+        recognizer.FingerUp(First, {100, 100}, now);
+        for (double at = now; at < now + 100; at += FrameMs)
+        {
+            recognizer.Update(at);
+            CHECK_FALSE(recognizer.TakeUiTap());
+        }
+    }
+    SUBCASE("a scroll of a list")
+    {
+        RecordingHost host;
+        host.overUi = true;
+        host.scrollAxes.vertical = true;
+        GestureRecognizer recognizer(host);
+        recognizer.FingerDown(First, {100, 100}, 0);
+        double now = RunFrames(recognizer, 0, FrameMs * 3);
+        recognizer.FingerMove(First, {100, 160}, now);
+        recognizer.FingerUp(First, {100, 160}, now + FrameMs);
+        for (int frame = 0; frame < 4; ++frame)
+        {
+            now += FrameMs;
+            recognizer.Update(now);
+            CHECK_FALSE(recognizer.TakeUiTap());
+        }
+    }
 }
 
 TEST_CASE("Holding a finger on the world keeps the left button down until it lifts")
@@ -418,8 +561,10 @@ TEST_CASE("While an item is placed, a finger resting on a window still taps wher
     CHECK_FALSE(recognizer.IsInspecting());
     CHECK(host.Buttons().empty());
     recognizer.FingerUp(First, {100, 100}, now);
+    CHECK(host.Buttons().empty());
+    recognizer.Update(now + FrameMs);
     CHECK(host.Buttons() == Log{"press-left"});
-    RunFrames(recognizer, now, now + FrameMs * 3);
+    RunFrames(recognizer, now + FrameMs, now + FrameMs * 3);
     CHECK(host.Buttons() == Log{"press-left", "release-left", "leave"});
 }
 

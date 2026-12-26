@@ -42,6 +42,42 @@ bool TakesTapOrIsInOne(const Rml::Element* element)
     return false;
 }
 
+bool Contains(Rml::Vector2f offset, Rml::Vector2f size, Rml::Vector2f at)
+{
+    return at.x >= offset.x && at.x < offset.x + size.x && at.y >= offset.y && at.y < offset.y + size.y;
+}
+
+// An item grid or an equipment slot of a shown window is at `at`. They take no pointer events (the game hit-tests
+// them itself), so the element under the pointer there is their window's panel or a document behind it.
+bool IsOnNativeTarget(Rml::Element& element, Rml::Vector2f at)
+{
+    if (!element.IsVisible())
+        return false;
+    if (element.IsClassSet(NativeTargetClass))
+    {
+        Rml::Vector2f offset;
+        Rml::Vector2f size;
+        return UI::RmlBridge::DrawnBox(element, Rml::BoxArea::Border, offset, size) && Contains(offset, size, at);
+    }
+    for (int i = 0; i < element.GetNumChildren(); ++i)
+    {
+        if (Rml::Element* child = element.GetChild(i); child != nullptr && IsOnNativeTarget(*child, at))
+            return true;
+    }
+    return false;
+}
+
+bool IsOnNativeTarget(Rml::Context& context, Rml::Vector2f at)
+{
+    for (int i = 0; i < context.GetNumDocuments(); ++i)
+    {
+        if (Rml::ElementDocument* document = context.GetDocument(i);
+            document != nullptr && IsOnNativeTarget(*document, at))
+            return true;
+    }
+    return false;
+}
+
 float Clamp(float value, float low, float high)
 {
     return std::min(std::max(value, low), high);
@@ -122,7 +158,7 @@ bool FindTapTarget(Rml::Context& context, Rml::Vector2f at, float radius, Rml::V
     if (under == nullptr || TakesTapOrIsInOne(under))
         return false;
     Rml::ElementDocument* document = under->GetOwnerDocument();
-    if (document == nullptr || under == document)
+    if (document == nullptr || under == document || IsOnNativeTarget(context, at))
         return false;
 
     Candidate best;

@@ -1,6 +1,5 @@
 #include "stdafx.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
-#include "UI/Inventory/Touch/ItemTapDecision.h"
 
 #include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
@@ -18,6 +17,7 @@
 #include "UI/Inventory/Touch/PopoverPlacement.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 
 #include <RmlUi/Core/Context.h>
@@ -53,6 +53,8 @@ constexpr UI::RmlBridge::DocumentPlacement Placements[] = {
 // The gap between the item and the popover, and the popover's least distance from the screen's edges, in px.
 constexpr float ItemGap = 8.f;
 constexpr float ScreenMargin = 6.f;
+// How far the pointer may be from a tap's point, in px, and still be at it (the pointer takes it to whole pixels).
+constexpr float TapPointTolerance = 1.f;
 
 ItemPopover g_popover;
 
@@ -311,22 +313,22 @@ bool ItemPopover::TakesWindowMouseInput()
 
 // A tap on an item opens its popover at once: the touch controls press a window only when a tap's finger lifts, so
 // the press is the whole tap (ItemTapDecision.h). The windows then see nothing of it until the button is up again.
+// The touch controls also report the tap itself (TakeUiTap), so it opens the item even if the UI took the press.
 bool ItemPopover::HandleTap()
 {
     HandleHold();
-    if (m_swallowing)
+    TapSignals signals;
+    signals.uiTap = TakeTapAtPointer();
+    if (signals.uiTap)
+        m_swallowing = false;
+    else if (m_swallowing)
         return SwallowUntilUp();
-    if (!IsPress(VK_LBUTTON))
+    signals.pressEdge = IsPress(VK_LBUTTON);
+    if (!HoldsPress(signals))
         return false;
 
     const std::optional<ItemTarget> here = ItemAtPointer();
-    PressFacts facts;
-    facts.onItem = here.has_value();
-    facts.popoverOpen = m_target.has_value();
-    facts.onItemCells = facts.onItem || IsPointerOverItemCells();
-    facts.onVeil = m_veil.IsPointerOnVeil();
-    facts.windowDecides = CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode();
-    const PressOutcome outcome = DecidePress(facts);
+    const PressOutcome outcome = DecidePress(FactsAtPointer(here));
     switch (outcome)
     {
     case PressOutcome::OpenItem:
@@ -345,6 +347,30 @@ bool ItemPopover::HandleTap()
     }
     m_swallowing = SwallowsRelease(outcome);
     return m_swallowing;
+}
+
+PressFacts ItemPopover::FactsAtPointer(const std::optional<ItemTarget>& here)
+{
+    PressFacts facts;
+    facts.onItem = here.has_value();
+    facts.popoverOpen = m_target.has_value();
+    facts.onItemCells = facts.onItem || IsPointerOverItemCells();
+    facts.onVeil = m_veil.IsPointerOnVeil();
+    facts.windowDecides = CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode();
+    facts.onPopover = m_target.has_value() && UI::RmlBridge::IsPointerOver(m_view.Document());
+    return facts;
+}
+
+// The touch controls' tap on a window in this frame. They moved the pointer to the tap's point before pressing, so
+// ItemAtPointer() and the other pointer tests see what the tap landed on; a pointer that is elsewhere after all (a
+// real mouse took it) leaves the tap out.
+bool ItemPopover::TakeTapAtPointer()
+{
+    float x = 0.f;
+    float y = 0.f;
+    if (!Core::Input::Touch::TakeUiTap(x, y))
+        return false;
+    return std::fabs(g_fWindowMouseX - x) <= TapPointTolerance && std::fabs(g_fWindowMouseY - y) <= TapPointTolerance;
 }
 
 // The rest of a tap the popover took: the windows get neither its held button nor its release.

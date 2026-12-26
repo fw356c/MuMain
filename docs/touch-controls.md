@@ -22,7 +22,7 @@ One finger is the mouse pointer.
 
 | Where | Gesture | Does |
 |---|---|---|
-| A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would. On an item in an item window it opens the item's popover instead (see Items below). |
+| A window (inventory, shop, dialog, login...) | Tap | Left click, once the pointer rested on the target for two frames, as a mouse would: the button goes down in the first frame after the finger lifts and up in the next, so the game always sees it held for a frame. On an item in an item window it opens the item's popover instead (see Items below). |
 | A window | Drag | Press where the finger landed, then follow it (sliders, scroll bars, moving a window). It works as soon as the finger moves: the press stays where the finger landed for two frames first, as a mouse pressed and then moved. Items are moved with the popover's Move instead. |
 | A list or box that scrolls (an options list, an open drop-down, the chat history, the Move list...) | Drag | The content follows the finger, as a phone's lists do, and glides on after a flick (see Scrolling below); a tap there still clicks. Its scroll bar takes a drag as above. |
 | A window | Hold still about half a second | Shows what is under the finger (a button's hint); on an item in an item window it opens the item's popover, as a tap does. Lifting then clicks nothing. |
@@ -101,7 +101,10 @@ Use, equip, unequip and drop follow the PC's rules for when the right click does
 vault or a shop is open). A tap on another item shows that one; a tap on the item it shows keeps it open. A tap on an
 empty cell or slot, beside the windows (which then stay open), the close mark or Back closes it; the windows never act
 on a tap the popover took (an empty cell's click, a shop's buy). The tap opens the item where the finger landed as soon as it
-lifts, even if it slid a little on the way. The other trader's items show what they are, with no buttons. A long hold over an
+lifts, even if it slid a little on the way, also when a window's document took the press: the touch controls report
+the tap itself to the popover, not only the mouse button. A tap on the popover's own buttons is theirs, never the item
+under them. A tap on a cell next to a window's button stays the cell's (the nearest-button help leaves the item grids
+and the equipment slots out). The other trader's items show what they are, with no buttons. A long hold over an
 item opens its popover too, and items are moved with Mover rather than dragged; while an item is being moved, a tap
 drops it where it lands.
 

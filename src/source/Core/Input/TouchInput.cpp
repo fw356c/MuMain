@@ -430,6 +430,18 @@ bool IsInspecting()
     return IsEnabled() && g_touch.recognizer->IsInspecting();
 }
 
+bool TakeUiTap(float& x, float& y)
+{
+    if (!IsEnabled())
+        return false;
+    const std::optional<Point> tap = g_touch.recognizer->TakeUiTap();
+    if (!tap)
+        return false;
+    x = tap->x;
+    y = tap->y;
+    return true;
+}
+
 void PressKey(int virtualKey)
 {
     if (!IsEnabled())

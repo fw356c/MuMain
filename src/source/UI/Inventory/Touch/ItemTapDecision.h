@@ -19,6 +19,8 @@ struct PressFacts
     bool onVeil = false;
     // The windows' own click decides (an item already on the cursor, the inventory's repair mode).
     bool windowDecides = false;
+    // The pointer is on the popover itself (its buttons, its close mark), which takes the tap as any window's button.
+    bool onPopover = false;
 };
 
 enum class PressOutcome : std::uint8_t
@@ -36,6 +38,18 @@ enum class PressOutcome : std::uint8_t
     Back,
 };
 
+// What a frame's input says about a tap.
+struct TapSignals
+{
+    // The left button went down this frame, as the windows see it (a tap's press, or a drag's where it landed).
+    bool pressEdge = false;
+    // The touch controls report a tap on a window in this frame (Core::Input::Touch::TakeUiTap), whatever the
+    // windows' view of the button: the UI may have taken the press itself.
+    bool uiTap = false;
+};
+
+// Whether the frame holds a press for DecidePress: the touch controls' tap is one even when no press edge is seen.
+[[nodiscard]] bool HoldsPress(const TapSignals& signals);
 [[nodiscard]] PressOutcome DecidePress(const PressFacts& facts);
 // Whether the windows still get nothing of the press until the finger's button is up again.
 [[nodiscard]] bool SwallowsRelease(PressOutcome outcome);

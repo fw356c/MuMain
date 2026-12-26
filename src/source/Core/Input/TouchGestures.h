@@ -186,6 +186,9 @@ public:
 
     // Whether a finger holds still on a window to look at what it is over.
     [[nodiscard]] bool IsInspecting() const;
+    // A tap on a window, in the frame its left press is in (Update pressed it): where the press went (where the
+    // finger landed, or the button beside it). Once; none in any other frame, after a drag, a hold or on the world.
+    [[nodiscard]] std::optional<Point> TakeUiTap();
     // Whether no finger is down and nothing is waiting for a frame (a list gliding is).
     [[nodiscard]] bool IsIdle() const
     {
@@ -209,6 +212,8 @@ private:
         FingerId finger = 0;
         Point start;
         Point current;
+        // Where the pointer was last sent (MovePointer): where a press goes down.
+        Point aim;
         double downMs = 0.0;
         int framesSinceDown = 0;
         int framesSincePress = 0;
@@ -286,6 +291,10 @@ private:
     void UpdateFling(double nowMs);
     // Ends the drag's or the glide's scrolling, if any.
     void StopContentScroll();
+    // Sends the pointer to `at`, where the next press goes down.
+    void AimPointer(Point at);
+    // The left press of a tap, reported as a tap on a window when it is on one (TakeUiTap).
+    void PressTap();
     void Press(PointerButton button);
     void ReleaseHeld();
     void FinishPointer();
@@ -308,5 +317,7 @@ private:
     Fling m_fling;
     // The host holds a content scroll open (a drag or its glide).
     bool m_contentScrollOpen = false;
+    // The tap on a window whose press this frame holds (TakeUiTap).
+    std::optional<Point> m_uiTap;
 };
 } // namespace Core::Input::Touch

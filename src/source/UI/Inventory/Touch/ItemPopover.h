@@ -12,6 +12,7 @@
 #include "UI/Core/UiExtension.h"
 #include "UI/Inventory/Touch/InventorySorter.h"
 #include "UI/Inventory/Touch/ItemPopoverModel.h"
+#include "UI/Inventory/Touch/ItemTapDecision.h"
 #include "UI/Inventory/Touch/ItemTargets.h"
 #include "UI/Inventory/Touch/ItemWindowVeil.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -63,6 +64,8 @@ private:
 
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     bool HandleTap();
+    bool TakeTapAtPointer();
+    PressFacts FactsAtPointer(const std::optional<ItemTarget>& here);
     bool SwallowUntilUp();
     void HandleHold();
     bool HandleMoving();
