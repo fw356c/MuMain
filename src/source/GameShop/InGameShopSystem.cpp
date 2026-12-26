@@ -9,6 +9,7 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "Network/Server/WSclient.h" // SocketClient
 #include "UI/Core/WindowCommon.h"
+#include "Core/Utilities/Log/MuLogger.h"
 #include <filesystem>
 
 #ifdef CONSOLE_DEBUG
@@ -199,10 +200,10 @@ bool CInGameShopSystem::BannerDownload()
         m_pBannerList = NULL;
         m_bIsBanner = false;
 
-        // MessageBox
-        wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
-        mu_swprintf(szText, I18N::Game::BannerDownloadFailedVersionDDDS, m_BannerVerInfo.Zone, m_BannerVerInfo.year, m_BannerVerInfo.yearId, res.GetErrorMessage());
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error, szText);
+        // The banner is optional decoration fetched from Webzen's own host, which private servers don't have:
+        // the shop works without it, so a failed download is only logged, never shown as an error box.
+        mu::log::Get("gameshop")->warn("Cash shop banner {}.{}.{} not downloaded", m_BannerVerInfo.Zone,
+                                   m_BannerVerInfo.year, m_BannerVerInfo.yearId);
 
         return false;
     }
