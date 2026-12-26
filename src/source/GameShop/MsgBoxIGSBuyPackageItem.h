@@ -83,6 +83,7 @@ private:
     int m_iPackageSeq;
     int m_iDisplaySeq;
     WORD m_wItemCode;
+    int m_iItemLevel = 0;
     int m_iCashType;
     bool m_bGiftEnabled = false;
 

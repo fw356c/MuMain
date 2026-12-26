@@ -17,6 +17,7 @@
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
 #include "InGameShopSystem.h"
+#include "ShopScriptItem.h"
 #include "MsgBoxIGSBuyConfirm.h"
 #include "MsgBoxIGSSendGift.h"
 
@@ -82,7 +83,9 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
         mu_swprintf(m_szPeriod, L"-");
     }
 
-    m_wItemCode = _wtoi(pPackage->InGamePackageID);
+    const GameShop::ScriptItem item = GameShop::ParseScriptItem(pPackage->InGamePackageID);
+    m_wItemCode = static_cast<WORD>(item.code);
+    m_iItemLevel = item.level;
 
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 
@@ -135,7 +138,7 @@ void CMsgBoxIGSBuyPackageItem::RenderItem()
     Rml::Vector2f offset;
     Rml::Vector2f size;
     if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
-        RenderItem3D(offset.x, offset.y, size.x, size.y, m_wItemCode, 0, 0, 0, true);
+        RenderItem3D(offset.x, offset.y, size.x, size.y, m_wItemCode, m_iItemLevel, 0, 0, true);
 }
 
 void CMsgBoxIGSBuyPackageItem::SetAddCallbackFunc()

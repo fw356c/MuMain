@@ -367,8 +367,10 @@ void CInGameShop::RenderItems()
     {
         Rml::Vector2f offset;
         Rml::Vector2f size;
-        if (UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size))
-            RenderItem3D(offset.x, offset.y, size.x, size.y, g_InGameShopSystem->GetPackageItemCode(i), 0, 0, 0, true);
+        if (!UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size))
+            continue;
+        const GameShop::ScriptItem item = g_InGameShopSystem->GetPackageItem(i);
+        RenderItem3D(offset.x, offset.y, size.x, size.y, item.code, item.level, 0, 0, true);
     }
 }
 
@@ -441,14 +443,17 @@ void CInGameShop::UseStorageItem()
 
     if (m_StorageBox == IGS_SAFEKEEPING_LISTBOX)
     {
-        ShowIGSStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq, pSelectItem->m_wItemCode, static_cast<char>(pSelectItem->m_szType),
-            pSelectItem->m_szName, pSelectItem->m_szNum, pSelectItem->m_szPeriod);
+        ShowIGSStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq,
+                                     pSelectItem->m_wItemCode, pSelectItem->m_iItemLevel,
+                                     static_cast<char>(pSelectItem->m_szType), pSelectItem->m_szName,
+                                     pSelectItem->m_szNum, pSelectItem->m_szPeriod);
     }
     else if (m_StorageBox == IGS_PRESENTBOX_LISTBOX)
     {
-        ShowIGSGiftStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq, pSelectItem->m_wItemCode,
-            pSelectItem->m_szType, pSelectItem->m_szSendUserName, pSelectItem->m_szMessage,
-            pSelectItem->m_szName, pSelectItem->m_szNum, pSelectItem->m_szPeriod);
+        ShowIGSGiftStorageItemInfoDialog(pSelectItem->m_iStorageSeq, pSelectItem->m_iStorageItemSeq,
+                                         pSelectItem->m_wItemCode, pSelectItem->m_iItemLevel, pSelectItem->m_szType,
+                                         pSelectItem->m_szSendUserName, pSelectItem->m_szMessage, pSelectItem->m_szName,
+                                         pSelectItem->m_szNum, pSelectItem->m_szPeriod);
     }
 }
 
@@ -683,6 +688,9 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
 
             g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
             Item.m_wItemCode = iValue;
+            g_InGameShopSystem->GetProductInfoFromPriceSeq(
+                iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMLEVEL, iValue, szText);
+            Item.m_iItemLevel = std::max(iValue, 0);
         }
         else
         {
@@ -714,6 +722,9 @@ void CInGameShop::AddStorageItem(int iStorageSeq, int iStorageItemSeq, int iStor
 
             g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
             Item.m_wItemCode = iValue;
+            g_InGameShopSystem->GetProductInfoFromProductSeq(
+                iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMLEVEL, iValue, szText);
+            Item.m_iItemLevel = std::max(iValue, 0);
         }
     }
     else

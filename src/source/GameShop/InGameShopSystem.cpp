@@ -424,22 +424,13 @@ type_listName& CInGameShopSystem::GetCategoryName()
     return m_listCategoryName;
 }
 
-WORD CInGameShopSystem::GetPackageItemCode(int iIndex)
+GameShop::ScriptItem CInGameShopSystem::GetPackageItem(int iIndex)
 {
-    auto iterPackage = m_listDisplayPackage.begin();
+    const CShopPackage* pPackage = GetDisplayPackage(iIndex);
+    if (pPackage == nullptr)
+        return {static_cast<WORD>(-1), 0};
 
-    for (int i = 0; i < (int)m_listDisplayPackage.size(); i++)
-    {
-        if (iterPackage == m_listDisplayPackage.end())
-            return -1;
-
-        if (i == iIndex)
-            break;
-
-        iterPackage++;
-    }
-
-    return _wtoi((*iterPackage).InGamePackageID);
+    return GameShop::ParseScriptItem(pPackage->InGamePackageID);
 }
 
 void CInGameShopSystem::SetTotalCash(double dTotalCash)
@@ -550,7 +541,7 @@ bool CInGameShopSystem::GetPackageInfo(int iPackageSeq, int iPackageAttrType, OU
         }break;
         case IGS_PACKAGE_ATT_TYPE_ITEMCODE:
         {
-            iValue = _wtoi(Package.InGamePackageID);
+            iValue = GameShop::ParseScriptItem(Package.InGamePackageID).code;
             pszText[0] = '\0';
             return true;
         }break;
@@ -702,10 +693,18 @@ bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OU
     }break;
     case IGS_PRODUCT_ATT_TYPE_ITEMCODE:
     {
-        iValue = _wtoi(pProduct->InGamePackageID);
+        iValue = GameShop::ParseScriptItem(pProduct->InGamePackageID).code;
         pszUnitName[0] = '\0';
         return true;
-    }break;
+    }
+    break;
+    case IGS_PRODUCT_ATT_TYPE_ITEMLEVEL:
+    {
+        iValue = GameShop::ParseScriptItem(pProduct->InGamePackageID).level;
+        pszUnitName[0] = '\0';
+        return true;
+    }
+    break;
     case IGS_PRODUCT_ATT_TYPE_ITEMNAME:
     {
         iValue = -1;

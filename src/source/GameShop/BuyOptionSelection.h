@@ -20,6 +20,7 @@ struct BuyOption
     int m_iDisplaySeq = 0;
     int m_iPriceSeq = 0;
     std::uint16_t m_wItemCode = 0;
+    int m_iItemLevel = 0; // The level of the item's picture, from the product script.
     int m_iCashType = 0;
 
     wchar_t m_szItemName[kBuyOptionTextLength] = {};

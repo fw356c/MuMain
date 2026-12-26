@@ -11,10 +11,9 @@
 #include "MsgBoxIGSUseItemConfirm.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-void ShowIGSGiftStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode,
-                                       wchar_t szItemType, const wchar_t* pszID,
-                                       const wchar_t* pszMessage, const wchar_t* pszName,
-                                       const wchar_t* pszNum, const wchar_t* pszPeriod)
+void ShowIGSGiftStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, int iItemLevel,
+                                      wchar_t szItemType, const wchar_t* pszID, const wchar_t* pszMessage,
+                                      const wchar_t* pszName, const wchar_t* pszNum, const wchar_t* pszPeriod)
 {
     using namespace mu::ui::window;
 
@@ -29,6 +28,7 @@ void ShowIGSGiftStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD
     // MsgBoxIGSStorageItemInfo.cpp's own comment for why this minimal snapshot matches native.
     ITEM item{};
     item.Type = wItemCode;
+    item.Level = iItemLevel;
 
     GenericDialogConfig cfg;
     cfg.showCancel = true;

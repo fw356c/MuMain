@@ -9,9 +9,8 @@
 #include "MsgBoxIGSUseItemConfirm.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
-void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode,
-                                   char szItemType, const wchar_t* pszName, const wchar_t* pszNum,
-                                   const wchar_t* pszPeriod)
+void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wItemCode, int iItemLevel, char szItemType,
+                                  const wchar_t* pszName, const wchar_t* pszNum, const wchar_t* pszPeriod)
 {
     using namespace mu::ui::window;
 
@@ -20,11 +19,13 @@ void ShowIGSStorageItemInfoDialog(int iStorageSeq, int iStorageItemSeq, WORD wIt
     wchar_t szPeriod[MAX_TEXT_LENGTH];
     mu_swprintf(szPeriod, I18N::Game::DurationS, pszPeriod);
 
-    // Cash-shop items are virtual (no real level/excellent/ancient state) -- native's own
+    // Cash-shop items are virtual (no real excellent/ancient state) -- native's own
     // RenderItem3D(..., wItemCode, 0, 0, 0, true) call passes zeros for those, so a minimal
-    // snapshot with just Type set reproduces it exactly (see GenericConfirmDialog.cpp's Render3D()).
+    // snapshot with Type set reproduces it (see GenericConfirmDialog.cpp's Render3D()). The level
+    // comes from the product script ("code+level"), so Box of Kundun shows as itself.
     ITEM item{};
     item.Type = wItemCode;
+    item.Level = iItemLevel;
 
     GenericDialogConfig cfg;
     cfg.showCancel = true;

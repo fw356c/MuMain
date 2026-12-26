@@ -20,6 +20,9 @@ static_assert(GameShop::kBuyOptionTextLength == MAX_TEXT_LENGTH);
 #include "UI/Core/WindowSystem.h"
 #include "MsgBoxIGSBuyConfirm.h"
 #include "MsgBoxIGSSendGift.h"
+#include "ShopScriptItem.h"
+
+#include <algorithm>
 
 CMsgBoxIGSBuySelectItem::CMsgBoxIGSBuySelectItem()
 {
@@ -57,7 +60,9 @@ void CMsgBoxIGSBuySelectItem::Initialize(CShopPackage* pPackage)
 {
     int iProductSeq, iPriceSeq;
 
-    m_wItemCode = _wtoi(pPackage->InGamePackageID);
+    const GameShop::ScriptItem item = GameShop::ParseScriptItem(pPackage->InGamePackageID);
+    m_wItemCode = static_cast<WORD>(item.code);
+    m_iItemLevel = item.level;
 
     m_iPackageSeq = pPackage->PackageProductSeq;
     m_iDisplaySeq = pPackage->ProductDisplaySeq;
@@ -110,6 +115,7 @@ bool CMsgBoxIGSBuySelectItem::Update()
         {
             wcscpy(m_szPrice, pItem->m_szItemPrice);
             m_wItemCode = pItem->m_wItemCode;
+            m_iItemLevel = pItem->m_iItemLevel;
         }
     }
 
@@ -208,7 +214,7 @@ void CMsgBoxIGSBuySelectItem::RenderItem()
     Rml::Vector2f offset;
     Rml::Vector2f size;
     if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
-        RenderItem3D(offset.x, offset.y, size.x, size.y, m_wItemCode, 0, 0, 0, true);
+        RenderItem3D(offset.x, offset.y, size.x, size.y, m_wItemCode, m_iItemLevel, 0, 0, true);
 }
 
 void CMsgBoxIGSBuySelectItem::SetAddCallbackFunc()
@@ -272,6 +278,10 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
 
     g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
     Item.m_wItemCode = iValue;
+
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                   CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMLEVEL, iValue, szText);
+    Item.m_iItemLevel = std::max(iValue, 0);
 
     g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, szText);
     wcscpy(Item.m_szItemName, szText);

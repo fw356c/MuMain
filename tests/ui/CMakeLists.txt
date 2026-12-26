@@ -108,6 +108,12 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME shop_script_item_tests
+    SOURCES
+        test_shop_script_item.cpp
+)
+
+mu_add_test(
     NAME shop_script_list_tests
     SOURCES
         test_shop_script_list.cpp

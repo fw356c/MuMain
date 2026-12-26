@@ -27,6 +27,7 @@ struct StorageItem
     int m_iCashPoint = 0;
     int m_iNum = 0;
     std::uint16_t m_wItemCode = 0;
+    int m_iItemLevel = 0; // The level of the item's picture, from the product script.
 
     wchar_t m_szName[kStorageTextLength] = {};
     wchar_t m_szNum[kStorageTextLength] = {};

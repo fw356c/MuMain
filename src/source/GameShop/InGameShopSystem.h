@@ -10,6 +10,7 @@
 
 #include "GameShop/ShopListManager/ShopListManager.h"
 #include "GameShop/ShopListManager/BannerListManager.h"
+#include "GameShop/ShopScriptItem.h"
 
 #define INGAMESHOP_ERROR_ZERO_SIZE (-1)
 #define INGAMESHOP_ERROR_INVALID_INDEX (-2)
@@ -52,6 +53,7 @@ public:
         IGS_PRODUCT_ATT_TYPE_ITEMCODE,
         IGS_PRODUCT_ATT_TYPE_ITEMNAME,
         IGS_PRODUCT_ATT_TYPE_PRICE_SEQUENCE,
+        IGS_PRODUCT_ATT_TYPE_ITEMLEVEL,
     };
 
     enum IGS_ETC
@@ -93,7 +95,7 @@ public:
     int GetSizePackageAsSelectedCategory();
     int GetSizePackageAsDisplayPackage();
 
-    WORD GetPackageItemCode(int iIndex);
+    GameShop::ScriptItem GetPackageItem(int iIndex);
 
     type_listName& GetZoneName();
     type_listName& GetCategoryName();
