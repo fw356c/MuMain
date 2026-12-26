@@ -793,6 +793,21 @@
 		inset 0 0 10dp rgba(0, 0, 0, 200),
 		0 0 0 1dp #3a2808;
 }
+/* A tap on the portrait opens the character window: the whole disc, 60dp, takes the finger; pressed, the rim
+   lights up. */
+.portrait-tap {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 60dp;
+	height: 60dp;
+	border-radius: 30dp;
+	pointer-events: auto;
+}
+.portrait-tap.pressed {
+	box-shadow: 0 0 8dp rgba(255, 200, 60, 170);
+	background-color: rgba(255, 216, 106, 40);
+}
 #status_head {
 	position: absolute;
 	left: 66dp;

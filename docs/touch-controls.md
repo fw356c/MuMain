@@ -281,6 +281,9 @@ rider for the Dark Lord), the name, the level line (`Lv 350`, then `ML 37` with 
 (blue), AG (gold) and SD (purple), and under them the map and the hero's tile
 (`Kanturu Relics  140, 96`). The numbers shrink to fit their bar.
 
+**The portrait** opens and closes the character window (C on a PC) at a tap, as the Character button does; the whole
+round portrait (60 units) takes the finger and its rim lights while pressed.
+
 **Under the status frame, the system messages** as short toasts: at most three lines, each gone six
 seconds after it came, and a message that repeats the newest line counts on it
 (`You already reached maximum master Level. (x6)`) instead of filling the screen.

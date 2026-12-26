@@ -33,6 +33,8 @@ enum class TouchControl : std::uint8_t
     Back,
     Inventory,
     Character,
+    // The status frame's round portrait: the character window, as the Character button.
+    Portrait,
     Chat,
     Names,
     // The running invasions' monsters, in a popover under the button (the invasions panel's rows); a

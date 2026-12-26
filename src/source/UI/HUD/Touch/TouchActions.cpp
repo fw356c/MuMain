@@ -99,6 +99,7 @@ int KeyOf(TouchControl control)
     case TouchControl::Inventory:
         return 'V';
     case TouchControl::Character:
+    case TouchControl::Portrait:
         return 'C';
     case TouchControl::Map:
         return VK_TAB;

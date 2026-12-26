@@ -246,3 +246,5 @@ ask them how it felt and write it down.
     a little while tapping: it still opens. Hold an item 1 s: it opens too, no right click. Mover an item and tap a
     free cell: it drops there (also after resting the finger on the cell). Jewel bank: tap a row: its page opens (a
     list, not a grid). On a PC a click still picks an item up as before.
+36. Status portrait: in the world, tap the round portrait at the top left once: the character window opens,
+    screenshot; tap it again: it closes. On a PC (or `MU_TOUCH_CONTROLS=0`) nothing changes.

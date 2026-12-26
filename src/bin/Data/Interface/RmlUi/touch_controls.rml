@@ -44,12 +44,14 @@
 
 	<!-- The hero: the class emblem in a round frame, the name and level, the life, mana, AG and SD
 	     gauges, each with "current / max" shrunk to fit, and the map and the hero's tile under them
-	     (the MU Helper bar hides with the touch controls). -->
+	     (the MU Helper bar hides with the touch controls). A tap on the portrait opens or closes the
+	     character window, as the Character button does. -->
 	<div id="status_frame">
 		<div class="status-art status-back"></div>
 		<div id="status_portrait">
 			<div id="status_emblem" data-class-knight="hero_class == 'knight'" data-class-elf="hero_class == 'elf'" data-class-gladiator="hero_class == 'gladiator'" data-class-lord="hero_class == 'lord'" data-class-summoner="hero_class == 'summoner'" data-class-fighter="hero_class == 'fighter'"></div>
 			<div id="status_rim"></div>
+			<div id="touch_portrait" class="portrait-tap" data-attr-data-hint="label_character" data-touch="portrait" data-event-click="touch_click('portrait')"></div>
 		</div>
 		<div id="status_head">
 			<span id="status_name" class="text-fit">{{hero_name}}</span>
