@@ -14,12 +14,18 @@ import org.libsdl.app.SDLSurface;
  * The client's activity: SDL's, which loads libSDL3.so and the game, libmain.so. The network library
  * (libMUniqueClientLibrary.so) is loaded by the game itself. The surface is {@link MuMainSurface}, drawn at a reduced resolution, in
  * {@link MuMainLayout}. Its static methods answer the game (Core/Platform/Android/AndroidScreen.cpp), from the game's
- * thread.
+ * thread. {@link UpdateActivity} opens it once the app is up to date.
  */
 public class MuMainActivity extends SDLActivity {
     /** How long the opening picture may stay without the game drawing. */
     private static final long SPLASH_LONGEST_MILLISECONDS = 60000;
     private static View sSplash;
+    /** Whether the game's activity exists: UpdateActivity then brings it back instead of checking again. */
+    private static boolean sRunning;
+
+    public static boolean isRunning() {
+        return sRunning;
+    }
 
     /** The player's image quality: 0 for Automatic, or a percentage of the screen. */
     public static int getRenderResolution() {
@@ -53,6 +59,7 @@ public class MuMainActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sRunning = true;
         // SDL's own layout, before the window shows it: the surface moves to one that places the keyboard's view in the
         // view's pixels. SDL keeps no other reference to the layout it made. When its libraries failed to load, SDL
         // made no surface and shows its error instead.
@@ -91,6 +98,12 @@ public class MuMainActivity extends SDLActivity {
             ((ViewGroup) sSplash.getParent()).removeView(sSplash);
         }
         sSplash = null;
+    }
+
+    @Override
+    protected void onDestroy() {
+        sRunning = false;
+        super.onDestroy();
     }
 
     @Override

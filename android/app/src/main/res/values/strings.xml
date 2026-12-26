@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MU Online</string>
+    <!-- The mandatory update (UpdateActivity). -->
+    <string name="update_checking">Verificando atualizações…</string>
+    <string name="update_title">Atualização obrigatória</string>
+    <string name="update_message">Há uma nova versão do jogo. Para continuar jogando, instale-a agora.\n\nVersão instalada: %1$s\nNova versão: %2$s (%3$s MB)\n\nSeu login e suas configurações são mantidos.</string>
+    <string name="update_download">Baixar e instalar</string>
+    <string name="update_downloading">Baixando a nova versão…</string>
+    <string name="update_progress">%1$s de %2$s MB</string>
+    <string name="update_installing">Instalando… Confirme no aviso do Android, se ele aparecer. O jogo fecha ao terminar: abra-o de novo pelo ícone.</string>
+    <string name="update_done">Atualização instalada. Abra o jogo de novo pelo ícone.</string>
+    <string name="update_permission">Para instalar a atualização, o Android precisa que você permita que o MU Online instale apps.\n\nToque em Abrir configurações, ative \"Permitir desta fonte\" e volte para cá.</string>
+    <string name="update_open_settings">Abrir configurações</string>
+    <string name="update_retry">Tentar novamente</string>
+    <string name="update_exit">Sair</string>
+    <string name="update_error_title">Sem conexão com o servidor de atualizações</string>
+    <string name="update_error_network">Não foi possível verificar se há uma nova versão. Confira sua conexão com a internet e tente novamente.</string>
+    <string name="update_error_signature">A resposta do servidor de atualizações não é válida (assinatura incorreta). Tente novamente mais tarde.</string>
+    <string name="update_error_download">O download foi interrompido. Confira sua conexão e toque em Tentar novamente: ele continua de onde parou.</string>
+    <string name="update_error_corrupt">O arquivo baixado está corrompido. Toque em Tentar novamente para baixá-lo de novo.</string>
+    <string name="update_error_cancelled">A instalação foi cancelada. A atualização é obrigatória para jogar.</string>
+    <string name="update_error_signing_key">O Android recusou a atualização porque ela foi assinada com outra chave. Desinstale o MU Online e instale a nova versão manualmente (será preciso entrar de novo).</string>
+    <string name="update_error_storage">Não há espaço livre suficiente para instalar a atualização. Libere espaço e tente novamente.</string>
+    <string name="update_error_install">A instalação falhou (%1$s). Tente novamente.</string>
 </resources>

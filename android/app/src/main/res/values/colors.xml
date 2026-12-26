@@ -5,4 +5,7 @@
     <color name="colorAccent">#FF4081</color>
     <!-- The launcher icon's background (ic_launcher_background.xml), behind the opening picture. -->
     <color name="splash_background">#16110D</color>
+    <!-- The update screen (UpdateActivity): the game's gold titles and parchment-coloured text. -->
+    <color name="update_gold">#D4AF37</color>
+    <color name="update_text">#E8DCC0</color>
 </resources>

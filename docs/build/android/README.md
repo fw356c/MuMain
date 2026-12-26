@@ -46,7 +46,60 @@ android/stage.sh out/build/android-arm64
 cd android && ./gradlew assembleRelease     # ANDROID_HOME points at the SDK
 ```
 
-The APK is `android/app/build/outputs/apk/release/app-release.apk`, signed with the SDK's debug key. The
+The APK is `android/app/build/outputs/apk/release/app-release.apk`, signed with the SDK's debug key (or the key
+`MU_KEYSTORE_FILE` and its passwords name, see Updates). The
 `Season 2 Android build` workflow does the same on GitHub Actions and uploads the APK.
 
 NDK 27 does not work: its libc++ fails on RmlUi's `std::make_shared` of a `Calculation::Node`.
+
+## Updates
+
+The app updates itself, and the update is mandatory: the game doesn't start on an outdated build. The channel is
+the update server on the game's VM (`src/updater/README.md`): `http://<host>:8082/android/android.json`, its signature
+`android.json.sig` and the APK it names.
+
+- The launcher's entry is `org.mumain.client.UpdateActivity`, a plain Android activity: SDL and the game's libraries
+  never load before the check. It shows the same opening picture with "Verificando atualizações…" while it fetches
+  android.json and its signature, verifies the signature (ECDSA P-256 with SHA-256, `java.security`, against the
+  public key built into the APK) and compares `versionCode` with the APK's own. The same or a lower version code:
+  `MuMainActivity` (the game) starts at once, with no animation between them. When the game is already running and
+  the player comes back through the icon, it comes back without a new check.
+- A higher one: a full screen "Atualização obrigatória" with both versions and the download's size, "Baixar e
+  instalar" and "Sair". The APK downloads into the app's cache (`cache/mu-update/`) with a progress bar; an
+  interrupted download goes on from where it stopped (HTTP Range). Its size and SHA-256 must be android.json's, or
+  it is deleted.
+- The install goes through Android's package installer in a session (`PackageInstaller`), not by opening the APK
+  with the installer app: the APK needs no FileProvider, and the result comes back to the app (a cancelled install,
+  a full storage, an APK signed with another key), so the screen says what went wrong instead of the installer
+  closing without a word. Android asks the player to confirm; from Android 12 it may not, since the app updates
+  itself (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). Android then closes the app and replaces it; the player opens the
+  new build from the icon. An update keeps the app's data, so the remembered login and the settings stay; nothing
+  in the update deletes anything but its own downloads.
+- Installing needs "Install unknown apps" for MU Online (Android 8 and later, `REQUEST_INSTALL_PACKAGES`): without it
+  the screen explains it and "Abrir configurações" opens that setting; back in the app, the update goes on.
+- Without an answer (no network, the VM or its port 8082 down, a missing android.json, a bad signature) the game
+  doesn't start: the screen says so and offers only "Tentar novamente" and "Sair". That is what mandatory means,
+  so the update server must be up whenever the game's server is.
+- Back closes the app, on every screen.
+
+What the build puts in (`android/app/build.gradle`):
+
+- `BuildConfig.UPDATE_URL`, `http://<host>:8082/android/`, the host from `MU_BUILTIN_SERVER` (host:port, from the
+  environment as the workflow sets it, or `-PmuServer=host:port`); `-PmuUpdateUrl=<url>` names another channel.
+  Plain HTTP is allowed to that host only, by a generated network security config
+  (`build/generated/res/update/xml/network_security_config.xml`); every other host keeps Android's default. The
+  game's own connections are native sockets, which the config doesn't touch.
+- `BuildConfig.UPDATE_PUBLIC_KEY`, the PEM of `src/updater/mu-update-pub.pem` (`-PmuUpdatePublicKey=<file>` for
+  another).
+- A build without a host, without a CI version number (`-PmuVersionCode`) or with the placeholder key has no update
+  check: it logs "No update check in this build" (`adb logcat -s MuMainUpdate`) and starts the game, and Gradle
+  warns "this APK has no update check". Local builds are that way so they don't replace themselves with CI's APK.
+
+An update only installs when the new APK is signed with the installed one's key: CI signs with the fixed key of the
+`MU_KEYSTORE_BASE64`, `MU_KEYSTORE_PASSWORD`, `MU_KEY_ALIAS` and `MU_KEY_PASSWORD` secrets. Until the owner sets them,
+each APK has another debug key, Android refuses the update ("assinada com outra chave"), and the app must be
+uninstalled once (losing the remembered login) and the new APK installed by hand. The same holds for the first
+build with the updater over an older one signed with a debug key.
+
+The checks (manifest fields, signature, version, SHA-256, addresses) have JVM tests:
+`cd android && ./gradlew testReleaseUnitTest`.

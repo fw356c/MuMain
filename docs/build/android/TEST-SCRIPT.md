@@ -254,3 +254,18 @@ ask them how it felt and write it down.
     screenshot. Switch to another character without an avatar: the emblem shows, not the first one's picture. Delete
     the avatar on the website, open the character window with the portrait after 30 seconds: the emblem comes back,
     screenshot. Logcat: no "Avatar of" warnings. On a PC (or `MU_TOUCH_CONTROLS=0`) nothing changes.
+37. Mandatory update (with the owner's update server on the VM; the APKs signed with the same release key): install
+    an older build with the updater (`adb install -r <older apk>`), log in once with Lembrar conta. Publish a newer
+    build on the channel (a newer `season2-android.yml` run and `install-vps.sh`, or by hand: its APK, android.json
+    and android.json.sig in the server's `android/` folder), check `curl http://<host>:8082/android/android.json`
+    shows the higher versionCode. Start the game: the opening picture with "Verificando atualizações…", then
+    "Atualização obrigatória" with both versions and the size, screenshot. `KEYCODE_BACK`: the app closes. Start it
+    again and tap "Baixar e instalar": without "Install unknown apps" allowed, the explanation and "Abrir
+    configurações" show, screenshot; open it, allow, come back with `KEYCODE_BACK`: the download starts by itself.
+    During the download, screenshot (the gold bar, "X de Y MB"); turn airplane mode on: "O download foi
+    interrompido", screenshot; off again and "Tentar novamente": it goes on from where it stopped. Android's
+    confirmation (if it shows): screenshot, tap Atualizar/Instalar. The app closes; open it from the icon: no update
+    screen, the game starts, `adb shell dumpsys package org.mumain.client | grep versionName` shows the new version,
+    and the login screen still has the remembered account. Start the app in airplane mode: "Sem conexão com o
+    servidor de atualizações" with "Tentar novamente" and "Sair", the game doesn't start, screenshot. Logcat
+    `adb logcat -s MuMainUpdate`: the channel's and the installed versions, any install status.
