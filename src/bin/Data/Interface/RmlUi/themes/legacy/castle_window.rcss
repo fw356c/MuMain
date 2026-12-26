@@ -249,3 +249,6 @@
 #tax_footer_1 { width: calc(160px * var(--root-scale)); }
 #tax_footer_2 { width: calc(160px * var(--root-scale)); }
 #tax_footer_3 { width: calc(160px * var(--root-scale)); }
+
+/* The castle chest button (castle hunt fee extension): along the bottom bar, right of the exit button. */
+#btn_chest { left: 74px; top: 393px; width: 100px; }

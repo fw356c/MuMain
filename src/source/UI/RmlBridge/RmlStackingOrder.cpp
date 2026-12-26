@@ -85,6 +85,7 @@ constexpr DocumentPlacement Placements[] = {
     {"npc_shop.rml", 4.55f, MainScene},
     {"inventory_extension.rml", 4.55f, MainScene},
     {"castle_window.rml", 5.0f, MainScene},
+    {"castle_chest.rml", 5.0f, MainScene},
     {"guard_window.rml", 5.0f, MainScene},
     {"gateman.rml", 5.0f, MainScene},
     {"gate_switch.rml", 5.0f, MainScene},

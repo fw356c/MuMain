@@ -78,7 +78,6 @@
 #restriction { top: 50px; font-weight: bold; }
 #members_1 { top: 70px; }
 #members_2 { top: 80px; }
-#members_3 { top: 90px; }
 #open_to_non_members { left: 55px; top: 110px; }
 #entrance_fee { left: 35px; top: 128px; }
 #fee_setting_label { top: 158px; font-weight: bold; }
@@ -114,7 +113,6 @@
 #restriction { width: calc(190px * var(--root-scale)); }
 #members_1 { width: calc(190px * var(--root-scale)); }
 #members_2 { width: calc(190px * var(--root-scale)); }
-#members_3 { width: calc(190px * var(--root-scale)); }
 #fee_setting_label { width: calc(190px * var(--root-scale)); }
 #fee_range { width: calc(190px * var(--root-scale)); }
 #fee_range_for { width: calc(190px * var(--root-scale)); }
@@ -136,7 +134,6 @@
 #restriction { top: 55px; }
 #members_1 { top: 75px; }
 #members_2 { top: 85px; }
-#members_3 { top: 95px; }
 #public_toggle { left: 35px; top: 115px; width: 150px; }
 #checkbox { border-color: rgb(146, 134, 121); }
 #open_to_non_members { left: 55px; top: 115px; }

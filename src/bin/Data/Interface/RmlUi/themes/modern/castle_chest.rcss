@@ -1,0 +1,99 @@
+/* Modern theme for the castle chest (castle_chest.rml, CCastleChestWindow): the docked frame (docked_panel_frame.rcss,
+   linked first)'s forged panel and the modern buttons; the list of the coin balances and the items between the title and the status line, scrolling
+   when they don't fit; a coin's page with the amount to withdraw, an item's page with its icon. Coordinates are
+   reference px inside #panel. */
+
+#panel { pointer-events: auto; }
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
+
+#cc_title { position: absolute; left: 0; top: 11px; width: 190px; height: 16px; color: token(text-warm); }
+
+/* The list, between the top of the frame and the status line; the scrollbar takes its own lane on
+   the right, so the rows never sit under its thumb. */
+#cc_list { position: absolute; left: 12px; top: 40px; width: 166px; height: 318px; }
+.cc-section { display: block; position: relative; height: 16px; margin-right: 3px; color: token(text-warm); }
+.cc-section .sharp-text { left: 2px; top: 2px; }
+.cc-empty { display: block; position: relative; height: 18px; margin-right: 3px; color: token(text-secondary); }
+.cc-empty .sharp-text { left: 4px; top: 3px; }
+.cc-row {
+	display: block;
+	position: relative;
+	margin-right: 3px;
+	margin-bottom: 3px;
+	background-color: token(surface-recessed);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.cc-row:hover { border-color: token(accent-steel-hover); }
+.cc-coin { height: 20px; }
+.cc-item { height: 38px; }
+.cc-name { position: absolute; left: 6px; top: 4px; width: 100px; height: 14px; color: token(text-primary); }
+.cc-item .cc-name { left: 42px; top: 12px; }
+.cc-amount { position: absolute; right: 6px; top: 4px; width: 60px; height: 14px; color: token(text-warm); }
+.cc-amount .sharp-text { right: 0; }
+.cc-row .cc-icon { position: absolute; left: 1px; top: 1px; width: 36px; height: 36px; }
+
+#cc_detail { position: absolute; left: 0; top: 0; width: 190px; height: 429px; }
+#cc_detail_icon { position: absolute; left: 70px; top: 40px; width: 50px; height: 50px; }
+#cc_detail_line { position: absolute; left: 0; top: 98px; width: 190px; height: 16px; color: token(text-primary); }
+#cc_detail.coin-page #cc_detail_line { top: 46px; }
+#cc_detail_note { position: absolute; left: 0; top: 64px; width: 190px; height: 14px; color: token(text-secondary); }
+#cc_amount { position: absolute; left: 41px; top: 84px; width: 108px; height: 34px; }
+.cc-amount-label { position: absolute; left: 0; top: 0; font-size: 7px; color: token(text-warm); white-space: nowrap; }
+#cc_amount_field {
+	position: absolute;
+	left: 0;
+	top: 11px;
+	width: 108px;
+	height: 20px;
+	padding: 0 4px;
+	font-size: 9px;
+	line-height: 18px;
+	text-align: right;
+}
+.cc-buttons { position: absolute; left: 41px; top: 124px; width: 108px; }
+.cc-buttons.coin-page { top: 124px; }
+.cc-btn {
+	display: block;
+	position: relative;
+	width: 108px;
+	height: 29px;
+	margin-bottom: 2px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	color: token(text-primary);
+	pointer-events: auto;
+	cursor: pointer;
+}
+.cc-btn:hover { border-color: token(accent-steel-hover); }
+.cc-btn:active { background-color: token(surface-recessed); }
+
+#cc_status { position: absolute; left: 0; top: 362px; width: 190px; height: 14px; color: token(semantic-success); }
+#cc_status.failed { color: token(semantic-danger); }
+
+/* The live 3D items: one image over the whole panel, under nothing that takes the pointer. */
+#cc_icons { position: absolute; left: 0; top: 0; width: 190px; height: 429px; pointer-events: none; }
+
+/* With the touch controls on: finger-sized rows, a taller amount field and buttons. */
+body.touch .cc-coin { height: 34px; }
+body.touch .cc-name { top: 10px; }
+body.touch .cc-amount { top: 10px; }
+body.touch .cc-item { height: 44px; }
+body.touch .cc-row .cc-icon { width: 42px; height: 42px; }
+body.touch .cc-item .cc-name { left: 48px; top: 15px; }
+body.touch #cc_amount { left: 12px; top: 82px; width: 166px; height: 46px; }
+body.touch #cc_amount_field { top: 12px; width: 166px; height: 32px; font-size: 14px; line-height: 30px; }
+body.touch .cc-buttons { left: 12px; width: 166px; display: flex; flex-wrap: wrap; justify-content: space-between; }
+body.touch .cc-buttons.coin-page { top: 134px; }
+body.touch .cc-btn { width: 81px; height: 44px; margin-bottom: 4px; }
+
+/* The scrollbar in the panel's reference px: base.rcss sizes it in dp for unscaled panes, which the
+   panel's scale (--root-scale) would enlarge a second time, making it twice as wide at full HD. */
+#cc_list scrollbarvertical { width: 11px; }
+#cc_list scrollbarvertical sliderbar { height: 22px; }
+#cc_list scrollbarvertical sliderarrowdec,
+#cc_list scrollbarvertical sliderarrowinc { height: 3px; }

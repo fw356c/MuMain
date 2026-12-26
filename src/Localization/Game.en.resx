@@ -10076,4 +10076,106 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchItemNoRoom" xml:space="preserve">
     <value>There is no room for this item there.</value>
   </data>
+  <data name="CastleFeeNonMembersLine1" xml:space="preserve">
+    <value>Non-members of the guild</value>
+  </data>
+  <data name="CastleFeeNonMembersLine2" xml:space="preserve">
+    <value>are allowed to enter too.</value>
+  </data>
+  <data name="CastleFeeOpenToNonMembers" xml:space="preserve">
+    <value>Open to non-members</value>
+  </data>
+  <data name="CastleFeeMaximum" xml:space="preserve">
+    <value>max. %ls</value>
+  </data>
+  <data name="CastleFeeItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="CastleFeeNoItem" xml:space="preserve">
+    <value>(none)</value>
+  </data>
+  <data name="CastleFeeFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="CastleFeeLine" xml:space="preserve">
+    <value>Entrance fee: %ls</value>
+  </data>
+  <data name="CastleFeeVersion" xml:space="preserve">
+    <value>Fee version: %u</value>
+  </data>
+  <data name="CastleFeeExempt" xml:space="preserve">
+    <value>Guild members enter for free.</value>
+  </data>
+  <data name="CastleFeeSetOk" xml:space="preserve">
+    <value>The entrance fee was saved.</value>
+  </data>
+  <data name="CastleFeeSetNotOwner" xml:space="preserve">
+    <value>Only the guild master of the castle owner can set the fee.</value>
+  </data>
+  <data name="CastleFeeSetInvalid" xml:space="preserve">
+    <value>An amount is invalid or over its limit.</value>
+  </data>
+  <data name="CastleFeeSetItemNotAllowed" xml:space="preserve">
+    <value>One of the items is not allowed in the fee.</value>
+  </data>
+  <data name="CastleFeeDisabled" xml:space="preserve">
+    <value>The custom entrance fee is turned off on this server.</value>
+  </data>
+  <data name="CastleFeeEnterClosed" xml:space="preserve">
+    <value>The castle owner closed the hunting zone to non-members.</value>
+  </data>
+  <data name="CastleFeeEnterNoZen" xml:space="preserve">
+    <value>You don't have enough Zen for the entrance fee.</value>
+  </data>
+  <data name="CastleFeeEnterNoCoins" xml:space="preserve">
+    <value>You don't have enough coins for the entrance fee.</value>
+  </data>
+  <data name="CastleFeeEnterNoItems" xml:space="preserve">
+    <value>You don't have the items the entrance fee asks for.</value>
+  </data>
+  <data name="CastleFeeEnterChanged" xml:space="preserve">
+    <value>The entrance fee has just changed. Check the new fee and try again.</value>
+  </data>
+  <data name="CastleFeeEnterFailed" xml:space="preserve">
+    <value>You can't enter the hunting zone right now.</value>
+  </data>
+  <data name="CastleChest" xml:space="preserve">
+    <value>Castle chest</value>
+  </data>
+  <data name="CastleChestCoins" xml:space="preserve">
+    <value>Coins</value>
+  </data>
+  <data name="CastleChestEmpty" xml:space="preserve">
+    <value>The chest has no items.</value>
+  </data>
+  <data name="CastleChestWithdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="CastleChestTake" xml:space="preserve">
+    <value>Take out</value>
+  </data>
+  <data name="CastleChestBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="CastleChestAmount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="CastleChestCoinsGoToAccount" xml:space="preserve">
+    <value>Coins go to your account.</value>
+  </data>
+  <data name="CastleChestOk" xml:space="preserve">
+    <value>Taken out of the chest.</value>
+  </data>
+  <data name="CastleChestNotOwner" xml:space="preserve">
+    <value>Only the guild master of the castle owner can open the chest.</value>
+  </data>
+  <data name="CastleChestInventoryFull" xml:space="preserve">
+    <value>Your inventory is full.</value>
+  </data>
+  <data name="CastleChestInvalid" xml:space="preserve">
+    <value>That is no longer in the chest.</value>
+  </data>
+  <data name="CastleChestFailed" xml:space="preserve">
+    <value>Couldn't take it out of the chest.</value>
+  </data>
 </root>

@@ -365,3 +365,6 @@
 .cw-btn:active .cw-label { margin-left: calc(1px * var(--root-scale)); margin-top: calc(1px * var(--root-scale)); }
 .cw-label { width: calc(49px * var(--root-scale)); }
 #btn_exit { top: 395px; }
+
+/* The castle chest button (castle hunt fee extension): along the bottom bar, right of the exit button. */
+#btn_chest { left: 74px; top: 393px; width: 100px; }

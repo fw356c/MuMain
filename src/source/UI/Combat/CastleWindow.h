@@ -56,6 +56,7 @@ public:
         SENATUS_BUTTON_NPC_TAX_UP,
         SENATUS_BUTTON_NPC_TAX_DOWN,
         SENATUS_BUTTON_EXIT,
+        SENATUS_BUTTON_CHEST,
     };
 
 private:

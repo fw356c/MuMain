@@ -60,6 +60,7 @@
 					<div class="slot" data-window="blood_castle_entry"></div>
 					<div class="slot" data-window="devil_square_entry"></div>
 					<div class="slot" data-window="castle"></div>
+					<div class="slot" data-window="castle_chest"></div>
 					<div class="slot" data-window="guard"></div>
 					<div class="slot" data-window="gatekeeper"></div>
 					<div class="slot" data-window="gate_switch"></div>

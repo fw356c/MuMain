@@ -151,6 +151,7 @@ using namespace mu::ui::window;
 #include "Network/RoundTripMeter.h"
 #include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Events/RouletteWindow.h"
+#include "UI/NPCs/CastleHuntFeeClient.h"
 #include "UI/Events/InvasionStatusWindow.h"
 #include "Scenes/ClassicScenes.h"
 
@@ -13834,6 +13835,9 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
     }
     case 0xF4:
     {
+        // The castle hunt fee extension of the game server shares the head code with the connect server.
+        if (UI::CastleFee::HandlePacket(received_span))
+            break;
         int subcode;
         if (bIsC1C3)
         {

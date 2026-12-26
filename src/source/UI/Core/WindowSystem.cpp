@@ -108,6 +108,7 @@ CSystem::CSystem()
     m_pItemBankWindow = nullptr;
     m_pRouletteWindow = nullptr;
     m_pInvasionStatusWindow = nullptr;
+    m_pCastleChestWindow = nullptr;
     m_pNewDuelWatchWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
@@ -489,6 +490,10 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pInvasionStatusWindow->Create(m_pNewUIMng) == false)
         return false;
 
+    m_pCastleChestWindow = new CCastleChestWindow;
+    if (m_pCastleChestWindow->Create(m_pNewUIMng) == false)
+        return false;
+
     m_pNewDuelWatchWindow = new CDuelWatchWindow;
     if (m_pNewDuelWatchWindow->Create(m_pNewUIMng) == false)
         return false;
@@ -588,6 +593,7 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_BLOODCASTLE, "blood_castle_entry", m_pNewEnterBloodCastle, "blood_castle_enter.rml");
     slot(INTERFACE_DEVILSQUARE, "devil_square_entry", m_pNewEnterDevilSquare, "devil_square_enter.rml");
     slot(INTERFACE_SENATUS, "castle", m_pNewCastleWindow, "castle_window.rml");
+    slot(INTERFACE_CASTLE_CHEST, "castle_chest", m_pCastleChestWindow, "castle_chest.rml");
     slot(INTERFACE_GUARDSMAN, "guard", m_pNewGuardWindow, "guard_window.rml");
     slot(INTERFACE_GATEKEEPER, "gatekeeper", m_pNewGatemanWindow, "gateman.rml");
     slot(INTERFACE_GATESWITCH, "gate_switch", m_pNewGateSwitchWindow, "gate_switch.rml");
@@ -714,6 +720,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pItemBankWindow);
     SAFE_DELETE(m_pRouletteWindow);
     SAFE_DELETE(m_pInvasionStatusWindow);
+    SAFE_DELETE(m_pCastleChestWindow);
     SAFE_DELETE(m_pNewDuelWatchWindow);
     SAFE_DELETE(m_pNewDuelWindow);
     SAFE_DELETE(m_pNewDuelWatchMainFrameWindow);
@@ -1323,6 +1330,8 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_SENATUS)
     {
         m_pNewCastleWindow->ClosingProcess();
+        // The chest is opened from the Senior NPC's window and closes with it.
+        Hide(INTERFACE_CASTLE_CHEST);
     }
     else if (dwKey == INTERFACE_GUARDSMAN)
     {
@@ -1468,6 +1477,10 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_ITEM_BANK)
     {
         m_pItemBankWindow->ClosingProcess();
+    }
+    else if (dwKey == INTERFACE_CASTLE_CHEST)
+    {
+        m_pCastleChestWindow->ClosingProcess();
     }
     else if (dwKey == INTERFACE_ROULETTE)
     {
@@ -1630,6 +1643,7 @@ void CSystem::HideAllGroupA()
 
         mu::ui::window::INTERFACE_LUCKYITEMWND,
         INTERFACE_ITEM_BANK,
+        INTERFACE_CASTLE_CHEST,
 
         0,
     };
@@ -2382,6 +2396,11 @@ CRouletteWindow* CSystem::GetUI_pRoulette() const
 CInvasionStatusWindow* CSystem::GetUI_pInvasionStatus() const
 {
     return m_pInvasionStatusWindow;
+}
+
+CCastleChestWindow* CSystem::GetUI_pCastleChest() const
+{
+    return m_pCastleChestWindow;
 }
 
 CMiniMap* CSystem::GetUI_pNewUIMiniMap() const

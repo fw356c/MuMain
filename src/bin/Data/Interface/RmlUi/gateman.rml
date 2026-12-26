@@ -4,6 +4,7 @@
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
 	<link type="text/rcss" href="gateman.rcss"/>
+	<link type="text/rcss" href="gateman_fee.rcss"/>
 </head>
 <body>
 	<!-- The castle gatekeeper (CGatemanWindow), docked right: the guest, guild member or guild
@@ -13,7 +14,7 @@
 	     out in physical pixels and counter-scaled out of the panel (base.rcss). C++ keeps
 	     the gatekeeper state and every request; a click is queued with gateman_button(n). -->
 	<div id="panel" data-model="gateman" data-class-master="page == 1"
-	    >
+	     data-class-fee-owner="page == 4" data-class-fee-visitor="page == 5">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
@@ -36,8 +37,6 @@
 			      data-style-font-size="members_line1.text_px + 'px'">{{members_line1.text}}</span>
 			<span id="members_2" class="sharp-text gk-line"
 			      data-style-font-size="members_line2.text_px + 'px'">{{members_line2.text}}</span>
-			<span id="members_3" class="sharp-text gk-line"
-			      data-style-font-size="members_line3.text_px + 'px'">{{members_line3.text}}</span>
 			<span id="open_to_non_members" class="sharp-text gk-note"
 			      data-style-font-size="open_to_non_members.text_px + 'px'">{{open_to_non_members.text}}</span>
 			<span id="entrance_fee" class="sharp-text gk-note" data-style-font-size="entrance_fee.text_px + 'px'">{{entrance_fee.text}}</span>
@@ -50,6 +49,81 @@
 			      data-style-font-size="fee_range_for.text_px + 'px'">{{fee_range_for.text}}</span>
 			<span id="fee_increment" class="sharp-text gk-line"
 			      data-style-font-size="fee_increment.text_px + 'px'">{{fee_increment.text}}</span>
+		</div>
+
+		<!-- The custom fee of the server's extension (CastleHuntFeeClient.h), the castle owner guild
+		     master's page: who may enter, the coins' fields (only those the server allows, with their
+		     maximum) and up to four items from the server's list, each with its quantity. Confirm
+		     sends it all; the line above the buttons says how the server took it. -->
+		<div class="gk-page hf-owner" data-if="page == 4">
+			<span class="sharp-text sharp-centre hf-heading hf-restriction"
+			      data-style-font-size="restriction.text_px + 'px'">{{restriction.text}}</span>
+			<span class="sharp-text sharp-centre hf-line hf-members-1"
+			      data-style-font-size="members_line1.text_px + 'px'">{{members_line1.text}}</span>
+			<span class="sharp-text sharp-centre hf-line hf-members-2"
+			      data-style-font-size="members_line2.text_px + 'px'">{{members_line2.text}}</span>
+			<div class="hf-toggle" data-event-click="gateman_public_toggle">
+				<div class="hf-checkbox"><div class="hf-check-mark" data-if="is_public"></div></div>
+				<div class="hf-toggle-label">
+					<span class="sharp-text" data-style-font-size="open_to_non_members.text_px + 'px'">{{open_to_non_members.text}}</span>
+				</div>
+			</div>
+			<span class="sharp-text sharp-centre hf-heading hf-fee-heading"
+			      data-style-font-size="fee_setting_label.text_px + 'px'">{{fee_setting_label.text}}</span>
+			<div class="hf-fields">
+				<div class="hf-field" data-if="zen_field.shown">
+					<div class="hf-field-label"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{zen_field.label}}</span></div>
+					<div class="hf-field-max"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{zen_field.maximum}}</span></div>
+					<input class="text-field text-field--numeric hf-input" data-enter-done="true" type="text"
+					       inputmode="numeric" maxlength="10" data-value="zen_value"/>
+				</div>
+				<div class="hf-field" data-if="wcoinc_field.shown">
+					<div class="hf-field-label"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{wcoinc_field.label}}</span></div>
+					<div class="hf-field-max"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{wcoinc_field.maximum}}</span></div>
+					<input class="text-field text-field--numeric hf-input" data-enter-done="true" type="text"
+					       inputmode="numeric" maxlength="10" data-value="wcoinc_value"/>
+				</div>
+				<div class="hf-field" data-if="wcoinp_field.shown">
+					<div class="hf-field-label"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{wcoinp_field.label}}</span></div>
+					<div class="hf-field-max"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{wcoinp_field.maximum}}</span></div>
+					<input class="text-field text-field--numeric hf-input" data-enter-done="true" type="text"
+					       inputmode="numeric" maxlength="10" data-value="wcoinp_value"/>
+				</div>
+				<div class="hf-field" data-if="goblin_field.shown">
+					<div class="hf-field-label"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{goblin_field.label}}</span></div>
+					<div class="hf-field-max"><span class="sharp-text" data-style-font-size="text_px + 'px'">{{goblin_field.maximum}}</span></div>
+					<input class="text-field text-field--numeric hf-input" data-enter-done="true" type="text"
+					       inputmode="numeric" maxlength="10" data-value="goblin_value"/>
+				</div>
+				<div class="hf-items-label">
+					<span class="sharp-text sharp-centre" data-style-font-size="items_label.text_px + 'px'">{{items_label.text}}</span>
+				</div>
+				<div class="hf-item" data-for="it, i : item_rows">
+					<div class="hf-arrow hf-prev" data-event-click="castlefee_item(i, -1)"><span>&lt;</span></div>
+					<div class="hf-item-name" data-class-empty="!it.has_item" data-event-click="castlefee_item(i, 1)">
+						<span class="sharp-text sharp-centre sharp-middle" data-style-font-size="text_px + 'px'">{{it.name}}</span>
+					</div>
+					<div class="hf-arrow hf-next" data-event-click="castlefee_item(i, 1)"><span>&gt;</span></div>
+					<div class="hf-step hf-minus" data-if="it.has_item" data-event-click="castlefee_quantity(i, -1)"><span>-</span></div>
+					<div class="hf-quantity" data-if="it.has_item">
+						<span class="sharp-text sharp-centre sharp-middle" data-style-font-size="text_px + 'px'">{{it.quantity}}</span>
+					</div>
+					<div class="hf-step hf-plus" data-if="it.has_item" data-event-click="castlefee_quantity(i, 1)"><span>+</span></div>
+				</div>
+			</div>
+			<span class="sharp-text sharp-centre hf-line hf-result" data-class-failed="fee_status_failed"
+			      data-style-font-size="fee_status.text_px + 'px'">{{fee_status.text}}</span>
+		</div>
+
+		<!-- The custom fee, a visitor's page: the whole fee and the version he enters for. -->
+		<div class="gk-page hf-visitor" data-if="page == 5">
+			<div class="hf-visitor-fee">
+				<div class="sharp-text sharp-flow centred" data-style-font-size="visitor_fee.text_px + 'px'"><span class="hf-fee-text">{{visitor_fee.text}}</span></div>
+			</div>
+			<span class="sharp-text sharp-centre hf-line hf-version"
+			      data-style-font-size="fee_version.text_px + 'px'">{{fee_version.text}}</span>
+			<span class="sharp-text sharp-centre hf-heading hf-question"
+			      data-style-font-size="guest_question.text_px + 'px'">{{guest_question.text}}</span>
 		</div>
 
 		<div class="gk-page" data-if="page == 2">

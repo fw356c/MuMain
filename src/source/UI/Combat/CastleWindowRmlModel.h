@@ -103,6 +103,8 @@ struct CastleWindowRmlModel
     CastleLine footer3;
     CastleActionButton applyButton;
     CastleActionButton withdrawButton;
+    // The castle chest of the castle hunt fee extension (CCastleChestWindow), for the guild master.
+    CastleActionButton chestButton;
 
     Rml::String exitTooltip;
 };

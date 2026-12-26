@@ -10060,4 +10060,106 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchItemNoRoom" xml:space="preserve">
     <value>Não há espaço para este item lá.</value>
   </data>
+  <data name="CastleFeeNonMembersLine1" xml:space="preserve">
+    <value>Quem não é da guilda</value>
+  </data>
+  <data name="CastleFeeNonMembersLine2" xml:space="preserve">
+    <value>também pode entrar.</value>
+  </data>
+  <data name="CastleFeeOpenToNonMembers" xml:space="preserve">
+    <value>Aberto a não membros</value>
+  </data>
+  <data name="CastleFeeMaximum" xml:space="preserve">
+    <value>máx. %ls</value>
+  </data>
+  <data name="CastleFeeItems" xml:space="preserve">
+    <value>Itens</value>
+  </data>
+  <data name="CastleFeeNoItem" xml:space="preserve">
+    <value>(nenhum)</value>
+  </data>
+  <data name="CastleFeeFree" xml:space="preserve">
+    <value>Grátis</value>
+  </data>
+  <data name="CastleFeeLine" xml:space="preserve">
+    <value>Taxa de entrada: %ls</value>
+  </data>
+  <data name="CastleFeeVersion" xml:space="preserve">
+    <value>Versão da taxa: %u</value>
+  </data>
+  <data name="CastleFeeExempt" xml:space="preserve">
+    <value>Membros da guilda entram de graça.</value>
+  </data>
+  <data name="CastleFeeSetOk" xml:space="preserve">
+    <value>Taxa de entrada salva.</value>
+  </data>
+  <data name="CastleFeeSetNotOwner" xml:space="preserve">
+    <value>Só o mestre da guilda dona do castelo pode definir a taxa.</value>
+  </data>
+  <data name="CastleFeeSetInvalid" xml:space="preserve">
+    <value>Algum valor é inválido ou passa do limite.</value>
+  </data>
+  <data name="CastleFeeSetItemNotAllowed" xml:space="preserve">
+    <value>Um dos itens não é permitido na taxa.</value>
+  </data>
+  <data name="CastleFeeDisabled" xml:space="preserve">
+    <value>A taxa personalizada está desligada neste servidor.</value>
+  </data>
+  <data name="CastleFeeEnterClosed" xml:space="preserve">
+    <value>O dono do castelo fechou a área de caça para quem não é da guilda.</value>
+  </data>
+  <data name="CastleFeeEnterNoZen" xml:space="preserve">
+    <value>Você não tem Zen suficiente para a taxa de entrada.</value>
+  </data>
+  <data name="CastleFeeEnterNoCoins" xml:space="preserve">
+    <value>Você não tem moedas suficientes para a taxa de entrada.</value>
+  </data>
+  <data name="CastleFeeEnterNoItems" xml:space="preserve">
+    <value>Você não tem os itens que a taxa de entrada pede.</value>
+  </data>
+  <data name="CastleFeeEnterChanged" xml:space="preserve">
+    <value>A taxa de entrada acabou de mudar. Confira a nova taxa e tente de novo.</value>
+  </data>
+  <data name="CastleFeeEnterFailed" xml:space="preserve">
+    <value>Não foi possível entrar na área de caça agora.</value>
+  </data>
+  <data name="CastleChest" xml:space="preserve">
+    <value>Baú do castelo</value>
+  </data>
+  <data name="CastleChestCoins" xml:space="preserve">
+    <value>Moedas</value>
+  </data>
+  <data name="CastleChestEmpty" xml:space="preserve">
+    <value>O baú não tem itens.</value>
+  </data>
+  <data name="CastleChestWithdraw" xml:space="preserve">
+    <value>Sacar</value>
+  </data>
+  <data name="CastleChestTake" xml:space="preserve">
+    <value>Retirar</value>
+  </data>
+  <data name="CastleChestBack" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="CastleChestAmount" xml:space="preserve">
+    <value>Quantidade</value>
+  </data>
+  <data name="CastleChestCoinsGoToAccount" xml:space="preserve">
+    <value>As moedas vão para a sua conta.</value>
+  </data>
+  <data name="CastleChestOk" xml:space="preserve">
+    <value>Retirado do baú.</value>
+  </data>
+  <data name="CastleChestNotOwner" xml:space="preserve">
+    <value>Só o mestre da guilda dona do castelo pode abrir o baú.</value>
+  </data>
+  <data name="CastleChestInventoryFull" xml:space="preserve">
+    <value>Seu inventário está cheio.</value>
+  </data>
+  <data name="CastleChestInvalid" xml:space="preserve">
+    <value>Isso não está mais no baú.</value>
+  </data>
+  <data name="CastleChestFailed" xml:space="preserve">
+    <value>Não foi possível retirar do baú.</value>
+  </data>
 </root>

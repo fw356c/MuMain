@@ -65,6 +65,7 @@
 #include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Events/RouletteWindow.h"
 #include "UI/Events/InvasionStatusWindow.h"
+#include "UI/NPCs/CastleChestWindow.h"
 #include "UI/Combat/DuelWatchWindow.h"
 #include "UI/Combat/DuelWatchMainFrameWindow.h"
 #include "UI/Combat/DuelWatchUserListWindow.h"
@@ -217,6 +218,7 @@ namespace mu::ui::window
         CItemBankWindow* m_pItemBankWindow;
         CRouletteWindow* m_pRouletteWindow;
         CInvasionStatusWindow* m_pInvasionStatusWindow;
+        CCastleChestWindow* m_pCastleChestWindow;
         CDuelWatchWindow* m_pNewDuelWatchWindow;
         CDuelWatchMainFrameWindow* m_pNewDuelWatchMainFrameWindow;
         CDuelWatchUserListWindow* m_pNewDuelWatchUserListWindow;
@@ -307,6 +309,7 @@ namespace mu::ui::window
         CItemBankWindow* GetUI_pItemBank() const;
         CRouletteWindow* GetUI_pRoulette() const;
         CInvasionStatusWindow* GetUI_pInvasionStatus() const;
+        CCastleChestWindow* GetUI_pCastleChest() const;
         CDuelWatchWindow* GetUI_pNewDuelWatch() const;
         CDuelWatchMainFrameWindow* GetUI_pNewDuelWatchMainFrame() const;
         CDuelWatchUserListWindow* GetUI_pNewDuelWatchUserList() const;
@@ -398,6 +401,7 @@ namespace mu::ui::window
 #define g_pItemBankWindow mu::ui::window::CSystem::GetInstance()->GetUI_pItemBank()
 #define g_pRouletteWindow mu::ui::window::CSystem::GetInstance()->GetUI_pRoulette()
 #define g_pInvasionStatusWindow mu::ui::window::CSystem::GetInstance()->GetUI_pInvasionStatus()
+#define g_pCastleChestWindow mu::ui::window::CSystem::GetInstance()->GetUI_pCastleChest()
 #define g_pDuelWatchWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatch()
 #define g_pDuelWatchMainFrameWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchMainFrame()
 #define g_pDuelWatchUserList mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchUserList()

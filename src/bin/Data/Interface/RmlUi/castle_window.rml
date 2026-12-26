@@ -184,6 +184,12 @@
 			</div>
 		</div>
 
+		<!-- The castle chest (castle_chest.rml), for the guild master: what the hunting zone's entrance
+		     fee brought in, a custom extension of the server. -->
+		<div id="btn_chest" class="cw-btn" data-if="chest_button.shown" data-event-click="senatus_button(12)">
+			<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'"
+			      data-style-line-height="line_height_px + 'px'">{{chest_button.label}}</span>
+		</div>
 		<div id="btn_exit" data-event-click="senatus_button(11)" data-attr-data-hint="exit_tooltip"></div>
 		<div id="frame_corner_close" data-event-click="senatus_button(11)"></div>
 	</div>

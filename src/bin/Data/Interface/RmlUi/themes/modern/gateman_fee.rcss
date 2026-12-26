@@ -1,0 +1,96 @@
+/* Modern theme for the castle hunt fee pages of the gatekeeper (gateman.rml, CGatemanWindow): the
+   legacy geometry with the theme's tokens */
+
+/* The castle owner guild master's page (page 4). */
+.hf-heading { font-weight: bold; color: token(text-primary); }
+.hf-line { color: token(text-primary); }
+.hf-restriction { top: 40px; }
+.hf-members-1 { top: 54px; }
+.hf-members-2 { top: 64px; }
+.hf-toggle { position: absolute; left: 20px; top: 80px; width: 160px; height: 12px; pointer-events: auto; cursor: pointer; }
+.hf-checkbox { position: absolute; left: 0; top: 1px; width: 9px; height: 9px; box-sizing: border-box; pointer-events: none; border: 1px token(border-frame); background-color: token(surface-recessed); }
+.hf-check-mark { position: absolute; left: 1px; top: 1px; width: 5px; height: 5px; pointer-events: none; background-color: token(accent-steel); }
+.hf-toggle-label { position: absolute; left: 14px; top: 0; height: 12px; color: token(text-primary); pointer-events: none; }
+.hf-toggle-label .sharp-text { left: 0; top: 0; }
+.hf-fee-heading { top: 98px; }
+
+.hf-fields { display: block; position: absolute; left: 16px; top: 112px; width: 158px; }
+.hf-field { display: block; position: relative; height: 22px; }
+.hf-field-label { position: absolute; left: 2px; top: 1px; height: 10px; color: token(text-primary); }
+.hf-field-max { position: absolute; left: 2px; top: 11px; height: 10px; color: token(text-secondary); }
+.hf-field-label .sharp-text, .hf-field-max .sharp-text { left: 0; top: 0; }
+.hf-input {
+	position: absolute;
+	left: 74px;
+	top: 3px;
+	width: 82px;
+	height: 16px;
+	padding: 0 3px;
+	font-size: 8px;
+	line-height: 14px;
+	text-align: right;
+}
+
+.hf-items-label { display: block; position: relative; height: 13px; margin-top: 3px; color: token(text-primary); font-weight: bold; }
+.hf-item { display: block; position: relative; height: 17px; margin-bottom: 1px; }
+.hf-arrow, .hf-step {
+	position: absolute;
+	top: 1px;
+	width: 12px;
+	height: 15px;
+	box-sizing: border-box;
+	pointer-events: auto;
+	cursor: pointer;
+	background-color: token(surface-raised); border: 1px token(border-frame);
+}
+.hf-arrow:hover, .hf-step:hover { border-color: token(accent-steel-hover); }
+.hf-arrow:active, .hf-step:active { background-color: token(surface-recessed); }
+.hf-arrow span, .hf-step span { display: block; font-size: 9px; line-height: 13px; font-weight: bold; text-align: center; color: token(text-primary); pointer-events: none; }
+.hf-prev { left: 0; }
+.hf-next { left: 102px; }
+.hf-minus { left: 118px; }
+.hf-plus { left: 146px; }
+.hf-item-name {
+	position: absolute;
+	left: 14px;
+	top: 1px;
+	width: 86px;
+	height: 15px;
+	pointer-events: auto;
+	cursor: pointer;
+	color: token(text-primary);
+	background-color: token(surface-recessed);
+}
+.hf-item-name.empty { color: token(text-secondary); }
+.hf-quantity { position: absolute; left: 130px; top: 1px; width: 16px; height: 15px; color: token(text-warm); }
+
+.hf-result { top: 292px; color: token(semantic-success); }
+.hf-result.failed { color: token(semantic-danger); }
+#panel.fee-owner #btn_confirm { top: 306px; }
+#panel.fee-owner #btn_enter { top: 334px; }
+
+/* A visitor's page (page 5): the whole fee, wrapped in the page's width. */
+.hf-visitor-fee { position: absolute; left: 16px; top: 44px; width: 158px; height: 72px; }
+.hf-visitor-fee .sharp-text { --flow-w: 158px; --flow-h: 72px; left: 0; top: 0; }
+.hf-fee-text { display: block; white-space: normal; text-align: center; font-weight: bold; color: token(text-warm); }
+.hf-version { top: 120px; color: token(text-secondary); }
+.hf-question { top: 136px; }
+#panel.fee-visitor #btn_enter { top: 156px; }
+
+/* With the touch controls on: taller fields, wider arrows and steppers. */
+body.touch .hf-field { height: 26px; }
+body.touch .hf-field-label { top: 2px; }
+body.touch .hf-field-max { top: 13px; }
+body.touch .hf-input { left: 70px; top: 2px; width: 88px; height: 22px; font-size: 11px; line-height: 20px; }
+body.touch .hf-item { height: 22px; }
+body.touch .hf-arrow, body.touch .hf-step { width: 18px; height: 20px; }
+body.touch .hf-arrow span, body.touch .hf-step span { font-size: 11px; line-height: 18px; }
+body.touch .hf-prev { left: 0; }
+body.touch .hf-item-name { left: 19px; width: 68px; height: 20px; }
+body.touch .hf-next { left: 88px; }
+body.touch .hf-minus { left: 108px; }
+body.touch .hf-quantity { left: 126px; width: 14px; height: 20px; }
+body.touch .hf-plus { left: 140px; }
+body.touch .hf-result { top: 324px; }
+body.touch #panel.fee-owner #btn_confirm { top: 338px; }
+body.touch #panel.fee-owner #btn_enter { top: 362px; }

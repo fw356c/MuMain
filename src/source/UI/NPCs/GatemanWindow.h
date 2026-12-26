@@ -6,6 +6,7 @@
 
 #include "UI/Core/WindowObject.h"
 #include "UI/Core/WindowManager.h"
+#include "GameLogic/NPCs/CastleHuntFee.h"
 #include "UI/NPCs/GatemanRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
@@ -73,10 +74,24 @@ private:
     void UpdateGuildMasterMode(GATEMAN_BUTTON button);
     void UpdateGuildMemeberMode(GATEMAN_BUTTON button);
     void UpdateGuestMode(GATEMAN_BUTTON button);
+    // The buttons with the custom fee of the server's extension (UI/NPCs/CastleHuntFeeClient.h).
+    void UpdateFeeMode(const GameLogic::Castle::HuntFeeInfo& fee, GATEMAN_BUTTON button);
 
     void BuildRmlUi();
     void SyncRmlModel();
     void SyncContent();
+    void SyncFrame(GatemanLine title, int page, bool isPublic, GatemanActionButton confirmButton,
+                   GatemanActionButton enterButton);
+    void BindFeeModel(Rml::DataModelConstructor& c, GatemanRmlModel& model);
+    void SyncFeeContent(const GameLogic::Castle::HuntFeeInfo& fee);
+    void SyncDeniedLines();
+    void SyncFeeOwnerPage(const GameLogic::Castle::HuntFeeInfo& fee);
+    void SyncCoinFields(const GameLogic::Castle::HuntFeeInfo& fee);
+    void SyncItemRows(const GameLogic::Castle::HuntFeeInfo& fee);
+    void SyncFeeVisitorPage(const GameLogic::Castle::HuntFeeInfo& fee);
+
+    // The draft the coin fields show (UI::CastleFee::DraftRevision()).
+    std::uint32_t m_DraftRevision = 0;
 };
 }
 

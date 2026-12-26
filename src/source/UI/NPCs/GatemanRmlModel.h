@@ -2,6 +2,8 @@
 
 #include <RmlUi/Core/Types.h>
 
+#include <vector>
+
 namespace mu::ui::window
 {
 // One line of the gatekeeper window's text: the document places it, so only what it says and the
@@ -25,13 +27,36 @@ struct GatemanActionButton
     bool operator==(const GatemanActionButton&) const = default;
 };
 
+// A coin's field on the castle owner's fee page (the custom fee of the castle hunt fee extension): shown when the
+// server allows the coin, with its name and the most it may be.
+struct GatemanCoinField
+{
+    bool shown = false;
+    Rml::String label;
+    Rml::String maximum;
+
+    bool operator==(const GatemanCoinField&) const = default;
+};
+
+// An item row of the castle owner's fee page: the item (or "none") and how many.
+struct GatemanItemRow
+{
+    Rml::String name;
+    Rml::String quantity;
+    bool hasItem = false;
+
+    bool operator==(const GatemanItemRow&) const = default;
+};
+
 struct GatemanRmlModel
 {
     float textPx = 0.f; // native normal text size in physical px (RmlNativeTextSize.h)
     float lineHeightPx = 0.f;
 
     // Which page the gatekeeper shows: 0 none, 1 the guild master's, 2 a guild member's,
-    // 3 a guest's (CUIGateKeeper::GetType()).
+    // 3 a guest's (CUIGateKeeper::GetType()); with the custom fee of the server's extension
+    // (UI/NPCs/CastleHuntFeeClient.h), 4 the castle owner guild master's fee page and 5 a
+    // visitor's page with the whole fee.
     int page = 0;
     bool isPublic = false;
 
@@ -42,7 +67,6 @@ struct GatemanRmlModel
     GatemanLine restriction;
     GatemanLine membersLine1;
     GatemanLine membersLine2;
-    GatemanLine membersLine3;
     GatemanLine openToNonMembers;
     GatemanLine entranceFee;
     GatemanLine feeSettingLabel;
@@ -65,6 +89,23 @@ struct GatemanRmlModel
     GatemanLine deniedLine2;
     GatemanLine deniedLine3;
     GatemanLine deniedLine4;
+
+    // The custom fee pages: the coins' fields and what is typed in them, the item rows, the result
+    // of the last change; the visitor's whole fee and the version he enters for.
+    GatemanCoinField zenField;
+    GatemanCoinField wcoinCField;
+    GatemanCoinField wcoinPField;
+    GatemanCoinField goblinField;
+    Rml::String zenValue;
+    Rml::String wcoinCValue;
+    Rml::String wcoinPValue;
+    Rml::String goblinValue;
+    GatemanLine itemsLabel;
+    std::vector<GatemanItemRow> itemRows;
+    GatemanLine feeStatus;
+    bool feeStatusFailed = false;
+    GatemanLine visitorFee;
+    GatemanLine feeVersion;
 
     GatemanActionButton confirmButton;
     GatemanActionButton enterButton;

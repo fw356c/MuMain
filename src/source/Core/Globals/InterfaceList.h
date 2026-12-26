@@ -140,6 +140,9 @@ enum INTERFACE_LIST
     // CInvasionStatusWindow (UI/Events/InvasionStatusWindow.h) -- the running invasions of a custom extension
     // of the server. Same reasoning as INTERFACE_CREDITS above.
     INTERFACE_INVASION_STATUS,
+    // CCastleChestWindow (UI/NPCs/CastleChestWindow.h) -- the castle chest of the castle hunt fee extension of the
+    // server. Same reasoning as INTERFACE_CREDITS above.
+    INTERFACE_CASTLE_CHEST,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

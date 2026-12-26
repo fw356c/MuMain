@@ -1,0 +1,82 @@
+<rml>
+<head>
+	<title>Castle chest (CCastleChestWindow)</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="castle_chest.rcss"/>
+</head>
+<body>
+	<!-- The castle chest (CCastleChestWindow, UI/NPCs/CastleChestWindow.h), docked beside the
+	     Senior NPC's window: what the hunting zone's entrance fee brought in. The workspace slot
+	     places #panel and sets its scale and --root-scale; the panel lays out in reference px and
+	     its text is .sharp-text at the native size.
+
+	     Two pages: the list (the coin balances, then the items), and the page of a coin (an amount
+	     to withdraw to the account) or of an item (take it out into the inventory). C++ gives the
+	     rows, the buttons and the texts; the theme places them. The 3D items are drawn live into
+	     #cc_icons, at each .cc-icon box. -->
+	<div id="panel" data-model="castle_chest">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<div id="cc_title">
+			<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+		</div>
+
+		<div id="cc_list" class="scroll-pane" data-if="page == 0">
+			<div class="cc-section">
+				<span class="sharp-text" data-style-font-size="bold_text_px + 'px'">{{coins_label}}</span>
+			</div>
+			<div class="cc-row cc-coin" data-for="row : coins" data-event-click="castlechest_select(row.index)">
+				<div class="cc-name">
+					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{row.name}}</span>
+				</div>
+				<div class="cc-amount">
+					<span class="sharp-text sharp-right" data-style-font-size="bold_text_px + 'px'">{{row.detail}}</span>
+				</div>
+			</div>
+			<div class="cc-section">
+				<span class="sharp-text" data-style-font-size="bold_text_px + 'px'">{{items_label}}</span>
+			</div>
+			<div class="cc-empty" data-if="show_empty">
+				<span class="sharp-text" data-style-font-size="text_px + 'px'">{{empty_text}}</span>
+			</div>
+			<div class="cc-row cc-item" data-for="row : items" data-event-click="castlechest_select(row.index)">
+				<div class="cc-icon"></div>
+				<div class="cc-name">
+					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{row.name}}</span>
+				</div>
+			</div>
+		</div>
+
+		<div id="cc_detail" data-if="page != 0" data-class-coin-page="page == 1">
+			<div class="cc-icon" id="cc_detail_icon" data-if="page == 2"></div>
+			<div id="cc_detail_line">
+				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{detail_line}}</span>
+			</div>
+			<div id="cc_detail_note" data-if="page == 1">
+				<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{detail_note}}</span>
+			</div>
+			<div id="cc_amount" data-if="page == 1">
+				<span class="cc-amount-label">{{amount_label}}</span>
+				<input id="cc_amount_field" class="text-field text-field--numeric" data-enter-done="true" type="text"
+				       inputmode="numeric" maxlength="10" data-value="amount_text"/>
+			</div>
+			<div class="cc-buttons" data-class-coin-page="page == 1">
+				<div class="cc-btn" data-for="b : buttons" data-event-click="castlechest_press(b.action)">
+					<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{b.label}}</span>
+				</div>
+			</div>
+		</div>
+
+		<div id="cc_status" data-class-failed="status_failed">
+			<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{status}}</span>
+		</div>
+
+		<img id="cc_icons"/>
+		<div id="frame_corner_close" data-event-click="window_close"></div>
+	</div>
+</body>
+</rml>

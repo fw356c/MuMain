@@ -18,6 +18,8 @@
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Items/MixMgr.h"
 #include "GameLogic/Events/SenatusInfo.h"
+#include "Guild/GuildTypes.h"
+#include "UI/NPCs/CastleHuntFeeClient.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -124,6 +126,12 @@ bool CCastleWindow::Update()
     if (IsVisible() && button == SENATUS_BUTTON_EXIT)
     {
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_SENATUS);
+    }
+    else if (IsVisible() && button == SENATUS_BUTTON_CHEST)
+    {
+        // The chest's window opens beside this one when the server sends its contents.
+        PlayBuffer(SOUND_CLICK01);
+        UI::CastleFee::RequestChest();
     }
     else if (IsVisible() && button != SENATUS_BUTTON_NONE && !ButtonLocked(button))
     {
@@ -566,6 +574,7 @@ void CCastleWindow::BindRmlModel(Rml::DataModelConstructor& c, CastleWindowRmlMo
     c.Bind("recover_button", &model.recoverButton);
     c.Bind("apply_button", &model.applyButton);
     c.Bind("withdraw_button", &model.withdrawButton);
+    c.Bind("chest_button", &model.chestButton);
     auto mapItem = c.RegisterStruct<CastleMapItem>();
     mapItem.RegisterMember("statue", &CastleMapItem::statue);
     mapItem.RegisterMember("live", &CastleMapItem::live);
@@ -836,6 +845,9 @@ void CCastleWindow::SyncContent()
     SyncField(m_RmlView.Binder(), &CastleWindowRmlModel::footer3, "footer3", std::move(footer3));
     SyncField(m_RmlView.Binder(), &CastleWindowRmlModel::applyButton, "apply_button", std::move(applyButton));
     SyncField(m_RmlView.Binder(), &CastleWindowRmlModel::withdrawButton, "withdraw_button", std::move(withdrawButton));
+    SyncField(
+        m_RmlView.Binder(), &CastleWindowRmlModel::chestButton, "chest_button",
+        CastleActionButton{StringUtils::WideToNarrow(I18N::Game::CastleChest), Hero->GuildStatus == G_MASTER, false});
     SyncField(m_RmlView.Binder(), &CastleWindowRmlModel::lineHeightPx, "line_height_px", CUIRenderTextSDLTtf::LineHeightPx(UI::Scaling::FontRole::Normal));
     SyncField(m_RmlView.Binder(), &CastleWindowRmlModel::exitTooltip, "exit_tooltip", StringUtils::WideToNarrow(I18N::Game::Close388));
 }
