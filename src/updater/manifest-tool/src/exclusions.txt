@@ -19,3 +19,4 @@ Logs/
 # The update channel's own files.
 manifest.json
 manifest.json.sig
+.mu-update/
