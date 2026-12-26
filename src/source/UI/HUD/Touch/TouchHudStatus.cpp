@@ -10,6 +10,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/HeroGauges.h"
 #include "UI/HUD/MainFrameWindow.h"
+#include "UI/HUD/Touch/HeroAvatar.h"
 #include "UI/HUD/Touch/TouchControl.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "World/MapInfra/MapManager.h"
@@ -23,6 +24,8 @@ namespace
 using Model = TouchHudModel;
 
 constexpr double PercentPerUnit = 100.0;
+
+HeroAvatar g_heroAvatar;
 
 // The class key touch_controls.rcss picks the emblem by (.class-<key>): the base class, so a
 // second or third class keeps its emblem.
@@ -88,7 +91,11 @@ Rml::String GaugeText(const UI::Hud::Gauge& gauge)
 void SyncHero(RmlModelBinder<Model>& binder)
 {
     SyncField(binder, &Model::heroClass, "hero_class", Rml::String(ClassKeyOf(Hero->Class)));
-    SyncField(binder, &Model::heroName, "hero_name", Narrow(Hero->ID));
+    const Rml::String heroName = Narrow(Hero->ID);
+    SyncField(binder, &Model::heroName, "hero_name", heroName);
+    const bool characterWindowOpen =
+        g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHARACTER);
+    SyncField(binder, &Model::heroAvatar, "hero_avatar", g_heroAvatar.Update(heroName, characterWindowOpen));
     SyncField(binder, &Model::heroLevel, "hero_level", LevelLine());
     SyncField(binder, &Model::heroPlace, "hero_place", PlaceLine());
 

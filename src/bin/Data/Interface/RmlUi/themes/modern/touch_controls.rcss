@@ -777,6 +777,22 @@
 		inset 0 0 10dp rgba(0, 0, 0, 200),
 		0 0 0 1dp #3a2808;
 }
+/* The hero's own avatar instead of the emblem, a disc inside the rim (the rim's 3dp border overlays its edge). */
+#status_avatar {
+	position: absolute;
+	left: 3dp;
+	top: 3dp;
+	width: 54dp;
+	height: 54dp;
+	border-radius: 27dp;
+	overflow: hidden;
+	pointer-events: none;
+}
+#status_avatar img {
+	display: block;
+	width: 54dp;
+	height: 54dp;
+}
 /* A tap on the portrait opens the character window: the whole disc, 60dp, takes the finger; pressed, the rim
    lights up. */
 .portrait-tap {

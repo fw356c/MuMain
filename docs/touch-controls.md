@@ -273,7 +273,7 @@ window: a window opened over a button covers it and takes the fingers there. Sev
 held at once while another finger walks. The buttons are icons from the game's own art; holding
 still over one with a mouse shows its name. The middle of the screen stays free for the hero.
 
-**Top left, the hero's status frame**: the class emblem in a round gold rim (a card of the original
+**Top left, the hero's status frame**: the class emblem (or the hero's avatar, below) in a round gold rim (a card of the original
 login screen per base class: the phoenix for the Dark Wizard and the Summoner, the lion for the
 Dark Knight and the Rage Fighter, the scrolls for the Elf, the shark for the Magic Gladiator, the
 rider for the Dark Lord), the name, the level line (`Lv 350`, then `ML 37` with a master level and
@@ -282,7 +282,26 @@ rider for the Dark Lord), the name, the level line (`Lv 350`, then `ML 37` with 
 (`Kanturu Relics  140, 96`). The numbers shrink to fit their bar.
 
 **The portrait** opens and closes the character window (C on a PC) at a tap, as the Character button does; the whole
-round portrait (60 units) takes the finger and its rim lights while pressed.
+round portrait (60 units) takes the finger and its rim lights while pressed. It shows the hero's own **avatar**
+instead of the class emblem when the player uploaded one on the server's website (per character); the emblem stays
+for a hero without one and while the avatar can't be had. The avatar is downloaded from the server's admin panel
+(`GET <address>/api/avatar/<name>`, a 128x128 PNG) on a thread of its own, never holding up the game, and kept in
+the user folder (`avatars/`, with its ETag), so at the next login it shows at once and is only checked with the
+server (unchanged pictures aren't downloaded again). It is checked when the hero enters the world or another
+character is picked, when the character window opens (at most every 30 seconds) and every ten minutes; a new picture
+replaces it within that time, and a removed one turns back into the emblem and leaves the cache. Where it comes from
+is `config.ini`'s:
+
+```ini
+[CONNECTION SETTINGS]
+AvatarBaseUrl=http://203.0.113.10:8080   ; empty: no avatars; without the line: http://<connect server's host>:8080
+```
+
+The default is the admin panel's port on the connect server's host (the one built into the client with
+`MU_BUILTIN_SERVER`, else `ServerIP`); the server must let the phones reach that port, or a `AvatarBaseUrl` names a
+proxy that does. The download goes through the network library (ClientLibrary), so it works the same on Android, where
+the client has no libcurl; Android's cleartext-HTTP rule applies to Java's HTTP only, so a plain `http://` address
+needs no network security config. On a PC with the touch controls off nothing is downloaded and nothing changes.
 
 **Under the status frame, the system messages** as short toasts: at most three lines, each gone six
 seconds after it came, and a message that repeats the newest line counts on it

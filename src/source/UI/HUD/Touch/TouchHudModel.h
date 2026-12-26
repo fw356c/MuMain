@@ -50,6 +50,8 @@ struct TouchHudModel
     // The hero's status frame: the class (its emblem), the name, the level line and the gauges, each
     // as a fill fraction and "current / max".
     Rml::String heroClass = "wizard";
+    // The source of the hero's own avatar (HeroAvatar.h), shown instead of the emblem; empty for none.
+    Rml::String heroAvatar;
     Rml::String heroName, heroLevel;
     // The map and the hero's tile, under the frame ("Lorencia 146, 127").
     Rml::String heroPlace;

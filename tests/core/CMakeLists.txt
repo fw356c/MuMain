@@ -249,6 +249,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME avatar_rules_tests
+    SOURCES
+        test_avatar_rules.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Network/Avatar/AvatarRules.cpp
+)
+
+mu_add_test(
     NAME touch_player_commands_tests
     SOURCES
         test_touch_player_commands.cpp

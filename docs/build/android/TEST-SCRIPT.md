@@ -246,5 +246,11 @@ ask them how it felt and write it down.
     a little while tapping: it still opens. Hold an item 1 s: it opens too, no right click. Mover an item and tap a
     free cell: it drops there (also after resting the finger on the cell). Jewel bank: tap a row: its page opens (a
     list, not a grid). On a PC a click still picks an item up as before.
-36. Status portrait: in the world, tap the round portrait at the top left once: the character window opens,
-    screenshot; tap it again: it closes. On a PC (or `MU_TOUCH_CONTROLS=0`) nothing changes.
+36. Status portrait and avatar: in the world, tap the round portrait at the top left once: the character window
+    opens, screenshot; tap it again: it closes. Without an avatar uploaded the class emblem shows in the rim. Upload
+    an avatar for this character on the website, then open the character window with the portrait (or wait ten
+    minutes): the picture shows inside the gold rim, round, its edge under the rim, screenshot. Log out, close the game
+    with the phone's airplane mode on, start it and enter the world: the avatar shows at once from the cache,
+    screenshot. Switch to another character without an avatar: the emblem shows, not the first one's picture. Delete
+    the avatar on the website, open the character window with the portrait after 30 seconds: the emblem comes back,
+    screenshot. Logcat: no "Avatar of" warnings. On a PC (or `MU_TOUCH_CONTROLS=0`) nothing changes.

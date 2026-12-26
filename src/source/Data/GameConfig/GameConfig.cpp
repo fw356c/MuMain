@@ -132,6 +132,8 @@ void GameConfig::Load()
             "config.ini: Relay is not a ws:// or wss:// address with a host; connecting over TCP");
     }
 
+    m_avatarBaseUrl = ReadOptionalString(CfgSectionConnectionSettings, CfgKeyAvatarBaseUrl);
+
     m_chatCommandFavourites = ReadStringList(L"ChatCommands", L"Favourite");
     m_chatCommandTemplates = ReadStringList(L"ChatCommands", L"Template");
 
@@ -637,6 +639,16 @@ std::wstring GameConfig::ReadString(const wchar_t* section, const wchar_t* key, 
         }
         buffer.resize(buffer.size() * 2);
     }
+}
+
+std::optional<std::wstring> GameConfig::ReadOptionalString(const wchar_t* section, const wchar_t* key)
+{
+    // A value no one writes stands for the missing line.
+    static const std::wstring missing(1, L'\x7f');
+    std::wstring value = ReadString(section, key, missing);
+    if (value == missing)
+        return std::nullopt;
+    return value;
 }
 
 void GameConfig::WriteString(const wchar_t* section, const wchar_t* key, const std::wstring& value)

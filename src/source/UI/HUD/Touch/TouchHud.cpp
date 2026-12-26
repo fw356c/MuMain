@@ -299,6 +299,7 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
 
     constructor.Bind("hero_class", &model.heroClass);
     constructor.Bind("hero_name", &model.heroName);
+    constructor.Bind("hero_avatar", &model.heroAvatar);
     constructor.Bind("hero_level", &model.heroLevel);
     constructor.Bind("hero_place", &model.heroPlace);
     constructor.Bind("hp_fraction", &model.hpFraction);

@@ -44,6 +44,9 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyServerIP[]   = L"ServerIP";
     inline constexpr wchar_t CfgKeyServerPort[] = L"ServerPort";
     inline constexpr wchar_t CfgKeyRelay[] = L"Relay";
+    // Where the heroes' avatars are downloaded from (OpenMU's admin panel, <url>/api/avatar/<name>); empty turns them
+    // off. Without the line: the admin panel on the connect server's host. Manual config.ini edit only.
+    inline constexpr wchar_t CfgKeyAvatarBaseUrl[] = L"AvatarBaseUrl";
 
     // UI
     inline constexpr wchar_t CfgKeyUILocale[] = L"Locale";
@@ -144,6 +147,8 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
     inline constexpr int CfgDefaultServerPort = 44406;
     inline constexpr wchar_t CfgDefaultRelay[] = L"";
+    // The admin panel's port (OpenMU's deploy/season2: ASPNETCORE_URLS http://+:8080), for AvatarBaseUrl's default.
+    inline constexpr int CfgDefaultAvatarPort = 8080;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 

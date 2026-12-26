@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 #include "Core/Platform/WinCompat.h"
@@ -79,6 +80,13 @@ public:
     std::wstring GetRelay() const
     {
         return m_relay;
+    }
+
+    // [CONNECTION SETTINGS] AvatarBaseUrl: where the heroes' avatars are downloaded from, empty for none; nullopt
+    // without the line (Network/Avatar/AvatarRules.h's EffectiveBaseUrl picks the default). Manual edit only.
+    const std::optional<std::wstring>& GetAvatarBaseUrl() const
+    {
+        return m_avatarBaseUrl;
     }
 
     void SetServerIP(const std::wstring& ip);
@@ -316,6 +324,7 @@ private:
     std::wstring m_serverIP;
     int m_serverPort;
     std::wstring m_relay;
+    std::optional<std::wstring> m_avatarBaseUrl;
 
     std::wstring m_uiLocale;
     bool m_translateItemNames;
@@ -366,6 +375,8 @@ private:
     std::vector<std::wstring> ReadStringList(const wchar_t* section, const wchar_t* keyPrefix);
     void WriteStringList(const wchar_t* section, const wchar_t* keyPrefix, const std::vector<std::wstring>& values);
     std::wstring ReadString(const wchar_t* section, const wchar_t* key, const std::wstring& defaultValue);
+    // nullopt when the line is missing, unlike an empty value.
+    std::optional<std::wstring> ReadOptionalString(const wchar_t* section, const wchar_t* key);
     void WriteString(const wchar_t* section, const wchar_t* key, const std::wstring& value);
 
     // [Window] Mode, or the Windowed key of an older client's config.ini when Mode is missing.
