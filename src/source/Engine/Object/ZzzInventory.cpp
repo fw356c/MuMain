@@ -52,6 +52,7 @@
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "GameLogic/Items/ItemNameParts.h"
+#include "GameLogic/Events/EventLevelBrackets.h"
 #include "Data/GameData/ItemData/ItemDescriptionPlaceholders.h"
 #include "Data/GameData/ItemData/ItemTooltipLines.h"
 #include "Data/GameData/ItemData/ItemType.h"
@@ -162,10 +163,6 @@ static  const int DEFAULT_DEVILSQUARELEVEL[6][2] = { {15, 130}, { 131, 180}, { 1
 static  const int DARKCLASS_DEVILSQUARELEVEL[6][2] = { {15, 110}, { 111, 160}, { 161, 210}, {211, 260}, { 261, 310}, { 311, 99999} };
 int g_iDevilSquareLevel[6][2];
 
-static  const int g_iChaosCastleLevel[12][2] = {
-                        { 15, 49 }, { 50, 119 }, { 120, 179 }, { 180, 239 }, { 240, 299 }, { 300, 999 },
-                        { 15, 29 }, { 30,  99 }, { 100, 159 }, { 160, 219 }, { 220, 279 }, { 280, 999 }
-};
 static  const int g_iChaosCastleZen[6] = { 25, 80, 150, 250, 400, 650 };
 
 BYTE BuyItem[4];
@@ -2053,45 +2050,25 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
     WriteItemDescription(*ip, Level, values, false, descriptionRowsLeft);
     if (ip->Type == ITEM_ARMOR_OF_GUARDSMAN)
     {
-        int startIndex = 0;
-        if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-            || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER
-            )
-        {
-            startIndex = 6;
-        }
-
-        int HeroLevel = CharacterAttribute->Level;
+        // The brackets of the hero's class, the third one too (Season 2 has no Chaos Castle 7 of the master level);
+        // the hero's bracket is highlighted.
+        const CLASS_TYPE baseClass = gCharacterManager.GetBaseClass(Hero->Class);
+        const bool specialClass = baseClass == CLASS_DARK || baseClass == CLASS_DARK_LORD || baseClass == CLASS_RAGEFIGHTER;
+        const auto brackets = GameLogic::Events::LevelBrackets(GameLogic::Events::LevelEvent::ChaosCastle, specialClass);
+        const int heroBracket = GameLogic::Events::FindLevelBracket(GameLogic::Events::LevelEvent::ChaosCastle,
+                                                                    specialClass, CharacterAttribute->Level);
 
         TextListColor[TextNum] = TEXT_COLOR_WHITE;
         mu_swprintf(TextList[TextNum], L"%ls %ls    %ls      %ls    ", I18N::Game::ChaosCastle, I18N::Game::Level, I18N::Game::MinLevel, I18N::Game::Cost); TextListColor[TextNum] = TEXT_COLOR_WHITE; TextBold[TextNum] = false; TextNum++;
 
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < static_cast<int>(brackets.size()) && i < static_cast<int>(std::size(g_iChaosCastleZen)); i++)
         {
             int Zen = g_iChaosCastleZen[i];
 
-            mu_swprintf(TextList[TextNum], L"        %d             %3d~%3d     %3d,000", i + 1, g_iChaosCastleLevel[startIndex + i][0], std::min<int>(400, g_iChaosCastleLevel[startIndex + i][1]), Zen);
-            if ((HeroLevel >= g_iChaosCastleLevel[startIndex + i][0] && HeroLevel <= g_iChaosCastleLevel[startIndex + i][1]) && gCharacterManager.IsMasterLevel(Hero->Class) == false)
-            {
-                TextListColor[TextNum] = TEXT_COLOR_DARKYELLOW;
-            }
-            else
-            {
-                TextListColor[TextNum] = TEXT_COLOR_WHITE;
-            }
+            mu_swprintf(TextList[TextNum], L"        %d             %3d~%3d     %3d,000", i + 1, brackets[i].minimumLevel, brackets[i].maximumLevel, Zen);
+            TextListColor[TextNum] = i == heroBracket ? TEXT_COLOR_DARKYELLOW : TEXT_COLOR_WHITE;
             TextBold[TextNum] = false; TextNum++;
         }
-        mu_swprintf(TextList[TextNum], L"         %d          %ls   %3d,000", 7, I18N::Game::MasterLevel, 1000);
-        if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
-        {
-            TextListColor[TextNum] = TEXT_COLOR_DARKYELLOW;
-        }
-        else
-        {
-            TextListColor[TextNum] = TEXT_COLOR_WHITE;
-        }
-        TextBold[TextNum] = false;
-        TextNum++;
 
         mu_swprintf(TextList[TextNum], L"\n");
         TextNum++;

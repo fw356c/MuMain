@@ -279,6 +279,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_event_level_brackets
+    SOURCES
+        test_event_level_brackets.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Events/EventLevelBrackets.cpp
+)
+
+mu_add_test(
     NAME test_crafting_bonus
     SOURCES
         test_crafting_bonus.cpp

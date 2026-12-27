@@ -292,3 +292,11 @@ ask them how it felt and write it down.
     atualização indisponível; usando os dados atuais." for 2 seconds, then the game with the last data, screenshot;
     logcat "Data channel unavailable (... HTTP 404)". Put the file back. A run with `apk_update` checked (or a native
     change) brings the "Atualização obrigatória" screen of step 37 instead.
+39. Event brackets by level (a character of the third class, e.g. Grand Master, of level 103, with an Invisibility
+    Cloak +2 and a Devil's Invitation +1 in the inventory): talk to the Messenger of Archangel in Devias: the window
+    lists Castle 1 to 7 with their levels and no "Castle 8 (Master Level)"; only "Castle 2 (81~130)" is enabled,
+    screenshot. Tap it while Blood Castle is open: the character enters Blood Castle 2 (with the cloak +8 instead:
+    "Você precisa de um ingresso para entrar neste evento" from the messenger). Charon in Noria: Devil Square 1 to 6,
+    no Devil Square 7, only Devil Square 1 (15~130) enabled, screenshot. Long press an Armor of Guardsman: the table
+    lists Chaos Castle 1 to 6 and highlights 2 (50~119), no row of the master level, screenshot. A Dark Lord or Magic
+    Gladiator (or their third class) of level 103: Castle 2 (61~110) is enabled.

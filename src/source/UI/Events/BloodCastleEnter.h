@@ -44,8 +44,6 @@ namespace mu::ui::window
         enum
         {
             ENTER_BTN_VAL = 33,					// 블러드캐슬 입장 버튼 사이의 간격
-
-            MAX_ENTER_GRADE = 8,
         };
 
     private:
@@ -55,8 +53,7 @@ namespace mu::ui::window
         // The window's RmlUi document (entry frame, lines, level buttons, exit).
         EventEntryView m_View;
 
-        int							m_iBloodCastleLimitLevel[MAX_ENTER_GRADE * 2][2];
-        int m_iNumActiveBtn; // the enabled button: the hero's level band
+        int m_iNumActiveBtn; // the enabled button: the hero's level band, -1 for none
 
     public:
         CEnterBloodCastle();
@@ -81,8 +78,6 @@ namespace mu::ui::window
     private:
         // The title and description lines of the original's Render(), with the level buttons.
         void SetViewContent(const std::vector<EventEntryView::Button>& buttons);
-
-        int	CheckLimitLV(int iIndex);
     };
 }
 
