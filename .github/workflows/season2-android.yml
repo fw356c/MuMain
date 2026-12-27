@@ -1,8 +1,9 @@
 # Builds the Android client (arm64-v8a) of the season2-custom branch and uploads the APK as artifact. The APK carries
 # the game data (Data/, fonts/, shaders/) of the same commit; it is signed with the repository's release key when the secrets hold one (else a debug key), to be installed directly.
 # How the pieces fit: docs/build/android/README.md.
-# Run on season2-custom with the release key and the MU_UPDATE_SIGNING_KEY secret, it also publishes the APK as a GitHub
-# Release that the game VM serves to the app's updater (the update pipeline: docs/auto-update.md).
+# Run on season2-custom with the release key and the MU_UPDATE_SIGNING_KEY secret, it also publishes the APK and the
+# data channel (android-data.zip: the data files, which the app downloads without a new APK) as a GitHub Release that
+# the game VM serves to the app's updater (the update pipeline: docs/auto-update.md).
 name: Season 2 Android build
 
 # Started by hand (Actions > Season 2 Android build > Run workflow, branch season2-custom).
@@ -13,6 +14,11 @@ on:
         description: 'Connect server built into the client, host:port (empty: from config.ini)'
         required: false
         default: ''
+      apk_update:
+        description: 'Every player installs this APK (only for a native change the automatic check misses)'
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: season2-android-${{ github.ref }}
@@ -96,6 +102,76 @@ jobs:
             echo "::warning::No MU_KEYSTORE_BASE64 secret: the APK is signed with a debug key and won't install over an earlier build."
           fi
 
+      # The update channel: a GitHub Release with the APK, its signed android.json and the data channel, which the game
+      # VM fetches (deploy/season2 of OpenMU). Only APKs signed with the fixed release key: Android installs no other
+      # over the last one, so the app would ask for an update it can't install. Checked before the APK is built, since
+      # the data channel's manifest goes into the APK as its baseline.
+      - name: Check the update channel
+        id: channel
+        env:
+          MU_UPDATE_SIGNING_KEY: ${{ secrets.MU_UPDATE_SIGNING_KEY }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+        run: |
+          skip() {
+            echo "::warning::$1 No update channel or release is published; the APK is still in the artifact."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [ "$GITHUB_REF" = "refs/heads/season2-custom" ] || skip "Branch ${GITHUB_REF#refs/heads/} isn't season2-custom."
+          # The update host comes from the built-in server: a build without one would never update again.
+          [ -n "$MU_BUILTIN_SERVER" ] || skip "No built-in server (input 'server'): the APK wouldn't know the update host."
+          [ -n "$MU_UPDATE_SIGNING_KEY" ] || skip "No MU_UPDATE_SIGNING_KEY secret (src/updater/README.md)."
+          [ -n "${MU_KEYSTORE_FILE:-}" ] || skip "The APK is signed with a debug key, not the release key."
+          printf '%s\n' "$MU_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/mu-update-key.pem"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      # The data channel (docs/auto-update.md, "Android data"): every staged asset with its SHA-256, signed, and the
+      # files. The same manifest goes into the APK as assets/data-manifest.json, so the app downloads only the files
+      # that differ from its own. minEngine is the oldest APK whose native code reads this data: the previous release's
+      # when the sources of the native code (everything but the data, docs and tests) and the built-in server are the
+      # same as its, else this build (every player then installs this APK once); the apk_update input forces that.
+      - name: Build the data channel
+        id: data
+        if: steps.channel.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MU_BUILTIN_SERVER: ${{ inputs.server }}
+          FORCE_APK_UPDATE: ${{ inputs.apk_update }}
+        run: |
+          engine_hash="$( {
+            git ls-files -s -- . ':(exclude)src/bin/Data' ':(exclude)src/bin/fonts' ':(exclude)docs' ':(exclude)tests' \
+              ':(exclude).github' ':(exclude)src/updater/launcher' ':(exclude,glob)**/*.md'
+            git ls-files -s -- .github/workflows/season2-android.yml
+            printf 'server=%s\n' "$MU_BUILTIN_SERVER"
+          } | sha256sum | cut -d' ' -f1)"
+          min_engine="$GITHUB_RUN_NUMBER"
+          previous="$(gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq '.[].tagName' \
+            | sed -n 's/^season2-android-\([0-9][0-9]*\)$/\1/p' | awk -v run="$GITHUB_RUN_NUMBER" '$1 < run' \
+            | sort -n | tail -n 1)"
+          if [ "$FORCE_APK_UPDATE" = "true" ]; then
+            echo "apk_update input: every player installs this APK."
+          elif [ -n "$previous" ] && gh release download "season2-android-$previous" -R "$GITHUB_REPOSITORY" \
+              -p android.json -D "$RUNNER_TEMP/previous-android"; then
+            previous_hash="$(jq -r '.engineHash // ""' "$RUNNER_TEMP/previous-android/android.json")"
+            previous_min="$(jq -r '.minVersionCode // .versionCode' "$RUNNER_TEMP/previous-android/android.json")"
+            if [ "$previous_hash" = "$engine_hash" ] && [[ "$previous_min" =~ ^[0-9]+$ ]]; then
+              min_engine="$previous_min"
+              echo "Native code as in build $previous: players from build $min_engine on update the data only."
+            else
+              echo "Native code changed since build $previous: every player installs this APK."
+            fi
+          else
+            echo "No earlier Android release: every player installs this APK."
+          fi
+          dotnet run --project src/updater/manifest-tool/src -c Release -- \
+            android-data out/build/android-arm64/apk/assets out/package/android-data \
+            --version "0.1.$GITHUB_RUN_NUMBER" --engine "$GITHUB_RUN_NUMBER" --min-engine "$min_engine" \
+            --key "$RUNNER_TEMP/mu-update-key.pem"
+          cp out/package/android-data/manifest.json out/build/android-arm64/apk/assets/data-manifest.json
+          (cd out/package/android-data && zip -q -r -X ../android-data.zip .)
+          echo "engine_hash=$engine_hash" >> "$GITHUB_OUTPUT"
+          echo "min_engine=$min_engine" >> "$GITHUB_OUTPUT"
+
       - name: Build the APK
         working-directory: android
         env:
@@ -116,35 +192,17 @@ jobs:
           # The APK is mostly compressed content already.
           compression-level: 0
 
-      # The update channel: a GitHub Release with the APK and its signed android.json, which the game VM fetches
-      # (deploy/season2 of OpenMU). Only APKs signed with the fixed release key: Android installs no other over the
-      # last one, so the app would ask for an update it can't install.
-      - name: Check the update channel
-        id: channel
-        env:
-          MU_UPDATE_SIGNING_KEY: ${{ secrets.MU_UPDATE_SIGNING_KEY }}
-          MU_BUILTIN_SERVER: ${{ inputs.server }}
-        run: |
-          skip() {
-            echo "::warning::$1 No update channel or release is published; the APK is still in the artifact."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          }
-          [ "$GITHUB_REF" = "refs/heads/season2-custom" ] || skip "Branch ${GITHUB_REF#refs/heads/} isn't season2-custom."
-          # The update host comes from the built-in server: a build without one would never update again.
-          [ -n "$MU_BUILTIN_SERVER" ] || skip "No built-in server (input 'server'): the APK wouldn't know the update host."
-          [ -n "$MU_UPDATE_SIGNING_KEY" ] || skip "No MU_UPDATE_SIGNING_KEY secret (src/updater/README.md)."
-          [ -n "${MU_KEYSTORE_FILE:-}" ] || skip "The APK is signed with a debug key, not the release key."
-          printf '%s\n' "$MU_UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/mu-update-key.pem"
-          echo "publish=true" >> "$GITHUB_OUTPUT"
-
       - name: Build the update channel
         if: steps.channel.outputs.publish == 'true'
+        env:
+          MIN_ENGINE: ${{ steps.data.outputs.min_engine }}
+          ENGINE_HASH: ${{ steps.data.outputs.engine_hash }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/mu-update-key.pem"' EXIT
           dotnet run --project src/updater/manifest-tool/src -c Release -- \
             android android/app/build/outputs/apk/release/app-release.apk out/package/android \
             --version-code "$GITHUB_RUN_NUMBER" --version-name "0.1.$GITHUB_RUN_NUMBER" \
+            --min-version-code "$MIN_ENGINE" --engine-hash "$ENGINE_HASH" \
             --key "$RUNNER_TEMP/mu-update-key.pem"
 
       - name: Publish the release
@@ -152,12 +210,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MU_BUILTIN_SERVER: ${{ inputs.server }}
+          MIN_ENGINE: ${{ steps.data.outputs.min_engine }}
         run: |
           version="0.1.$GITHUB_RUN_NUMBER"
           notes="Android client $version (versionCode $GITHUB_RUN_NUMBER) of $GITHUB_SHA (built-in server: ${MU_BUILTIN_SERVER:-from config.ini}).
 
-          The APK installs over earlier builds signed with the same release key; android.json and its signature are the app's update channel, served by the game VM."
+          The APK installs over earlier builds signed with the same release key; android.json and its signature are the app's update channel, android-data.zip its data channel (players from build $MIN_ENGINE on download only the changed data files), served by the game VM."
           gh release create "season2-android-$GITHUB_RUN_NUMBER" \
             "out/package/android/MuMain-$GITHUB_RUN_NUMBER.apk" \
-            out/package/android/android.json out/package/android/android.json.sig \
+            out/package/android/android.json out/package/android/android.json.sig out/package/android-data.zip \
             --target "$GITHUB_SHA" --title "Season 2 Android $version" --notes "$notes"
+
+      # The signing key never outlives the run's steps, also when a step after "Check the update channel" failed.
+      - name: Delete the update key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mu-update-key.pem"

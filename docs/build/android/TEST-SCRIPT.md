@@ -274,3 +274,15 @@ ask them how it felt and write it down.
     and the login screen still has the remembered account. Start the app in airplane mode: "Sem conexão com o
     servidor de atualizações" with "Tentar novamente" and "Sair", the game doesn't start, screenshot. Logcat
     `adb logcat -s MuMainUpdate`: the channel's and the installed versions, any install status.
+38. Data update without a new APK (the update server on the VM, a build with this updater installed): run
+    `season2-android.yml` again with only a data change (a text in `Data/Local`, a `.rml`), wait for the VM
+    (`curl http://<host>:8082/android-data/manifest.json | head` shows the new version, and `android.json`'s
+    `minVersionCode` is the installed build's versionCode or lower). Start the game: no "Atualização obrigatória";
+    "Verificando os dados do jogo…", then "Atualizando dados… X de Y" with the gold bar and "a de b MB", screenshot;
+    the game opens by itself and shows the change, screenshot. Logcat `adb logcat -s MuMainUpdate`: "Data update: N
+    files ..." with only the changed files, and the game's log "Content: the update's files in ... come first".
+    Start again: no download, the game starts at once. During a download turn airplane mode on: "Não foi possível
+    baixar os dados novos do jogo" with "Tentar novamente" and "Sair", the game doesn't start, screenshot; off again
+    and "Tentar novamente": it goes on (the files already downloaded are kept). `adb shell run-as org.mumain.client
+    ls files/data-overlay/root/Data/Local` lists only the changed files. A run with `apk_update` checked (or a native
+    change) brings the "Atualização obrigatória" screen of step 37 instead.

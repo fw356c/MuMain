@@ -27,4 +27,12 @@
     <string name="update_opening_system_installer">A instalação direta não funcionou neste aparelho. Abrindo o instalador do Android… Toque em Instalar/Atualizar. O jogo fecha ao terminar: abra-o de novo pelo ícone.</string>
     <string name="update_system_installer_closed">A atualização ainda não foi instalada. Ela é obrigatória para jogar.\n\nToque em Instalar pelo instalador do Android e confirme em Instalar/Atualizar. Se o aparelho pedir, permita a instalação de apps do MU Online.</string>
     <string name="update_error_no_installer">O instalador do Android não pôde ser aberto (%1$s). Toque em Tentar novamente.</string>
+    <string name="update_data_checking">Verificando os dados do jogo…</string>
+    <string name="update_data_title">Atualizando dados</string>
+    <string name="update_data_downloading">Atualizando dados… %1$d de %2$d</string>
+    <string name="update_data_progress">%1$s de %2$s MB. O jogo abre sozinho ao terminar.</string>
+    <string name="update_data_error_network">Não foi possível baixar os dados novos do jogo. Confira sua conexão e toque em Tentar novamente: o que já foi baixado é mantido.</string>
+    <string name="update_data_error_signature">Os dados do servidor de atualizações não são válidos (assinatura incorreta). Tente novamente mais tarde.</string>
+    <string name="update_data_error_space">Não há espaço livre suficiente para os dados novos do jogo (%1$s MB). Libere espaço e toque em Tentar novamente.</string>
+    <string name="update_data_error_needs_app">Os dados novos do jogo precisam de uma versão mais nova do app, que ainda não está disponível. Tente novamente mais tarde.</string>
 </resources>

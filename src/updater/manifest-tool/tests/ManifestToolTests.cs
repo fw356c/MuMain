@@ -16,6 +16,9 @@ public static class ManifestToolTests
         (nameof(DefaultExclusionsLoad), DefaultExclusionsLoad),
         (nameof(ClientManifestListsShippedFilesAndCopiesThem), ClientManifestListsShippedFilesAndCopiesThem),
         (nameof(AndroidManifestDescribesTheCopiedApk), AndroidManifestDescribesTheCopiedApk),
+        (nameof(AndroidManifestCarriesTheEngineFields), AndroidManifestCarriesTheEngineFields),
+        (nameof(AndroidDataManifestListsTheAssets), AndroidDataManifestListsTheAssets),
+        (nameof(AndroidDataCommandSignsAndChecksEngines), AndroidDataCommandSignsAndChecksEngines),
         (nameof(SignatureRoundTripsAndRejectsTampering), SignatureRoundTripsAndRejectsTampering),
         (nameof(PlaceholderPublicKeyIsRefused), PlaceholderPublicKeyIsRefused),
         (nameof(CommandLineSignsAndVerifies), CommandLineSignsAndVerifies),
@@ -106,6 +109,72 @@ public static class ManifestToolTests
         Assert.Equal(9L, root.GetProperty("size").GetInt64(), "apk size");
         Assert.Equal(FileHasher.Sha256Hex(apk), root.GetProperty("sha256").GetString(), "apk hash");
         Assert.True(File.Exists(Path.Combine(output.Path, "MuMain-52.apk")), "apk copied");
+    }
+
+    private static void AndroidManifestCarriesTheEngineFields()
+    {
+        using var input = new TemporaryFolder();
+        using var output = new TemporaryFolder();
+        var apk = input.Write("app-release.apk", "apk bytes");
+
+        var plain = AndroidManifestBuilder.Build(apk, output.Path, 52, "0.1.52");
+        using (var document = JsonDocument.Parse(File.ReadAllBytes(plain)))
+        {
+            Assert.True(!document.RootElement.TryGetProperty("minVersionCode", out _), "no minVersionCode by default");
+            Assert.True(!document.RootElement.TryGetProperty("engineHash", out _), "no engineHash by default");
+        }
+
+        var withEngine = AndroidManifestBuilder.Build(apk, output.Path, 52, "0.1.52", 48, "abc123");
+        using var engineDocument = JsonDocument.Parse(File.ReadAllBytes(withEngine));
+        Assert.Equal(48, engineDocument.RootElement.GetProperty("minVersionCode").GetInt32(), "minVersionCode");
+        Assert.Equal("abc123", engineDocument.RootElement.GetProperty("engineHash").GetString(), "engineHash");
+    }
+
+    private static void AndroidDataManifestListsTheAssets()
+    {
+        using var assets = new TemporaryFolder();
+        using var output = new TemporaryFolder();
+        assets.Write("Data/Local/Text.json", "text");
+        assets.Write("Data/Interface/a b.rml", "rml");
+        assets.Write("config.ini.template", "defaults");
+        assets.Write("data-manifest.json", "{}");
+
+        var builder = new AndroidDataManifestBuilder(ExclusionList.LoadDefault());
+        var result = builder.Build(assets.Path, output.Path, "0.1.70", 70, 65);
+
+        Assert.Equal(3, result.FileCount, "listed files");
+        using var document = JsonDocument.Parse(File.ReadAllBytes(result.ManifestPath));
+        var root = document.RootElement;
+        Assert.Equal("0.1.70", root.GetProperty("version").GetString(), "version");
+        Assert.Equal(70, root.GetProperty("engine").GetInt32(), "engine");
+        Assert.Equal(65, root.GetProperty("minEngine").GetInt32(), "minEngine");
+        var paths = root.GetProperty("files").EnumerateArray().Select(entry => entry.GetProperty("path").GetString());
+        Assert.Equal("Data/Interface/a b.rml|Data/Local/Text.json|config.ini.template", string.Join('|', paths),
+                     "sorted paths without the APK's baseline file");
+        Assert.True(File.Exists(Path.Combine(output.Path, "files", "Data", "Interface", "a b.rml")), "file copied");
+        Assert.True(!File.Exists(Path.Combine(output.Path, "files", "data-manifest.json")), "baseline not copied");
+    }
+
+    private static void AndroidDataCommandSignsAndChecksEngines()
+    {
+        using var folder = new TemporaryFolder();
+        var (privatePem, publicPem) = NewKeyPair();
+        var keyPath = folder.Write("key.pem", privatePem);
+        var publicPath = folder.Write("pub.pem", publicPem);
+        folder.Write("assets/Data/a.txt", "a");
+        var assets = Path.Combine(folder.Path, "assets");
+        var outDirectory = Path.Combine(folder.Path, "android-data");
+
+        var built = Program.Main(["android-data", assets, outDirectory, "--version", "0.1.9", "--engine", "9",
+                                  "--min-engine", "9", "--key", keyPath]);
+        var manifest = Path.Combine(outDirectory, "manifest.json");
+
+        Assert.Equal(0, built, "android-data exit code");
+        Assert.Equal(0, Program.Main(["verify", manifest, manifest + ".sig", publicPath]), "signature verifies");
+        Assert.Equal(2, Program.Main(["android-data", assets, outDirectory, "--version", "0.1.9", "--engine", "9",
+                                      "--min-engine", "10"]), "minEngine above engine is a usage error");
+        Assert.Equal(2, Program.Main(["android-data", assets, outDirectory, "--version", "0.1.9", "--engine", "9"]),
+                     "missing --min-engine is a usage error");
     }
 
     private static void SignatureRoundTripsAndRejectsTampering()

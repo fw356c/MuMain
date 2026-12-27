@@ -44,7 +44,8 @@ CI runs it; it can also be run by hand (.NET 10 SDK):
 
 ```sh
 dotnet run --project src/updater/manifest-tool/src -c Release -- build <clientDir> <outDir> --version 0.1.60 --key mu-update-key.pem
-dotnet run --project src/updater/manifest-tool/src -c Release -- android app-release.apk <outDir> --version-code 60 --version-name 0.1.60 --key mu-update-key.pem
+dotnet run --project src/updater/manifest-tool/src -c Release -- android app-release.apk <outDir> --version-code 60 --version-name 0.1.60 --min-version-code 58 --engine-hash <sha256> --key mu-update-key.pem
+dotnet run --project src/updater/manifest-tool/src -c Release -- android-data out/build/android-arm64/apk/assets <outDir> --version 0.1.60 --engine 60 --min-engine 58 --key mu-update-key.pem
 dotnet run --project src/updater/manifest-tool/src -c Release -- verify <outDir>/manifest.json <outDir>/manifest.json.sig src/updater/mu-update-pub.pem
 ```
 
@@ -53,4 +54,8 @@ dotnet run --project src/updater/manifest-tool/src -c Release -- verify <outDir>
 - The files it never lists, so the launcher never touches them (the player's `config.ini`, logs, screenshots, build
   by-products), are data: `manifest-tool/src/exclusions.txt`.
 - `android` copies the APK as `MuMain-<versionCode>.apk` next to `android.json`, signed into `android.json.sig`.
+  `--min-version-code` writes `minVersionCode` (the oldest installed APK that doesn't need this one) and
+  `--engine-hash` writes `engineHash` (what CI compares with the next build; docs/auto-update.md, "Android data").
+- `android-data` writes the Android data channel from the staged assets: `manifest.json` (every file with size and
+  SHA-256, plus `engine` and `minEngine`), `files/` and, with `--key`, `manifest.json.sig`. The same exclusions apply.
 - Tests: `dotnet run --project src/updater/manifest-tool/tests`.

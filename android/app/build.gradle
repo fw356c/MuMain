@@ -22,6 +22,12 @@ if (updateUrl) {
     def explicitHost = updateUrl =~ /^https?:\/\/([A-Za-z0-9.-]+)(?:[:\/]|$)/
     updateHost = explicitHost.find() ? explicitHost.group(1) : updateHost
 }
+// The data update (README, "Updates"): the data files that changed since the APK, from http://<host>:8082/android-data/
+// beside the APK channel; -PmuDataUpdateUrl=<http://...> names another. Empty (no data update) without an APK channel.
+def dataUpdateUrl = (project.findProperty('muDataUpdateUrl') ?: '').trim()
+if (!dataUpdateUrl && updateUrl ==~ /.*\/android\/?$/) {
+    dataUpdateUrl = updateUrl.replaceFirst(/android\/?$/, 'android-data/')
+}
 def updateKeyFile = file(project.findProperty('muUpdatePublicKey') ?: '../../src/updater/mu-update-pub.pem')
 def updateKey = updateKeyFile.isFile() ? updateKeyFile.text.trim() : ''
 def generatedUpdateRes = layout.buildDirectory.dir('generated/res/update')
@@ -41,6 +47,7 @@ android {
         }
         // UpdateActivity and UpdateCheck read these; UpdateCheck tells the placeholder key from a real one.
         buildConfigField 'String', 'UPDATE_URL', "\"${updateUrl}\""
+        buildConfigField 'String', 'DATA_UPDATE_URL', "\"${dataUpdateUrl}\""
         buildConfigField 'String', 'UPDATE_PUBLIC_KEY', "\"${updateKey.replace('\\', '').replace('"', '').replace('\r', '').replace('\n', '\\n')}\""
     }
     buildFeatures {

@@ -141,6 +141,22 @@ public class UpdateCheckTest {
     }
 
     @Test
+    public void anApkIsRequiredOnlyWhenItsNativeCodeIsNewerThanTheInstalledOne() throws Exception {
+        UpdateCheck.Release withoutMinimum = UpdateCheck.parse(MANIFEST.getBytes(StandardCharsets.UTF_8));
+        assertEquals(0, withoutMinimum.minVersionCode);
+        assertTrue("no minVersionCode: every older build needs it", UpdateCheck.isRequired(withoutMinimum, 50));
+        assertFalse(UpdateCheck.isRequired(withoutMinimum, 57));
+
+        UpdateCheck.Release release = UpdateCheck.parse(MANIFEST.replace("}", ",\"minVersionCode\":55}")
+                .getBytes(StandardCharsets.UTF_8));
+        assertEquals(55, release.minVersionCode);
+        assertTrue("older than the native code", UpdateCheck.isRequired(release, 54));
+        assertFalse("the same native code: the data update suffices", UpdateCheck.isRequired(release, 55));
+        assertFalse(UpdateCheck.isRequired(release, 56));
+        assertFalse("not newer", UpdateCheck.isRequired(release, 57));
+    }
+
+    @Test
     public void checksTheApksSizeAndSha256() throws Exception {
         UpdateCheck.Release release = UpdateCheck.parse(MANIFEST.getBytes(StandardCharsets.UTF_8));
         byte[] apk = "abc".getBytes(StandardCharsets.US_ASCII);

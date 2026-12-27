@@ -62,10 +62,10 @@ the update server on the game's VM (`src/updater/README.md`): `http://<host>:808
   never load before the check. It shows the same opening picture with "Verificando atualizações…" while it fetches
   android.json and its signature, verifies the signature (ECDSA P-256 with SHA-256, `java.security`, against the
   public key built into the APK) and compares `versionCode` with the APK's own. The same or a lower version code:
-  `MuMainActivity` (the game) starts at once, with no animation between them. When the game is already running and
+  the data update (below), then `MuMainActivity` (the game), with no animation between them. When the game is already running and
   the player comes back through the icon, it comes back without a new check.
-- A higher one: a full screen "Atualização obrigatória" with both versions and the download's size, "Baixar e
-  instalar" and "Sair". The APK downloads into the app's cache (`cache/mu-update/`) with a progress bar; an
+- A higher one whose native code this build lacks (below, "Data without a new APK"): a full screen "Atualização
+  obrigatória" with both versions and the download's size, "Baixar e instalar" and "Sair". The APK downloads into the app's cache (`cache/mu-update/`) with a progress bar; an
   interrupted download goes on from where it stopped (HTTP Range). Its size and SHA-256 must be android.json's, or
   it is deleted.
 - The install goes through Android's package installer in a session (`PackageInstaller`) first: the result comes
@@ -102,6 +102,8 @@ What the build puts in (`android/app/build.gradle`):
   Plain HTTP is allowed to that host only, by a generated network security config
   (`build/generated/res/update/xml/network_security_config.xml`); every other host keeps Android's default. The
   game's own connections are native sockets, which the config doesn't touch.
+- `BuildConfig.DATA_UPDATE_URL`, the data channel: the update URL with `android/` replaced by `android-data/`
+  (`-PmuDataUpdateUrl=<url>` for another; empty, no data update, without an APK channel).
 - `BuildConfig.UPDATE_PUBLIC_KEY`, the PEM of `src/updater/mu-update-pub.pem` (`-PmuUpdatePublicKey=<file>` for
   another).
 - A build without a host, without a CI version number (`-PmuVersionCode`) or with the placeholder key has no update
@@ -114,5 +116,36 @@ each APK has another debug key, Android refuses the update ("assinada com outra 
 uninstalled once (losing the remembered login) and the new APK installed by hand. The same holds for the first
 build with the updater over an older one signed with a debug key.
 
-The checks (manifest fields, signature, version, SHA-256, addresses, how the update installs) have JVM tests:
+The checks (manifest fields, signature, version, SHA-256, addresses, how the update installs, which data files
+download and which are deleted) have JVM tests:
 `cd android && ./gradlew testReleaseUnitTest`.
+
+### Data without a new APK
+
+Most changes are data: screens and styles (`Data/Interface`), texts (`Data/Local`), items, monsters, maps, textures,
+sounds, fonts, shaders. The app downloads those itself, as the PC launcher does, and Android's installer isn't involved:
+no "Instalar" tap. A new APK is needed only when the engine changes (the native libraries and the Java code).
+
+- After the APK check (the APK is current, or the channel's newer one isn't required), the app asks the data channel,
+  `http://<host>:8082/android-data/` (`BuildConfig.DATA_UPDATE_URL`, beside the APK channel): `manifest.json`, signed
+  with the same key into `manifest.json.sig`, lists every data file with its size and SHA-256.
+- The APK carries the same list of its own assets (`assets/data-manifest.json`, written by CI). A file the APK already
+  has byte for byte is never downloaded; only the others are, into the app's storage (`files/data-overlay/root/`),
+  4 at a time, each resumed where it stopped, checked (size and SHA-256) and moved into place whole. Files no longer
+  needed, or now the same as the APK's, are deleted; the APK's files that the channel no longer has are listed in
+  `files/data-overlay/removed.txt`.
+- The screen shows "Atualizando dados… X de Y" with the bar and the megabytes; the game opens by itself when it ends.
+  The update is mandatory like the APK's: on a failure (network, signature, not enough free space, checked before
+  the download) the screen says why, with "Tentar novamente" and "Sair"; a retry keeps what was downloaded.
+- The game reads `files/data-overlay/root/` before the APK's assets, for every file and folder listing, and doesn't
+  see the files of `removed.txt` (`Core/Content/ContentOverlay`, opened in `Winmain.cpp`). The PC and Linux builds
+  don't use it.
+- When an update is needed: the manifest's `minEngine` is the oldest APK version whose native code reads the data.
+  An installed build below it needs the APK first (the "Atualização obrigatória" screen, with android.json's
+  `minVersionCode`, the same number). CI sets both: the previous release's value when the native code's sources
+  (everything but `src/bin/Data`, `src/bin/fonts`, docs, tests and the PC launcher) and the built-in server are
+  unchanged, else the new build's own version code, so every player installs that APK once. For a native change
+  the check can't see (none is known), run the workflow with "apk_update" checked.
+- An APK newer than the channel's data (a fresh install from GitHub before the VM fetched its build) reads its own
+  assets: the app deletes the overlay. A build without an update check deletes it too.
+- `adb logcat -s MuMainUpdate` shows the data channel's version, `minEngine` and how many files it downloads.

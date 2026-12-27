@@ -40,13 +40,19 @@ public final class UpdateCheck {
         public final String apk;
         public final long size;
         public final String sha256;
+        /**
+         * The oldest installed build that doesn't need this APK: its native code reads the data channel's files, which
+         * bring the rest (DataUpdate). 0 when android.json doesn't say, so every older build needs it.
+         */
+        public final int minVersionCode;
 
-        Release(int versionCode, String versionName, String apk, long size, String sha256) {
+        Release(int versionCode, String versionName, String apk, long size, String sha256, int minVersionCode) {
             this.versionCode = versionCode;
             this.versionName = versionName;
             this.apk = apk;
             this.size = size;
             this.sha256 = sha256;
+            this.minVersionCode = minVersionCode;
         }
     }
 
@@ -95,13 +101,14 @@ public final class UpdateCheck {
             String apk = json.getString("apk");
             long size = json.getLong("size");
             String sha256 = json.getString("sha256").toLowerCase(Locale.ROOT);
+            int minVersionCode = json.optInt("minVersionCode", 0);
             if (!isApkName(apk)) {
                 throw new IOException("android.json: unsafe APK name " + apk);
             }
             if (size <= 0 || !SHA256_HEX.matcher(sha256).matches()) {
                 throw new IOException("android.json: bad size or sha256");
             }
-            return new Release(versionCode, versionName, apk, size, sha256);
+            return new Release(versionCode, versionName, apk, size, sha256, minVersionCode);
         } catch (JSONException e) {
             throw new IOException("android.json: " + e.getMessage(), e);
         }
@@ -115,6 +122,17 @@ public final class UpdateCheck {
     /** Whether the channel's build replaces the installed one: only a higher version code does. */
     public static boolean isNewer(int channelVersionCode, int installedVersionCode) {
         return channelVersionCode > installedVersionCode;
+    }
+
+    /**
+     * Whether the installed build must install the channel's APK before the game starts: a newer one whose native code
+     * changed since the installed build (minVersionCode above it, or not given). Otherwise the data update suffices.
+     */
+    public static boolean isRequired(Release release, int installedVersionCode) {
+        if (!isNewer(release.versionCode, installedVersionCode)) {
+            return false;
+        }
+        return release.minVersionCode <= 0 || installedVersionCode < release.minVersionCode;
     }
 
     public static MessageDigest newSha256() {

@@ -10,7 +10,8 @@ season2-windows.yml ──> Release season2-pc-<run>       ──┐            
   (client + launcher)    MuMain-season2-pc-full.zip      │  game VM, every 15 min  │
                          pc-update.zip                   ├─> update-server :8082 ──┤
 season2-android.yml ──> Release season2-android-<run>  ──┘   /pc/  /android/       └─> the app (Android)
-  (APK)                  MuMain-<run>.apk, android.json(.sig)
+  (APK + data)           MuMain-<run>.apk, android.json(.sig)      /android-data/
+                         android-data.zip
 ```
 
 ## 1. CI builds and signs
@@ -24,9 +25,12 @@ server's `host:port`. After the usual build and artifact:
   `fonts/`), runs the manifest tool and publishes the Release `season2-pc-<run>` with:
   - `MuMain-season2-pc-full.zip`: the whole client, for new players (downloaded from GitHub, not from the VM);
   - `pc-update.zip`: `manifest.json`, `manifest.json.sig` and `files/` (every shipped file under its path).
-- **Android** runs the manifest tool on the signed APK and publishes the Release `season2-android-<run>` with
-  `MuMain-<run>.apk`, `android.json` and `android.json.sig`. The APK's versionCode is the run number, the same
-  as in `android.json`.
+- **Android** runs the manifest tool on the staged assets (`android-data`: the data channel, whose manifest also
+  goes into the APK as `assets/data-manifest.json`), builds the APK, runs the tool on it and publishes the Release
+  `season2-android-<run>` with `MuMain-<run>.apk`, `android.json`, `android.json.sig` and `android-data.zip`
+  (`manifest.json`, `manifest.json.sig`, `files/`). The APK's versionCode is the run number, the same as in
+  `android.json` and as the data manifest's `engine`. Both manifests carry the oldest APK that doesn't need this
+  one (`minVersionCode` in android.json, `minEngine` in the data manifest): see "Android data" below.
 
 Versions are `0.1.<run>` (run numbers count per workflow, so PC and Android numbers differ).
 
@@ -58,6 +62,8 @@ and maintenance commands: `deploy/season2/VPS.md` in OpenMU, section "Atualizaç
 | `http://<host>:8082/pc/files/<path>` | each client file, path URL-encoded per segment | `no-cache` (same URL, new content in a later version; revalidated by ETag) |
 | `http://<host>:8082/android/android.json` (+ `.sig`) | Android manifest | `no-cache` |
 | `http://<host>:8082/android/MuMain-<run>.apk` | the APK | one year, immutable (the name carries the version) |
+| `http://<host>:8082/android-data/manifest.json` (+ `.sig`) | Android data manifest | `no-cache` |
+| `http://<host>:8082/android-data/files/<path>` | each data file, like `/pc/files/` | `no-cache` |
 
 The VM verifies nothing: the clients check the manifest's signature with the public key built into them, then
 every file's size and SHA-256.
@@ -68,12 +74,34 @@ every file's size and SHA-256.
   with the game folder and downloads only the missing or changed ones; then it starts `Main.exe`. Files the
   manifest doesn't list (the player's `config.ini`, logs, screenshots; the list is
   `src/updater/manifest-tool/src/exclusions.txt`) are never touched.
-- **Android**: the app compares `android.json`'s versionCode with its own, downloads the APK, checks it and hands
-  it to the system installer.
+- **Android**: the app compares `android.json`'s versionCode with its own. When the newer APK is required, it
+  downloads it, checks it and hands it to the system installer. Otherwise it compares the data manifest with its
+  APK's own assets and downloads only the data files that differ into its storage, where the game reads them first;
+  no installer, no "Instalar" tap.
+
+## Android data
+
+What counts as data: everything the APK carries as assets (`android/stage.sh`): `Data/` (interface, texts, items,
+monsters, maps, textures, sounds), `fonts/`, `shaders/`, `config.ini.template`, the icon. The engine: the native
+libraries (`libmain.so`, SDL, the .NET library) and the Java code. A data change reaches the players without an APK;
+an engine change needs the APK, with the installer's tap.
+
+CI decides per build which it is, in "Build the data channel": it hashes the sources the engine is built from (every
+tracked file except `src/bin/Data`, `src/bin/fonts`, `docs/`, `tests/`, `*.md`, `.github/` but this workflow, and the
+PC launcher) with the built-in server, and compares that with the previous release's `engineHash` in android.json:
+
+- the same: `minEngine` (and `minVersionCode`) stay the previous release's, so players with any APK from that one on
+  update only the data;
+- different, or no earlier release, or the run's `apk_update` input checked: they become this run's number, and every
+  player installs this APK once (the first build with the data channel is such a build).
+
+To force an APK install for a native change the check misses, run the workflow with `apk_update` checked. A bump
+can't be undone: the builds after it keep its `minEngine` while the engine stays the same.
 
 ## A new build, end to end
 
-1. Push the client changes to `season2-custom`.
+1. Push the client changes to `season2-custom`. On Android a data-only change is downloaded by the app; a change of
+   the engine's sources makes the APK mandatory (above).
 2. Run "Season 2 Windows build" and/or "Season 2 Android build" with the `server` input.
 3. Wait for the Release (Releases page of fw356c/MuMain); within 15 minutes the VM serves it (or, on the VM:
    `python3 fetch-client-updates.py updates` in `/opt/openmu-season2/server`).

@@ -98,7 +98,9 @@ At startup, `StartClient` (`Winmain.cpp`) opens SDL's title storage at the clien
 it to `Content::Open`. The error report then names the folder in its `> Content:` line.
 
 - On desktop, the client folder is the executable's folder.
-- On Android, SDL's title storage reads the APK's assets.
+- On Android, SDL's title storage reads the APK's assets, under the data files the app downloaded since its APK
+  (`Content::WithOverlayFolder`: `files/data-overlay/root/` first, the APK's files listed in `removed.txt` hidden;
+  [build/android/README.md](build/android/README.md), "Data without a new APK").
 - A port with another source passes its own storage: `SDL_OpenStorage` with an
   `SDL_StorageInterface` that implements `ready`, `enumerate`, `info` and `read_file`. Nothing
   else in the game changes.

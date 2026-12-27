@@ -19,4 +19,6 @@ Logs/
 # The update channel's own files.
 manifest.json
 manifest.json.sig
+# The Android data channel's baseline inside the APK (CI writes it into the staged assets).
+data-manifest.json
 .mu-update/

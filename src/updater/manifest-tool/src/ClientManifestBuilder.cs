@@ -77,7 +77,7 @@ public sealed class ClientManifestBuilder(ExclusionList exclusions)
         return (shipped, excludedCount);
     }
 
-    private static void CopyFiles(string clientRoot, string filesRoot, IEnumerable<string> relativePaths)
+    public static void CopyFiles(string clientRoot, string filesRoot, IEnumerable<string> relativePaths)
     {
         foreach (var relativePath in relativePaths)
         {
@@ -87,6 +87,6 @@ public sealed class ClientManifestBuilder(ExclusionList exclusions)
         }
     }
 
-    private static string ToFullPath(string root, string relativePath) =>
+    public static string ToFullPath(string root, string relativePath) =>
         Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
 }

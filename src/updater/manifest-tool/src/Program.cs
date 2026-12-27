@@ -13,7 +13,9 @@ public static class Program
     private const string Usage = """
         Usage:
           MuManifestTool build <clientDir> <outDir> --version X [--launch Main.exe] [--key <pkcs8 pem>]
-          MuManifestTool android <apk> <outDir> --version-code N --version-name S [--key <pkcs8 pem>]
+          MuManifestTool android <apk> <outDir> --version-code N --version-name S [--min-version-code M]
+                                 [--engine-hash H] [--key <pkcs8 pem>]
+          MuManifestTool android-data <assetsDir> <outDir> --version X --engine N --min-engine M [--key <pkcs8 pem>]
           MuManifestTool verify <file> <file.sig> <public key pem>
         """;
 
@@ -32,6 +34,7 @@ public static class Program
             {
                 "build" => RunBuild(command),
                 "android" => RunAndroid(command),
+                "android-data" => RunAndroidData(command),
                 "verify" => RunVerify(command),
                 _ => UsageError($"Unknown command '{args[0]}'."),
             };
@@ -67,16 +70,49 @@ public static class Program
     private static int RunAndroid(CommandLine command)
     {
         command.RequirePositionals(2);
-        if (!int.TryParse(command.Require("version-code"), out var versionCode) || versionCode <= 0)
+        var versionCode = PositiveNumber(command.Require("version-code"), "version-code");
+        var minVersionText = command.Optional("min-version-code");
+        int? minVersionCode = minVersionText is null ? null : PositiveNumber(minVersionText, "min-version-code");
+        if (minVersionCode > versionCode)
         {
-            throw new UsageException("--version-code must be a positive integer.");
+            throw new UsageException("--min-version-code can't be above --version-code.");
         }
 
         var manifestPath = AndroidManifestBuilder.Build(command.Positionals[0], command.Positionals[1], versionCode,
-                                                        command.Require("version-name"));
+                                                        command.Require("version-name"), minVersionCode,
+                                                        command.Optional("engine-hash"));
         Console.WriteLine($"android: {manifestPath}");
         SignIfKeyGiven(command, manifestPath);
         return ExitSuccess;
+    }
+
+    private static int RunAndroidData(CommandLine command)
+    {
+        command.RequirePositionals(2);
+        var engine = PositiveNumber(command.Require("engine"), "engine");
+        var minEngine = PositiveNumber(command.Require("min-engine"), "min-engine");
+        if (minEngine > engine)
+        {
+            throw new UsageException("--min-engine can't be above --engine.");
+        }
+
+        var builder = new AndroidDataManifestBuilder(ExclusionList.LoadDefault());
+        var result = builder.Build(command.Positionals[0], command.Positionals[1], command.Require("version"), engine,
+                                   minEngine);
+        Console.WriteLine($"android-data: {result.FileCount} files, {result.ExcludedCount} excluded, version " +
+                          $"{result.Version}, engine {engine}, minEngine {minEngine}");
+        SignIfKeyGiven(command, result.ManifestPath);
+        return ExitSuccess;
+    }
+
+    private static int PositiveNumber(string text, string option)
+    {
+        if (!int.TryParse(text, out var number) || number <= 0)
+        {
+            throw new UsageException($"--{option} must be a positive integer.");
+        }
+
+        return number;
     }
 
     private static int RunVerify(CommandLine command)

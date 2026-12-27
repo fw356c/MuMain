@@ -21,6 +21,7 @@ import android.widget.TextView;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,6 +31,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.PublicKey;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The app's first screen: the mandatory update, before SDL and the game start (docs/build/android/README.md,
@@ -40,6 +42,10 @@ import java.util.Locale;
  * (Xiaomi's MIUI refuses them), through Android's installer app. Without an answer from the channel the
  * game doesn't start either, only "Tentar novamente". A build without a channel or with the placeholder key starts
  * the game at once.
+ * <p>
+ * A newer APK whose native code the installed build already has (android.json's minVersionCode) isn't installed: the
+ * data update brings its data files instead ({@link DataUpdate}, BuildConfig.DATA_UPDATE_URL), with "Atualizando
+ * dados… X de Y" on the same screen, before the game starts and with no Android installer involved.
  */
 public class UpdateActivity extends Activity {
     private static final String TAG = "MuMainUpdate";
@@ -47,6 +53,8 @@ public class UpdateActivity extends Activity {
     private static final int CONNECT_TIMEOUT_MILLISECONDS = 10000;
     private static final int READ_TIMEOUT_MILLISECONDS = 20000;
     private static final int MANIFEST_LONGEST_BYTES = 64 * 1024;
+    /** The data manifest lists every data file (some 15 000, about 2 MB). */
+    private static final int DATA_MANIFEST_LONGEST_BYTES = 64 * 1024 * 1024;
     private static final int UNKNOWN_STATUS = -1000;
     private static final int REQUEST_SYSTEM_INSTALL = 1;
     private static final String[] XIAOMI_VERSION_PROPERTIES = {"ro.miui.ui.version.name", "ro.mi.os.version.name"};
@@ -54,6 +62,9 @@ public class UpdateActivity extends Activity {
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private PublicKey mKey;
     private UpdateCheck.Release mRelease;
+    /** The channel's android.json, kept for the data update's retries. */
+    private UpdateCheck.Release mChannelRelease;
+    private DataOverlay mOverlay;
     private File mDownloaded;
     private volatile boolean mClosed;
     /** Waiting for the player to allow installs from this app in Settings: checked again on return. */
@@ -81,6 +92,8 @@ public class UpdateActivity extends Activity {
         if (BuildConfig.UPDATE_URL.isEmpty() || mKey == null) {
             Log.w(TAG, "No update check in this build (" + (BuildConfig.UPDATE_URL.isEmpty() ? "no update channel"
                     : "placeholder or missing public key") + "): the game starts as it is.");
+            // Data downloaded for another build must not hide this APK's own.
+            new DataOverlay(getFilesDir()).clear();
             startGame();
             return;
         }
@@ -124,12 +137,20 @@ public class UpdateActivity extends Activity {
     @Override
     protected void onDestroy() {
         mClosed = true;
+        cancelDataUpdate();
         super.onDestroy();
     }
 
     private void close() {
         mClosed = true;
+        cancelDataUpdate();
         finishAffinity();
+    }
+
+    private void cancelDataUpdate() {
+        if (mOverlay != null) {
+            mOverlay.cancel();
+        }
     }
 
     private void startGame() {
@@ -165,15 +186,141 @@ public class UpdateActivity extends Activity {
     }
 
     private void onChecked(UpdateCheck.Release release) {
-        if (!UpdateCheck.isNewer(release.versionCode, BuildConfig.VERSION_CODE)) {
-            // Up to date: what an earlier update downloaded is no longer needed.
+        if (!UpdateCheck.isRequired(release, BuildConfig.VERSION_CODE)) {
+            // This APK's native code is current: what an earlier APK update downloaded is no longer needed, and the
+            // data update brings the rest.
             deleteDownloads(null);
-            startGame();
+            checkData(release);
             return;
         }
+        offerApk(release);
+    }
+
+    private void offerApk(UpdateCheck.Release release) {
         mRelease = release;
         deleteDownloads(release.apk);
         showUpdate();
+    }
+
+    // The data update ------------------------------------------------------------------------------------------
+
+    /** Compares the data channel with this APK's assets and the overlay, and downloads what differs. */
+    private void checkData(UpdateCheck.Release release) {
+        mChannelRelease = release;
+        if (BuildConfig.DATA_UPDATE_URL.isEmpty()) {
+            startGame();
+            return;
+        }
+        showStatus(R.string.update_data_checking);
+        final DataOverlay overlay = new DataOverlay(getFilesDir());
+        mOverlay = overlay;
+        new Thread(() -> {
+            try {
+                DataUpdate.Manifest channel = fetchDataManifest();
+                if (channel == null) {
+                    post(() -> showDataError(getString(R.string.update_data_error_signature)));
+                    return;
+                }
+                DataUpdate.Manifest baseline = readBaseline();
+                if (baseline == null) {
+                    Log.w(TAG, "No " + DataUpdate.BASELINE_ASSET + " in this APK: no data update, its own assets.");
+                    overlay.clear();
+                    post(this::startGame);
+                    return;
+                }
+                onDataChecked(overlay, channel, baseline);
+            } catch (IOException e) {
+                Log.w(TAG, "Data check failed: " + e);
+                post(() -> onDataFailed(getString(R.string.update_data_error_network)));
+            }
+        }, "MuMainDataCheck").start();
+    }
+
+    /** The data channel's manifest, or null when its signature doesn't match the update key. */
+    private DataUpdate.Manifest fetchDataManifest() throws IOException {
+        String channel = BuildConfig.DATA_UPDATE_URL;
+        byte[] manifest = fetch(UpdateCheck.fileUrl(channel, DataUpdate.MANIFEST), DATA_MANIFEST_LONGEST_BYTES);
+        byte[] signature = fetch(UpdateCheck.fileUrl(channel, DataUpdate.SIGNATURE), 4096);
+        if (!UpdateCheck.verify(manifest, signature, mKey)) {
+            Log.e(TAG, "The data manifest's signature doesn't match the update key.");
+            return null;
+        }
+        return DataUpdate.parse(manifest, DataUpdate.MANIFEST);
+    }
+
+    /** The manifest of this APK's own assets (CI writes it), or null in a build without one. */
+    private DataUpdate.Manifest readBaseline() throws IOException {
+        byte[] bytes;
+        try (InputStream in = getAssets().open(DataUpdate.BASELINE_ASSET)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[64 * 1024];
+            for (int read = in.read(buffer); read >= 0; read = in.read(buffer)) {
+                out.write(buffer, 0, read);
+            }
+            bytes = out.toByteArray();
+        } catch (FileNotFoundException e) {
+            return null;
+        }
+        return DataUpdate.parse(bytes, DataUpdate.BASELINE_ASSET);
+    }
+
+    /** On the check's thread: what the channel's data means for this APK. */
+    private void onDataChecked(DataOverlay overlay, DataUpdate.Manifest channel, DataUpdate.Manifest baseline)
+            throws IOException {
+        Log.i(TAG, "Data channel: " + channel.version + " (engine " + channel.engine + ", minEngine "
+                + channel.minEngine + "), installed APK " + BuildConfig.VERSION_CODE);
+        switch (DataUpdate.decide(channel, BuildConfig.VERSION_CODE)) {
+            case NEEDS_APK:
+                post(() -> onDataNeedsApk());
+                return;
+            case APK_IS_NEWER:
+                overlay.clear();
+                post(this::startGame);
+                return;
+            default:
+                break;
+        }
+        Map<String, DataUpdate.FileEntry> index = overlay.loadIndex();
+        DataUpdate.Plan plan = DataUpdate.plan(channel, baseline, index, overlay.present(index));
+        Log.i(TAG, "Data update: " + plan.downloads.size() + " files (" + plan.downloadBytes + " bytes) to download, "
+                + plan.deletes.size() + " to delete, " + plan.removed.size() + " of the APK's removed.");
+        if (!DataUpdate.fits(plan.downloadBytes, getFilesDir().getUsableSpace())) {
+            post(() -> showDataError(getString(R.string.update_data_error_space, megabytes(plan.downloadBytes))));
+            return;
+        }
+        if (!plan.nothingToDownload()) {
+            post(() -> showDataDownloading(0, plan.downloads.size(), 0, plan.downloadBytes));
+        }
+        try {
+            overlay.apply(plan, BuildConfig.DATA_UPDATE_URL, channel.version,
+                    (filesDone, fileCount, bytesDone, byteCount) ->
+                            post(() -> showDataDownloading(filesDone, fileCount, bytesDone, byteCount)));
+        } catch (IOException e) {
+            Log.w(TAG, "Data update failed: " + e);
+            if (!mClosed) {
+                post(() -> showDataError(getString(R.string.update_data_error_network)));
+            }
+            return;
+        }
+        post(this::startGame);
+    }
+
+    /** The data needs a newer APK than this one: its update, when the APK channel has it. */
+    private void onDataNeedsApk() {
+        if (mChannelRelease != null && UpdateCheck.isNewer(mChannelRelease.versionCode, BuildConfig.VERSION_CODE)) {
+            offerApk(mChannelRelease);
+            return;
+        }
+        showDataError(getString(R.string.update_data_error_needs_app));
+    }
+
+    /** No data channel answer: a newer APK, when there is one, brings its data too; else "Tentar novamente". */
+    private void onDataFailed(String message) {
+        if (mChannelRelease != null && UpdateCheck.isNewer(mChannelRelease.versionCode, BuildConfig.VERSION_CODE)) {
+            offerApk(mChannelRelease);
+            return;
+        }
+        showDataError(message);
     }
 
     // The download ----------------------------------------------------------------------------------------------
@@ -485,9 +632,13 @@ public class UpdateActivity extends Activity {
 
     /** The opening picture, with a line at the bottom. */
     private void showChecking() {
+        showStatus(R.string.update_checking);
+    }
+
+    private void showStatus(int text) {
         mPanel.setVisibility(View.GONE);
         mStatus.setVisibility(View.VISIBLE);
-        mStatus.setText(R.string.update_checking);
+        mStatus.setText(text);
     }
 
     private void showPanel(String title, String message) {
@@ -565,6 +716,22 @@ public class UpdateActivity extends Activity {
         mProgress.setProgress(size > 0 ? (int) (done * 1000 / size) : 0);
         mProgressText.setVisibility(View.VISIBLE);
         mProgressText.setText(getString(R.string.update_progress, megabytes(done), megabytes(size)));
+    }
+
+    private void showDataError(String message) {
+        showPanel(getString(R.string.update_data_title), message);
+        showPrimary(R.string.update_retry, v -> checkData(mChannelRelease));
+    }
+
+    private void showDataDownloading(int filesDone, int fileCount, long bytesDone, long byteCount) {
+        showPanel(getString(R.string.update_data_title),
+                getString(R.string.update_data_downloading, filesDone, fileCount));
+        mProgress.setVisibility(View.VISIBLE);
+        mProgress.setIndeterminate(false);
+        mProgress.setMax(1000);
+        mProgress.setProgress(byteCount > 0 ? (int) (bytesDone * 1000 / byteCount) : 0);
+        mProgressText.setVisibility(View.VISIBLE);
+        mProgressText.setText(getString(R.string.update_data_progress, megabytes(bytesDone), megabytes(byteCount)));
     }
 
     private void showInstalling() {

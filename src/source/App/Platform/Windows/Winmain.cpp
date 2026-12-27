@@ -74,6 +74,7 @@ std::string RecentProblems();
 #include "Core/Utilities/Benchmark/BenchRecorder.h"
 #include <SDL3/SDL.h>
 #include "Core/Content/ContentAudit.h"
+#include "Core/Content/ContentOverlay.h"
 #include "Core/Content/ContentStore.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzInfomation.h"
@@ -2173,6 +2174,11 @@ static void SetWorkingDirectoryToBasePath()
     }
 }
 
+#if defined(__ANDROID__)
+// Where the app keeps the data update, under its internal storage (UpdateActivity's DataUpdate.OVERLAY_FOLDER).
+static constexpr const char* AndroidDataOverlayFolder = "data-overlay";
+#endif
+
 // The game's content is read from the client folder, named the same way on every platform (Core/Content). Returns
 // the line for the error report: where content is read from, or why the working directory is read instead.
 static std::string OpenContent()
@@ -2183,6 +2189,18 @@ static std::string OpenContent()
     {
         return "cannot open " + root + " (" + SDL_GetError() + "), reading the working directory";
     }
+#if defined(__ANDROID__)
+    // The data files the app downloaded since its APK (UpdateActivity), read before the APK's assets.
+    if (const char* internal = SDL_GetAndroidInternalStoragePath(); internal != nullptr)
+    {
+        storage = Content::WithOverlayFolder(storage, std::string(internal) + "/" + AndroidDataOverlayFolder);
+        if (storage == nullptr)
+        {
+            return "cannot open the APK's assets under the data update (" + std::string(SDL_GetError()) +
+                   "), reading the working directory";
+        }
+    }
+#endif
     Content::Open(storage);
     Content::Audit::StartFromEnvironment();
     return root;
