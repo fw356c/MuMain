@@ -439,6 +439,11 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
     if (bEquipable == false)
         return false;
 
+    if (GameLogic::Items::FindHandConflict(*pItem, iIndex, CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT],
+                                           CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]) !=
+        GameLogic::Items::HandConflict::None)
+        return false;
+
     const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
     const WORD wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
     const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
@@ -1558,6 +1563,14 @@ bool CMyInventory::EquipmentWindowProcess()
                 }
             }
 
+            if (CInventoryActionController::RefuseHandConflict(iTargetIndex, pItemObj))
+            {
+                CInventoryCtrl::BackupPickedItem();
+
+                ResetMouseLButton();
+                return false;
+            }
+
             if (IsEquipable(iTargetIndex, pItemObj))
             {
                 const STORAGE_TYPE sourceType = pPickedItem->GetSourceStorageType();
@@ -1651,8 +1664,10 @@ bool CMyInventory::UnequipToInventory(int equipmentSlot)
         return false;
     }
 
+    // While another move waits for the server's answer nothing can be sent, and the item taken off here would vanish
+    // from the window without a request (the server still has it on).
     ITEM* pEquippedItem = &CharacterMachine->Equipment[equipmentSlot];
-    if (pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot))
+    if (EquipmentItem || pEquippedItem->Type < 0 || !CheckTakeOff(equipmentSlot))
     {
         return false;
     }

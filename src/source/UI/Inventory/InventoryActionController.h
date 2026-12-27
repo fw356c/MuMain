@@ -44,6 +44,9 @@ public:
     bool SellItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
     // Whether the right click uses `pItem` rather than putting it on or dropping it (the items UseItem knows).
     static bool KnowsUse(const ITEM* pItem);
+    // Whether the other hand keeps `pItem` out of the equipment slot (a two-handed weapon next to a shield): then it
+    // says so in the system messages and returns true. The server would refuse the move.
+    static bool RefuseHandConflict(int equipmentSlot, const ITEM* pItem);
 
 private:
     bool HandlePickedItemPlacement(CInventoryCtrl* targetControl) const;
@@ -58,6 +61,7 @@ private:
     bool HandleSellToNPC(CInventoryCtrl* targetControl) const;
     bool HandleInventoryRightClickActions(CInventoryCtrl* targetControl) const;
     bool TryEquipItem(CInventoryCtrl* targetControl, ITEM* pItem, int iSrcIndex) const;
+    int FindEquipSlot(ITEM* pItem) const;
     bool TryDropItem(CInventoryCtrl* targetControl, ITEM* pItem) const;
 
     int FindAlternateEquipSlot(int nOriginalSlot, ITEM* pItem) const;

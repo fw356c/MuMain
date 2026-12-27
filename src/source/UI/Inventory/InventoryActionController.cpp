@@ -19,6 +19,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "UI/Core/UIManager.h"
 #include "GameLogic/Items/ChangeRingManager.h"
+#include "GameLogic/Items/EquipmentRestrictions.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "World/MapInfra/PortalMgr.h"
 #include "GameLogic/Quests/CSQuest.h"
@@ -32,6 +33,9 @@ namespace mu::ui::window
 
 namespace
 {
+// FindEquipSlot's answer for an item which is no equipment (-1: its slots are taken).
+constexpr int NoEquipSlot = -2;
+
 // Jewels and stacks act only on an item the held item came from the inventory or its extensions for.
 bool IsFromInventorySystem(const CInventoryCtrl* targetControl, const CPickedItem* pPickedItem)
 {
@@ -444,41 +448,61 @@ bool CInventoryActionController::IsSlotOccupied(int nSlot) const
     return (pEquipment->Type != -1);
 }
 
+// The slot the right click puts the item in: its own, or the other hand or ring when its own is taken; -1 when none
+// is free, NoEquipSlot when the item is no equipment.
+int CInventoryActionController::FindEquipSlot(ITEM* pItem) const
+{
+    const int nSlot = ItemAttribute[pItem->Type].m_byItemSlot;
+    if (nSlot < 0 || nSlot >= MAX_EQUIPMENT_INDEX)
+    {
+        return NoEquipSlot;
+    }
+
+    if (!IsSlotOccupied(nSlot))
+    {
+        return nSlot;
+    }
+
+    const int nAltSlot = FindAlternateEquipSlot(nSlot, pItem);
+    return nAltSlot != -1 && !IsSlotOccupied(nAltSlot) ? nAltSlot : -1;
+}
+
+bool CInventoryActionController::RefuseHandConflict(int equipmentSlot, const ITEM* pItem)
+{
+    const auto conflict =
+        GameLogic::Items::FindHandConflict(*pItem, equipmentSlot, CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT],
+                                           CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]);
+    switch (conflict)
+    {
+    case GameLogic::Items::HandConflict::OtherHandHoldsItem:
+        g_pSystemLogBox->AddText(I18N::Game::TwoHandedWeaponNeedsFreeHand, TYPE_ERROR_MESSAGE);
+        return true;
+    case GameLogic::Items::HandConflict::TwoHandedWeaponWorn:
+        g_pSystemLogBox->AddText(I18N::Game::TwoHandedWeaponIsWorn, TYPE_ERROR_MESSAGE);
+        return true;
+    case GameLogic::Items::HandConflict::None:
+        break;
+    }
+    return false;
+}
+
+// Puts the item on as a drop on its slot does: picked up from its grid, so a refusal of the server puts it back there
+// (CInventoryCtrl::BackupPickedItem), and sent once no other move waits for the server's answer.
 bool CInventoryActionController::TryEquipItem(CInventoryCtrl* targetControl, ITEM* pItem, int iSrcIndex) const
 {
-    const ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
-    int nDstIndex = pItemAttr->m_byItemSlot;
-
-    if (nDstIndex < 0 || nDstIndex >= MAX_EQUIPMENT_INDEX)
+    const int nDstIndex = FindEquipSlot(pItem);
+    if (nDstIndex == NoEquipSlot)
     {
         return false;
     }
 
-    if (!m_pContext->IsEquipable(nDstIndex, pItem))
+    if (nDstIndex < 0 || EquipmentItem || RefuseHandConflict(nDstIndex, pItem) ||
+        !m_pContext->IsEquipable(nDstIndex, pItem))
     {
         return true;
     }
 
-    if (IsSlotOccupied(nDstIndex))
-    {
-        const int nAltSlot = FindAlternateEquipSlot(nDstIndex, pItem);
-
-        if (nAltSlot != -1 && !IsSlotOccupied(nAltSlot))
-        {
-            nDstIndex = nAltSlot;
-        }
-        else
-        {
-            return true;
-        }
-    }
-
-    if (!m_pContext->IsEquipable(nDstIndex, pItem))
-    {
-        return true;
-    }
-
-    if (!CInventoryCtrl::CreatePickedItem(nullptr, pItem))
+    if (!CInventoryCtrl::CreatePickedItem(targetControl, pItem))
     {
         return false;
     }
@@ -492,7 +516,9 @@ bool CInventoryActionController::TryEquipItem(CInventoryCtrl* targetControl, ITE
     targetControl->RemoveItem(pItem);
     pPickedItem->HidePickedItem();
 
-    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, iSrcIndex, pItem, STORAGE_TYPE::INVENTORY, nDstIndex);
+    // RemoveItem deleted the item; the picked item has its data.
+    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, iSrcIndex, pPickedItem->GetItem(), STORAGE_TYPE::INVENTORY,
+                             nDstIndex);
     return true;
 }
 

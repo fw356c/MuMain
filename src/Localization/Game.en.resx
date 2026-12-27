@@ -10214,4 +10214,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MixSocketItem" xml:space="preserve">
     <value>Socket %s</value>
   </data>
+  <data name="TwoHandedWeaponNeedsFreeHand" xml:space="preserve">
+    <value>Take off the shield or the weapon in the other hand to wear a two-handed weapon.</value>
+  </data>
+  <data name="TwoHandedWeaponIsWorn" xml:space="preserve">
+    <value>Take off the two-handed weapon to wear this item.</value>
+  </data>
 </root>

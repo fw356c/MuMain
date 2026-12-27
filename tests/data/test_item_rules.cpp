@@ -562,3 +562,46 @@ TEST_CASE("In Icarus the last flight equipment cannot be taken off [data][items]
     CHECK(RequiresFlight(WD_10HEAVEN));
     CHECK_FALSE(RequiresFlight(WD_39KANTURU_3RD));
 }
+
+TEST_CASE("A two-handed weapon and a shield are not worn together [data][items][rules]")
+{
+    ShippedItemsWithHero items;
+    const ITEM none = MakeItem(-1);
+    const ITEM daybreak = MakeItem(MakeItemType(0, 24));
+    const ITEM kris = MakeItem(KrisType);
+    const ITEM dragonShield = MakeItem(MakeItemType(6, 13));
+    const ITEM bow = MakeItem(MakeItemType(4, 0));
+    const ITEM arrows = MakeItem(MakeItemType(4, 15));
+    const ITEM crossbow = MakeItem(MakeItemType(4, 8));
+    const ITEM bolts = MakeItem(MakeItemType(4, 7));
+    const ITEM angelicStaff = MakeItem(MakeItemType(5, 1));
+    const ITEM mysteryStick = MakeItem(MakeItemType(5, 14));
+    const ITEM bookOfSamut = MakeItem(MakeItemType(5, 21));
+
+    // The owner's case: Daybreak goes in the right hand only while the shield is off.
+    CHECK(FindHandConflict(daybreak, EQUIPMENT_WEAPON_RIGHT, none, dragonShield) == HandConflict::OtherHandHoldsItem);
+    CHECK(FindHandConflict(daybreak, EQUIPMENT_WEAPON_RIGHT, none, none) == HandConflict::None);
+    // A second weapon in the left hand blocks it as well; a two-handed staff is a two-handed weapon too.
+    CHECK(FindHandConflict(daybreak, EQUIPMENT_WEAPON_RIGHT, none, kris) == HandConflict::OtherHandHoldsItem);
+    CHECK(FindHandConflict(angelicStaff, EQUIPMENT_WEAPON_RIGHT, none, dragonShield) ==
+          HandConflict::OtherHandHoldsItem);
+
+    // And the other way round: no shield, no second weapon next to a two-handed weapon.
+    CHECK(FindHandConflict(dragonShield, EQUIPMENT_WEAPON_LEFT, daybreak, none) == HandConflict::TwoHandedWeaponWorn);
+    CHECK(FindHandConflict(kris, EQUIPMENT_WEAPON_LEFT, daybreak, none) == HandConflict::TwoHandedWeaponWorn);
+    CHECK(FindHandConflict(dragonShield, EQUIPMENT_WEAPON_LEFT, kris, none) == HandConflict::None);
+    CHECK(FindHandConflict(kris, EQUIPMENT_WEAPON_LEFT, kris, none) == HandConflict::None);
+
+    // An elf's bow or crossbow and its ammunition go together, whichever comes first.
+    CHECK(FindHandConflict(bow, EQUIPMENT_WEAPON_LEFT, arrows, none) == HandConflict::None);
+    CHECK(FindHandConflict(arrows, EQUIPMENT_WEAPON_RIGHT, none, bow) == HandConflict::None);
+    CHECK(FindHandConflict(crossbow, EQUIPMENT_WEAPON_RIGHT, none, bolts) == HandConflict::None);
+    CHECK(FindHandConflict(bolts, EQUIPMENT_WEAPON_LEFT, crossbow, none) == HandConflict::None);
+
+    // A summoner's stick is one-handed: the book goes next to it.
+    CHECK(FindHandConflict(mysteryStick, EQUIPMENT_WEAPON_RIGHT, none, bookOfSamut) == HandConflict::None);
+    CHECK(FindHandConflict(bookOfSamut, EQUIPMENT_WEAPON_LEFT, mysteryStick, none) == HandConflict::None);
+
+    // Other slots are not affected.
+    CHECK(FindHandConflict(dragonShield, EQUIPMENT_HELM, daybreak, none) == HandConflict::None);
+}

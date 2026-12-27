@@ -10198,4 +10198,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="MixSocketItem" xml:space="preserve">
     <value>%s Socket</value>
   </data>
+  <data name="TwoHandedWeaponNeedsFreeHand" xml:space="preserve">
+    <value>Remova o escudo ou a arma da outra mão para equipar uma arma de duas mãos.</value>
+  </data>
+  <data name="TwoHandedWeaponIsWorn" xml:space="preserve">
+    <value>Remova a arma de duas mãos para equipar este item.</value>
+  </data>
 </root>

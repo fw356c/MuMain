@@ -88,8 +88,8 @@ shows over the item windows (the repair cost still does, in repair mode):
 |---|---|---|
 | Usar | an inventory item the right click uses (potions, scrolls, tickets, fruits...) | what the right click does: uses it, or asks first as the right click asks |
 | Aplicar | a jewel or a refining stone | picks it up; tap the item to use it on (the drop that applies it on a PC) |
-| Equipar | an inventory item with an equipment slot | puts it on as the right click does (the other ring or hand when the first is taken) |
-| Desequipar | an equipped item (not while an NPC shop is open) | takes it off into the first free cell, as the right click on the slot does |
+| Equipar | an inventory item with an equipment slot | puts it on as the right click does (the other ring or hand when the first is taken); a two-handed weapon while a shield or a second weapon is worn, or a shield next to a two-handed weapon, is refused with a message saying what to take off first, and nothing moves |
+| Desequipar | an equipped item (not while an NPC shop is open) | takes it off into the first free cell, as the right click on the slot does (not while another item move waits for the server's answer: the item stays on) |
 | Comprar | an item of the NPC shop or of a player's shop | buys it as a click does (a gambling shop and a player's shop ask first) |
 | Vender | an inventory item while an NPC shop is open | sells it as the right click does; an expensive item asks first |
 | Depositar no banco | a jewel the open jewel bank keeps | deposits one of that kind (the bank takes it from the inventory) |
