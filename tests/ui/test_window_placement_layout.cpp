@@ -298,6 +298,64 @@ TEST_CASE(
     Rml::SetRenderInterface(nullptr);
 }
 
+// The touch HUD's layout (body.touch-hud): the event timers leave the bottom of the screen, which the joystick, the
+// fight buttons and the potions hold, for the top centre of the content area under the header. The desktop keeps
+// the original's place above the HUD's right end.
+TEST_CASE("The touch layout puts the event timers at the top centre, clear of the controls [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    constexpr float Width = 1448.f;
+    constexpr float Height = 668.f;
+    auto* context = Rml::CreateContext("workspace-touch-timers", {static_cast<int>(Width), static_cast<int>(Height)});
+    REQUIRE(context != nullptr);
+    constexpr float Scale = 1.39f;
+    constexpr float TimerWidth = 124.f;
+    constexpr float TimerHeight = 81.f;
+    // The highest bottom control: the potion strip, 232dp up and 40dp tall (touch_controls.rcss).
+    constexpr float PotionStripTop = 272.f;
+    context->SetDensityIndependentPixelRatio(Scale);
+    context->GetRootElement()->SetProperty("--hud-scale", std::to_string(Scale));
+    for (const char* theme : {"legacy", "classic", "modern"})
+    {
+        CAPTURE(theme);
+        for (const char* timer : {"blood_castle_time", "chaos_castle_time", "empire_guardian_timer"})
+        {
+            CAPTURE(timer);
+            auto* document = context->LoadDocumentFromMemory(WorkspaceFor(theme));
+            REQUIRE(document != nullptr);
+            const auto openSized = [&](const char* window, float width, float height)
+            {
+                Rml::Element* slot = Slot(document, window);
+                REQUIRE(slot != nullptr);
+                slot->SetClass("open", true);
+                slot->SetProperty(Rml::PropertyId::Width, Rml::Property(width * Scale, Rml::Unit::PX));
+                slot->SetProperty(Rml::PropertyId::Height, Rml::Property(height * Scale, Rml::Unit::PX));
+            };
+            openSized(timer, TimerWidth, TimerHeight);
+            document->UpdateDocument();
+            const Rml::Vector2f desktop = Slot(document, timer)->GetAbsoluteOffset();
+            CHECK(desktop.y + TimerHeight * Scale > Height / 2.f);
+
+            document->SetClass("touch-hud", true);
+            openSized("touch_status", 228.f, 78.f);
+            document->UpdateDocument();
+            const float header = document->GetElementById("shell_header")->GetBox().GetSize(Rml::BoxArea::Border).y;
+            const Rml::Vector2f touch = Slot(document, timer)->GetAbsoluteOffset();
+            CHECK(touch.x + TimerWidth * Scale / 2.f == doctest::Approx(Width / 2.f).epsilon(0.01));
+            CHECK(touch.y == doctest::Approx(header + 4.f * Scale).epsilon(0.01));
+            CHECK(touch.y + TimerHeight * Scale < Height - PotionStripTop * Scale);
+
+            context->UnloadDocument(document);
+            context->Update();
+        }
+    }
+    Rml::RemoveContext("workspace-touch-timers");
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
 // A theme can remove the original dock height and let one fill-capable window occupy a fraction
 // of the safe area. The service reads this resolved border box and hands it to the window.
 // Classic (and Season 2, which uses its workspace): the log rests in the top-left corner, and while the player

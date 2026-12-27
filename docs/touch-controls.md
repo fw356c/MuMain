@@ -402,6 +402,12 @@ it. A tap on a monster, on another button or anywhere else, or Back, closes it. 
 the list refreshes every two seconds, as the PC's invasions window does. Like the row, it moves
 left of a window docked on the right.
 
+The event HUDs (the Blood Castle and Chaos Castle timers with their kill counts, the Imperial Guardian timer, the
+Doppelganger frame, Kanturu's count and the guild war and duel scores) stand at the top centre of the screen, under
+the status frame and the menu buttons, instead of the PC's place above the bar's right end, which on a phone is
+the potions, the fight buttons and the joystick. The themes' `workspace.rcss` place them (`body.touch-hud
+.event-hud`); a PC keeps the original's places.
+
 What took the PC bar's place:
 
 | PC bar | Touch HUD |

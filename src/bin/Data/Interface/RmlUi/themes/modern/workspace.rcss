@@ -172,3 +172,23 @@ body.touch-hud .item-stage {
 }
 body.touch-hud .item-stage .slot.open { flex: 1 1 0; min-width: 0; height: 100%; margin: 0 3dp; }
 body.touch-hud .item-stage .slot.open.fitted { flex: 0 0 auto; }
+
+/* The touch controls' HUD (body.touch-hud): the PC bar is gone and its place at the bottom belongs to the joystick, the
+   fight buttons, the potions and the chat, so the event HUDs leave the bottom of the original's frame. The frame
+   stands at the top of the content area instead (under the status frame and the menu buttons, inside the safe area)
+   and takes its whole height, as a phone's screen is less than 429 units tall: the timers and the event frames stand
+   centred at its top with the scores, and the spectator list still grows up from the
+   bottom. */
+body.touch-hud .event-hud {
+	top: 0;
+	bottom: 0;
+	height: auto;
+}
+body.touch-hud .event-hud .slot[data-window="blood_castle_time"],
+body.touch-hud .event-hud .slot[data-window="chaos_castle_time"],
+body.touch-hud .event-hud .slot[data-window="empire_guardian_timer"] { left: calc(258px * var(--hud-scale)); top: 4dp; }
+body.touch-hud .event-hud .slot[data-window="kanturu_info"] { left: calc(270.5px * var(--hud-scale)); top: 4dp; }
+body.touch-hud .event-hud .slot[data-window="doppelganger_frame"] { left: calc(206.5px * var(--hud-scale)); top: 4dp; }
+body.touch-hud .event-hud .slot[data-window="battle_soccer"] { left: calc(254.5px * var(--hud-scale)); top: 4dp; }
+body.touch-hud .event-hud .slot[data-window="duel"] { left: calc(254.5px * var(--hud-scale)); top: 4dp; }
+body.touch-hud .event-hud .slot[data-window="duel_watch_users"] { top: auto; bottom: 0; }
