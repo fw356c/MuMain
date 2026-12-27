@@ -212,6 +212,7 @@ can have several tags; the file lists them in the order below.
 | `socketSeed`, `socketSphere`, `socketSeedSphere` | Socket system items |
 | `healingPotion`, `manaPotion`, `complexPotion`, `shieldPotion` | Potions the hotkeys look for; a skill without enough mana takes a mana potion and the MU Helper a healing potion. They take the one with the highest `potionPriority` first, then the highest group and number |
 | `elitePotion`, `elixir`, `buffScroll`, `battleOrStrengthScroll` | Cash shop potions and scrolls |
+| `seal` | The buff seals of the cash shop (Seals of Ascension, Wealth, Sustenance, Healing and Divinity and the master seals): a right-click in the inventory uses one, and the server applies its buff. The cash shop applies a seal from its storage directly, so only seals delivered by older servers or other ways land in the inventory |
 | `ammunition` | Arrows and bolts |
 | `bloodCastleTicketPart` | Scroll of Archangel and Blood Bone |
 | `secondClassQuestItem`, `thirdClassQuestItem` | Class change quest items |

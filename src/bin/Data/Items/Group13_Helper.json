@@ -3037,7 +3037,7 @@
         "pl": "Pieczęć Wzniesienia",
         "pt": "Selo da ascensão"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": "@increasesExperience",
@@ -3086,7 +3086,7 @@
         "pl": "Pieczęć Bogactwa",
         "pt": "Selo da riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": "@increasesExperienceAndDrops",
@@ -3135,7 +3135,7 @@
         "pl": "Pieczęć Wytrwałości",
         "pt": "Selo do sustento"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": {
@@ -3856,7 +3856,7 @@
         "pl": "Pieczęć Uzdrowienia",
         "pt": "Selo da cura"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": {
@@ -3939,7 +3939,7 @@
         "pl": "Pieczęć Boskości",
         "pt": "Selo da divindade"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": {
@@ -5269,7 +5269,7 @@
         "pl": "Mistrzowska Pieczęć Wzniesienia",
         "pt": "Selo Mestre da Ascensão"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": "@increasesExperience",
@@ -5313,7 +5313,7 @@
         "pl": "Mistrzowska Pieczęć Bogactwa",
         "pt": "Selo Mestre da Riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": "@increasesExperienceAndDrops",
@@ -6022,7 +6022,7 @@
         "pl": "Pieczęć Bogactwa",
         "pt": "Selo da riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": ["seal", "cashShop"],
       "description": [
         {
           "text": {

@@ -246,6 +246,11 @@ namespace GameLogic::Items
         return HasTag(pItem, ItemTag::BattleOrStrengthScroll);
     }
 
+    bool IsSeal(const ITEM* pItem)
+    {
+        return HasTag(pItem, ItemTag::Seal);
+    }
+
     bool IsAmmunition(const ITEM* pItem)
     {
         return HasTag(pItem, ItemTag::Ammunition);

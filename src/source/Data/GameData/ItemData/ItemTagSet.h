@@ -35,6 +35,7 @@ enum class ItemTag : uint8_t
     Elixir,
     BuffScroll,
     BattleOrStrengthScroll,
+    Seal,
     Ammunition,
     // Event and quest items
     BloodCastleTicketPart,

@@ -627,7 +627,8 @@ bool CInventoryActionController::KnowsUse(const ITEM* pItem)
         GameLogic::Items::IsBuffScroll(pItem) || type == ITEM_INDULGENCE || type == ITEM_MEDIUM_ELITE_HEALING_POTION ||
         (type >= ITEM_CHERRY_BLOSSOM_WINE && type <= ITEM_CHERRY_BLOSSOM_FLOWER_PETAL) ||
         GameLogic::Items::IsBattleOrStrengthScroll(pItem) || type == ITEM_TALISMAN_OF_GUARDIAN ||
-        type == ITEM_TALISMAN_OF_ITEM_PROTECTION || type == ITEM_ELITE_SD_POTION || GameLogic::Items::IsElixir(pItem);
+        type == ITEM_TALISMAN_OF_ITEM_PROTECTION || type == ITEM_ELITE_SD_POTION || GameLogic::Items::IsSeal(pItem) ||
+        GameLogic::Items::IsElixir(pItem);
     const bool resetFruit = type >= ITEM_RESET_FRUIT_STRENGTH && type <= ITEM_RESET_FRUIT_CONTROL;
     const bool ticket = type == ITEM_ARMOR_OF_GUARDSMAN || type == ITEM_DEVIL_SQUARE_TICKET ||
                         type == ITEM_BLOOD_CASTLE_TICKET || type == ITEM_KALIMA_TICKET ||
@@ -668,13 +669,13 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
     if (isApple || isPotion || (pItem->Type == ITEM_REMEDY_OF_LOVE && pItem->Level == 0) ||
         (pItem->Type >= ITEM_JACK_OLANTERN_BLESSINGS && pItem->Type <= ITEM_JACK_OLANTERN_DRINK) ||
-        (pItem->Type == ITEM_BOX_OF_LUCK && pItem->Level == 14) ||
-        GameLogic::Items::IsElitePotion(pItem) ||
+        (pItem->Type == ITEM_BOX_OF_LUCK && pItem->Level == 14) || GameLogic::Items::IsElitePotion(pItem) ||
         GameLogic::Items::IsBuffScroll(pItem) || pItem->Type == ITEM_INDULGENCE ||
         pItem->Type == ITEM_MEDIUM_ELITE_HEALING_POTION ||
         (pItem->Type >= ITEM_CHERRY_BLOSSOM_WINE && pItem->Type <= ITEM_CHERRY_BLOSSOM_FLOWER_PETAL) ||
         GameLogic::Items::IsBattleOrStrengthScroll(pItem) || pItem->Type == ITEM_TALISMAN_OF_GUARDIAN ||
-        pItem->Type == ITEM_TALISMAN_OF_ITEM_PROTECTION || pItem->Type == ITEM_ELITE_SD_POTION)
+        pItem->Type == ITEM_TALISMAN_OF_ITEM_PROTECTION || pItem->Type == ITEM_ELITE_SD_POTION ||
+        GameLogic::Items::IsSeal(pItem))
     {
         SendRequestUse(iIndex, 0);
         if (isApple)

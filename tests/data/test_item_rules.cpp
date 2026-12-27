@@ -453,6 +453,25 @@ TEST_CASE("Lucky items, shield potions and transformation rings come from the it
     CHECK_FALSE(IsPandaOrSkeletonType(ITEM_TRANSFORMATION_RING));
 }
 
+TEST_CASE("The buff seals come from the item data, the Seal of Mobility is none [data][items][rules]")
+{
+    ShippedItemsWithHero items;
+    const int sealTypes[] = {ITEM_SEAL_OF_ASCENSION,     ITEM_SEAL_OF_WEALTH,   ITEM_SEAL_OF_SUSTENANCE,
+                             ITEM_SEAL_OF_HEALING,       ITEM_SEAL_OF_DIVINITY, ITEM_MASTER_SEAL_OF_ASCENSION,
+                             ITEM_MASTER_SEAL_OF_WEALTH, MakeItemType(13, 116)};
+    for (const int sealType : sealTypes)
+    {
+        CAPTURE(sealType);
+        const ITEM seal = MakeItem(sealType);
+        CHECK(IsSeal(&seal));
+    }
+
+    const ITEM sealOfMobility = MakeItem(ITEM_SEAL_OF_MOBILITY);
+    const ITEM kris = MakeItem(KrisType);
+    CHECK_FALSE(IsSeal(&sealOfMobility));
+    CHECK_FALSE(IsSeal(&kris));
+}
+
 TEST_CASE("The shipped potions are taken largest first [data][items][rules]")
 {
     ShippedItemsWithHero items;

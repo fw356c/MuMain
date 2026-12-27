@@ -59,6 +59,7 @@ namespace GameLogic::Items
     bool IsElixirType(int itemType);
     bool IsBuffScroll(const ITEM* pItem);
     bool IsBattleOrStrengthScroll(const ITEM* pItem);
+    bool IsSeal(const ITEM* pItem);
     bool IsAmmunition(const ITEM* pItem);
     bool IsAmmunitionType(int itemType);
     bool IsAmmunitionModel(int modelType);
