@@ -16,6 +16,7 @@ extern int SelectedCharacter, TargetX, TargetY;
 
 using GameLogic::Combat::AimAtGround;
 using GameLogic::Combat::CheckTarget;
+using GameLogic::Combat::SetAimAtSelf;
 using GameLogic::Combat::SkillAim::AutoAttackState;
 using GameLogic::Combat::SkillAim::IsAimedByDirection;
 using GameLogic::Combat::SkillAim::PullIntoRange;
@@ -188,6 +189,28 @@ TEST_CASE("Other skills and attackable characters keep the selected character as
 
     fixture.Select(9.0f, true);
     REQUIRE(CheckTarget(Hero, AT_SKILL_EVIL_SPIRIT, Range));
+    CHECK_FALSE(CheckTile(Hero, &Hero->Object, Range));
+}
+
+TEST_CASE("A cast aimed at the hero's own position ignores the character under the cursor [gamelogic][skills]")
+{
+    // The helper's self buffs (the dark lord's Critical Damage) aim here: a far aim behind a wall walked the hero
+    // towards the cursor instead of casting.
+    SelectionFixture fixture;
+    constexpr float Range = 6.0f;
+    fixture.Select(12.0f, true);
+
+    SetAimAtSelf(true);
+    const bool aimed = CheckTarget(Hero, AT_SKILL_ADD_CRITICAL, Range);
+    const int selfAimX = TargetX;
+    const int selfAimY = TargetY;
+    SetAimAtSelf(false);
+
+    CHECK(aimed);
+    CHECK(selfAimX == static_cast<int>(SelectionFixture::HeroTile));
+    CHECK(selfAimY == static_cast<int>(SelectionFixture::HeroTile));
+
+    REQUIRE(CheckTarget(Hero, AT_SKILL_ADD_CRITICAL, Range));
     CHECK_FALSE(CheckTile(Hero, &Hero->Object, Range));
 }
 

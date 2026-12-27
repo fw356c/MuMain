@@ -3,6 +3,7 @@
 
 #include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Movement.h"
+#include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Engine/AI/ZzzAI.h"
@@ -11,6 +12,7 @@
 #include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
+#include <optional>
 
 // Movement/target globals are defined in ZzzInterface.cpp.
 extern MovementSkill g_MovementSkill;
@@ -26,6 +28,39 @@ constexpr int StepsPerApproach = 2;
 // Result of ExecuteSkill: -1 refused, 0 nothing yet, 1 cast.
 constexpr int SkillExecutionRefused = -1;
 constexpr int SkillExecutionCast = 1;
+
+namespace
+{
+// Aims a cast at the hero's own position for as long as it lives: the player's selection is set aside, and put back
+// afterwards, so neither it nor the cursor's ground aims the cast. Without this a self buff cast with the cursor
+// beyond a wall walks the hero towards the cursor instead (ExecuteSkill walks to an aim it cannot see), and the
+// cursor moves on with the camera, so the hero keeps walking away.
+class SelfAimScope
+{
+public:
+    SelfAimScope() : m_previousSelection(SelectedCharacter)
+    {
+        SelectedCharacter = -1;
+        GameLogic::Combat::SetAimAtSelf(true);
+    }
+    ~SelfAimScope()
+    {
+        GameLogic::Combat::SetAimAtSelf(false);
+        SelectedCharacter = m_previousSelection;
+    }
+    SelfAimScope(const SelfAimScope&) = delete;
+    SelfAimScope& operator=(const SelfAimScope&) = delete;
+
+private:
+    int m_previousSelection;
+};
+
+// Whether the cast aims at the hero's own position rather than at the target the caller named.
+bool AimsAtSelf(ActionSkillType skill, bool targetRequired)
+{
+    return !targetRequired || IsSelfPositionSkill(skill);
+}
+} // namespace
 
 bool IsSelfPositionSkill(ActionSkillType skill)
 {
@@ -215,6 +250,11 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = slot;
     g_MovementSkill.m_bMagic = true;
 
+    std::optional<SelfAimScope> selfAim;
+    if (AimsAtSelf(skill, targetRequired))
+    {
+        selfAim.emplace();
+    }
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
     // With auto-attack on, ExecuteSkill arms the per-frame repeat (Attacking = 2), which would recast
     // this skill before the caller picks the next one; -1 is the state with auto-attack off.

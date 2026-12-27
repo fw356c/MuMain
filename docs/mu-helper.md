@@ -42,6 +42,14 @@ health is below the threshold before anything else. A buff, heal, or Drain Life
 that cannot be cast moves on instead of holding up the actions after it; only a
 cast still under way does.
 
+Buffs cast on the character itself (the Dark Lord's Critical Damage, the Elf's
+Infinity Arrow, a Knight's Swell Life, the Summoner's and Rage Fighter's buffs)
+and skills centred on the caster are aimed at the character, never at the mouse
+cursor. Before, wherever the cursor was left decided the aim, and with a wall
+between the character and the cursor the cast walked the character towards the
+cursor instead; the cursor moves with the camera, so the character kept walking
+away from its spot.
+
 ## Targets, movement, and loot
 
 Starting the Helper picks up monsters already in view. With self-defense on,

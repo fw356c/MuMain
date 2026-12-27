@@ -34,7 +34,7 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "Character/CSParts.h"
-#include "UI/HUD/UIMapName.h"	// rozy
+#include "UI/HUD/UIMapName.h" // rozy
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
@@ -53,6 +53,8 @@ namespace GameLogic::Combat
 {
 namespace
 {
+bool aimsAtSelf = false;
+
 // A direction skill only takes the direction from its aim, so an aim beyond the
 // skill's range is pulled back along it instead of making the hero walk there.
 void PullDirectionAimIntoRange(CHARACTER* c, int skill, float distance)
@@ -73,6 +75,12 @@ void SetTargetTile(const CHARACTER* c)
 
 bool CheckTarget(CHARACTER* c, int skill, float distance)
 {
+    if (aimsAtSelf && c == Hero)
+    {
+        AimAtGround(c, skill, distance, c->Object.Position);
+        return true;
+    }
+
     if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
     {
         VectorCopy(CharactersClient[SelectedCharacter].Object.Position, c->TargetPosition);
@@ -100,4 +108,9 @@ void AimAtGround(CHARACTER* c, int skill, float distance, const float ground[3])
     PullDirectionAimIntoRange(c, skill, distance);
     SetTargetTile(c);
 }
+
+void SetAimAtSelf(bool aimAtSelf)
+{
+    aimsAtSelf = aimAtSelf;
 }
+} // namespace GameLogic::Combat
