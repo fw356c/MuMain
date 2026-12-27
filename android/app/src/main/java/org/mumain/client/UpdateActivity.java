@@ -2,8 +2,10 @@ package org.mumain.client;
 
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +25,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.PublicKey;
@@ -33,7 +36,8 @@ import java.util.Locale;
  * "Updates"). It shows the opening picture while it asks the channel (BuildConfig.UPDATE_URL) for android.json and
  * its signature. The same or an older build there: the game starts ({@link MuMainActivity}). A newer one: the game
  * doesn't start until it is installed; the player downloads it here, the size and SHA-256 are checked, and Android's
- * package installer replaces the app, which keeps its data (login, settings). Without an answer from the channel the
+ * package installer replaces the app, which keeps its data (login, settings): in a session, or, when the session fails
+ * (Xiaomi's MIUI refuses them), through Android's installer app. Without an answer from the channel the
  * game doesn't start either, only "Tentar novamente". A build without a channel or with the placeholder key starts
  * the game at once.
  */
@@ -44,6 +48,8 @@ public class UpdateActivity extends Activity {
     private static final int READ_TIMEOUT_MILLISECONDS = 20000;
     private static final int MANIFEST_LONGEST_BYTES = 64 * 1024;
     private static final int UNKNOWN_STATUS = -1000;
+    private static final int REQUEST_SYSTEM_INSTALL = 1;
+    private static final String[] XIAOMI_VERSION_PROPERTIES = {"ro.miui.ui.version.name", "ro.mi.os.version.name"};
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private PublicKey mKey;
@@ -60,6 +66,7 @@ public class UpdateActivity extends Activity {
     private TextView mProgressText;
     private TextView mStatus;
     private Button mPrimary;
+    private Button mAlternative;
     private Button mSecondary;
 
     @Override
@@ -85,6 +92,7 @@ public class UpdateActivity extends Activity {
         mProgressText = findViewById(R.id.update_progress_text);
         mStatus = findViewById(R.id.update_status);
         mPrimary = findViewById(R.id.update_primary);
+        mAlternative = findViewById(R.id.update_alternative);
         mSecondary = findViewById(R.id.update_secondary);
         mSecondary.setText(R.string.update_exit);
         mSecondary.setOnClickListener(v -> close());
@@ -204,9 +212,7 @@ public class UpdateActivity extends Activity {
     }
 
     private File downloadFolder() {
-        File folder = new File(getCacheDir(), "mu-update");
-        folder.mkdirs();
-        return folder;
+        return UpdateApkProvider.downloadFolder(getCacheDir());
     }
 
     /** Deletes the downloaded APKs but the one named (null: all of them). */
@@ -304,53 +310,71 @@ public class UpdateActivity extends Activity {
 
     /**
      * Gives the APK to Android's package installer in a session: Android checks that it is signed with the installed
-     * app's key, asks the player to confirm (Android 12 and later may skip that, as the app updates itself) and
-     * replaces the app, closing it. The result comes back to onNewIntent, also when it failed, so the player sees
-     * why (a different signing key above all).
+     * app's key, asks the player to confirm (Android 12 and later may skip that, as the app updates itself, but not on
+     * Xiaomi's system) and replaces the app, closing it. The result comes back to onNewIntent, also when it failed, so
+     * the player sees why (a different signing key above all). A session that can't even start goes on to Android's
+     * installer app (installWithSystemInstaller).
      */
     private void install(File apk) {
         showInstalling();
         // Copying the APK into the session takes a while for a big APK: off the UI thread.
         new Thread(() -> {
             PackageInstaller installer = getPackageManager().getPackageInstaller();
-            PackageInstaller.SessionParams params =
-                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-            params.setAppPackageName(getPackageName());
-            params.setSize(apk.length());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-            }
             int sessionId = -1;
             try {
-                sessionId = installer.createSession(params);
-                try (PackageInstaller.Session session = installer.openSession(sessionId)) {
-                    try (OutputStream out = session.openWrite("MuMain.apk", 0, apk.length());
-                         InputStream in = new FileInputStream(apk)) {
-                        byte[] buffer = new byte[64 * 1024];
-                        for (int read = in.read(buffer); read >= 0; read = in.read(buffer)) {
-                            out.write(buffer, 0, read);
-                        }
-                        session.fsync(out);
-                    }
-                    // Explicit, so it may be mutable: the installer adds the status to it.
-                    Intent status = new Intent(this, UpdateActivity.class).setAction(ACTION_INSTALL_STATUS);
-                    int flags = PendingIntent.FLAG_UPDATE_CURRENT
-                            | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
-                    PendingIntent pending = PendingIntent.getActivity(this, sessionId, status, flags);
-                    session.commit(pending.getIntentSender());
-                }
+                sessionId = installer.createSession(sessionParams(apk));
+                commitSession(installer, sessionId, apk);
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "Install session failed: " + e);
-                if (sessionId >= 0) {
-                    try {
-                        installer.abandonSession(sessionId);
-                    } catch (RuntimeException ignored) {
-                        // Already gone.
-                    }
-                }
-                post(() -> showUpdateError(getString(R.string.update_error_install, e.getMessage())));
+                abandon(installer, sessionId);
+                post(() -> installWithSystemInstaller(apk));
             }
         }, "MuMainUpdateInstall").start();
+    }
+
+    private PackageInstaller.SessionParams sessionParams(File apk) {
+        PackageInstaller.SessionParams params =
+                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        params.setAppPackageName(getPackageName());
+        params.setSize(apk.length());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            params.setInstallReason(PackageManager.INSTALL_REASON_USER);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && InstallRoute.asksNoUserAction(Build.VERSION.SDK_INT, isXiaomiSystem())) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        }
+        return params;
+    }
+
+    private void commitSession(PackageInstaller installer, int sessionId, File apk) throws IOException {
+        try (PackageInstaller.Session session = installer.openSession(sessionId)) {
+            try (OutputStream out = session.openWrite("MuMain.apk", 0, apk.length());
+                 InputStream in = new FileInputStream(apk)) {
+                byte[] buffer = new byte[64 * 1024];
+                for (int read = in.read(buffer); read >= 0; read = in.read(buffer)) {
+                    out.write(buffer, 0, read);
+                }
+                session.fsync(out);
+            }
+            // Explicit, so it may be mutable: the installer adds the status to it.
+            Intent status = new Intent(this, UpdateActivity.class).setAction(ACTION_INSTALL_STATUS);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent pending = PendingIntent.getActivity(this, sessionId, status, flags);
+            session.commit(pending.getIntentSender());
+        }
+    }
+
+    private static void abandon(PackageInstaller installer, int sessionId) {
+        if (sessionId < 0) {
+            return;
+        }
+        try {
+            installer.abandonSession(sessionId);
+        } catch (RuntimeException ignored) {
+            // Already gone.
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -358,30 +382,94 @@ public class UpdateActivity extends Activity {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, UNKNOWN_STATUS);
         String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
         Log.i(TAG, "Install status " + status + ": " + message);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm == null) {
+                installWithSystemInstaller(mDownloaded);
+                return;
+            }
+            try {
+                startActivity(confirm);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Log.e(TAG, "The session's confirmation doesn't open: " + e);
+                installWithSystemInstaller(mDownloaded);
+            }
+            return;
+        }
+        if (status == PackageInstaller.STATUS_SUCCESS) {
+            // Android usually closes the app before this arrives; the new build opens from the icon.
+            showPanel(getString(R.string.update_title), getString(R.string.update_done));
+            return;
+        }
+        if (InstallRoute.fallsBackAutomatically(status)) {
+            installWithSystemInstaller(mDownloaded);
+            return;
+        }
+        showUpdateError(sessionFailureText(status, message));
+    }
+
+    private String sessionFailureText(int status, String message) {
         switch (status) {
-            case PackageInstaller.STATUS_PENDING_USER_ACTION:
-                Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) {
-                    startActivity(confirm);
-                }
-                break;
-            case PackageInstaller.STATUS_SUCCESS:
-                // Android usually closes the app before this arrives; the new build opens from the icon.
-                showPanel(getString(R.string.update_title), getString(R.string.update_done));
-                break;
             case PackageInstaller.STATUS_FAILURE_ABORTED:
-                showUpdateError(getString(R.string.update_error_cancelled));
-                break;
+                return getString(R.string.update_error_cancelled);
             case PackageInstaller.STATUS_FAILURE_CONFLICT:
             case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE:
-                showUpdateError(getString(R.string.update_error_signing_key));
-                break;
+                return getString(R.string.update_error_signing_key);
             case PackageInstaller.STATUS_FAILURE_STORAGE:
-                showUpdateError(getString(R.string.update_error_storage));
-                break;
+                return getString(R.string.update_error_storage);
             default:
-                showUpdateError(getString(R.string.update_error_install, message != null ? message : status));
-                break;
+                return getString(R.string.update_error_install, message != null ? message : String.valueOf(status));
+        }
+    }
+
+    /**
+     * Opens the verified APK with Android's installer app (the classic install of a downloaded APK), for phones whose
+     * system refuses the session. Android replaces and closes the app when it is installed; the installer app reports
+     * nothing back, so when it closes and the app is still here, onActivityResult shows the update again.
+     */
+    private void installWithSystemInstaller(File apk) {
+        if (apk == null || !apk.isFile()) {
+            showUpdateError(getString(R.string.update_error_download));
+            return;
+        }
+        Log.i(TAG, "Installing " + apk.getName() + " with Android's installer app.");
+        showPanel(getString(R.string.update_title), getString(R.string.update_opening_system_installer));
+        Intent view = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(UpdateApkProvider.uriFor(getPackageName(), apk), UpdateApkProvider.APK_MIME_TYPE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(view, REQUEST_SYSTEM_INSTALL);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.e(TAG, "Android's installer app doesn't open: " + e);
+            showUpdateError(getString(R.string.update_error_no_installer, e.getClass().getSimpleName()));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_SYSTEM_INSTALL) {
+            return;
+        }
+        // Still running: the installer app was closed without replacing the app. The update stays mandatory.
+        Log.i(TAG, "Android's installer app closed (result " + resultCode + "), the update isn't installed.");
+        showSystemInstallerClosed();
+    }
+
+    /** Whether the phone runs Xiaomi's MIUI or HyperOS, whose installer policy refuses unattended updates. */
+    private static boolean isXiaomiSystem() {
+        return InstallRoute.isXiaomiSystem(Build.MANUFACTURER, Build.BRAND,
+                systemProperty(XIAOMI_VERSION_PROPERTIES[0]), systemProperty(XIAOMI_VERSION_PROPERTIES[1]));
+    }
+
+    /** A system property (android.os.SystemProperties, not public); empty when it can't be read. */
+    private static String systemProperty(String name) {
+        try {
+            Method get = Class.forName("android.os.SystemProperties").getMethod("get", String.class);
+            Object value = get.invoke(null, name);
+            return value != null ? value.toString() : "";
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "";
         }
     }
 
@@ -410,6 +498,7 @@ public class UpdateActivity extends Activity {
         mProgress.setVisibility(View.GONE);
         mProgressText.setVisibility(View.GONE);
         mPrimary.setVisibility(View.GONE);
+        mAlternative.setVisibility(View.GONE);
         mSecondary.setVisibility(View.VISIBLE);
     }
 
@@ -430,14 +519,33 @@ public class UpdateActivity extends Activity {
         showPrimary(R.string.update_download, v -> startUpdate());
     }
 
+    private void showAlternative(File apk) {
+        mAlternative.setVisibility(View.VISIBLE);
+        mAlternative.setText(R.string.update_system_installer);
+        mAlternative.setOnClickListener(v -> installWithSystemInstaller(apk));
+    }
+
+    /** A failed install: "Tentar novamente" and, with the APK downloaded, "Instalar pelo instalador do Android". */
     private void showUpdateError(String message) {
         showPanel(getString(R.string.update_title), message);
         if (mDownloaded != null && mDownloaded.isFile()) {
             final File apk = mDownloaded;
             showPrimary(R.string.update_retry, v -> install(apk));
+            showAlternative(apk);
         } else {
             showPrimary(R.string.update_retry, v -> startUpdate());
         }
+    }
+
+    /** The installer app closed without installing: open it again, the session failed on this phone. */
+    private void showSystemInstallerClosed() {
+        if (mDownloaded == null || !mDownloaded.isFile()) {
+            showUpdateError(getString(R.string.update_error_download));
+            return;
+        }
+        final File apk = mDownloaded;
+        showPanel(getString(R.string.update_title), getString(R.string.update_system_installer_closed));
+        showPrimary(R.string.update_system_installer, v -> installWithSystemInstaller(apk));
     }
 
     private void showPermission() {

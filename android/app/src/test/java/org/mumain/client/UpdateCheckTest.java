@@ -98,6 +98,20 @@ public class UpdateCheckTest {
         assertEquals(3, release.size);
     }
 
+    /** The APK provider serves only these names from the download folder. */
+    @Test
+    public void apkNamesArePlainFileNames() {
+        assertTrue(UpdateCheck.isApkName("MuMain-57.apk"));
+        assertTrue(UpdateCheck.isApkName("MuMain_0.1.57.apk"));
+        assertFalse(UpdateCheck.isApkName(null));
+        assertFalse(UpdateCheck.isApkName(""));
+        assertFalse(UpdateCheck.isApkName("../MuMain-57.apk"));
+        assertFalse(UpdateCheck.isApkName("MuMain..57.apk"));
+        assertFalse(UpdateCheck.isApkName("sub/MuMain-57.apk"));
+        assertFalse(UpdateCheck.isApkName(".hidden.apk"));
+        assertFalse(UpdateCheck.isApkName("MuMain-57.exe"));
+    }
+
     @Test
     public void refusesAnUnsafeManifest() {
         String[] bad = {

@@ -264,7 +264,12 @@ ask them how it felt and write it down.
     configurações" show, screenshot; open it, allow, come back with `KEYCODE_BACK`: the download starts by itself.
     During the download, screenshot (the gold bar, "X de Y MB"); turn airplane mode on: "O download foi
     interrompido", screenshot; off again and "Tentar novamente": it goes on from where it stopped. Android's
-    confirmation (if it shows): screenshot, tap Atualizar/Instalar. The app closes; open it from the icon: no update
+    confirmation (if it shows): screenshot, tap Atualizar/Instalar. On a Xiaomi phone (MIUI or HyperOS) the session
+    may be refused: then "A instalação direta não funcionou neste aparelho" shows and Android's or MIUI's installer
+    opens by itself with the update, screenshot (logcat: "Install status 1: INSTALL_FAILED_INTERNAL_ERROR..." and
+    "Installing ... with Android's installer app"); tap Cancelar first: "A atualização ainda não foi instalada" with
+    "Instalar pelo instalador do Android" and "Sair", screenshot, the game doesn't start; tap the button and then
+    Instalar/Atualizar. The app closes; open it from the icon: no update
     screen, the game starts, `adb shell dumpsys package org.mumain.client | grep versionName` shows the new version,
     and the login screen still has the remembered account. Start the app in airplane mode: "Sem conexão com o
     servidor de atualizações" with "Tentar novamente" and "Sair", the game doesn't start, screenshot. Logcat

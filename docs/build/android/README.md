@@ -68,13 +68,26 @@ the update server on the game's VM (`src/updater/README.md`): `http://<host>:808
   instalar" and "Sair". The APK downloads into the app's cache (`cache/mu-update/`) with a progress bar; an
   interrupted download goes on from where it stopped (HTTP Range). Its size and SHA-256 must be android.json's, or
   it is deleted.
-- The install goes through Android's package installer in a session (`PackageInstaller`), not by opening the APK
-  with the installer app: the APK needs no FileProvider, and the result comes back to the app (a cancelled install,
-  a full storage, an APK signed with another key), so the screen says what went wrong instead of the installer
-  closing without a word. Android asks the player to confirm; from Android 12 it may not, since the app updates
-  itself (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). Android then closes the app and replaces it; the player opens the
-  new build from the icon. An update keeps the app's data, so the remembered login and the settings stay; nothing
-  in the update deletes anything but its own downloads.
+- The install goes through Android's package installer in a session (`PackageInstaller`) first: the result comes
+  back to the app (a cancelled install, a full storage, an APK signed with another key), so the screen says what went
+  wrong instead of the installer closing without a word. Android asks the player to confirm; from Android 12 it may
+  not, since the app updates itself (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`), except on Xiaomi's MIUI and HyperOS
+  (`ro.miui.ui.version.name`, `ro.mi.os.version.name`, or a Xiaomi, Redmi or POCO maker), where the session always
+  asks. Android then closes the app and replaces it; the player opens the new build from the icon. An update keeps
+  the app's data, so the remembered login and the settings stay; nothing in the update deletes anything but its own
+  downloads.
+- When the session fails, the app opens the same verified APK with Android's installer app (`ACTION_VIEW`,
+  `application/vnd.android.package-archive`, a read-only `content://org.mumain.client.update/<apk>` address from
+  `UpdateApkProvider`, which serves only APK names in `cache/mu-update/`; the app has no AndroidX, so no
+  FileProvider). MIUI with "MIUI optimisation" on refuses sessions of ordinary apps with
+  "INSTALL_FAILED_INTERNAL_ERROR: Permission Denied" (seen on a Mi 9T); there the screen says "A instalação direta
+  não funcionou neste aparelho" and Android's (or MIUI's) installer opens by itself. Any failure goes on this way,
+  also a session that can't be created, but a cancelled install, another signing key, an incompatible APK and a full
+  storage, which the installer app would only repeat: those show their reason with "Tentar novamente" and
+  "Instalar pelo instalador do Android". The installer app reports nothing back: when it closes and the app is still
+  running, the update wasn't installed, and the screen says so with "Instalar pelo instalador do Android" and "Sair".
+  The game still doesn't start until the new version is installed. The decisions (Xiaomi's system, the unattended
+  session, which failures go on to the installer app) are in `InstallRoute`, with JVM tests.
 - Installing needs "Install unknown apps" for MU Online (Android 8 and later, `REQUEST_INSTALL_PACKAGES`): without it
   the screen explains it and "Abrir configurações" opens that setting; back in the app, the update goes on.
 - Without an answer (no network, the VM or its port 8082 down, a missing android.json, a bad signature) the game
@@ -101,5 +114,5 @@ each APK has another debug key, Android refuses the update ("assinada com outra 
 uninstalled once (losing the remembered login) and the new APK installed by hand. The same holds for the first
 build with the updater over an older one signed with a debug key.
 
-The checks (manifest fields, signature, version, SHA-256, addresses) have JVM tests:
+The checks (manifest fields, signature, version, SHA-256, addresses, how the update installs) have JVM tests:
 `cd android && ./gradlew testReleaseUnitTest`.

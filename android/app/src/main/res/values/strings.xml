@@ -23,4 +23,8 @@
     <string name="update_error_signing_key">O Android recusou a atualização porque ela foi assinada com outra chave. Desinstale o MU Online e instale a nova versão manualmente (será preciso entrar de novo).</string>
     <string name="update_error_storage">Não há espaço livre suficiente para instalar a atualização. Libere espaço e tente novamente.</string>
     <string name="update_error_install">A instalação falhou (%1$s). Tente novamente.</string>
+    <string name="update_system_installer">Instalar pelo instalador do Android</string>
+    <string name="update_opening_system_installer">A instalação direta não funcionou neste aparelho. Abrindo o instalador do Android… Toque em Instalar/Atualizar. O jogo fecha ao terminar: abra-o de novo pelo ícone.</string>
+    <string name="update_system_installer_closed">A atualização ainda não foi instalada. Ela é obrigatória para jogar.\n\nToque em Instalar pelo instalador do Android e confirme em Instalar/Atualizar. Se o aparelho pedir, permita a instalação de apps do MU Online.</string>
+    <string name="update_error_no_installer">O instalador do Android não pôde ser aberto (%1$s). Toque em Tentar novamente.</string>
 </resources>

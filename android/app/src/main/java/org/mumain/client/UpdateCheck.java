@@ -95,7 +95,7 @@ public final class UpdateCheck {
             String apk = json.getString("apk");
             long size = json.getLong("size");
             String sha256 = json.getString("sha256").toLowerCase(Locale.ROOT);
-            if (!APK_NAME.matcher(apk).matches() || apk.contains("..")) {
+            if (!isApkName(apk)) {
                 throw new IOException("android.json: unsafe APK name " + apk);
             }
             if (size <= 0 || !SHA256_HEX.matcher(sha256).matches()) {
@@ -105,6 +105,11 @@ public final class UpdateCheck {
         } catch (JSONException e) {
             throw new IOException("android.json: " + e.getMessage(), e);
         }
+    }
+
+    /** Whether the name is a plain APK file name, without a folder or "..": android.json's and the APK provider's check. */
+    public static boolean isApkName(String name) {
+        return name != null && APK_NAME.matcher(name).matches() && !name.contains("..");
     }
 
     /** Whether the channel's build replaces the installed one: only a higher version code does. */
