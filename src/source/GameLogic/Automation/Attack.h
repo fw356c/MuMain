@@ -93,6 +93,13 @@ inline constexpr float BasicAttackRangeBow = 6.0f;
 // cadence of AttackSpeed instead of their own timer.
 [[nodiscard]] bool IsSwingInProgress();
 
+// With the auto attack option on, a plain attack repeats at its monster until that dies or a mouse
+// button is pressed. Touch controls press none, so they end the repeat with this.
+void ReleaseAutoAttack();
+
+// Stops the repeated swings but keeps the monster selected, so a skill can be cast at it.
+void PauseAutoAttack();
+
 // Attacks the object with that server-assigned id, walking into range
 // first when needed. `huntingDistance` bounds how far the path finder may
 // search beyond the weapon's reach.

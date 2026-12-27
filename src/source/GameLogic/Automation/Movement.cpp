@@ -37,7 +37,7 @@ bool CanStartWalk(CHARACTER& character)
         return false;
     if (object.Teleport == TELEPORT_BEGIN || object.Teleport == TELEPORT)
         return false;
-    return !Engine::Object::IsAttackAction(object.CurrentAction);
+    return !Engine::Object::IsSwingAction(object.CurrentAction);
 }
 
 // The drawn position is near the logical tile, so a path from that tile doesn't jump the character.

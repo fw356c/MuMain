@@ -7,6 +7,7 @@
 #include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
+#include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/QuickAttack.h"
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
@@ -135,6 +136,8 @@ void ToggleHelper()
         g_pSystemLogBox->AddText(I18N::Game::OfficialMUHelperOnlyRunsInFiled, mu::ui::window::TYPE_ERROR_MESSAGE);
         return;
     }
+    // An attack the helper started would go on without it.
+    GameLogic::Automation::ReleaseAutoAttack();
     Core::Input::Touch::PressKey(VK_HOME);
 }
 

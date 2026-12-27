@@ -4,6 +4,7 @@
 #include "Camera/CameraProjection.h"
 #include "Camera/CameraState.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Automation/StickSteering.h"
 
@@ -78,6 +79,8 @@ void SteerAlongScreen(float screenX, float screenY)
 {
     if (Hero == nullptr)
         return;
+    // The player walks away: a repeated attack would start its next swing before the first step.
+    ReleaseAutoAttack();
     const Clock::time_point now = Clock::now();
     if (g_walk.active && now < g_walk.nextPlan)
         return;

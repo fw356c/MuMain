@@ -18,35 +18,32 @@ extern int TargetY;
 
 namespace GameLogic::Automation
 {
+namespace
+{
+// The values of the game's Attacking global: MoveHero (ZzzInterface.cpp) repeats the swing while it
+// is 1, and SelectObjects (Selection.cpp) keeps the selected monster while it is not -1.
+constexpr int AutoAttackOff = -1;
+constexpr int AutoAttackPaused = 0;
+constexpr int AutoAttackSwings = 1;
+} // namespace
+
 bool IsSwingInProgress()
 {
-    const int action = Hero->Object.CurrentAction;
+    return Engine::Object::IsSwingAction(Hero->Object.CurrentAction);
+}
 
-    // Outside the swing enum range entirely -> not a swing.
-    if (!Engine::Object::IsAttackAction(action))
-    {
-        return false;
-    }
+void ReleaseAutoAttack()
+{
+    if (Attacking == AutoAttackOff)
+        return;
+    Attacking = AutoAttackOff;
+    SelectedCharacter = -1;
+}
 
-    // Several non-swing *stance* animations (mounted idle/walk/run, two-hand-
-    // sword stance, ride-horse, rage-fenrir) share the [PLAYER_ATTACK_FIST ..
-    // PLAYER_RIDE_SKILL] enum range that IsAttackAction() spans. MoveHero
-    // (ZzzInterface.cpp) OR-excludes exactly these four ranges when deciding
-    // whether the hero may move; mirror that here. Otherwise a Fenrir-mounted
-    // idle character (CurrentAction == PLAYER_FENRIR_STAND, inside the range)
-    // reads as a perpetual swing and no automated action ever fires.
-    if ((action >= PLAYER_STOP_TWO_HAND_SWORD_TWO && action <= PLAYER_RUN_TWO_HAND_SWORD_TWO) ||
-        (action >= PLAYER_DARKLORD_STAND && action <= PLAYER_RUN_RIDE_HORSE) ||
-        (action >= PLAYER_FENRIR_RUN && action <= PLAYER_FENRIR_WALK_ONE_LEFT) ||
-        (action >= PLAYER_RAGE_FENRIR_WALK && action <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT))
-    {
-        return false;
-    }
-
-    // Genuine attack/skill swing -> Fenrir attack/skill actions sit below
-    // PLAYER_FENRIR_RUN, so they stay gated and cadence still tracks
-    // AttackSpeed when mounted.
-    return true;
+void PauseAutoAttack()
+{
+    if (Attacking == AutoAttackSwings)
+        Attacking = AutoAttackPaused;
 }
 
 // Short approaches let the next completed step follow a moving target.

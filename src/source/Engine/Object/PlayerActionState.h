@@ -15,6 +15,19 @@ namespace Engine::Object
         return currentAction >= PLAYER_ATTACK_FIST && currentAction <= PLAYER_RIDE_SKILL;
     }
 
+    // True for a real swing. Mounted and two-hand-sword stand, walk and run poses
+    // share the range of IsAttackAction, but nothing has to wait for them.
+    inline bool IsSwingAction(int currentAction)
+    {
+        const bool twoHandStance =
+            currentAction >= PLAYER_STOP_TWO_HAND_SWORD_TWO && currentAction <= PLAYER_RUN_TWO_HAND_SWORD_TWO;
+        const bool darkHorse = currentAction >= PLAYER_DARKLORD_STAND && currentAction <= PLAYER_RUN_RIDE_HORSE;
+        const bool fenrir = currentAction >= PLAYER_FENRIR_RUN && currentAction <= PLAYER_FENRIR_WALK_ONE_LEFT;
+        const bool rageFenrir =
+            currentAction >= PLAYER_RAGE_FENRIR_WALK && currentAction <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT;
+        return IsAttackAction(currentAction) && !twoHandStance && !darkHorse && !fenrir && !rageFenrir;
+    }
+
     // True while a player is firing an equipped bow or crossbow. Elves shoot from
     // four different poses - on foot, on wings, on a Uniria/Dinorant mount and on a
     // Fenrir - and each pose has a separate animation track per weapon type (see

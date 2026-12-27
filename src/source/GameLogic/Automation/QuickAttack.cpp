@@ -170,6 +170,7 @@ QuickAttackResult QuickAttackStep(ActionSkillType skill)
     const bool allowPlayers = IsPlayerKey(target);
     if (IsKnownSkill(skill))
     {
+        PauseAutoAttack();
         const SkillResult cast = CastSkill(skill, true, target, allowPlayers, HuntingDistance);
         if (!SkillCannotBeCast(cast))
             return FromSkill(cast);
