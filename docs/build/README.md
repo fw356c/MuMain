@@ -575,6 +575,14 @@ An IPv4 address in IPv6 form, e.g. `::ffff:192.168.1.20`, counts as that IPv4 ad
 A failed connection logs the socket error (`SocketException ConnectionRefused (10061)`)
 instead of the exception text, which would name the address.
 
+On Windows a crash ends the log with `CRASH:` lines: the exception code and where it
+happened as `module+offset` (`Main.exe+0x1a2b3c`), the call stack the same way, and
+`MuCrash.dmp` beside the log. A main thread that finishes no frame for 20 seconds logs
+one `HANG:` line with where it stands and writes `MuHang.dmp`, with every thread's
+stack; a modal dialog or a debugger also stops it that long. The build's PDB turns the
+offsets and the dumps into functions and lines (WinDbg, or Visual Studio with the PDB
+beside `Main.exe`), so a bug report about a crash needs the log and the dump.
+
 If a music file is missing or cannot be decoded, the client logs the failure and leaves
 that track silent for the rest of the audio session. Scene changes do not repeatedly
 retry it. After restoring or replacing a file under `Data/Music/`, restart the client

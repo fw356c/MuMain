@@ -56,6 +56,7 @@ mu_add_test(
         MonsterModelRecorder.cpp
         MonsterLookRecorder.cpp
         test_monster_look_recorder.cpp
+        test_monster_off_map_frames.cpp
         ${CMAKE_SOURCE_DIR}/tests/data/LookRecorder.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS

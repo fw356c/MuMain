@@ -113,7 +113,9 @@ std::string RecentProblems();
 #include "Core/Input/Input.h"
 #include "Core/Platform/IPlatformAudio.h"
 #include "Core/Platform/Audio/MiniAudioBackend.h"
-#ifndef _WIN32
+#ifdef _WIN32
+#include "Core/Platform/win32/WindowsCrashHandler.h"
+#else
 #include "Core/Platform/posix/PosixSignalHandlers.h"
 #endif
 #include "Core/Time/Timer.h"
@@ -1776,6 +1778,9 @@ static void FollowWindowPixelSize()
 // One frame, as SDL_AppIterate calls it after handing over the frame's events; false once the client should quit.
 bool IterateClient()
 {
+#ifdef _WIN32
+    mu::platform::NoteMainThreadAlive();
+#endif
     // A quit requested before SDL's events ran (during startup) arrives as the flag alone.
     if (Core::Platform::QuitRequested() && !Destroy)
     {
@@ -2391,7 +2396,10 @@ bool StartClient(char* szCmdLine)
     }
     g_teardown.Push([] { SDL_Quit(); });
 
-#ifndef _WIN32
+#ifdef _WIN32
+    // A crash or a stalled main thread is written into MuError.log, with a minidump beside it.
+    mu::platform::InstallCrashHandler(Core::Platform::UserFolder());
+#else
     // Install POSIX crash-diagnostic signal handlers. After SDL_Init (R8
     // mitigation) and after mu::log::Init() (InitializeWorkingDirectoryAndLog(), above).
     mu::platform::InstallSignalHandlers();
