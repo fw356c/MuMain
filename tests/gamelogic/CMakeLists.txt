@@ -219,6 +219,7 @@ mu_add_test(
     SOURCES
         test_received_attack_target.cpp
         test_attack_target_effects.cpp
+        test_observed_walk.cpp
         ../monsters/MonsterModelRecorder.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient

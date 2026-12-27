@@ -22,6 +22,8 @@ constexpr int EndingWalkTiles = 2;
 // How far, in tiles, the character's drawn position may trail its logical tile when a new path
 // starts from that tile, as the mouse's ground click allows (ZzzInterface's MoveHero).
 constexpr int MaximumTrailTiles = 2;
+// A walk of one step: the tile it leaves and the tile it reaches.
+constexpr int TilesOfOneStep = 2;
 
 int TilesLeft(const PATH_t& path)
 {
@@ -107,14 +109,24 @@ void StopWalking()
 {
     if (Hero == nullptr || !Hero->Movement)
         return;
+    BYTE lastStepX[TilesOfOneStep]{};
+    BYTE lastStepY[TilesOfOneStep]{};
     {
         PATH_t& path = Hero->Path;
         std::lock_guard<SpinLock> guard(path.Lock);
         // The tile being stepped onto (Hero->PositionX) becomes the walk's last.
         const int lastTile = path.CurrentPath + 1;
-        if (lastTile < path.PathNum - 1)
-            path.PathNum = lastTile + 1;
+        if (lastTile >= path.PathNum - 1)
+            return; // it ends there anyway, as the server knows
+        path.PathNum = lastTile + 1;
+        for (int i = 0; i < TilesOfOneStep; ++i)
+        {
+            lastStepX[i] = path.PathX[path.CurrentPath + i];
+            lastStepY[i] = path.PathY[path.CurrentPath + i];
+        }
     }
-    LetHeroStop();
+    TargetX = lastStepX[TilesOfOneStep - 1];
+    TargetY = lastStepY[TilesOfOneStep - 1];
+    SendCharacterMove(Hero->Key, Hero->Object.Angle[2], TilesOfOneStep, lastStepX, lastStepY, TargetX, TargetY);
 }
 } // namespace GameLogic::Automation

@@ -52,7 +52,8 @@ MoveResult WalkTo(int tileX, int tileY);
 // stunned or asleep, teleports). Call it every frame or so while the stick is held.
 MoveResult SteerTowards(int tileX, int tileY);
 
-// Ends a walk at the tile the character is stepping onto, and tells the server it stops there, as
-// a skill cast stops a walk (a released stick).
+// Ends a walk at the tile the character is stepping onto (a released stick). The server gets that last
+// step as a new walk: a stop, as a skill cast sends it, makes the character slide to the tile in its
+// standing pose on the screens of the other players.
 void StopWalking();
 } // namespace GameLogic::Automation

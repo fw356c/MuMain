@@ -11,6 +11,7 @@
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
 #include <execution>
+#include <mutex>
 #include <optional>
 #include <algorithm>
 #include <cmath>
@@ -6452,8 +6453,39 @@ CHARACTER* CharacterOfObject(const OBJECT* o)
     return index < MAX_CHARACTERS_CLIENT ? &CharactersClient[index] : nullptr;
 }
 
+namespace
+{
+// Ends the running walk at its target tile when that tile is still ahead on the path. The tile being stepped onto is
+// already the character's position, so a new path to it would be none and freeze the character where it is drawn.
+bool ShortenObservedWalk(CHARACTER* c)
+{
+    if (!c->Movement)
+    {
+        return false;
+    }
+
+    PATH_t& path = c->Path;
+    std::lock_guard<SpinLock> guard(path.Lock);
+    for (int tile = path.CurrentPath + 1; tile < path.PathNum; ++tile)
+    {
+        if (path.PathX[tile] == c->TargetX && path.PathY[tile] == c->TargetY)
+        {
+            path.PathNum = tile + 1;
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
 bool StartObservedWalk(CHARACTER* c)
 {
+    if (ShortenObservedWalk(c))
+    {
+        c->JumpTime = 0;
+        return true;
+    }
+
     const bool isDoppelganger =
         gMapManager.WorldActive >= WD_65DOPPLEGANGER1 && gMapManager.WorldActive <= WD_68DOPPLEGANGER4;
     const int defaultWall = isDoppelganger ? TW_NOMOVE : TW_CHARACTER;
