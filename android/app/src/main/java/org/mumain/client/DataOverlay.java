@@ -26,17 +26,21 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The data update's folder in the app's storage (DataUpdate's layout) and the downloads into it. Plain Java I/O, run
- * off the UI thread. Every file lands in root/ only whole and checked (size, SHA-256), by a rename; the index names only
- * files known to be right, and a file in root/ that it doesn't name (an update cut short) is deleted at the next check.
+ * off the UI thread. The active state (root/, index.json, removed.txt) is always one complete version: a new version
+ * is downloaded into staging/, each file whole and checked (size, SHA-256), and only when all of them are there the
+ * switch moves them into root/. The switch is written down first (next-index.json), so one cut short is finished at
+ * the next start from the files on the phone, without the network, before the game reads the folder.
  */
 final class DataOverlay {
+    private static final String TAG = "MuMainUpdate";
     /** Files downloaded at once. */
     private static final int PARALLEL_DOWNLOADS = 4;
-    /** Tries per file before the update fails (a dropped connection, a file that doesn't match). */
+    /** Tries per file before the download fails (a dropped connection, a file that doesn't match). */
     private static final int ATTEMPTS = 3;
     private static final int CONNECT_TIMEOUT_MILLISECONDS = 10000;
     private static final int READ_TIMEOUT_MILLISECONDS = 30000;
     private static final int BUFFER_BYTES = 64 * 1024;
+    private static final long PROGRESS_EVERY_MILLISECONDS = 200;
 
     /** The progress of the downloads, from any download thread. */
     interface Progress {
@@ -45,13 +49,13 @@ final class DataOverlay {
 
     private final File mFolder;
     private final File mRoot;
-    private final File mDownloads;
+    private final File mStaging;
     private volatile boolean mCancelled;
 
     DataOverlay(File filesFolder) {
         mFolder = new File(filesFolder, DataUpdate.OVERLAY_FOLDER);
         mRoot = new File(mFolder, DataUpdate.OVERLAY_ROOT);
-        mDownloads = new File(mFolder, DataUpdate.OVERLAY_DOWNLOADS);
+        mStaging = new File(mFolder, DataUpdate.OVERLAY_STAGING);
     }
 
     File folder() {
@@ -62,18 +66,61 @@ final class DataOverlay {
         mCancelled = true;
     }
 
+    boolean isCancelled() {
+        return mCancelled;
+    }
+
     /** Removes the whole overlay: the game reads the APK's assets alone. */
     void clear() {
         deleteTree(mFolder);
     }
 
-    /** The index's files; deletes the files in root/ that it doesn't name. */
+    /**
+     * Makes the active state complete without the network: finishes a switch cut short, and deletes the files in root/
+     * that the index doesn't name. An active state that can't be made complete (a file gone, the first data update's
+     * download cut short, which mixed versions in root/) is cleared: the game reads the APK's own data then. staging/
+     * stays, for the next download to go on from.
+     */
+    void recover() {
+        if (new File(mFolder, DataUpdate.OVERLAY_LEGACY_DOWNLOADS).exists()) {
+            Log.w(TAG, "An earlier data update was cut short in root/: the APK's own data until the next one.");
+            clear();
+            return;
+        }
+        if (new File(mFolder, DataUpdate.OVERLAY_NEXT_INDEX).isFile()) {
+            try {
+                finishSwitch();
+            } catch (IOException e) {
+                Log.w(TAG, "The switch to the new data can't be finished (" + e + "): the APK's own data.");
+                clear();
+                return;
+            }
+        }
+        Map<String, DataUpdate.FileEntry> index = loadIndex();
+        deleteOrphans(mRoot, "", index);
+        if (present(index).size() != index.size()) {
+            Log.w(TAG, "Files of the active data are missing: the APK's own data until the next update.");
+            clear();
+        }
+    }
+
+    /** The active version (index.json's), empty without one. */
+    String activeVersion() {
+        File index = new File(mFolder, DataUpdate.OVERLAY_INDEX);
+        if (!index.isFile()) {
+            return "";
+        }
+        try {
+            return DataUpdate.parse(readAll(index), DataUpdate.OVERLAY_INDEX).version;
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    /** The active state's files (index.json). */
     Map<String, DataUpdate.FileEntry> loadIndex() {
         File index = new File(mFolder, DataUpdate.OVERLAY_INDEX);
-        Map<String, DataUpdate.FileEntry> entries = index.isFile() ? DataUpdate.parseIndex(readAll(index))
-                : new TreeMap<>();
-        deleteOrphans(mRoot, "", entries);
-        return entries;
+        return index.isFile() ? DataUpdate.parseIndex(readAll(index)) : new TreeMap<>();
     }
 
     /** The indexed files that are in root/ with the index's size. */
@@ -89,73 +136,134 @@ final class DataOverlay {
     }
 
     /**
-     * Makes root/ what the plan says: first the deletes (written to the index before anything is downloaded), then the
-     * downloads, then the index and removed.txt. Throws when a file can't be downloaded whole.
+     * Downloads the plan's files into staging/, going on from what an earlier try left there; the files staged for
+     * another version that this one doesn't have are deleted first. root/ isn't touched. Throws when a file can't be
+     * downloaded whole.
      */
-    void apply(DataUpdate.Plan plan, String channel, String version, Progress progress) throws IOException {
-        Map<String, DataUpdate.FileEntry> index = new TreeMap<>(plan.kept);
-        for (String path : plan.deletes) {
-            deleteFile(fileOf(path));
+    void stage(DataUpdate.Plan plan, String channel, Progress progress) throws IOException {
+        if (!mStaging.isDirectory() && !mStaging.mkdirs()) {
+            throw new IOException("can't create " + mStaging);
         }
-        writeAtomically(DataUpdate.OVERLAY_INDEX, DataUpdate.writeIndex(version, index));
-        if (!plan.downloads.isEmpty()) {
-            downloadAll(plan, channel, new IndexWriter(index, version), progress);
+        deleteUnplanned(plan);
+        List<DataUpdate.FileEntry> missing = new ArrayList<>();
+        long stagedBytes = 0;
+        for (DataUpdate.FileEntry entry : plan.downloads) {
+            if (isStaged(entry)) {
+                stagedBytes += entry.size;
+            } else {
+                missing.add(entry);
+            }
         }
-        writeAtomically(DataUpdate.OVERLAY_REMOVED, DataUpdate.writeRemoved(plan.removed));
-        writeAtomically(DataUpdate.OVERLAY_INDEX, DataUpdate.writeIndex(version, index));
-        deleteTree(mDownloads);
-        pruneEmptyFolders(mRoot);
+        int stagedFiles = plan.downloads.size() - missing.size();
+        progress.onProgress(stagedFiles, plan.downloads.size(), stagedBytes, plan.downloadBytes);
+        downloadAll(missing, plan, channel, new Counts(stagedFiles, stagedBytes), progress);
     }
 
     /**
-     * Adds each downloaded file to the index, written again every few seconds: an update cut short keeps what it
-     * downloaded, and only the files moved into root/ since the last write are downloaded again.
+     * Makes the plan's version the active state: every file it downloads must be staged. The new index and removed
+     * list are written down before anything moves (the switch's journal), then finishSwitch.
      */
-    private final class IndexWriter {
-        private static final long WRITE_EVERY_MILLISECONDS = 3000;
-        private final Map<String, DataUpdate.FileEntry> mIndex;
-        private final String mVersion;
-        private long mLastWrite = System.currentTimeMillis();
-
-        IndexWriter(Map<String, DataUpdate.FileEntry> index, String version) {
-            mIndex = index;
-            mVersion = version;
+    void switchTo(DataUpdate.Plan plan, String version) throws IOException {
+        Map<String, DataUpdate.FileEntry> next = new TreeMap<>(plan.kept);
+        for (DataUpdate.FileEntry entry : plan.downloads) {
+            if (!isStaged(entry)) {
+                throw new IOException(entry.path + " isn't downloaded yet");
+            }
+            next.put(entry.path, entry);
         }
+        writeAtomically(DataUpdate.OVERLAY_NEXT_REMOVED, DataUpdate.writeRemoved(plan.removed));
+        writeAtomically(DataUpdate.OVERLAY_NEXT_INDEX, DataUpdate.writeIndex(version, next));
+        finishSwitch();
+    }
 
-        synchronized void add(DataUpdate.FileEntry entry) throws IOException {
-            mIndex.put(entry.path, entry);
-            long now = System.currentTimeMillis();
-            if (now - mLastWrite >= WRITE_EVERY_MILLISECONDS) {
-                mLastWrite = now;
-                writeAtomically(DataUpdate.OVERLAY_INDEX, DataUpdate.writeIndex(mVersion, mIndex));
+    /**
+     * Carries out the journal's switch; safe to repeat after one cut short. The files the new version doesn't have
+     * leave root/, the staged ones move in (a rename each), every file of the new index is checked, then removed.txt
+     * and index.json take the journal's place and staging/ goes.
+     */
+    private void finishSwitch() throws IOException {
+        File nextIndex = new File(mFolder, DataUpdate.OVERLAY_NEXT_INDEX);
+        Map<String, DataUpdate.FileEntry> next = DataUpdate.parse(readAll(nextIndex),
+                DataUpdate.OVERLAY_NEXT_INDEX).files;
+        deleteOrphans(mRoot, "", next);
+        // A folder left empty may be the name of a file of the new version.
+        pruneEmptyFolders(mRoot);
+        for (DataUpdate.FileEntry entry : next.values()) {
+            File staged = stagedFile(entry);
+            if (staged.isFile()) {
+                moveInto(staged, fileOf(entry.path));
+            }
+            File placed = fileOf(entry.path);
+            if (!placed.isFile() || placed.length() != entry.size) {
+                throw new IOException(entry.path + " is missing for the switch");
+            }
+        }
+        File nextRemoved = new File(mFolder, DataUpdate.OVERLAY_NEXT_REMOVED);
+        if (nextRemoved.isFile()) {
+            rename(nextRemoved, new File(mFolder, DataUpdate.OVERLAY_REMOVED));
+        }
+        rename(nextIndex, new File(mFolder, DataUpdate.OVERLAY_INDEX));
+        deleteTree(mStaging);
+        pruneEmptyFolders(mRoot);
+    }
+
+    /** The staged file of an entry, there only when it was downloaded whole and checked. */
+    File stagedFile(DataUpdate.FileEntry entry) {
+        return new File(mStaging, DataUpdate.stagedName(entry));
+    }
+
+    private boolean isStaged(DataUpdate.FileEntry entry) {
+        File staged = stagedFile(entry);
+        return staged.isFile() && staged.length() == entry.size;
+    }
+
+    /** Deletes what staging/ holds for files the plan doesn't download (a version the channel has moved past). */
+    private void deleteUnplanned(DataUpdate.Plan plan) {
+        Set<String> wanted = new HashSet<>();
+        for (DataUpdate.FileEntry entry : plan.downloads) {
+            wanted.add(DataUpdate.stagedName(entry));
+            wanted.add(DataUpdate.downloadName(entry));
+        }
+        File[] children = mStaging.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            if (!wanted.contains(child.getName())) {
+                deleteTree(child);
             }
         }
     }
 
-    private void downloadAll(DataUpdate.Plan plan, String channel, IndexWriter index, Progress progress)
-            throws IOException {
-        if (!mDownloads.isDirectory() && !mDownloads.mkdirs()) {
-            throw new IOException("can't create " + mDownloads);
+    /** The files and bytes downloaded so far, from any download thread. */
+    private static final class Counts {
+        final AtomicInteger files;
+        final AtomicLong bytes;
+
+        Counts(int files, long bytes) {
+            this.files = new AtomicInteger(files);
+            this.bytes = new AtomicLong(bytes);
         }
+    }
+
+    private void downloadAll(List<DataUpdate.FileEntry> missing, DataUpdate.Plan plan, String channel, Counts done,
+                             Progress progress) throws IOException {
         final int fileCount = plan.downloads.size();
-        final AtomicInteger filesDone = new AtomicInteger();
-        final AtomicLong bytesDone = new AtomicLong();
+        final Runnable shown = () -> progress.onProgress(done.files.get(), fileCount, done.bytes.get(),
+                plan.downloadBytes);
         final AtomicReference<IOException> failure = new AtomicReference<>();
         ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_DOWNLOADS);
         try {
             List<Future<?>> tasks = new ArrayList<>();
-            for (DataUpdate.FileEntry entry : plan.downloads) {
+            for (DataUpdate.FileEntry entry : missing) {
                 tasks.add(pool.submit(() -> {
                     if (failure.get() != null || mCancelled) {
                         return;
                     }
                     try {
-                        downloadChecked(channel, entry, bytesDone,
-                                () -> progress.onProgress(filesDone.get(), fileCount, bytesDone.get(),
-                                        plan.downloadBytes));
-                        index.add(entry);
-                        progress.onProgress(filesDone.incrementAndGet(), fileCount, bytesDone.get(),
-                                plan.downloadBytes);
+                        downloadChecked(channel, entry, done.bytes, shown);
+                        done.files.incrementAndGet();
+                        shown.run();
                     } catch (IOException e) {
                         failure.compareAndSet(null, e);
                     }
@@ -186,10 +294,10 @@ final class DataOverlay {
         }
     }
 
-    /** One file: downloaded (resumed when a part is there), checked and renamed into root/. */
+    /** One file: downloaded (resumed when a part is there), checked and renamed to its staged name. */
     private void downloadChecked(String channel, DataUpdate.FileEntry entry, AtomicLong bytesDone, Runnable shown)
             throws IOException {
-        File part = new File(mDownloads, DataUpdate.downloadName(entry));
+        File part = new File(mStaging, DataUpdate.downloadName(entry));
         String url = DataUpdate.fileUrl(channel, entry.path);
         IOException last = null;
         for (int attempt = 1; attempt <= ATTEMPTS; ++attempt) {
@@ -201,7 +309,7 @@ final class DataOverlay {
                     sha256 = UpdateCheck.sha256Hex(in);
                 }
                 if (part.length() == entry.size && sha256.equals(entry.sha256)) {
-                    moveInto(part, fileOf(entry.path));
+                    rename(part, stagedFile(entry));
                     return;
                 }
                 last = new IOException(entry.path + ": size " + part.length() + ", sha256 " + sha256
@@ -262,7 +370,7 @@ final class DataOverlay {
                     bytesDone.addAndGet(read);
                     counted += read;
                     long now = System.currentTimeMillis();
-                    if (now - lastShown > 200) {
+                    if (now - lastShown > PROGRESS_EVERY_MILLISECONDS) {
                         lastShown = now;
                         shown.run();
                     }
@@ -292,8 +400,12 @@ final class DataOverlay {
         if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
             throw new IOException("can't create " + parent);
         }
-        if (!part.renameTo(target)) {
-            throw new IOException("can't move " + part + " to " + target);
+        rename(part, target);
+    }
+
+    private static void rename(File from, File to) throws IOException {
+        if (!from.renameTo(to)) {
+            throw new IOException("can't move " + from + " to " + to);
         }
     }
 
@@ -355,7 +467,7 @@ final class DataOverlay {
 
     private static void deleteFile(File file) {
         if (file.exists() && !file.delete()) {
-            Log.w("MuMainUpdate", "can't delete " + file);
+            Log.w(TAG, "can't delete " + file);
         }
     }
 

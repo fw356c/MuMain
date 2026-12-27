@@ -6,6 +6,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,10 +27,13 @@ import java.util.regex.Pattern;
  * version whose native code reads it ("minEngine"); each file is at files/&lt;path&gt;.</li>
  * <li>The baseline: the same manifest of the APK's own assets, which CI puts into the APK as assets/data-manifest.json.
  * A file the APK already has, byte for byte, is never downloaded.</li>
- * <li>The overlay: data-overlay/ in the app's files folder; root/ holds the downloaded files under their paths,
- * index.json their sizes and SHA-256, removed.txt the APK's files that the channel no longer has, which the game
- * hides.</li>
+ * <li>The overlay: data-overlay/ in the app's files folder. The active state, always complete: root/ holds the
+ * downloaded files under their paths, index.json their sizes and SHA-256 and the version they are ("activeVersion"),
+ * removed.txt the APK's files that the channel no longer has, which the game hides. A new version is downloaded into
+ * staging/ first and switched to only when every file is there (DataOverlay).</li>
  * </ul>
+ * The data update is mandatory only while the channel answers with a manifest signed by the update key: without one
+ * (no answer, an HTTP error, a broken or unsigned manifest) the game starts with the active state, never blocked.
  */
 public final class DataUpdate {
     public static final String MANIFEST = "manifest.json";
@@ -41,7 +45,13 @@ public final class DataUpdate {
     public static final String OVERLAY_ROOT = "root";
     public static final String OVERLAY_INDEX = "index.json";
     public static final String OVERLAY_REMOVED = "removed.txt";
-    public static final String OVERLAY_DOWNLOADS = "downloads";
+    /** The next version's files, until all of them are there. */
+    public static final String OVERLAY_STAGING = "staging";
+    /** The switch to the next version, written before it starts: present, the switch is finished at the next start. */
+    public static final String OVERLAY_NEXT_INDEX = "next-index.json";
+    public static final String OVERLAY_NEXT_REMOVED = "next-removed.txt";
+    /** The first data update's download folder (APK 54), which moved files into root/ one by one: an update cut short. */
+    public static final String OVERLAY_LEGACY_DOWNLOADS = "downloads";
 
     private static final Pattern SHA256_HEX = Pattern.compile("[0-9a-f]{64}");
     private static final String FILES_FOLDER = "files/";
@@ -168,6 +178,37 @@ public final class DataUpdate {
         return new Plan(downloads, new ArrayList<>(deletes), kept, removed);
     }
 
+    /**
+     * An HTTP status other than 200 from the channel. A 4xx (404: the VM serves no data channel) isn't asked again; a
+     * 5xx or a dropped connection is.
+     */
+    public static final class HttpStatusException extends IOException {
+        public final int status;
+
+        public HttpStatusException(String url, int status) {
+            super(url + ": HTTP " + status);
+            this.status = status;
+        }
+    }
+
+    /** Whether asking the channel again may help after this failure. */
+    public static boolean isWorthRetrying(IOException failure) {
+        final int firstServerError = 500;
+        return !(failure instanceof HttpStatusException) || ((HttpStatusException) failure).status >= firstServerError;
+    }
+
+    /**
+     * The channel's manifest, when its signature is the update key's and it is well-formed; throws otherwise, and the
+     * caller treats the channel as unavailable: unsigned data is never applied.
+     */
+    public static Manifest readChannel(byte[] manifest, byte[] signature, PublicKey key)
+            throws IOException {
+        if (!UpdateCheck.verify(manifest, signature, key)) {
+            throw new IOException(MANIFEST + ": the signature doesn't match the update key");
+        }
+        return parse(manifest, MANIFEST);
+    }
+
     /** The fields of a verified manifest; throws when one is missing or a path is unsafe. */
     public static Manifest parse(byte[] manifest, String name) throws IOException {
         try {
@@ -285,10 +326,18 @@ public final class DataUpdate {
         }
     }
 
-    /** The name of a file's partial download: its content and path, so a resumed download continues the same file. */
-    public static String downloadName(FileEntry entry) {
+    /**
+     * The name of a file in staging/: its content and path, so a resumed download continues the same file and a file
+     * staged for one version serves the next one that has it too.
+     */
+    public static String stagedName(FileEntry entry) {
         String pathHash = UpdateCheck.hex(UpdateCheck.newSha256().digest(entry.path.getBytes(StandardCharsets.UTF_8)));
-        return entry.sha256 + "-" + pathHash.substring(0, 16) + ".part";
+        return entry.sha256 + "-" + pathHash.substring(0, 16);
+    }
+
+    /** The name of a file's partial download in staging/. */
+    public static String downloadName(FileEntry entry) {
+        return stagedName(entry) + ".part";
     }
 
     /** Whether the free space holds the downloads, with a margin for the index and the game's own files. */

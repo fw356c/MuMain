@@ -281,8 +281,14 @@ ask them how it felt and write it down.
     "Verificando os dados do jogo…", then "Atualizando dados… X de Y" with the gold bar and "a de b MB", screenshot;
     the game opens by itself and shows the change, screenshot. Logcat `adb logcat -s MuMainUpdate`: "Data update: N
     files ..." with only the changed files, and the game's log "Content: the update's files in ... come first".
-    Start again: no download, the game starts at once. During a download turn airplane mode on: "Não foi possível
-    baixar os dados novos do jogo" with "Tentar novamente" and "Sair", the game doesn't start, screenshot; off again
-    and "Tentar novamente": it goes on (the files already downloaded are kept). `adb shell run-as org.mumain.client
-    ls files/data-overlay/root/Data/Local` lists only the changed files. A run with `apk_update` checked (or a native
+    Start again: no download, the game starts at once. During a download turn airplane mode on: after the automatic
+    retries "Não foi possível baixar os dados novos do jogo" with "Tentar novamente", "Jogar com os dados atuais" and
+    "Sair", screenshot; `adb shell run-as org.mumain.client ls files/data-overlay` shows `staging/`, and
+    `files/data-overlay/root/` still holds only the previous version. "Jogar com os dados atuais": the game opens
+    without the change; close it. Airplane mode off and start again: the download goes on (the files already
+    downloaded are kept) and the game shows the change. `adb shell run-as org.mumain.client ls
+    files/data-overlay/root/Data/Local` lists only the changed files, and `staging/` is gone. Data channel missing
+    (on the VM rename `android-data/manifest.json`, or before nginx serves it): start the game: "Servidor de
+    atualização indisponível; usando os dados atuais." for 2 seconds, then the game with the last data, screenshot;
+    logcat "Data channel unavailable (... HTTP 404)". Put the file back. A run with `apk_update` checked (or a native
     change) brings the "Atualização obrigatória" screen of step 37 instead.

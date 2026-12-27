@@ -31,8 +31,8 @@
     <string name="update_data_title">Atualizando dados</string>
     <string name="update_data_downloading">Atualizando dados… %1$d de %2$d</string>
     <string name="update_data_progress">%1$s de %2$s MB. O jogo abre sozinho ao terminar.</string>
-    <string name="update_data_error_network">Não foi possível baixar os dados novos do jogo. Confira sua conexão e toque em Tentar novamente: o que já foi baixado é mantido.</string>
-    <string name="update_data_error_signature">Os dados do servidor de atualizações não são válidos (assinatura incorreta). Tente novamente mais tarde.</string>
-    <string name="update_data_error_space">Não há espaço livre suficiente para os dados novos do jogo (%1$s MB). Libere espaço e toque em Tentar novamente.</string>
-    <string name="update_data_error_needs_app">Os dados novos do jogo precisam de uma versão mais nova do app, que ainda não está disponível. Tente novamente mais tarde.</string>
+    <string name="update_data_error_network">Não foi possível baixar os dados novos do jogo. Confira sua conexão e toque em Tentar novamente (o que já foi baixado é mantido), ou jogue agora com os dados atuais.</string>
+    <string name="update_data_error_space">Não há espaço livre suficiente para os dados novos do jogo (%1$s MB). Libere espaço e toque em Tentar novamente, ou jogue agora com os dados atuais.</string>
+    <string name="update_data_play_current">Jogar com os dados atuais</string>
+    <string name="update_data_unavailable">Servidor de atualização indisponível; usando os dados atuais.</string>
 </resources>

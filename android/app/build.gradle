@@ -95,6 +95,10 @@ android {
         abortOnError false
         checkReleaseBuilds false
     }
+    testOptions {
+        // The data update's classes log with android.util.Log, which does nothing in the JVM tests.
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {

@@ -98,6 +98,22 @@ PC launcher) with the built-in server, and compares that with the previous relea
 To force an APK install for a native change the check misses, run the workflow with `apk_update` checked. A bump
 can't be undone: the builds after it keep its `minEngine` while the engine stays the same.
 
+What the app does with the data channel on each start (details: `docs/build/android/README.md`, "Data without a
+new APK"):
+
+| The data channel | The app |
+|---|---|
+| answers with a manifest signed by the update key, newer data | downloads it, mandatory: the game starts when it is in place |
+| the same, but the download fails (network drop) | 3 automatic retries, then "Tentar novamente" or "Jogar com os dados atuais" |
+| 404, no answer, 5xx (after 3 tries), a broken or unsigned manifest | starts the game with the current data, after a 2-second line "Servidor de atualização indisponível; usando os dados atuais." |
+| data for a newer APK (`minEngine`) | the mandatory APK update; without a newer APK on the APK channel, the current data |
+| data older than the APK | the APK's own data (the downloaded data is deleted) |
+
+"The current data" is always one complete version: the last update that finished, or the APK's own data. A new
+version is downloaded aside and switched to only when every file is there, so the VM not serving the data channel
+(nginx not reloaded, the channel not fetched yet) never keeps the game from starting, and an unsigned manifest is
+never applied.
+
 ## A new build, end to end
 
 1. Push the client changes to `season2-custom`. On Android a data-only change is downloaded by the app; a change of

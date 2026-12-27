@@ -130,22 +130,36 @@ no "Instalar" tap. A new APK is needed only when the engine changes (the native 
   `http://<host>:8082/android-data/` (`BuildConfig.DATA_UPDATE_URL`, beside the APK channel): `manifest.json`, signed
   with the same key into `manifest.json.sig`, lists every data file with its size and SHA-256.
 - The APK carries the same list of its own assets (`assets/data-manifest.json`, written by CI). A file the APK already
-  has byte for byte is never downloaded; only the others are, into the app's storage (`files/data-overlay/root/`),
-  4 at a time, each resumed where it stopped, checked (size and SHA-256) and moved into place whole. Files no longer
-  needed, or now the same as the APK's, are deleted; the APK's files that the channel no longer has are listed in
-  `files/data-overlay/removed.txt`.
+  has byte for byte is never downloaded; only the others are, into a staging folder (`files/data-overlay/staging/`),
+  4 at a time, each resumed where it stopped and checked (size and SHA-256). Only when every file of the new version
+  is there does the app switch to it: the files move into `files/data-overlay/root/`, files no longer needed (or now
+  the same as the APK's) are deleted, the APK's files that the channel no longer has are listed in
+  `files/data-overlay/removed.txt`, and `index.json` names the new version and its files. The switch is written down
+  first (`next-index.json`); one cut short (the app killed) is finished at the next start from the files on the phone,
+  without the network. So the game always reads one complete version, never a mix.
 - The screen shows "Atualizando dados… X de Y" with the bar and the megabytes; the game opens by itself when it ends.
-  The update is mandatory like the APK's: on a failure (network, signature, not enough free space, checked before
-  the download) the screen says why, with "Tentar novamente" and "Sair"; a retry keeps what was downloaded.
+  The update is mandatory only while the data channel answers with a manifest signed by the update key:
+  - A download that fails with the channel answering (a network drop) is retried 3 times by itself; then the screen
+    offers "Tentar novamente" (the files already downloaded are kept), "Jogar com os dados atuais" and "Sair". Not
+    enough free space (checked before the download) offers the same.
+  - No data channel (404, no answer, a 5xx after 3 tries, a broken manifest, or one whose signature doesn't match,
+    which is logged and never applied): the game starts with the current data, after a 2-second line "Servidor de
+    atualização indisponível; usando os dados atuais.". A download left in the staging folder goes on at the next
+    start that reaches the channel.
+  - "The current data" is the last version the app switched to, or the APK's own data when there is none or its
+    files are damaged (the app deletes the overlay then). An overlay of the first data update (APK 54), which moved
+    files into place one by one, is deleted when its download was cut short.
 - The game reads `files/data-overlay/root/` before the APK's assets, for every file and folder listing, and doesn't
   see the files of `removed.txt` (`Core/Content/ContentOverlay`, opened in `Winmain.cpp`). The PC and Linux builds
   don't use it.
 - When an update is needed: the manifest's `minEngine` is the oldest APK version whose native code reads the data.
   An installed build below it needs the APK first (the "Atualização obrigatória" screen, with android.json's
-  `minVersionCode`, the same number). CI sets both: the previous release's value when the native code's sources
+  `minVersionCode`, the same number); when the APK channel has no newer APK yet, the game starts with the current
+  data. CI sets both: the previous release's value when the native code's sources
   (everything but `src/bin/Data`, `src/bin/fonts`, docs, tests and the PC launcher) and the built-in server are
   unchanged, else the new build's own version code, so every player installs that APK once. For a native change
   the check can't see (none is known), run the workflow with "apk_update" checked.
 - An APK newer than the channel's data (a fresh install from GitHub before the VM fetched its build) reads its own
   assets: the app deletes the overlay. A build without an update check deletes it too.
-- `adb logcat -s MuMainUpdate` shows the data channel's version, `minEngine` and how many files it downloads.
+- `adb logcat -s MuMainUpdate` shows the data channel's version, `minEngine`, the active version and how many files
+  it downloads, or why the channel counts as unavailable.
