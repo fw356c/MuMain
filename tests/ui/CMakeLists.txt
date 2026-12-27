@@ -320,6 +320,16 @@ target_compile_definitions(window_placement_layout_tests PRIVATE
     MU_RMLUI_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data/Interface/RmlUi")
 
 mu_add_test(
+    NAME mix_inventory_bindings_tests
+    SOURCES
+        test_mix_inventory_bindings.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+target_compile_definitions(mix_inventory_bindings_tests PRIVATE
+    MU_RMLUI_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data/Interface/RmlUi")
+
+mu_add_test(
     NAME rml_model_binder_tests
     SOURCES test_rml_model_binder.cpp
     LINK_LIBS MuClient

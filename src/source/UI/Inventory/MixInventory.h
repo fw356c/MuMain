@@ -115,6 +115,7 @@ namespace mu::ui::window
             UI::Items::ItemGridCells gridCells;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlModel& model);
+        friend struct MixInventoryRmlTestAccess;
         void OnRmlReloaded();
         UI::RmlBridge::ThemedView<MixInventoryRmlModel> m_RmlView{"mix_inventory",
             [this](Rml::DataModelConstructor& c, MixInventoryRmlModel& model) { BindRmlModel(c, model); },

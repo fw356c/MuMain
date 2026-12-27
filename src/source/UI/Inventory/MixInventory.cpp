@@ -194,6 +194,16 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("show_recipe_line2", &model.showRecipeLine2);
     c.Bind("recipe_ready", &model.recipeReady);
 
+    // The lines are registered before the first of them is bound: RmlUi refuses to bind a variable of a type it
+    // doesn't know yet (it only logs a warning), and the document then never shows it.
+    auto mixLine = c.RegisterStruct<MixLine>();
+    mixLine.RegisterMember("text", &MixLine::text);
+    mixLine.RegisterMember("kind", &MixLine::kind);
+    mixLine.RegisterMember("row", &MixLine::row);
+    mixLine.RegisterMember("align_left", &MixLine::alignLeft);
+    mixLine.RegisterMember("fit", &MixLine::fit);
+    c.RegisterArray<std::vector<MixLine>>();
+
     c.Bind("show_success_rate", &model.showSuccessRate);
     c.Bind("success_rate_text", &model.successRateText);
     c.Bind("success_boosted", &model.successBoosted);
@@ -205,13 +215,6 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("show_prediction", &model.showPrediction);
     c.Bind("prediction_text", &model.predictionText);
 
-    auto mixLine = c.RegisterStruct<MixLine>();
-    mixLine.RegisterMember("text", &MixLine::text);
-    mixLine.RegisterMember("kind", &MixLine::kind);
-    mixLine.RegisterMember("row", &MixLine::row);
-    mixLine.RegisterMember("align_left", &MixLine::alignLeft);
-    mixLine.RegisterMember("fit", &MixLine::fit);
-    c.RegisterArray<std::vector<MixLine>>();
     c.Bind("source_lines", &model.sourceLines);
     c.Bind("status_lines", &model.statusLines);
     c.Bind("advice_lines", &model.adviceLines);
