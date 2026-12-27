@@ -110,6 +110,11 @@ void CheckCharacterPose(const OBJECT* o, BMD* model, bool reused);
 
 void MoveEye(OBJECT* o, BMD* b, int Right, int Left, int Right2 = -1, int Left2 = -1, int Right3 = -1, int Left3 = -1);
 void DeleteCloth(CHARACTER* c, OBJECT* o = NULL, PART_t* p2 = NULL);
+// The most cape cloths a character has (a Dark Lord in the Cape of Emperor).
+inline constexpr int kMaxCloakCloths = 6;
+// The cape cloths of c that its draw shows and its update moves, written to `drawn`; returns how many. A cloth left
+// out (hidden for the cape worn, destroyed) keeps the points it was made with, where the character then stood.
+int DrawnCloakCloths(const CHARACTER* c, std::span<CPhysicsCloth*, kMaxCloakCloths> drawn);
 
 // Whether c wears a full set; also sets EquipmentLevelSet and g_bAddDefense, and in Chaos Castle its unit.
 bool CheckFullSet(CHARACTER* c);

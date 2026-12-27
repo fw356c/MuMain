@@ -687,8 +687,10 @@ TEST_CASE("A cloth's shadow drawn later falls where the cloth was when it was as
         cape.Place(100.f);
         otherCape.Place(700.f);
         Pose(armor, o);
-        armor.RenderBodyShadow(-1, -1, -1, -1, &cape, 1);
-        armor.RenderBodyShadow(-1, -1, -1, -1, &otherCape, 1);
+        const CPhysicsCloth* const capes[1] = {&cape};
+        const CPhysicsCloth* const otherCapes[1] = {&otherCape};
+        armor.RenderBodyShadow(-1, -1, -1, -1, capes, 1.f);
+        armor.RenderBodyShadow(-1, -1, -1, -1, otherCapes, 1.f);
         // The next update moves the cloth before this frame is drawn, as on a render thread.
         cape.Place(400.f);
     };

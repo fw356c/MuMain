@@ -1854,7 +1854,7 @@ void RenderBoids(bool bAfterCharacter)
                         Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]);
                         VectorCopy(Position, b->BodyOrigin);
 
-                        b->RenderBodyShadow(-1, -1, -1, -1, nullptr, 0, shadowAlpha);
+                        b->RenderBodyShadow(-1, -1, -1, -1, {}, shadowAlpha);
                     }
                 }
             }
@@ -1896,7 +1896,7 @@ void RenderFishs()
                         VectorCopy(o->Position, Position);
                         Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]);
                         VectorCopy(Position, b->BodyOrigin);
-                        b->RenderBodyShadow(-1, -1, -1, -1, nullptr, 0, 0.2f);
+                        b->RenderBodyShadow(-1, -1, -1, -1, {}, 0.2f);
                     }
                 }
             }

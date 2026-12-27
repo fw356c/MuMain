@@ -3178,7 +3178,8 @@ void BMD::RenderWeightedMeshShadow(const Render::ModelDrawing::ShadowDraw& draw,
 }
 
 void BMD::RenderBodyShadow(const int blendMesh, const int hiddenMesh, const int startMeshNumber,
-    const int endMeshNumber, void* pClothes, const int clothesCount, const float alpha)
+                           const int endMeshNumber, const std::span<const CPhysicsCloth* const> cloths,
+                           const float alpha)
 {
     Render::ModelDrawing::ShadowDraw draw{.model = this,
                                           .blendMesh = blendMesh,
@@ -3194,30 +3195,30 @@ void BMD::RenderBodyShadow(const int blendMesh, const int hiddenMesh, const int 
     // The cloth's points as plain data: the draw reads no simulation, and a drawer that draws later copies them.
     static thread_local std::vector<Render::ModelDrawing::ClothShadow> clothes;
     static thread_local std::vector<std::array<float, 3>> clothPoints;
-    if (clothesCount > 0)
+    const bool clothShadow = !cloths.empty();
+    if (clothShadow)
     {
-        auto* const cloths = static_cast<const CPhysicsCloth*>(pClothes);
         std::size_t total = 0;
-        for (int i = 0; i < clothesCount; i++)
-            total += static_cast<std::size_t>(std::max(cloths[i].GetNumVertices(), 0));
+        for (const CPhysicsCloth* cloth : cloths)
+            total += static_cast<std::size_t>(std::max(cloth->GetNumVertices(), 0));
         clothPoints.resize(total);
         clothes.clear();
         std::size_t next = 0;
-        for (int i = 0; i < clothesCount; i++)
+        for (const CPhysicsCloth* cloth : cloths)
         {
             auto* const points = reinterpret_cast<float (*)[3]>(clothPoints.data() + next);
-            for (int j = 0; j < cloths[i].GetNumVertices(); j++)
+            for (int j = 0; j < cloth->GetNumVertices(); j++)
             {
-                cloths[i].GetPosition(j, &points[j]);
+                cloth->GetPosition(j, &points[j]);
             }
             clothes.push_back(
-                {.points = points, .columns = cloths[i].GetVerticalCount(), .rows = cloths[i].GetHorizontalCount()});
-            next += static_cast<std::size_t>(std::max(cloths[i].GetNumVertices(), 0));
+                {.points = points, .columns = cloth->GetVerticalCount(), .rows = cloth->GetHorizontalCount()});
+            next += static_cast<std::size_t>(std::max(cloth->GetNumVertices(), 0));
         }
         draw.clothes = clothes;
     }
     Render::ModelDrawing::ModelDrawer& drawer = Render::ModelDrawing::ActiveModelDrawer();
-    if (drawer.DrawsLater() && clothesCount == 0 && draw.skin.bones != nullptr)
+    if (drawer.DrawsLater() && !clothShadow && draw.skin.bones != nullptr)
     {
         // Drawn later, the shadow takes the vertices it casts now, as drawing it now would find them.
         static thread_local std::vector<Render::ModelDrawing::CpuShadowMesh> meshes;

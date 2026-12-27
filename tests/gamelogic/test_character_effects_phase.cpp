@@ -578,6 +578,38 @@ TEST_CASE("A drawn caped monster's cloth is made and simulated by the update, no
     DeleteCloth(&c, &o);
 }
 
+TEST_CASE("A Dark Lord's cape cloth hidden for the cape worn is neither drawn nor shadowed [effects]")
+{
+    CharacterScope scope(MODEL_PLAYER);
+    CHARACTER& c = scope.character();
+    OBJECT& o = c.Object;
+    for (int bone = 0; bone < MAX_BONES; ++bone)
+        for (int axis = 0; axis < 3; ++axis)
+            o.BoneTransform[bone][axis][axis] = 1.f;
+    c.Class = CLASS_DARK_LORD;
+    c.GuildMarkIndex = -1;
+    // The hair, the hair's back and the cape, made where the character stands, as UpdateCloakCloth makes them.
+    constexpr int capeCloth = 2;
+    auto* cloths = new CPhysicsCloth[4];
+    for (int i = 0; i <= capeCloth; ++i)
+        cloths[i].Create(&o, 19, 0.f, 0.f, 0.f, 5, 5, 30.f, 70.f, BITMAP_ROBE + 6, BITMAP_ROBE + 6);
+    o.m_pCloth = cloths;
+    o.m_byNumCloth = 3;
+    std::array<CPhysicsCloth*, kMaxCloakCloths> drawn{};
+
+    // Without a cape the cape cloth is never moved again: a shadow of it would stay where the character was made.
+    c.Wing.Type = -1;
+    REQUIRE(DrawnCloakCloths(&c, drawn) == 2);
+    CHECK(drawn[0] == &cloths[0]);
+    CHECK(drawn[1] == &cloths[1]);
+
+    c.Wing.Type = MODEL_CAPE_OF_LORD;
+    REQUIRE(DrawnCloakCloths(&c, drawn) == 3);
+    CHECK(drawn[capeCloth] == &cloths[capeCloth]);
+
+    DeleteCloth(&c, &o);
+}
+
 TEST_CASE("Magic Skeleton cloth is skinned before its first draw and follows the current pose [effects]")
 {
     MagicSkeletonScope scope;

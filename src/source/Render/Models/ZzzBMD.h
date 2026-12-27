@@ -25,6 +25,7 @@ struct ShadowProjection;
 }
 
 struct BITMAP_t;
+class CPhysicsCloth;
 
 extern const float (*g_pActiveBoneTransform)[3][4];
 // Bumped by every SetActiveBoneTransform() call — lets BoneUBO detect "the pointer is
@@ -467,8 +468,10 @@ public:
     // script (_DC, _DT) adds its shadow pass.
     void RenderScriptedMesh(int mesh, int renderFlag, float alpha, int blendMesh, float blendMeshLight,
                             float blendMeshTexCoordU, float blendMeshTexCoordV, int texture = -1);
-    void RenderBodyShadow(int blendMesh = -1, int hiddenMesh = -1, int startMeshNumber = -1,
-        int endMeshNumber = -1, void* pClothes = nullptr, int clothesCount = 0, float alpha = 1.f);
+    // With `clothes`, the shadow is theirs alone: pass only the cloths drawn and simulated, as a cloth left out
+    // of both keeps the points it was made with.
+    void RenderBodyShadow(int blendMesh = -1, int hiddenMesh = -1, int startMeshNumber = -1, int endMeshNumber = -1,
+                          std::span<const CPhysicsCloth* const> clothes = {}, float alpha = 1.f);
     // Moves a skinned position onto the ground for the planar shadow (with `context`).
     using ShadowProjection = void (*)(float position[3], const void* context);
     // The planar shadow of model file mesh `mesh` (BMD::GltfModel) at the LOD

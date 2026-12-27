@@ -149,11 +149,12 @@ TEST_CASE("RenderBodyShadow hands the active drawer the call and the model state
     model->BodyScale = 1.25f;
     model->ActiveLod = 2;
     GridCloth clothes[2] = {GridCloth(0.f), GridCloth(100.f)};
+    const CPhysicsCloth* const cloths[2] = {&clothes[0], &clothes[1]};
 
     RecordingDrawer drawer;
     {
         DrawerScope scope(drawer);
-        model->RenderBodyShadow(2, 3, 4, 5, clothes, 2, 0.5f);
+        model->RenderBodyShadow(2, 3, 4, 5, cloths, 0.5f);
     }
 
     REQUIRE(drawer.shadows.size() == 1);
@@ -182,7 +183,8 @@ TEST_CASE("A shadow draws the casts it carries, whatever the frame's light is by
     RecordingDrawer drawer;
     {
         DrawerScope scope(drawer);
-        model->RenderBodyShadow(-1, -1, -1, -1, &cloth, 1, 1.f);
+        const CPhysicsCloth* const cloths[1] = {&cloth};
+        model->RenderBodyShadow(-1, -1, -1, -1, cloths, 1.f);
     }
     REQUIRE(drawer.shadows.size() == 1);
     Render::ModelDrawing::ShadowDraw draw = drawer.shadows.front();

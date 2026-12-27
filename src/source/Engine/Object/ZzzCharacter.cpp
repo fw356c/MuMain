@@ -7163,6 +7163,18 @@ enum class LinkedPartShadow
     Cloth,
 };
 
+// The shadow of the cape cloths c's draw shows: a hidden cloth would leave its shadow where c was when it was made.
+void RenderCloakShadow(const CHARACTER* c, BMD* b)
+{
+    std::array<CPhysicsCloth*, kMaxCloakCloths> drawn{};
+    const int count = DrawnCloakCloths(c, drawn);
+    if (count == 0)
+        return;
+    std::array<const CPhysicsCloth*, kMaxCloakCloths> cloths{};
+    std::copy_n(drawn.begin(), count, cloths.begin());
+    b->RenderBodyShadow(-1, -1, -1, -1, std::span(cloths.data(), static_cast<std::size_t>(count)));
+}
+
 LinkedPartShadow LinkedPartShadowOf(int type, const OBJECT& o)
 {
     switch (type)
@@ -7359,7 +7371,7 @@ vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const P
             b->RenderBodyShadow();
             break;
         case LinkedPartShadow::Cloth:
-            b->RenderBodyShadow(-1, -1, -1, -1, o->m_pCloth, o->m_byNumCloth);
+            RenderCloakShadow(c, b);
             break;
         case LinkedPartShadow::None:
             break;
@@ -9155,7 +9167,31 @@ bool IsCloakClothHidden(const CHARACTER* c, int i, const vec3_t light)
     }
     return false;
 }
+} // namespace
 
+int DrawnCloakCloths(const CHARACTER* c, const std::span<CPhysicsCloth*, kMaxCloakCloths> drawn)
+{
+    const OBJECT* o = &c->Object;
+    if (o->m_pCloth == nullptr || g_isCharacterBuff(o, eBuff_Cloaking))
+        return 0;
+    const Cloak cloak = CloakOf(c, o);
+    if (!cloak.shown)
+        return 0;
+
+    auto* const cloths = static_cast<CPhysicsCloth*>(o->m_pCloth);
+    const int clothCount = std::min<int>(o->m_byNumCloth, kMaxCloakCloths);
+    int count = 0;
+    for (int i = 0; i < clothCount; i++)
+    {
+        if (IsCloakClothHidden(c, i, cloak.light) || cloths[i].GetOwner() == nullptr)
+            continue;
+        drawn[count++] = &cloths[i];
+    }
+    return count;
+}
+
+namespace
+{
 void UpdateCloakCloth(CHARACTER* c, OBJECT* o)
 {
     const Cloak cloak = CloakOf(c, o);
@@ -10319,15 +10355,11 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
         }
     }
 
-    if (cloak.shown && !g_isCharacterBuff(o, eBuff_Cloaking) && o->m_pCloth)
+    std::array<CPhysicsCloth*, kMaxCloakCloths> cloths{};
+    const int clothCount = DrawnCloakCloths(c, cloths);
+    for (int i = 0; i < clothCount; i++)
     {
-        auto* pCloth = (CPhysicsCloth*)o->m_pCloth;
-        for (int i = 0; i < o->m_byNumCloth; i++)
-        {
-            if (IsCloakClothHidden(c, i, cloak.light) || pCloth[i].GetOwner() == NULL)
-                continue;
-            pCloth[i].Render(&cloak.light);
-        }
+        cloths[i]->Render(&cloak.light);
     }
 
 
