@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace GameShop
@@ -27,7 +29,24 @@ struct BuyOption
     wchar_t m_szItemPrice[kBuyOptionTextLength] = {};
     wchar_t m_szItemPeriod[kBuyOptionTextLength] = {};
     wchar_t m_szAttribute[kBuyOptionTextLength] = {};
+    wchar_t m_szLabel[kBuyOptionTextLength] = {}; // The row of the option, see FormatBuyOptionLabel.
 };
+
+// What the row of an option shows, from its product lines in the script: the quantity and its unit ("Quantity@10@un."),
+// the period (the time a product lasts, already in its unit, e.g. 7 and "Day") and the price with its coin.
+struct BuyOptionLabelParts
+{
+    int quantity = 0;
+    std::wstring_view quantityUnit;
+    int period = 0;
+    std::wstring_view periodUnit;
+    std::wstring_view price;
+};
+
+// The row of an option in the buy dialog, e.g. "10 un. - 90 WCoin (C)" or "7 Day - 150 WCoin (C)": the quantity when
+// it is more than one or the option has no period, the period when it has one, and the price. The options of a package
+// differ in these, while their names are the same in the original scripts, so the rows showed one name several times.
+std::wstring FormatBuyOptionLabel(const BuyOptionLabelParts& parts);
 
 // The options offered for one package and which is picked. Held as a price sequence rather than a
 // row index: the dialog is rebuilt whenever the package changes, and an index would survive into

@@ -23,6 +23,7 @@ static_assert(GameShop::kBuyOptionTextLength == MAX_TEXT_LENGTH);
 #include "ShopScriptItem.h"
 
 #include <algorithm>
+#include <string>
 
 CMsgBoxIGSBuySelectItem::CMsgBoxIGSBuySelectItem()
 {
@@ -166,7 +167,9 @@ void CMsgBoxIGSBuySelectItem::SyncRmlModel()
     int index = 0;
     for (const GameShop::BuyOption& option : m_BuyOptions.Options())
     {
-        rows.push_back({StringUtils::WideToNarrow(option.m_szItemName), index == selected});
+        // The row tells the options apart by quantity, period and price (see GameShop::FormatBuyOptionLabel).
+        const wchar_t* rowText = option.m_szLabel[0] != L'\0' ? option.m_szLabel : option.m_szItemName;
+        rows.push_back({StringUtils::WideToNarrow(rowText), index == selected});
         ++index;
     }
     SyncField(binder, &BuySelectRmlModel::options, "options", std::move(rows));
@@ -264,10 +267,59 @@ CALLBACK_RESULT CMsgBoxIGSBuySelectItem::CancelBtnDown(class CMessageBoxBase* pO
     return CALLBACK_BREAK;
 }
 
-void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPriceSeq, int iProductSeq, wchar_t* pszPriceUnit, int iCashType)
+namespace
+{
+// The texts of an option from the product lines of the script: its name, price, period, quantity and the row which
+// the dialog lists (see GameShop::FormatBuyOptionLabel).
+void ReadOptionTexts(GameShop::BuyOption& option, int iProductSeq, int iPriceSeq, const wchar_t* pszPriceUnit)
+{
+    int iValue = 0;
+    wchar_t szText[MAX_TEXT_LENGTH] = {};
+
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                   CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, szText);
+    wcscpy(option.m_szItemName, szText);
+
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                   CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_PRICE, iValue, szText);
+    mu_swprintf(option.m_szItemPrice, L"%ls %ls", szText, pszPriceUnit);
+
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(
+        iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+    const int period = std::max(iValue, 0);
+    const std::wstring periodUnit = szText;
+    if (period > 0)
+    {
+        mu_swprintf(option.m_szItemPeriod, L"%d %ls", period, szText);
+    }
+    else
+    {
+        mu_swprintf(option.m_szItemPeriod, L"-");
+    }
+
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM,
+                                                   iValue, szText);
+    const int quantity = std::max(iValue, 0);
+    if (quantity > 0)
+    {
+        mu_swprintf(option.m_szAttribute, I18N::Game::QuantityDDurationS, quantity, option.m_szItemPeriod);
+    }
+    else
+    {
+        mu_swprintf(option.m_szAttribute, I18N::Game::DurationS, option.m_szItemPeriod);
+    }
+
+    const std::wstring label =
+        GameShop::FormatBuyOptionLabel({quantity, szText, period, periodUnit, option.m_szItemPrice});
+    mu_swprintf(option.m_szLabel, L"%ls", label.c_str());
+}
+} // namespace
+
+void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPriceSeq, int iProductSeq,
+                                      wchar_t* pszPriceUnit, int iCashType)
 {
     int iValue;
-    wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
+    wchar_t szText[MAX_TEXT_LENGTH] = {};
 
     GameShop::BuyOption Item;
     Item = GameShop::BuyOption{};
@@ -276,38 +328,15 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
     Item.m_iPriceSeq = iPriceSeq;
     Item.m_iCashType = iCashType;
 
-    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
+    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
+                                                   CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
     Item.m_wItemCode = iValue;
 
     g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
                                                    CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMLEVEL, iValue, szText);
     Item.m_iItemLevel = std::max(iValue, 0);
 
-    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMNAME, iValue, szText);
-    wcscpy(Item.m_szItemName, szText);
-
-    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_PRICE, iValue, szText);
-    mu_swprintf(Item.m_szItemPrice, L"%ls %ls", szText, pszPriceUnit);
-
-    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
-    if (iValue > 0)
-    {
-        mu_swprintf(Item.m_szItemPeriod, L"%d %ls", iValue, szText);
-    }
-    else
-    {
-        mu_swprintf(Item.m_szItemPeriod, L"-");
-    }
-
-    g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM, iValue, szText);
-    if (iValue > 0)
-    {
-        mu_swprintf(Item.m_szAttribute, I18N::Game::QuantityDDurationS, iValue, Item.m_szItemPeriod);
-    }
-    else
-    {
-        mu_swprintf(Item.m_szAttribute, I18N::Game::DurationS, Item.m_szItemPeriod);
-    }
+    ReadOptionTexts(Item, iProductSeq, iPriceSeq, pszPriceUnit);
 
     m_BuyOptions.Add(Item);
     m_BuyOptions.SelectLast();

@@ -2,6 +2,44 @@
 
 namespace GameShop
 {
+namespace
+{
+constexpr std::wstring_view kLabelSeparator = L" - ";
+
+void AppendPart(std::wstring& label, std::wstring_view part)
+{
+    if (part.empty())
+        return;
+    if (!label.empty())
+        label += kLabelSeparator;
+    label += part;
+}
+
+std::wstring ValueWithUnit(int value, std::wstring_view unit)
+{
+    std::wstring text = std::to_wstring(value);
+    if (!unit.empty())
+    {
+        text += L' ';
+        text += unit;
+    }
+    return text;
+}
+} // namespace
+
+std::wstring FormatBuyOptionLabel(const BuyOptionLabelParts& parts)
+{
+    const bool hasPeriod = parts.period > 0;
+    const bool showQuantity = parts.quantity > 1 || (parts.quantity > 0 && !hasPeriod);
+    std::wstring label;
+    if (showQuantity)
+        AppendPart(label, ValueWithUnit(parts.quantity, parts.quantityUnit));
+    if (hasPeriod)
+        AppendPart(label, ValueWithUnit(parts.period, parts.periodUnit));
+    AppendPart(label, parts.price);
+    return label;
+}
+
 void BuyOptionSelection::Clear()
 {
     m_Options.clear();

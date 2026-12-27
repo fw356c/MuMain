@@ -89,3 +89,24 @@ TEST_CASE("an absent sequence or an out-of-range row changes nothing")
     CHECK(sel.Selected()->m_iPriceSeq == 7);
     CHECK(sel.SelectRow(0));
 }
+
+TEST_CASE("an option's row shows the quantity of a quantity-based product and its price")
+{
+    using GameShop::FormatBuyOptionLabel;
+    CHECK(FormatBuyOptionLabel({10, L"un.", 0, L"", L"90 WCoin (C)"}) == L"10 un. - 90 WCoin (C)");
+    CHECK(FormatBuyOptionLabel({1, L"un.", 0, L"", L"10 WCoin (C)"}) == L"1 un. - 10 WCoin (C)");
+}
+
+TEST_CASE("an option's row shows the period of a timed product, and its quantity only above one")
+{
+    using GameShop::FormatBuyOptionLabel;
+    CHECK(FormatBuyOptionLabel({1, L"un.", 7, L"Day", L"150 WCoin (C)"}) == L"7 Day - 150 WCoin (C)");
+    CHECK(FormatBuyOptionLabel({2, L"un.", 12, L"Hour", L"40 WCoin (C)"}) == L"2 un. - 12 Hour - 40 WCoin (C)");
+}
+
+TEST_CASE("an option's row without quantity and period shows the price alone")
+{
+    using GameShop::FormatBuyOptionLabel;
+    CHECK(FormatBuyOptionLabel({-1, L"", -1, L"", L"5 WCoin (P)"}) == L"5 WCoin (P)");
+    CHECK(FormatBuyOptionLabel({3, L"", 0, L"", L""}) == L"3");
+}
