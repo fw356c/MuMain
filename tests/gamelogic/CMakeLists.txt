@@ -82,6 +82,17 @@ mu_add_test(
         MuClient
 )
 
+# Map objects whose type names no model slot (the Arena's damaged object record): not created, not drawn.
+mu_add_test(
+    NAME test_map_object_model_slots
+    SOURCES
+        test_map_object_model_slots.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+target_compile_definitions(test_map_object_model_slots PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
+
 mu_add_test(
     NAME test_reference_frame_steps
     SOURCES

@@ -17,6 +17,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Core/Utilities/FrameProfiler.h"
+#include "Core/Utilities/Log/MuLogger.h"
 #include <array>
 #include <optional>
 #include <unordered_map>
@@ -318,6 +319,23 @@ static float (*DrawPose(const OBJECT* o, BMD* b, bool Translate, const ObjectGho
 
 namespace
 {
+// Whether `type` names a slot of Models[]: an object of any other type has no model to pose or draw, and reading
+// Models[type] for it reads memory outside the models.
+bool IsModelSlot(int type)
+{
+    return type >= 0 && type < MAX_MODELS;
+}
+
+// The draw of an object with no model slot is left out; said once, as it would repeat every frame.
+void LogDrawWithoutModelSlot(int type)
+{
+    static bool logged = false;
+    if (logged)
+        return;
+    logged = true;
+    MU_LOG_ERROR(mu::log::Get("render"), "An object of type {} has no model slot; its draws are left out", type);
+}
+
 // The draw bones of the objects posed by this frame's draws; cleared when the frame's object draws begin.
 std::unordered_map<const OBJECT*, vec34_t*> s_drawnPoses;
 } // namespace
@@ -3061,6 +3079,11 @@ private:
 
 void RenderObject(const OBJECT* o, bool Translate, int Select, bool cloakedOutline, const ObjectGhost* ghost)
 {
+    if (!IsModelSlot(o->Type))
+    {
+        LogDrawWithoutModelSlot(o->Type);
+        return;
+    }
     const ModelLodScope lod(*o);
     // Split only for map objects; characters' parts come through here too.
     const bool mapObject = FrameProfiler::CurrentPass() == FrameProfiler::Pass::Objects;
@@ -5095,6 +5118,14 @@ OBJECT* CreateObject(int Type, vec3_t Position, vec3_t Angle, float Scale)
     int i = (int)(Position[0] / (16 * TERRAIN_SCALE));
     int j = (int)(Position[1] / (16 * TERRAIN_SCALE));
     if (i < 0 || j < 0 || i >= 16 || j >= 16) return NULL;
+    // A map file's record can be damaged: the Arena's (World7) has one of type -515 in the corner the pens are in.
+    if (!IsModelSlot(Type))
+    {
+        MU_LOG_WARN(mu::log::Get("data"),
+                    "A map object of type {} at ({:.0f}, {:.0f}) has no model slot; it is left out", Type,
+                    Position[0] / TERRAIN_SCALE, Position[1] / TERRAIN_SCALE);
+        return NULL;
+    }
 
     BYTE Block = i * 16 + j;
     OBJECT_BLOCK* ob = &ObjectBlock[Block];
