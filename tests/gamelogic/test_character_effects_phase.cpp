@@ -34,6 +34,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "World/MapInfra/w_MapProcess.h"
 
+#include "../data/ClientDataScope.h"
 #include "../data/ItemModelDatabaseScope.h"
 #include "ShippedLooksScope.h"
 #include "RepeatedDraws.h"
@@ -42,9 +43,11 @@
 #include <array>
 #include <cstring>
 #include <cwchar>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <new>
+#include <string>
 #include <vector>
 
 extern float BoneScale;
@@ -1054,6 +1057,25 @@ TEST_CASE("A shadow pass draws shadows while it lasts and leaves the object's ow
     CHECK_FALSE(o.EnableShadow);
     o.EnableShadow = true;
     CHECK(DrawsShadow(&o));
+}
+
+TEST_CASE("An archangel's shadow leaves out the mesh of its light wings [effects]")
+{
+    ClientDataScope data{std::filesystem::path(MU_TEST_DATA_DIR).parent_path()};
+    const auto wingTexture = [](int monster, const wchar_t* file)
+    {
+        BMD model;
+        wchar_t folder[] = L"Data\\NPC\\";
+        std::wstring name = file;
+        REQUIRE(model.Open2(folder, name.data()));
+        const int mesh = ArchangelWingMesh(monster);
+        REQUIRE(mesh >= 0);
+        REQUIRE(mesh < model.NumMeshs);
+        return std::string(model.Textures[mesh].FileName);
+    };
+    CHECK(wingTexture(MONSTER_ARCHANGEL, L"BloodCastle01.bmd") == "ju01_R.jpg");
+    CHECK(wingTexture(MONSTER_MESSENGER_OF_ARCH, L"BloodCastle02.bmd") == "ju01_R.jpg");
+    CHECK(ArchangelWingMesh(MONSTER_BULL_FIGHTER) == ShadowPass::ObjectHiddenMesh);
 }
 
 TEST_CASE("Drawing a held part sets up its own item object and leaves the shared one as it stands [effects]")

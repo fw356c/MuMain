@@ -9835,6 +9835,19 @@ void RenderChristmasCompanions(const CHARACTER* c, vec3_t light, bool Translate,
     }
 }
 
+int ArchangelWingMesh(int monster)
+{
+    switch (monster)
+    {
+    case MONSTER_ARCHANGEL:
+        return 3;
+    case MONSTER_MESSENGER_OF_ARCH:
+        return 2;
+    default:
+        return ShadowPass::ObjectHiddenMesh;
+    }
+}
+
 void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
 {
     if (g_isCharacterBuff(o, eBuff_CrywolfNPCHide))
@@ -9960,10 +9973,7 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
             if (o->Type != MODEL_STATUE_OF_SAINT && o->Type != MODEL_CASTLE_GATE &&
                 !(o->Type >= MODEL_FACE && o->Type <= MODEL_FACE + 6))
             {
-                // An archangel's shadow leaves out its wings' mesh.
-                const bool archangel =
-                    c->MonsterIndex == MONSTER_ARCHANGEL || c->MonsterIndex == MONSTER_MESSENGER_OF_ARCH;
-                const ShadowPass shadow(archangel ? 2 : ShadowPass::ObjectHiddenMesh);
+                const ShadowPass shadow(ArchangelWingMesh(c->MonsterIndex));
                 RenderPartObject(&c->Object, o->Type, NULL, c->Light, o->Alpha, 0, 0, 0, false, false, Translate);
             }
             if (c->MonsterIndex == MONSTER_ARCHANGEL || c->MonsterIndex == MONSTER_MESSENGER_OF_ARCH)

@@ -116,6 +116,10 @@ inline constexpr int kMaxCloakCloths = 6;
 // out (hidden for the cape worn, destroyed) keeps the points it was made with, where the character then stood.
 int DrawnCloakCloths(const CHARACTER* c, std::span<CPhysicsCloth*, kMaxCloakCloths> drawn);
 
+// The mesh of an archangel's or its messenger's light wings, which their shadow leaves out: the wings are additive
+// quads, solid black in a shadow. ShadowPass::ObjectHiddenMesh for every other monster.
+int ArchangelWingMesh(int monster);
+
 // Whether c wears a full set; also sets EquipmentLevelSet and g_bAddDefense, and in Chaos Castle its unit.
 bool CheckFullSet(CHARACTER* c);
 // The same check for a draw: it sets nothing.
