@@ -12,10 +12,14 @@
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/Touch/HeroAvatar.h"
 #include "UI/HUD/Touch/TouchControl.h"
+#include "UI/Inventory/ItemEnduranceInfo.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "World/MapInfra/MapManager.h"
 
+#include <algorithm>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace UI::Touch::Status
 {
@@ -116,6 +120,11 @@ void SyncHero(RmlModelBinder<Model>& binder)
     SyncField(binder, &Model::sdText, "sd_text", GaugeText(gauges.sd));
     const bool poisoned = g_isCharacterBuff((&Hero->Object), eDeBuff_Poison);
     SyncField(binder, &Model::poisoned, "poisoned", poisoned);
+
+    std::vector<PetLifeEntry> pets;
+    for (const UI::ItemEndurance::PetLife& pet : UI::ItemEndurance::ReadPetLives())
+        pets.push_back({Narrow(pet.name.c_str()), std::clamp(pet.fraction, 0.f, 1.f)});
+    SyncField(binder, &Model::pets, "pets", std::move(pets));
 }
 
 void SyncExperience(RmlModelBinder<Model>& binder)

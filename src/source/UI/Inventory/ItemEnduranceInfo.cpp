@@ -13,6 +13,7 @@
 #include "Character/CharacterManager.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -330,6 +331,30 @@ const char* DurabilityBand(int durability, int maxDurability)
 }
 } // namespace
 
+std::vector<UI::ItemEndurance::PetLife> UI::ItemEndurance::ReadPetLives()
+{
+    constexpr float FullPetDurability = 255.f;
+    constexpr float FullSummonLife = 100.f;
+
+    std::vector<PetLife> pets;
+    if (HasHelperLifeFrame())
+    {
+        wchar_t name[256] = {};
+        HelperLifeFrameName(name);
+        pets.push_back({name, CharacterMachine->Equipment[EQUIPMENT_HELPER].Durability / FullPetDurability});
+    }
+    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD && Hero->m_pPet != nullptr)
+    {
+        pets.push_back(
+            {I18N::Game::DarkRaven, CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Durability / FullPetDurability});
+    }
+    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF && SummonLife > 0)
+    {
+        pets.push_back({I18N::Game::SummonedMonsterHP, SummonLife / FullSummonLife});
+    }
+    return pets;
+}
+
 void mu::ui::window::CItemEnduranceInfo::SyncDocVisibility(bool sceneAllowsShow)
 {
     m_sceneAllowsShow = sceneAllowsShow;
@@ -409,27 +434,14 @@ void mu::ui::window::CItemEnduranceInfo::SyncLeftColumn()
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::covered, "covered", UI::Touch::IsPopoverOpen());
 
     std::vector<PetFrameEntry> pets;
-    const auto addFrame = [&](const wchar_t* name, int life, int maxLife)
+    // The touch HUD shows them in the hero's status frame instead.
+    if (!Core::Input::Touch::IsEnabled())
     {
-        PetFrameEntry frame;
-        frame.barWidth = (static_cast<float>(life) / static_cast<float>(maxLife)) * static_cast<float>(PETHP_BAR_WIDTH);
-        frame.name = StringUtils::WideToNarrow(name);
-        pets.push_back(std::move(frame));
-    };
-
-    if (HasHelperLifeFrame())
-    {
-        szText[0] = L'\0';
-        HelperLifeFrameName(szText);
-        addFrame(szText, CharacterMachine->Equipment[EQUIPMENT_HELPER].Durability, 255);
-    }
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD && Hero->m_pPet != nullptr)
-    {
-        addFrame(I18N::Game::DarkRaven, CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Durability, 255);
-    }
-    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF && SummonLife > 0)
-    {
-        addFrame(I18N::Game::SummonedMonsterHP, SummonLife, 100);
+        for (const PetLife& pet : ReadPetLives())
+        {
+            pets.push_back(
+                {pet.fraction * static_cast<float>(PETHP_BAR_WIDTH), StringUtils::WideToNarrow(pet.name.c_str())});
+        }
     }
 
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::pets, "pets", std::move(pets));

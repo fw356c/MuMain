@@ -200,7 +200,18 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
     Core::Input::Touch::SetControlProvider(this);
     ShowItemIconsIn(document);
     SyncQuietMessages(true);
+    SyncStatusFrameHeight(document);
     SyncModel();
+}
+
+void TouchHud::SyncStatusFrameHeight(Rml::ElementDocument* document)
+{
+    Rml::Element* frame = document->GetElementById(StatusRootId);
+    const float height = frame != nullptr ? frame->GetBox().GetSize(Rml::BoxArea::Border).y : 0.f;
+    if (height == m_statusFrameHeight)
+        return;
+    m_statusFrameHeight = height;
+    UI::Placement::Invalidate();
 }
 
 int TouchHud::ControlAt(float x, float y)
@@ -329,6 +340,11 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("hero_level", &model.heroLevel);
     constructor.Bind("hero_level_number", &model.heroLevelNumber);
     constructor.Bind("hero_place", &model.heroPlace);
+    auto pet = constructor.RegisterStruct<PetLifeEntry>();
+    pet.RegisterMember("name", &PetLifeEntry::name);
+    pet.RegisterMember("fraction", &PetLifeEntry::fraction);
+    constructor.RegisterArray<std::vector<PetLifeEntry>>();
+    constructor.Bind("pets", &model.pets);
     constructor.Bind("hp_fraction", &model.hpFraction);
     constructor.Bind("mp_fraction", &model.mpFraction);
     constructor.Bind("ag_fraction", &model.agFraction);

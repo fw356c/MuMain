@@ -57,6 +57,8 @@ private:
 
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     void BindLabels(Rml::DataModelConstructor& constructor, Model& model);
+    // The frame grows a line with pets; what the workspace stands under it then moves along.
+    void SyncStatusFrameHeight(Rml::ElementDocument* document);
     void SyncModel();
     void SyncSkills();
     void SyncSkillList();
@@ -96,6 +98,8 @@ private:
     // The skill tapped in the open list, to go on the next shortcut tapped.
     std::optional<int> m_assignedSkill;
     bool m_labelsSynced = false;
+    // The status frame's laid out height, in px: a line more with pets.
+    float m_statusFrameHeight = 0.f;
     // The chat was set to the touch layout's few lines once; the player's own setting wins after that.
     bool m_chatShortened = false;
 };

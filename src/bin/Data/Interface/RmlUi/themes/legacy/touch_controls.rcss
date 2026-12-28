@@ -1073,6 +1073,32 @@
 }
 #status_hp .bar-text { font-size: 12dp; line-height: 15dp; font-weight: bold; }
 #status_ag .bar-text, #status_sd .bar-text { font-size: 9dp; line-height: 9dp; }
+/* The pets' lives: a line of green bars as low as AG and SD, sharing the gauges' width; the frame grows by it. */
+#status_pets {
+	position: absolute;
+	left: 64dp;
+	top: 64dp;
+	width: 156dp;
+	height: 11dp;
+	display: flex;
+	flex-direction: row;
+	column-gap: 2dp;
+	pointer-events: none;
+}
+.pet-bar {
+	display: block;
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	height: 11dp;
+	box-sizing: border-box;
+	border: 1dp #6a5430;
+	background-color: rgba(0, 0, 0, 190);
+}
+.pet-bar .bar-fill { decorator: linear-gradient(to bottom, #7ae05a 0%, #259a2c 55%, #0c4a14 100%); }
+.pet-bar .bar-text { font-size: 9dp; line-height: 9dp; }
+#status_frame.with-pets { height: 90dp; }
+#status_frame.with-pets #status_place { top: 75dp; }
 /* The map and the hero's tile, a small line under the gauges. */
 #status_place {
 	position: absolute;

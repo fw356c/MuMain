@@ -68,6 +68,8 @@ namespace mu::ui::window
         struct BuffStripRmlModel
         {
             std::vector<BuffEntry> buffs;
+            // The duel's score is up, which a theme may have where the strip stands.
+            bool inDuel = false;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, BuffStripRmlModel& model);
         UI::RmlBridge::ThemedView<BuffStripRmlModel> m_RmlView{"buff_strip",

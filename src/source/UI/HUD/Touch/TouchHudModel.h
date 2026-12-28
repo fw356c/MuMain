@@ -13,6 +13,15 @@
 
 namespace UI::Touch
 {
+// A pet's life in the hero's status frame.
+struct PetLifeEntry
+{
+    Rml::String name;
+    float fraction = 0.f;
+
+    bool operator==(const PetLifeEntry&) const = default;
+};
+
 struct TouchHudModel
 {
     // The fight buttons.
@@ -72,6 +81,8 @@ struct TouchHudModel
     float hpFraction = 0.f, mpFraction = 0.f, agFraction = 0.f, sdFraction = 0.f;
     Rml::String hpText, mpText, agText, sdText;
     bool poisoned = false;
+    // The pets' lives, a bar each under the gauges.
+    std::vector<PetLifeEntry> pets;
 
     // The experience bar along the bottom edge: progress through the level and its percentage.
     float expFraction = 0.f;

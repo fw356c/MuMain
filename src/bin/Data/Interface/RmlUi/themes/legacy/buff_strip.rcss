@@ -273,3 +273,10 @@
 	font-effect: outline(1dp #000000);
 	pointer-events: none;
 }
+
+/* With the touch controls the strip is one line along the top, from the status frame (its right end 238dp) to the
+   menu row (its left 398dp from the world's right), so the announcements have the lines under it. During a duel the
+   score stands there (workspace.rcss) and the strip goes under it. */
+body.touch #strip_slot { left: 246dp; width: calc(max(var(--world-right, 100%) - 648dp, 100dp)); }
+body.touch #panel { width: 100%; top: 6dp; }
+body.touch #strip_slot.in-duel #panel { top: 56dp; }

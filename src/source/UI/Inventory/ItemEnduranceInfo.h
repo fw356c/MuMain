@@ -9,10 +9,26 @@
 #include "UI/Inventory/ItemEnduranceRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
+#include <string>
+#include <vector>
+
 namespace Rml
 {
 class ElementDocument;
 }
+
+namespace UI::ItemEndurance
+{
+// The life of a pet that shows it: the equipped helper, the dark lord's raven, the elf's summon.
+struct PetLife
+{
+    std::wstring name;
+    float fraction = 0.f;
+};
+
+// The hero's, in that order.
+[[nodiscard]] std::vector<PetLife> ReadPetLives();
+} // namespace UI::ItemEndurance
 
 namespace mu::ui::window
 {

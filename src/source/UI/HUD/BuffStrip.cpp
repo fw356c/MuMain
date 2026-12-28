@@ -16,6 +16,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include "Data/GameData/BuffData/BuffDatabase.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
+#include "GameLogic/Combat/DuelMgr.h"
 #include "GameLogic/Buffs/BuffTooltipLines.h"
 #include "Data/GameData/BuffData/BuffLineTexts.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
@@ -197,6 +198,7 @@ void CBuffStrip::BindRmlModel(Rml::DataModelConstructor& c, BuffStripRmlModel& m
         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) { m_Tooltip.Leave(event); });
 
     c.Bind("buffs", &model.buffs);
+    c.Bind("in_duel", &model.inDuel);
 }
 
 void CBuffStrip::BuildRmlUi()
@@ -283,6 +285,12 @@ void CBuffStrip::SyncRmlModel()
     {
         model.buffs.swap(m_BuildingEntries);
         m_RmlView.MarkDirty("buffs");
+    }
+    const bool inDuel = g_DuelMgr.IsDuelEnabled() != FALSE;
+    if (inDuel != model.inDuel)
+    {
+        model.inDuel = inDuel;
+        m_RmlView.MarkDirty("in_duel");
     }
     SyncTooltip();
 }
