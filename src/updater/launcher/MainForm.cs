@@ -47,7 +47,7 @@ internal sealed class MainForm : ThemeForm
     private const double SpeedSmoothing = 0.3;
 
     private readonly LauncherEnvironment _environment;
-    private readonly LauncherSkin _skin;
+    private LauncherSkin _skin;
     private readonly System.Windows.Forms.Timer _animation = new() { Interval = SwiftInterval };
     private readonly Stopwatch _animationClock = new();
     private readonly bool _animated = MotionPreference.Allowed;
@@ -69,7 +69,7 @@ internal sealed class MainForm : ThemeForm
     private readonly CancellationTokenSource _closing = new();
 
     private UpdateSession? _session;
-    private SoundPackSession? _sounds;
+    private OptionalPackSession? _sounds;
     private string _launch = LauncherEnvironment.FallbackLaunch;
     private bool _retryMode;
     private long _lastBytes;
@@ -368,6 +368,7 @@ internal sealed class MainForm : ThemeForm
             OnUpdateFinished(result);
             if (!result.LauncherReplaced)
             {
+                await UpdateSkinAsync(http, verifier, updateUrl);
                 await UpdateSoundsAsync(http, verifier, updateUrl);
             }
         }
@@ -386,11 +387,43 @@ internal sealed class MainForm : ThemeForm
         }
     }
 
+    // Without a word to the player: it is small, and the launcher looks complete without it.
+    private async Task UpdateSkinAsync(HttpClient http, UpdateSignatureVerifier verifier, Uri updateUrl)
+    {
+        try
+        {
+            var pack = new OptionalPackSession(http, OptionalPack.LauncherSkin, updateUrl, verifier, _environment.ClientRoot, new UpdateProgress());
+            if (await pack.RunAsync(_closing.Token))
+            {
+                ShowNewSkin();
+            }
+        }
+        catch (UpdateException exception)
+        {
+            LauncherLog.Write(_environment.ClientRoot, $"Pictures not updated: {exception.Message} {exception.InnerException?.Message}");
+        }
+    }
+
+    // The flash of a finished update covers the change of picture.
+    private void ShowNewSkin()
+    {
+        if (_leaving)
+        {
+            return;
+        }
+
+        _skin.Dispose();
+        _skin = LauncherSkin.Load(_environment.ClientRoot);
+        BuildScene();
+        IgniteScene();
+        Invalidate();
+    }
+
     // The game is ready before its sounds: Jogar stays unlocked, and what is missing comes with the next start.
     private async Task UpdateSoundsAsync(HttpClient http, UpdateSignatureVerifier verifier, Uri updateUrl)
     {
         _session = null;
-        _sounds = new SoundPackSession(http, updateUrl, verifier, _environment.ClientRoot, new UpdateProgress());
+        _sounds = new OptionalPackSession(http, OptionalPack.Sounds, updateUrl, verifier, _environment.ClientRoot, new UpdateProgress());
         _lastBytes = 0;
         _speed = 0;
         _progressTimer.Start();

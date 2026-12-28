@@ -47,13 +47,14 @@ The launcher never touches a file the manifest doesn't list, and refuses even li
 | No real public key built in (developer build) | Warning "Atualização não configurada…"; no update at all, Jogar opens the client as it is |
 
 After the client's update, with Jogar already unlocked, the launcher downloads the missing sounds and music from
-`sounds/` beside the PC channel (`Core/SoundPackSession`, `src/updater/sounds/README.md`). A failure only goes to the
+`sounds/` beside the PC channel (`Core/OptionalPackSession`, `src/updater/sounds/README.md`). A failure only goes to the
 launcher's log. Starting the game closes the launcher; the files still missing come at its next start.
 
 ## The site's pictures
 
 The launcher shows the pictures of the server's site when the client folder has them in `launcher-skin/`; without
-them it draws a plain header. They are licensed to the server's owner: never add them to this repository.
+them it draws a plain header. After the client's update it downloads them from `launcher-skin/` beside the PC channel
+([`../skin/README.md`](../skin/README.md)); a failure only goes to the log. They are licensed to the server's owner: never add them to this repository.
 
 | File | Size |
 |---|---|

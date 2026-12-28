@@ -1,7 +1,10 @@
+using System.Runtime.InteropServices;
+
 namespace MuLauncher.Ui;
 
 /// <summary>
-/// The site's pictures, from the launcher-skin folder of the client. They are licensed to the server's owner, so they
+/// The site's pictures, from the launcher-skin folder of the client (<see cref="Core.OptionalPack.LauncherSkin"/> brings
+/// them). They are licensed to the server's owner, so they
 /// are not in the repository; a missing or broken picture is null and the launcher draws its own look instead.
 /// </summary>
 internal sealed class LauncherSkin : IDisposable
@@ -31,7 +34,7 @@ internal sealed class LauncherSkin : IDisposable
             using var picture = Image.FromStream(stream);
             return new Bitmap(picture);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or ExternalException or OutOfMemoryException)
         {
             return null;
         }

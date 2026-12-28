@@ -3,13 +3,13 @@ using NUnit.Framework;
 
 namespace MuLauncher.Tests;
 
-public class SoundPackSessionTests
+public class OptionalPackSessionTests
 {
-    private static async Task RunAsync(FakeChannel channel, string root)
+    private static async Task<bool> RunAsync(FakeChannel channel, string root, OptionalPack? pack = null)
     {
         using var http = new HttpClient(channel, disposeHandler: false);
         using var verifier = UpdateSignatureVerifier.FromPem(channel.PublicKeyPem)!;
-        await new SoundPackSession(http, FakeChannel.Url, verifier, root, new UpdateProgress()).RunAsync(CancellationToken.None);
+        return await new OptionalPackSession(http, pack ?? OptionalPack.Sounds, FakeChannel.Url, verifier, root, new UpdateProgress()).RunAsync(CancellationToken.None);
     }
 
     [Test]
@@ -65,5 +65,36 @@ public class SoundPackSessionTests
         var exception = Assert.ThrowsAsync<UpdateException>(() => RunAsync(channel, folder.Path));
 
         Assert.That(exception!.Failure, Is.EqualTo(UpdateFailure.InvalidSignature));
+    }
+
+    [Test]
+    public async Task SaysWhetherThePicturesChanged()
+    {
+        using var folder = new TempFolder();
+        using var channel = new FakeChannel("launcher-skin");
+        channel.AddFile("launcher-skin/header.jpg", "first");
+
+        Assert.That(await RunAsync(channel, folder.Path, OptionalPack.LauncherSkin), Is.True);
+        Assert.That(await RunAsync(channel, folder.Path, OptionalPack.LauncherSkin), Is.False);
+        channel.AddFile("launcher-skin/header.jpg", "second");
+        Assert.That(await RunAsync(channel, folder.Path, OptionalPack.LauncherSkin), Is.True);
+
+        Assert.That(File.ReadAllText(Path.Combine(folder.Path, "launcher-skin/header.jpg")), Is.EqualTo("second"));
+    }
+
+    [TestCase("Main.exe")]
+    [TestCase("Data/Sound/a.wav")]
+    [TestCase("launcher-skin/../Main.exe")]
+    public void RefusesPicturesOutsideTheirFolder(string path)
+    {
+        using var folder = new TempFolder();
+        using var channel = new FakeChannel("launcher-skin");
+        channel.AddFile("launcher-skin/header.jpg", "art");
+        channel.AddFile(path, "other");
+
+        var exception = Assert.ThrowsAsync<UpdateException>(() => RunAsync(channel, folder.Path, OptionalPack.LauncherSkin));
+
+        Assert.That(exception!.Failure, Is.EqualTo(UpdateFailure.InvalidManifest));
+        Assert.That(Directory.Exists(Path.Combine(folder.Path, "launcher-skin")), Is.False);
     }
 }
