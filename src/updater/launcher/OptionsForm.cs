@@ -8,11 +8,15 @@ namespace MuLauncher;
 /// in the player's folder (see <see cref="UserFolderLocator"/>). Every other line of the file stays as it is; login,
 /// saved password and server keys are never shown or written. "Padrão" puts back the shipped defaults.
 /// </summary>
-internal sealed class OptionsForm : Form
+internal sealed class OptionsForm : ThemeForm
 {
-    private const int WindowWidth = 660;
-    private const int WindowHeight = 480;
-    private const int GroupColumnWidth = 150;
+    private const int WindowWidth = 740;
+    private const int WindowHeight = 580;
+    private const int HeaderHeight = 56;
+    private const int TitleSize = 16;
+    private const int TabHeight = 42;
+    private const int WindowButtonSize = 32;
+    private const int GroupColumnWidth = 160;
     private const int EdgePadding = 20;
     private const int BottomBarHeight = 64;
     private const string DefaultsFileName = UserFolderLocator.DefaultsFile;
@@ -22,7 +26,7 @@ internal sealed class OptionsForm : Form
     private readonly Dictionary<GameSetting, SettingEditor> _editors = new();
     private readonly ResolutionEditor _resolution = new(DisplayModes.OfPrimaryDisplay());
     private readonly Dictionary<string, Panel> _groupPanels = new();
-    private readonly Dictionary<string, GoldButton> _groupButtons = new();
+    private readonly Dictionary<string, GroupTab> _groupButtons = new();
 
     public OptionsForm(string clientRoot)
     {
@@ -36,44 +40,50 @@ internal sealed class OptionsForm : Form
         SelectGroup(GameSettingsCatalog.Groups[0]);
     }
 
-    protected override void OnPaint(PaintEventArgs e) => LauncherTheme.PaintWindowBackground(e.Graphics, ClientRectangle);
+    protected override int DragHeight => HeaderHeight;
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var header = Scaled(0, 0, WindowWidth, HeaderHeight);
+        LauncherTheme.PaintPlainHeader(e.Graphics, header, 0);
+        using var titleFont = LauncherTheme.TitleFont(LogicalToDeviceUnits(TitleSize), GraphicsUnit.Pixel);
+        LauncherTheme.DrawTitleText(e.Graphics, "OPÇÕES DO JOGO", titleFont, header, Color.White);
+        LauncherTheme.PaintFootGlow(e.Graphics, ClientRectangle, LogicalToDeviceUnits(18));
+        using var line = new Pen(LauncherTheme.Line);
+        e.Graphics.DrawLine(line, 0, header.Bottom, Width, header.Bottom);
+        e.Graphics.DrawRectangle(line, 0, 0, Width - 1, Height - 1);
+    }
 
     private void BuildWindow()
     {
         Text = "Opções do jogo";
         ClientSize = new Size(WindowWidth, WindowHeight);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        BackColor = LauncherTheme.StoneDark;
-        ForeColor = LauncherTheme.Text;
         Font = LauncherTheme.BodyFont(9.5f);
-        DoubleBuffered = true;
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96f, 96f);
 
-        var groupTop = EdgePadding;
+        var groupTop = HeaderHeight + EdgePadding;
         foreach (var group in GameSettingsCatalog.Groups)
         {
             AddGroup(group, groupTop);
-            groupTop += 48;
+            groupTop += TabHeight + 4;
         }
 
+        var close = new WindowButton(closes: true) { DialogResult = DialogResult.Cancel };
+        Place(close, WindowWidth - WindowButtonSize - 12, 12, WindowButtonSize, WindowButtonSize);
         BuildBottomBar();
     }
 
     private void AddGroup(string group, int top)
     {
-        var button = new GoldButton { Text = group };
-        button.SetBounds(EdgePadding, top, GroupColumnWidth - EdgePadding / 2, 40);
+        var button = new GroupTab { Text = group };
+        button.SetBounds(EdgePadding, top, GroupColumnWidth - EdgePadding / 2, TabHeight);
         button.Click += (_, _) => SelectGroup(group);
         Controls.Add(button);
         _groupButtons[group] = button;
 
-        var panel = new Panel { BackColor = Color.FromArgb(160, LauncherTheme.Panel), AutoScroll = true, Visible = false };
-        panel.SetBounds(GroupColumnWidth + EdgePadding, EdgePadding, WindowWidth - GroupColumnWidth - 2 * EdgePadding, WindowHeight - BottomBarHeight - 2 * EdgePadding + 8);
+        var panel = new Panel { BackColor = LauncherTheme.Panel, AutoScroll = true, Visible = false };
+        panel.SetBounds(GroupColumnWidth + EdgePadding, HeaderHeight + EdgePadding, WindowWidth - GroupColumnWidth - 2 * EdgePadding, WindowHeight - HeaderHeight - BottomBarHeight - EdgePadding);
         panel.Controls.Add(BuildGroupTable(group));
         Controls.Add(panel);
         _groupPanels[group] = panel;
@@ -86,7 +96,7 @@ internal sealed class OptionsForm : Form
             ColumnCount = 2,
             AutoSize = true,
             Dock = DockStyle.Top,
-            Padding = new Padding(12),
+            Padding = new Padding(12, 0, 0, 0),
             BackColor = Color.Transparent,
         };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
@@ -108,11 +118,12 @@ internal sealed class OptionsForm : Form
 
     private static SettingEditor CreateEditor(GameSetting setting) => setting.Kind switch
     {
-        SettingKind.Toggle => new ToggleEditor(),
+        SettingKind.Toggle => new ToggleEditor(setting.Inverted),
         SettingKind.Range => new RangeEditor(setting.Min, setting.Max),
         _ => new ChoiceEditor(setting.Choices ?? []),
     };
 
+    // Every editor says its setting's name to screen readers; the label beside it is only text.
     private static void AddRow(TableLayoutPanel table, string label, Control editor)
     {
         var text = new Label
@@ -124,6 +135,8 @@ internal sealed class OptionsForm : Form
             Anchor = AnchorStyles.Left,
             Margin = new Padding(3, 8, 3, 8),
         };
+        editor.AccessibleName = label;
+        editor.Margin = new Padding(3, 5, 3, 5);
         table.Controls.Add(text);
         table.Controls.Add(editor);
     }
@@ -131,14 +144,14 @@ internal sealed class OptionsForm : Form
     private void BuildBottomBar()
     {
         var top = WindowHeight - BottomBarHeight + 12;
-        var defaults = new GoldButton { Text = "Padrão" };
+        var defaults = new ThemeButton { Text = "Padrão" };
         defaults.SetBounds(GroupColumnWidth + EdgePadding, top, 110, 36);
         defaults.Click += (_, _) => ShowValues(GameSettingsStore.FromText(_defaultsText));
 
-        var cancel = new GoldButton { Text = "Cancelar", DialogResult = DialogResult.Cancel };
+        var cancel = new ThemeButton { Text = "Cancelar", DialogResult = DialogResult.Cancel };
         cancel.SetBounds(WindowWidth - EdgePadding - 110, top, 110, 36);
 
-        var save = new GoldButton { Text = "Salvar", Primary = true };
+        var save = new ThemeButton { Text = "Salvar", Primary = true };
         save.SetBounds(WindowWidth - EdgePadding - 230, top, 110, 36);
         save.Click += (_, _) => Save();
 
@@ -156,7 +169,6 @@ internal sealed class OptionsForm : Form
         {
             panel.Visible = name == group;
             _groupButtons[name].Selected = name == group;
-            _groupButtons[name].Invalidate();
         }
     }
 

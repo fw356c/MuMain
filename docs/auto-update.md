@@ -60,6 +60,7 @@ and maintenance commands: `deploy/season2/VPS.md` in OpenMU, section "Atualizaç
 |---|---|---|
 | `http://<host>:8082/pc/manifest.json` (+ `.sig`) | PC manifest | `no-cache` |
 | `http://<host>:8082/pc/files/<path>` | each client file, path URL-encoded per segment | `no-cache` (same URL, new content in a later version; revalidated by ETag) |
+| `http://<host>:8082/launcher-skin/manifest.json` (+ `.sig`), `files/<path>` | the launcher's pictures, published by the server's owner | `no-cache` |
 | `http://<host>:8082/android/android.json` (+ `.sig`) | Android manifest | `no-cache` |
 | `http://<host>:8082/android/MuMain-<run>.apk` | the APK | one year, immutable (the name carries the version) |
 | `http://<host>:8082/android-data/manifest.json` (+ `.sig`) | Android data manifest | `no-cache` |
@@ -120,6 +121,12 @@ No build carries them (they can't be in a public repository). The server's owner
 has them, signed with the update key, to `http://<host>:8082/sounds/`; the launcher and the app download what is
 missing after their own update. Optional on both: without the pack, or when its download fails, the game starts all the
 same. See [`src/updater/sounds/README.md`](../src/updater/sounds/README.md).
+
+## The launcher's pictures
+
+The PC launcher's art is licensed to the server's owner and reaches the players the same way, from
+`http://<host>:8082/launcher-skin/`, after the client's update; without it the launcher draws a plain header. See
+[`src/updater/skin/README.md`](../src/updater/skin/README.md).
 
 ## A new build, end to end
 

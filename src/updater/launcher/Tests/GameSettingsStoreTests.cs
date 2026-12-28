@@ -102,6 +102,14 @@ public class GameSettingsStoreTests
     }
 
     [Test]
+    public void OnlyTheKeysThatTurnSomethingOffAreInverted()
+    {
+        var inverted = GameSettingsCatalog.All.Where(setting => setting.Inverted).Select(setting => setting.Key);
+
+        Assert.That(inverted, Is.EquivalentTo(GameSettingsCatalog.All.Select(setting => setting.Key).Where(key => key.StartsWith("Disable"))));
+    }
+
+    [Test]
     public void DefaultsComeFromTheTemplateThenTheCatalog()
     {
         using var folder = new TempFolder();

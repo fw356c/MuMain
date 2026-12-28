@@ -135,3 +135,6 @@ __pycache__/
 # Camera data (Data/Camera/PlayerZoom.json).
 !src/bin/Data/Camera/
 !src/bin/Data/Camera/**
+
+# The launcher's licensed pictures (src/updater/launcher/README.md): this repository is public.
+launcher-skin/
