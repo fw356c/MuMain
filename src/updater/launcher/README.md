@@ -50,6 +50,12 @@ After the client's update, with Jogar already unlocked, the launcher downloads t
 `sounds/` beside the PC channel (`Core/OptionalPackSession`, `src/updater/sounds/README.md`). A failure only goes to the
 launcher's log. Starting the game closes the launcher; the files still missing come at its next start.
 
+## One launcher at a time
+
+Two launchers would write to the same `.mu-update/`. A second one started from the same client folder shows the first
+one's window and ends (`Core/SingleInstance`, `RunningLauncher`). The launcher that a self-update starts waits for the
+old one to close, and goes on in any case after 15 seconds.
+
 ## The site's pictures
 
 The launcher shows the pictures of the server's site when the client folder has them in `launcher-skin/`; without
