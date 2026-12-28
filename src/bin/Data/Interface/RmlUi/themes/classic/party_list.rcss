@@ -74,3 +74,10 @@
 	transform: scale(0.58, 1);
 	transform-origin: left top;
 }
+
+/* With the touch controls the boxes are as wide as the name's box (58, PartyListLayout.h), so a long name stays on the
+   screen instead of running past its edge. */
+body.touch #panel { width: 91px; left: calc(var(--world-right, 100%) - 93px * var(--dock-scale, 1)); }
+body.touch .card, body.touch .card-fill, body.touch .card-tint, body.touch .card-select { width: 64px; }
+body.touch .card-back { width: 57px; }
+body.touch .card-health { transform: scale(0.8, 1); }

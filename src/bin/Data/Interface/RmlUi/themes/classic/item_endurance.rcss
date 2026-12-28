@@ -142,3 +142,6 @@ body.touch #pets {
 body.touch #pet_column, body.touch #pets.in-party #pet_column { left: -629px; top: 0; }
 body.touch #arrows_row { display: block; position: relative; left: 529px; top: 0; width: 100px; height: 14px; }
 body.touch #arrows { position: absolute; right: 0; top: 0; transform-origin: right top; }
+/* A phone's screen is lower, so the party list reaches down to the warning icons: with a party they stand left of it
+   (party_list.rcss: 93 dock units from the world's edge). */
+body.touch #icons.in-party { left: calc(var(--world-right, 100%) - 118px * var(--dock-scale, 1)); }

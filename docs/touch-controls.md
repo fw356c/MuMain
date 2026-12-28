@@ -385,6 +385,9 @@ With a window docked on the right (character, party, the MU Helper setup...), th
 menu row move left of it, so it never covers them; the item windows open over the middle instead, over the dimmed
 world and its buttons (Items above).
 
+The party list stands at the right edge between that row and the potions, its boxes wide enough for a name; the warning
+icons of worn gear then move left of it.
+
 **Top right, a row of icons** (left of where the party list docks): **Inventory** (V),
 **Character** (C; an orange lamp blinks when a quest waits, as the PC bar's button blinked),
 **Chat** (Enter: opens the chat line and the phone's keyboard; a second tap closes it. The empty

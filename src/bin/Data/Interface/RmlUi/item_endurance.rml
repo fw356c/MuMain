@@ -34,7 +34,7 @@
 			</div>
 		</div>
 	</div>
-	<div id="icons">
+	<div id="icons" data-class-in-party="in_party">
 		<!-- The theme packs the cells, two per column filling downwards then leftwards. Both rings
 		     warning at once share one cell, each tinting its own half of the icon. -->
 		<div id="icon_column">
