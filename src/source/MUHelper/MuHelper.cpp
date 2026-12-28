@@ -790,7 +790,8 @@ namespace MUHelper
             for (int i = 0; i < MAX_EQUIPMENT; i++)
             {
                 ITEM* pItem = &CharacterMachine->Equipment[i];
-                if (!pItem || pItem->Type == -1 || GameLogic::Items::IsRepairBan(pItem))
+                // The server repairs no item with an expiry date and would answer each request with a message.
+                if (!pItem || pItem->Type == -1 || pItem->bPeriodItem || GameLogic::Items::IsRepairBan(pItem))
                 {
                     continue;
                 }
