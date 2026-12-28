@@ -89,6 +89,7 @@ std::string RecentProblems();
 #include "Audio/DSPlaySound.h"
 
 #include "Core/Platform/Imm.h"
+#include "Core/Platform/DeviceLocale.h"
 #include "Core/Platform/ProcessLocale.h"
 #include "Core/Platform/ServerPort.h"
 #include "Core/Platform/sdl3/SDLWindowFlags.h"
@@ -2626,11 +2627,14 @@ bool StartClient(char* szCmdLine)
 
     g_ErrorReport.WriteSoundCardInfo();
 
-    // Initialize translations with the saved UI locale (defaults to "en").
+    // Initialize translations with the saved UI locale (defaults to "en"; on a phone, whose config.ini has none until
+    // the player chooses, to the phone's language).
     // The options window and the editor's language box switch it later.
     {
         std::wstring uiLocaleW = GameConfig::GetInstance().GetUILocale();
         std::string uiLocale(uiLocaleW.begin(), uiLocaleW.end());
+        if (uiLocale.empty())
+            uiLocale = Core::Platform::PickLocale(Core::Platform::DeviceLanguages(), I18N::GetAvailableLocales(), "en");
         I18N::SetLocale(uiLocale.c_str());
     }
     g_ItemDataHandler.SetTranslateItemNames(GameConfig::GetInstance().GetTranslateItemNames());

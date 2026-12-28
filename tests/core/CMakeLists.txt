@@ -284,6 +284,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME device_locale_tests
+    SOURCES
+        test_device_locale.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Core/Platform/DeviceLocalePick.cpp
+)
+
+mu_add_test(
     NAME stick_steering_tests
     SOURCES
         test_stick_steering.cpp

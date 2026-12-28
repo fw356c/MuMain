@@ -153,7 +153,12 @@ namespace CfgDefaults
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 
     // I18N locale code; "en" is the default the resx generator falls back to.
+#if defined(__ANDROID__)
+    // None: the phone's own language (Core/Platform/DeviceLocale.h).
+    inline constexpr wchar_t CfgDefaultUILocale[] = L"";
+#else
     inline constexpr wchar_t CfgDefaultUILocale[] = L"en";
+#endif
     // Item and monster names stay English by default, as players know them; the option translates them.
     inline constexpr bool CfgDefaultTranslateItemNames = false;
 
