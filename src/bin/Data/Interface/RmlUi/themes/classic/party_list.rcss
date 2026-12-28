@@ -75,9 +75,47 @@
 	transform-origin: left top;
 }
 
-/* With the touch controls the boxes are as wide as the name's box (58, PartyListLayout.h), so a long name stays on the
-   screen instead of running past its edge. */
-body.touch #panel { width: 91px; left: calc(var(--world-right, 100%) - 93px * var(--dock-scale, 1)); }
-body.touch .card, body.touch .card-fill, body.touch .card-tint, body.touch .card-select { width: 64px; }
-body.touch .card-back { width: 57px; }
-body.touch .card-health { transform: scale(0.8, 1); }
+/* With the touch controls: framed cards in the column the menu row leaves free at the right edge (touch_controls.rcss: 86dp
+   wide), from the top of the screen, so the five end above the potions. Everything is inside the card: the leader's
+   flag, the name, the leave button (as large as the corner allows for a finger) and a life bar like the hero's. */
+body.touch #panel {
+	width: 80px;
+	left: calc(var(--world-right, 100%) - 83px * var(--dock-scale, 1));
+	top: 6dp;
+}
+body.touch .card {
+	width: 80px;
+	height: 33px;
+	margin: 0 0 2px 0;
+	box-sizing: border-box;
+	border: 1px #6a5430;
+	border-radius: 3px;
+	background-color: rgba(18, 14, 9, 215);
+}
+body.touch .card.selected { border-color: #ffd86a; }
+body.touch .card-fill, body.touch .card-select { display: none; }
+body.touch .card-tint { width: 78px; height: 31px; border-radius: 2px; }
+body.touch .card-flag { left: 4px; top: 5px; }
+body.touch .card-name { left: 4px; top: 3px; color: #f0d48a; }
+body.touch .card.leader .card-name { left: 15px; }
+body.touch .card.absent .card-name { color: #a89c8c; }
+body.touch .card-leave { left: 58px; top: 0; width: 20px; height: 18px; decorator: image(plist-leave-up none center center); }
+body.touch .card-leave:active { decorator: image(plist-leave-down none center center); }
+body.touch .card-back {
+	left: 3px;
+	top: 19px;
+	width: 72px;
+	height: 9px;
+	box-sizing: border-box;
+	border: 1px #6a5430;
+	background-color: rgba(0, 0, 0, 200);
+}
+body.touch .card-health {
+	left: 4px;
+	top: 20px;
+	height: 7px;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, #ff6a4c 0%, #c4180c 55%, #6e0804 100%);
+	transform: scale(1.0145, 1);
+}
+body.touch .card.absent .card-health { opacity: 0.45; }
