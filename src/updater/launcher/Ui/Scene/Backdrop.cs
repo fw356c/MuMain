@@ -7,15 +7,16 @@ internal sealed class Backdrop
 {
     private const double SleepingColor = 0.12;
     private const double SleepingLight = 0.26;
-    // The part of the height from which the art melts into the panel under it.
-    private const double FadeStart = 0.89;
 
     private readonly int _stride;
     private readonly int[] _lit;
     private readonly int[] _asleep;
 
-    /// <summary>`overscan` is how far the art can move to each side without showing its edge.</summary>
-    public Backdrop(Image? art, int width, int height, int barHeight, int overscan)
+    /// <summary>
+    /// `overscan` is how far the art can move to each side without showing its edge. Between `fadeTop` and `fadeBottom`
+    /// it melts into the panel; under that there is only the panel's color, whatever the light.
+    /// </summary>
+    public Backdrop(Image? art, int width, int height, int barHeight, int overscan, int fadeTop, int fadeBottom)
     {
         Overscan = overscan;
         _stride = width + 2 * overscan;
@@ -29,7 +30,7 @@ internal sealed class Backdrop
         _asleep = new int[_stride * height];
         for (var y = 0; y < height; y++)
         {
-            var toPanel = Math.Clamp((y / (double)height - FadeStart) / (1 - FadeStart), 0, 1);
+            var toPanel = Math.Clamp((y - fadeTop) / (double)(fadeBottom - fadeTop), 0, 1);
             var row = canvas.Row(y);
             for (var x = 0; x < _stride; x++)
             {

@@ -12,6 +12,7 @@ internal sealed class HeroScene : IDisposable
     public const int LivingHeight = 332;
     private const int ArtHeight = 302;
     private const int BarHeight = Height - ArtHeight;
+    private const int FadeTop = 310;
     private const int TitleTop = 44;
     private const int TitleHeight = 76;
     private const int TitleSize = 46;
@@ -58,8 +59,10 @@ internal sealed class HeroScene : IDisposable
         _hasArt = art is not null;
         _scale = scale;
         _canvas = new LightCanvas(Scaled(Width), Scaled(Height));
-        _backdrop = new Backdrop(art, _canvas.Width, _canvas.Height, Scaled(BarHeight), Scaled(Overscan));
+        _backdrop = new Backdrop(art, _canvas.Width, _canvas.Height, Scaled(BarHeight), Scaled(Overscan), Scaled(FadeTop), Scaled(LivingHeight));
         _title = new SceneTitle(title, Scaled(TitleSize), new Rectangle(0, Scaled(TitleTop), _canvas.Width, Scaled(TitleHeight)));
+        // The window may paint before the first frame.
+        Render();
     }
 
     public Image Picture => _canvas.Picture;

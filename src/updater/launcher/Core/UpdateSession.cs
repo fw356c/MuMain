@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace MuLauncher.Core;
 
 /// <summary>
@@ -62,6 +64,11 @@ public sealed class UpdateSession
         Progress.Start(1, launcher.Size);
         var newPath = SelfUpdate.NewPath(_exePath);
         await _downloader.DownloadVerifiedAsync(launcher, newPath, cancellation).ConfigureAwait(false);
+        if (Assembly.GetEntryAssembly() is { } program)
+        {
+            SelfUpdate.LoadWholeProgram(program);
+        }
+
         try
         {
             SelfUpdate.Swap(_exePath, newPath);

@@ -6,6 +6,8 @@ internal abstract class InteractiveControl : Button
     protected InteractiveControl()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+        // Button is opaque by default: what a control leaves unpainted would show leftovers of other windows.
+        SetStyle(ControlStyles.Opaque, false);
         Cursor = Cursors.Hand;
         BackColor = Color.Transparent;
     }

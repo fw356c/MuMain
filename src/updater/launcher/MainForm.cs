@@ -215,10 +215,10 @@ internal sealed class MainForm : ThemeForm
     {
         _scene?.Dispose();
         _scene = new HeroScene(_skin.Header, ServerName, DeviceDpi / 96.0);
+        Invalidate(true);
         if (!_animated)
         {
             _scene.ShowStill();
-            Invalidate();
             return;
         }
 
@@ -593,7 +593,8 @@ internal sealed class MainForm : ThemeForm
     // The game is already starting; the flash only covers the moment until its window comes.
     private void CloseInLight()
     {
-        if (!_animated || _scene is null)
+        // The animation also stands still after an unexpected error, and then nothing would close the window.
+        if (!_animation.Enabled || _scene is null)
         {
             Close();
             return;
