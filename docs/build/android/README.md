@@ -120,6 +120,15 @@ The checks (manifest fields, signature, version, SHA-256, addresses, how the upd
 download and which are deleted) have JVM tests:
 `cd android && ./gradlew testReleaseUnitTest`.
 
+### Sounds and music
+
+After the data update the app asks `http://<host>:8082/sounds/` (`BuildConfig.SOUND_UPDATE_URL`) for the sound pack
+(`src/updater/sounds/README.md`), in the data channel's format. The first time the player chooses "Sons e músicas", "Só
+os sons" or "Agora não" (asked again at the next start); the choice is kept, and later packs download by themselves.
+"Jogar agora" leaves the download for the next start, which goes on from there; the new files play only once all of them
+are there. They live in `files/sound-overlay/`, apart from the data update's folder, which never touches them. No pack,
+no space or a failed download never keeps the game from starting. JVM tests: `SoundPackTest`.
+
 ### Data without a new APK
 
 Most changes are data: screens and styles (`Data/Interface`), texts (`Data/Local`), items, monsters, maps, textures,

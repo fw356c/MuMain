@@ -2177,6 +2177,8 @@ static void SetWorkingDirectoryToBasePath()
 #if defined(__ANDROID__)
 // Where the app keeps the data update, under its internal storage (UpdateActivity's DataUpdate.OVERLAY_FOLDER).
 static constexpr const char* AndroidDataOverlayFolder = "data-overlay";
+// The sounds and the music the app downloaded, beside it (SoundPack.OVERLAY_FOLDER).
+static constexpr const char* AndroidSoundOverlayFolder = "sound-overlay";
 #endif
 
 // The game's content is read from the client folder, named the same way on every platform (Core/Content). Returns
@@ -2193,7 +2195,9 @@ static std::string OpenContent()
     // The data files the app downloaded since its APK (UpdateActivity), read before the APK's assets.
     if (const char* internal = SDL_GetAndroidInternalStoragePath(); internal != nullptr)
     {
-        storage = Content::WithOverlayFolder(storage, std::string(internal) + "/" + AndroidDataOverlayFolder);
+        const std::string files = std::string(internal) + "/";
+        storage = Content::WithOverlayFolder(storage, files + AndroidSoundOverlayFolder);
+        storage = Content::WithOverlayFolder(storage, files + AndroidDataOverlayFolder);
         if (storage == nullptr)
         {
             return "cannot open the APK's assets under the data update (" + std::string(SDL_GetError()) +

@@ -46,6 +46,10 @@ The launcher never touches a file the manifest doesn't list, and refuses even li
 | No `UpdateUrl` anywhere | Message, no Jogar |
 | No real public key built in (developer build) | Warning "Atualização não configurada…"; no update at all, Jogar opens the client as it is |
 
+After the client's update, with Jogar already unlocked, the launcher downloads the missing sounds and music from
+`sounds/` beside the PC channel (`Core/SoundPackSession`, `src/updater/sounds/README.md`). A failure only goes to the
+launcher's log. Starting the game closes the launcher; the files still missing come at its next start.
+
 ## launcher.ini
 
 Next to the launcher, written by CI from the workflow's `server` input (MU_BUILTIN_SERVER) and the repository

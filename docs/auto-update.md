@@ -114,6 +114,13 @@ version is downloaded aside and switched to only when every file is there, so th
 (nginx not reloaded, the channel not fetched yet) never keeps the game from starting, and an unsigned manifest is
 never applied.
 
+## Sounds and music
+
+No build carries them (they can't be in a public repository). The server's owner publishes them from a computer that
+has them, signed with the update key, to `http://<host>:8082/sounds/`; the launcher and the app download what is
+missing after their own update. Optional on both: without the pack, or when its download fails, the game starts all the
+same. See [`src/updater/sounds/README.md`](../src/updater/sounds/README.md).
+
 ## A new build, end to end
 
 1. Push the client changes to `season2-custom`. On Android a data-only change is downloaded by the app; a change of

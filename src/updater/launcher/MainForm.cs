@@ -38,6 +38,7 @@ internal sealed class MainForm : Form
     private readonly Font _subtitleFont = LauncherTheme.TitleFont(13f);
 
     private UpdateSession? _session;
+    private SoundPackSession? _sounds;
     private string _launch = LauncherEnvironment.FallbackLaunch;
     private bool _retryMode;
     private long _lastBytes;
@@ -150,6 +151,10 @@ internal sealed class MainForm : Form
             var result = await _session.RunAsync(afterSelfUpdate, _closing.Token);
             _progressTimer.Stop();
             OnUpdateFinished(result);
+            if (!result.LauncherReplaced)
+            {
+                await UpdateSoundsAsync(http, verifier, updateUrl);
+            }
         }
         catch (UpdateException exception)
         {
@@ -166,6 +171,39 @@ internal sealed class MainForm : Form
         }
     }
 
+    // The game is ready before its sounds: Jogar stays unlocked, and what is missing comes with the next start.
+    private async Task UpdateSoundsAsync(HttpClient http, UpdateSignatureVerifier verifier, Uri updateUrl)
+    {
+        _session = null;
+        _sounds = new SoundPackSession(http, updateUrl, verifier, _environment.ClientRoot, new UpdateProgress());
+        _lastBytes = 0;
+        _speed = 0;
+        _progressTimer.Start();
+        try
+        {
+            await _sounds.RunAsync(_closing.Token);
+        }
+        catch (UpdateException exception)
+        {
+            LauncherLog.Write(_environment.ClientRoot, $"Sounds not updated: {exception.Message} {exception.InnerException?.Message}");
+        }
+        finally
+        {
+            _progressTimer.Stop();
+            _sounds = null;
+        }
+
+        ShowReady();
+    }
+
+    private void ShowReady()
+    {
+        _progressBar.Fraction = 1;
+        _file.Text = string.Empty;
+        _transfer.Text = string.Empty;
+        SetStatus("Tudo pronto. Bom jogo!", LauncherTheme.Success);
+    }
+
     private void OnUpdateFinished(UpdateResult result)
     {
         if (result.LauncherReplaced)
@@ -180,10 +218,7 @@ internal sealed class MainForm : Form
         }
 
         _launch = result.Manifest.Launch;
-        _progressBar.Fraction = 1;
-        _file.Text = string.Empty;
-        _transfer.Text = string.Empty;
-        SetStatus("Tudo pronto. Bom jogo!", LauncherTheme.Success);
+        ShowReady();
         ShowFooter(result.Manifest.Version);
         _play.Enabled = true;
         _play.Focus();
@@ -225,6 +260,13 @@ internal sealed class MainForm : Form
 
     private void ShowProgress()
     {
+        if (_sounds is { Phase: UpdatePhase.Downloading, Progress: { TotalFiles: > 0 } sounds })
+        {
+            SetStatus($"Baixando sons e músicas: {sounds.DoneFiles} de {sounds.TotalFiles}. Já pode jogar; o resto baixa na próxima vez.", LauncherTheme.Success);
+            ShowTransfer(sounds);
+            return;
+        }
+
         if (_session is not { } session)
         {
             return;

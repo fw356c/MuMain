@@ -49,8 +49,8 @@ public sealed class UpdateSession
         }
 
         var skipped = new List<string>();
-        var files = ClientFiles(manifest, skipped);
-        await UpdateFilesAsync(files, cancellation).ConfigureAwait(false);
+        var files = FilesToUpdate(manifest, skipped);
+        await ClientFiles.UpdateAsync(_root, HashCacheFile, files, _downloader, Progress, phase => _phase = phase, cancellation).ConfigureAwait(false);
         InstalledVersion.Write(_root, manifest.Version);
         _phase = UpdatePhase.Finished;
         return new UpdateResult(manifest, LauncherReplaced: false, skipped);
@@ -73,7 +73,7 @@ public sealed class UpdateSession
     }
 
     // The manifest's files without the launcher (it updates itself) and without player files.
-    private List<ManifestEntry> ClientFiles(UpdateManifest manifest, List<string> skipped)
+    private List<ManifestEntry> FilesToUpdate(UpdateManifest manifest, List<string> skipped)
     {
         var exeName = Path.GetFileName(_exePath);
         var files = new List<ManifestEntry>();
@@ -96,28 +96,5 @@ public sealed class UpdateSession
         }
 
         return files;
-    }
-
-    private async Task UpdateFilesAsync(List<ManifestEntry> files, CancellationToken cancellation)
-    {
-        var cache = HashCache.Load(Path.Combine(_root, ProtectedFiles.WorkFolder, HashCacheFile));
-        var scanner = new FileScanner(_root, cache);
-        try
-        {
-            _phase = UpdatePhase.Scanning;
-            Progress.Start(files.Count, 0);
-            var outdated = await Task.Run(() => scanner.FindOutdated(files, path =>
-            {
-                Progress.SetCurrentFile(path);
-                Progress.FileDone();
-            }, cancellation), cancellation).ConfigureAwait(false);
-
-            _phase = UpdatePhase.Downloading;
-            await _downloader.DownloadAllAsync(outdated, scanner.Remember, cancellation).ConfigureAwait(false);
-        }
-        finally
-        {
-            cache.Save();
-        }
     }
 }

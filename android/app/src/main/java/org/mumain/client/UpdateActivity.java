@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -59,6 +60,8 @@ public class UpdateActivity extends Activity {
     private static final long DATA_NOTICE_MILLISECONDS = 2000;
     private static final int UNKNOWN_STATUS = -1000;
     private static final int REQUEST_SYSTEM_INSTALL = 1;
+    /** The preference with the player's SoundPack.Choice. */
+    private static final String SOUND_CHOICE = "sound-choice";
     private static final String[] XIAOMI_VERSION_PROPERTIES = {"ro.miui.ui.version.name", "ro.mi.os.version.name"};
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
@@ -109,8 +112,6 @@ public class UpdateActivity extends Activity {
         mPrimary = findViewById(R.id.update_primary);
         mAlternative = findViewById(R.id.update_alternative);
         mSecondary = findViewById(R.id.update_secondary);
-        mSecondary.setText(R.string.update_exit);
-        mSecondary.setOnClickListener(v -> close());
         check();
     }
 
@@ -249,7 +250,7 @@ public class UpdateActivity extends Activity {
         switch (result.outcome) {
             case UP_TO_DATE:
             case APK_DATA:
-                startGame();
+                checkSounds();
                 return;
             case UNAVAILABLE:
                 startGameWithNotice();
@@ -288,6 +289,96 @@ public class UpdateActivity extends Activity {
                 startGame();
             }
         }, DATA_NOTICE_MILLISECONDS);
+    }
+
+    // The sounds ------------------------------------------------------------------------------------------------
+
+    /** Compares the sound pack (SoundPack) with the phone's; whatever fails here, the game starts, at worst mute. */
+    private void checkSounds() {
+        if (BuildConfig.SOUND_UPDATE_URL.isEmpty()) {
+            startGame();
+            return;
+        }
+        showChecking();
+        final DataOverlay overlay = new DataOverlay(getFilesDir(), SoundPack.OVERLAY_FOLDER);
+        mOverlay = overlay;
+        final DataUpdater updater = new DataUpdater(overlay, BuildConfig.SOUND_UPDATE_URL, mKey,
+                SoundPack.noBaseline(), SoundPack.NO_ENGINE, () -> getFilesDir().getUsableSpace(),
+                DATA_RETRY_PAUSE_MILLISECONDS);
+        new Thread(() -> {
+            overlay.recover();
+            try {
+                DataUpdate.Manifest pack = updater.fetchManifest();
+                DataUpdate.Manifest effects = SoundPack.select(pack, SoundPack.Choice.EFFECTS);
+                post(() -> onSoundPack(updater, pack, effects));
+            } catch (IOException e) {
+                Log.w(TAG, "No sound pack (" + e.getMessage() + "): the sounds the phone has.");
+                post(this::startGame);
+            }
+        }, "MuMainSoundCheck").start();
+    }
+
+    private void onSoundPack(DataUpdater updater, DataUpdate.Manifest pack, DataUpdate.Manifest effects) {
+        switch (SoundPack.Choice.fromName(getPreferences(MODE_PRIVATE).getString(SOUND_CHOICE, ""))) {
+            case EFFECTS:
+                downloadSounds(updater, effects);
+                return;
+            case EFFECTS_AND_MUSIC:
+                downloadSounds(updater, pack);
+                return;
+            default:
+                showSoundChoice(updater, pack, effects);
+        }
+    }
+
+    private void showSoundChoice(DataUpdater updater, DataUpdate.Manifest pack, DataUpdate.Manifest effects) {
+        showPanel(getString(R.string.sounds_title), getString(R.string.sounds_message));
+        showPrimary(getString(R.string.sounds_all, megabytes(SoundPack.bytes(pack))),
+                v -> chooseSounds(SoundPack.Choice.EFFECTS_AND_MUSIC, updater, pack));
+        showAlternative(getString(R.string.sounds_effects, megabytes(SoundPack.bytes(effects))),
+                v -> chooseSounds(SoundPack.Choice.EFFECTS, updater, effects));
+        showSecondary(R.string.sounds_later, v -> startGame());
+    }
+
+    private void chooseSounds(SoundPack.Choice choice, DataUpdater updater, DataUpdate.Manifest chosen) {
+        keepSoundChoice(choice);
+        downloadSounds(updater, chosen);
+    }
+
+    private void keepSoundChoice(SoundPack.Choice choice) {
+        getPreferences(MODE_PRIVATE).edit().putString(SOUND_CHOICE, choice.name()).apply();
+    }
+
+    private void downloadSounds(DataUpdater updater, DataUpdate.Manifest chosen) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        new Thread(() -> {
+            DataUpdater.Result result = updater.apply(chosen, (filesDone, fileCount, bytesDone, byteCount) ->
+                    post(() -> showSoundsDownloading(filesDone, fileCount, bytesDone, byteCount)));
+            post(() -> onSoundsUpdated(result));
+        }, "MuMainSoundDownload").start();
+    }
+
+    private void onSoundsUpdated(DataUpdater.Result result) {
+        if (result.outcome != DataUpdater.Outcome.NO_SPACE) {
+            startGame();
+            return;
+        }
+        // Asked again at the next start: the player may free space, or leave the music out.
+        keepSoundChoice(SoundPack.Choice.ASK);
+        showPanel(getString(R.string.sounds_title),
+                getString(R.string.sounds_error_space, megabytes(result.downloadBytes)));
+        showPrimary(R.string.sounds_play_now, v -> startGame());
+    }
+
+    private void showSoundsDownloading(int filesDone, int fileCount, long bytesDone, long byteCount) {
+        showProgress(getString(R.string.sounds_title),
+                getString(R.string.sounds_downloading, filesDone, fileCount),
+                bytesDone, byteCount, R.string.update_data_progress);
+        // What is downloaded stays in staging/, and the next start goes on from there.
+        showSecondary(R.string.sounds_play_now, v -> {
+            cancelDataUpdate();
+            startGame();
+        });
     }
 
     // The download ----------------------------------------------------------------------------------------------
@@ -617,13 +708,29 @@ public class UpdateActivity extends Activity {
         mProgressText.setVisibility(View.GONE);
         mPrimary.setVisibility(View.GONE);
         mAlternative.setVisibility(View.GONE);
-        mSecondary.setVisibility(View.VISIBLE);
+        showSecondary(R.string.update_exit, v -> close());
     }
 
     private void showPrimary(int text, View.OnClickListener action) {
+        showPrimary(getString(text), action);
+    }
+
+    private void showPrimary(String text, View.OnClickListener action) {
         mPrimary.setVisibility(View.VISIBLE);
         mPrimary.setText(text);
         mPrimary.setOnClickListener(action);
+    }
+
+    private void showAlternative(String text, View.OnClickListener action) {
+        mAlternative.setVisibility(View.VISIBLE);
+        mAlternative.setText(text);
+        mAlternative.setOnClickListener(action);
+    }
+
+    private void showSecondary(int text, View.OnClickListener action) {
+        mSecondary.setVisibility(View.VISIBLE);
+        mSecondary.setText(text);
+        mSecondary.setOnClickListener(action);
     }
 
     private void showError(String message) {
@@ -638,9 +745,7 @@ public class UpdateActivity extends Activity {
     }
 
     private void showAlternative(File apk) {
-        mAlternative.setVisibility(View.VISIBLE);
-        mAlternative.setText(R.string.update_system_installer);
-        mAlternative.setOnClickListener(v -> installWithSystemInstaller(apk));
+        showAlternative(getString(R.string.update_system_installer), v -> installWithSystemInstaller(apk));
     }
 
     /** A failed install: "Tentar novamente" and, with the APK downloaded, "Instalar pelo instalador do Android". */
@@ -676,13 +781,19 @@ public class UpdateActivity extends Activity {
     }
 
     private void showDownloading(long done, long size) {
-        showPanel(getString(R.string.update_title), getString(R.string.update_downloading));
+        showProgress(getString(R.string.update_title), getString(R.string.update_downloading), done, size,
+                R.string.update_progress);
+    }
+
+    /** `progressText` takes the megabytes done and in all. */
+    private void showProgress(String title, String message, long done, long size, int progressText) {
+        showPanel(title, message);
         mProgress.setVisibility(View.VISIBLE);
         mProgress.setIndeterminate(false);
         mProgress.setMax(1000);
         mProgress.setProgress(size > 0 ? (int) (done * 1000 / size) : 0);
         mProgressText.setVisibility(View.VISIBLE);
-        mProgressText.setText(getString(R.string.update_progress, megabytes(done), megabytes(size)));
+        mProgressText.setText(getString(progressText, megabytes(done), megabytes(size)));
     }
 
     /**
@@ -692,20 +803,13 @@ public class UpdateActivity extends Activity {
     private void showDataError(String message) {
         showPanel(getString(R.string.update_data_title), message);
         showPrimary(R.string.update_retry, v -> checkData(mChannelRelease));
-        mAlternative.setVisibility(View.VISIBLE);
-        mAlternative.setText(R.string.update_data_play_current);
-        mAlternative.setOnClickListener(v -> startGame());
+        showAlternative(getString(R.string.update_data_play_current), v -> startGame());
     }
 
     private void showDataDownloading(int filesDone, int fileCount, long bytesDone, long byteCount) {
-        showPanel(getString(R.string.update_data_title),
-                getString(R.string.update_data_downloading, filesDone, fileCount));
-        mProgress.setVisibility(View.VISIBLE);
-        mProgress.setIndeterminate(false);
-        mProgress.setMax(1000);
-        mProgress.setProgress(byteCount > 0 ? (int) (bytesDone * 1000 / byteCount) : 0);
-        mProgressText.setVisibility(View.VISIBLE);
-        mProgressText.setText(getString(R.string.update_data_progress, megabytes(bytesDone), megabytes(byteCount)));
+        showProgress(getString(R.string.update_data_title),
+                getString(R.string.update_data_downloading, filesDone, fileCount),
+                bytesDone, byteCount, R.string.update_data_progress);
     }
 
     private void showInstalling() {

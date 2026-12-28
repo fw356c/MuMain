@@ -107,7 +107,8 @@ final class DataUpdater {
         }
     }
 
-    private Result apply(DataUpdate.Manifest channel, DataOverlay.Progress progress) {
+    /** Downloads what the overlay lacks of `channel`, a verified manifest, and switches to it. */
+    Result apply(DataUpdate.Manifest channel, DataOverlay.Progress progress) {
         Map<String, DataUpdate.FileEntry> index = mOverlay.loadIndex();
         DataUpdate.Plan plan = DataUpdate.plan(channel, mBaseline, index, mOverlay.present(index));
         Log.i(TAG, "Data update: " + plan.downloads.size() + " files (" + plan.downloadBytes + " bytes) to download, "
@@ -133,7 +134,7 @@ final class DataUpdater {
     }
 
     /** The channel's verified manifest; throws when there is none, and nothing is applied then. */
-    private DataUpdate.Manifest fetchManifest() throws IOException {
+    DataUpdate.Manifest fetchManifest() throws IOException {
         byte[] manifest = fetchWithRetries(UpdateCheck.fileUrl(mChannel, DataUpdate.MANIFEST), MANIFEST_LONGEST_BYTES);
         byte[] signature = fetchWithRetries(UpdateCheck.fileUrl(mChannel, DataUpdate.SIGNATURE),
                 SIGNATURE_LONGEST_BYTES);

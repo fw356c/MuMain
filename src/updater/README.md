@@ -8,6 +8,7 @@ key. How the whole pipeline fits (CI, GitHub Releases, the VM): [`docs/auto-upda
 |---|---|
 | `launcher/` | The PC launcher, MuLauncher.exe (its own README). |
 | `manifest-tool/` | The command-line tool CI uses to build and sign the update channels. |
+| `sounds/` | The sound pack: the list of the files the game uses and the script that publishes them (its own README). |
 | `mu-update-pub.pem` | The update key's public half, built into the launcher and the app. |
 
 ## The update key

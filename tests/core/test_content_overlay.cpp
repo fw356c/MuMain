@@ -99,3 +99,17 @@ TEST_CASE("without an update folder the installed content is read as it is [cont
     CHECK(Content::WithOverlayFolder(installed, "/nonexistent/mu-data-overlay") == installed);
     SDL_CloseStorage(installed);
 }
+
+TEST_CASE("the sound pack's files lie under the data update and over the installed ones [content]")
+{
+    const auto storage = [](ContentMemoryStorage::Files files)
+    { return ContentMemoryStorage::Open(std::make_shared<ContentMemoryStorage::Files>(std::move(files))); };
+    SDL_Storage* const withSounds = Content::OpenOverlay(
+        storage({{"Data/Sound/aWind.wav", "wind"}}), storage({{"Data/Local/Text.json", "old"}}), {});
+    Content::Open(Content::OpenOverlay(storage({{"Data/Local/Text.json", "new"}}), withSounds, {}));
+
+    CHECK(Content::ReadAll(P("data/sound/awind.wav")) == "wind");
+    CHECK(Content::ReadAll(P("Data/Local/Text.json")) == "new");
+    CHECK(Names("Data") == std::vector<std::string>{"Local", "Sound"});
+    Content::Close();
+}

@@ -53,7 +53,12 @@ final class DataOverlay {
     private volatile boolean mCancelled;
 
     DataOverlay(File filesFolder) {
-        mFolder = new File(filesFolder, DataUpdate.OVERLAY_FOLDER);
+        this(filesFolder, DataUpdate.OVERLAY_FOLDER);
+    }
+
+    /** An overlay of its own beside the data update's, `folderName` under the app's files (SoundPack). */
+    DataOverlay(File filesFolder, String folderName) {
+        mFolder = new File(filesFolder, folderName);
         mRoot = new File(mFolder, DataUpdate.OVERLAY_ROOT);
         mStaging = new File(mFolder, DataUpdate.OVERLAY_STAGING);
     }

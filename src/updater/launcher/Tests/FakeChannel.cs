@@ -14,6 +14,11 @@ internal sealed class FakeChannel : HttpMessageHandler
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly Dictionary<string, byte[]> _files = new();
 
+    private readonly string _folder;
+
+    /// <summary>`folder` is the channel's folder on the server.</summary>
+    public FakeChannel(string folder = "pc") => _folder = $"/{folder}/";
+
     public List<string> Requests { get; } = [];
 
     /// <summary>Paths whose next responses are this many times corrupted (one byte changed).</summary>
@@ -34,7 +39,13 @@ internal sealed class FakeChannel : HttpMessageHandler
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var path = Uri.UnescapeDataString(request.RequestUri!.AbsolutePath["/pc/".Length..]);
+        var requested = Uri.UnescapeDataString(request.RequestUri!.AbsolutePath);
+        if (!requested.StartsWith(_folder, StringComparison.Ordinal))
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+
+        var path = requested[_folder.Length..];
         Requests.Add(path);
         var body = Body(path);
         var response = body is null

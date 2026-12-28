@@ -28,6 +28,12 @@ def dataUpdateUrl = (project.findProperty('muDataUpdateUrl') ?: '').trim()
 if (!dataUpdateUrl && updateUrl ==~ /.*\/android\/?$/) {
     dataUpdateUrl = updateUrl.replaceFirst(/android\/?$/, 'android-data/')
 }
+// The sounds and the music (SoundPack), from http://<host>:8082/sounds/ beside the APK channel; -PmuSoundUpdateUrl names
+// another. Empty (no sound pack) without an APK channel.
+def soundUpdateUrl = (project.findProperty('muSoundUpdateUrl') ?: '').trim()
+if (!soundUpdateUrl && updateUrl ==~ /.*\/android\/?$/) {
+    soundUpdateUrl = updateUrl.replaceFirst(/android\/?$/, 'sounds/')
+}
 def updateKeyFile = file(project.findProperty('muUpdatePublicKey') ?: '../../src/updater/mu-update-pub.pem')
 def updateKey = updateKeyFile.isFile() ? updateKeyFile.text.trim() : ''
 def generatedUpdateRes = layout.buildDirectory.dir('generated/res/update')
@@ -48,6 +54,7 @@ android {
         // UpdateActivity and UpdateCheck read these; UpdateCheck tells the placeholder key from a real one.
         buildConfigField 'String', 'UPDATE_URL', "\"${updateUrl}\""
         buildConfigField 'String', 'DATA_UPDATE_URL', "\"${dataUpdateUrl}\""
+        buildConfigField 'String', 'SOUND_UPDATE_URL', "\"${soundUpdateUrl}\""
         buildConfigField 'String', 'UPDATE_PUBLIC_KEY', "\"${updateKey.replace('\\', '').replace('"', '').replace('\r', '').replace('\n', '\\n')}\""
     }
     buildFeatures {

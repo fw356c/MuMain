@@ -35,4 +35,13 @@
     <string name="update_data_error_space">Não há espaço livre suficiente para os dados novos do jogo (%1$s MB). Libere espaço e toque em Tentar novamente, ou jogue agora com os dados atuais.</string>
     <string name="update_data_play_current">Jogar com os dados atuais</string>
     <string name="update_data_unavailable">Servidor de atualização indisponível; usando os dados atuais.</string>
+    <!-- The sound pack (SoundPack): optional, chosen once. -->
+    <string name="sounds_title">Sons e músicas</string>
+    <string name="sounds_message">Os sons e as músicas são baixados à parte, uma vez só. Prefira o Wi-Fi.\n\nSe escolher Agora não, o jogo abre sem som e pergunta de novo na próxima vez.</string>
+    <string name="sounds_all">Sons e músicas (%1$s MB)</string>
+    <string name="sounds_effects">Só os sons (%1$s MB)</string>
+    <string name="sounds_later">Agora não</string>
+    <string name="sounds_downloading">Baixando os sons… %1$d de %2$d</string>
+    <string name="sounds_play_now">Jogar agora</string>
+    <string name="sounds_error_space">Não há espaço livre suficiente para os sons (%1$s MB). Você pode jogar sem eles; na próxima vez o jogo pergunta de novo.</string>
 </resources>
