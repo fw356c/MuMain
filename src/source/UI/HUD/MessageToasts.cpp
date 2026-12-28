@@ -1,5 +1,8 @@
 #include "UI/HUD/MessageToasts.h"
 
+#include <algorithm>
+#include <utility>
+
 namespace UI::Hud
 {
 MessageToasts::MessageToasts(int maxLines, Clock::duration lifetime)
@@ -11,13 +14,35 @@ void MessageToasts::Add(std::wstring_view text, int kind, Clock::time_point now)
 {
     if (text.empty())
         return;
-    if (!m_lines.empty() && m_lines.back().kind == kind && m_lines.back().text == text)
+    const auto shown =
+        std::ranges::find_if(m_lines, [&](const ToastLine& line)
+                             { return line.counter == NoCounter && line.kind == kind && line.text == text; });
+    if (shown != m_lines.end())
     {
-        ++m_lines.back().repeats;
-        m_lines.back().shownAt = now;
+        ++shown->repeats;
+        shown->shownAt = now;
         return;
     }
-    m_lines.push_back({std::wstring(text), kind, 1, now});
+    Append({.text = std::wstring(text), .kind = kind, .shownAt = now});
+}
+
+void MessageToasts::AddAmount(int counter, std::uint64_t amount,
+                              const std::function<std::wstring(std::uint64_t)>& textOf, int kind, Clock::time_point now)
+{
+    const auto shown = std::ranges::find(m_lines, counter, &ToastLine::counter);
+    if (shown != m_lines.end())
+    {
+        shown->total += amount;
+        shown->text = textOf(shown->total);
+        shown->shownAt = now;
+        return;
+    }
+    Append({.text = textOf(amount), .kind = kind, .counter = counter, .total = amount, .shownAt = now});
+}
+
+void MessageToasts::Append(ToastLine line)
+{
+    m_lines.push_back(std::move(line));
     while (static_cast<int>(m_lines.size()) > m_maxLines)
         m_lines.pop_front();
 }

@@ -25,6 +25,10 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
 
+#include <algorithm>
+#include <climits>
+#include <cstdint>
+
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
@@ -784,7 +788,8 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
         {
             slug = "post";
         }
-        if (slug == nullptr || pMsgText->GetText().empty())
+        const bool silenced = m_quietSince && pMsgText != nullptr && pMsgText->CreatedAt() < *m_quietSince;
+        if (slug == nullptr || pMsgText->GetText().empty() || silenced)
         {
             // Native skipped drawing these (bRenderMessage stayed false), but an entry still has
             // to exist: chat_line_rightclick() looks its sender up by array index, so the model
@@ -1088,7 +1093,15 @@ void mu::ui::window::CChatLogWindow::ChangeMessage(MESSAGE_TYPE MsgType)
 
 mu::ui::window::MESSAGE_TYPE mu::ui::window::CChatLogWindow::GetCurrentMsgType() const
 {
-    return m_CurrentRenderMsgType;
+    return m_quietSince ? TYPE_WHISPER_MESSAGE : m_CurrentRenderMsgType;
+}
+
+void mu::ui::window::CChatLogWindow::SetQuiet(bool quiet)
+{
+    if (quiet == m_quietSince.has_value())
+        return;
+    m_quietSince = quiet ? std::optional(std::chrono::steady_clock::now()) : std::nullopt;
+    m_bLinesDirty = true;
 }
 
 void mu::ui::window::CChatLogWindow::ShowChatLog()
@@ -1162,24 +1175,53 @@ void mu::ui::window::CSystemLogWindow::Release()
 
 void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSAGE_TYPE MsgType)
 {
+    if (KeepText(strText, MsgType) && m_toasts)
+        m_toasts->Add(strText, static_cast<int>(MsgType), UI::Hud::MessageToasts::Clock::now());
+}
+
+namespace
+{
+// The toasts' running totals (MessageToasts::AddAmount).
+constexpr int ExperienceToast = 1;
+constexpr int MasterExperienceToast = 2;
+} // namespace
+
+void mu::ui::window::CSystemLogWindow::AddExperience(int experience, bool master)
+{
+    const auto textOf = [master](std::uint64_t total)
+    {
+        wchar_t text[100]{};
+        const int shown = static_cast<int>(std::min<std::uint64_t>(total, INT_MAX));
+        mu_swprintf(text, master ? I18N::Game::MasterEXPAchievementD : I18N::Game::ObtainedDExp, shown);
+        return std::wstring(text);
+    };
+    const auto amount = static_cast<std::uint64_t>(std::max(experience, 0));
+    if (KeepText(textOf(amount), TYPE_SYSTEM_MESSAGE) && m_toasts)
+        m_toasts->AddAmount(master ? MasterExperienceToast : ExperienceToast, amount, textOf, TYPE_SYSTEM_MESSAGE,
+                            UI::Hud::MessageToasts::Clock::now());
+}
+
+// Keeps the message in the log; false when it is none.
+bool mu::ui::window::CSystemLogWindow::KeepText(const type_string& strText, MESSAGE_TYPE MsgType)
+{
     m_bLinesDirty = true;
     if (strText.empty())
     {
-        return;
+        return false;
     }
 
     type_vector_msgs* pvecMsgs = &m_vecAllMsgs;
     if (pvecMsgs == nullptr)
     {
         assert(!"Empty Message");
-        return;
+        return false;
     }
 
     auto pMsgText = new CMessageText;
     if (!pMsgText->Create(L"", strText, MsgType))
     {
         delete pMsgText;
-        return;
+        return false;
     }
 
     if (pvecMsgs->size() >= MAX_NUMBER_OF_LINES)
@@ -1190,8 +1232,15 @@ void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSA
     pvecMsgs->push_back(pMsgText);
 
     m_iCurrentRenderEndLine = pvecMsgs->size() - 1;
-    if (m_toasts)
-        m_toasts->Add(strText, static_cast<int>(MsgType), UI::Hud::MessageToasts::Clock::now());
+    return true;
+}
+
+void mu::ui::window::CSystemLogWindow::SetQuiet(bool quiet)
+{
+    if (quiet == m_quietSince.has_value())
+        return;
+    m_quietSince = quiet ? std::optional(std::chrono::steady_clock::now()) : std::nullopt;
+    m_bLinesDirty = true;
 }
 
 void mu::ui::window::CSystemLogWindow::ShowAsToasts(int lines, std::chrono::milliseconds lifetime)
@@ -1357,6 +1406,8 @@ void mu::ui::window::CSystemLogWindow::RebuildToastLines()
     model.lines.clear();
     for (const UI::Hud::ToastLine& toast : m_toasts->Lines())
     {
+        if (m_quietSince && (toast.counter != UI::Hud::MessageToasts::NoCounter || toast.shownAt < *m_quietSince))
+            continue;
         ChatLogLineEntry entry;
         entry.kind = (toast.kind == TYPE_SYSTEM_MESSAGE) ? "system" : "error";
         entry.text = StringUtils::WideToNarrow(toast.text.c_str());

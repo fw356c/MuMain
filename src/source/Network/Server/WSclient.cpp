@@ -6034,14 +6034,8 @@ BOOL ReceiveDieExp(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 
     if (Exp > 0)
     {
-        wchar_t Text[100];
-        if (gCharacterManager.IsMasterExperienceActive(CharacterAttribute->Class, CharacterAttribute->Level) == true)
-        {
-            mu_swprintf(Text, I18N::Game::MasterEXPAchievementD, Exp);
-        }
-        else
-            mu_swprintf(Text, I18N::Game::ObtainedDExp, Exp);
-        UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostExperience(static_cast<int>(Exp), gCharacterManager.IsMasterExperienceActive(
+                                                            CharacterAttribute->Class, CharacterAttribute->Level));
     }
 
 #ifdef CONSOLE_DEBUG
@@ -6133,18 +6127,7 @@ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 
     if (addedExperience > 0)
     {
-        wchar_t Text[100];
-
-        if (experienceType == eExperienceType_Master)
-        {
-            mu_swprintf(Text, I18N::Game::MasterEXPAchievementD, addedExperience);
-        }
-        else
-        {
-            mu_swprintf(Text, I18N::Game::ObtainedDExp, addedExperience);
-        }
-
-        UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostExperience(static_cast<int>(addedExperience), experienceType == eExperienceType_Master);
     }
 
     return TRUE;

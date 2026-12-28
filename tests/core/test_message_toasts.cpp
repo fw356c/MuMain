@@ -38,6 +38,38 @@ TEST_CASE("A repeated message counts on its line and shows it again")
     CHECK(toasts.Lines().empty());
 }
 
+TEST_CASE("Two messages that take turns keep a line each")
+{
+    MessageToasts toasts(3, 5s);
+    const auto now = MessageToasts::Clock::now();
+    for (int i = 0; i < 2; ++i)
+    {
+        toasts.Add(L"A", 0, now + i * 1s);
+        toasts.Add(L"B", 0, now + i * 1s);
+    }
+    REQUIRE(toasts.Lines().size() == 2);
+    CHECK(toasts.Lines().front().text == L"A");
+    CHECK(toasts.Lines().front().repeats == 2);
+    CHECK(toasts.Lines().back().repeats == 2);
+}
+
+TEST_CASE("Amounts add up on their own line until it goes")
+{
+    MessageToasts toasts(3, 5s);
+    const auto start = MessageToasts::Clock::now();
+    const auto textOf = [](std::uint64_t total) { return std::to_wstring(total); };
+    toasts.AddAmount(1, 100, textOf, 0, start);
+    toasts.Add(L"other", 0, start);
+    toasts.AddAmount(1, 50, textOf, 0, start + 1s);
+    toasts.AddAmount(2, 7, textOf, 0, start + 1s);
+    REQUIRE(toasts.Lines().size() == 3);
+    CHECK(toasts.Lines()[0].text == L"150");
+    CHECK(toasts.Lines()[2].text == L"7");
+    toasts.Expire(start + 6s);
+    toasts.AddAmount(1, 30, textOf, 0, start + 7s);
+    CHECK(toasts.Lines().back().text == L"30");
+}
+
 TEST_CASE("The same text of another kind takes its own line")
 {
     MessageToasts toasts(3, 5s);

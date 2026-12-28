@@ -11,6 +11,11 @@ void PostSystem(std::wstring_view text, mu::ui::window::MESSAGE_TYPE kind)
     g_pSystemLogBox->AddText(std::wstring(text), kind);
 }
 
+void PostExperience(int experience, bool master)
+{
+    g_pSystemLogBox->AddExperience(experience, master);
+}
+
 void PostChat(std::wstring_view sender, std::wstring_view text,
               mu::ui::window::MESSAGE_TYPE kind, mu::ui::window::MESSAGE_TYPE errorKind)
 {

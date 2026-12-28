@@ -14,6 +14,7 @@
 #pragma warning(disable : 4786)
 #include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,7 @@ namespace mu::ui::window
         type_string	m_strID, m_strText;
         MESSAGE_TYPE m_MsgType;
         DWORD m_dwIndentSize;
+        std::chrono::steady_clock::time_point m_createdAt{};
 
     public:
         TMessageText() : m_MsgType(TYPE_UNKNOWN), m_dwIndentSize(0) {}
@@ -48,6 +50,7 @@ namespace mu::ui::window
             m_strID = strID;
             m_strText = strText;
             m_MsgType = MsgType;
+            m_createdAt = std::chrono::steady_clock::now();
 
             return true;
         }
@@ -61,6 +64,10 @@ namespace mu::ui::window
         const type_string& GetID() const { return m_strID; }
         const type_string& GetText() const { return m_strText; }
         MESSAGE_TYPE GetType() const { return m_MsgType; }
+        std::chrono::steady_clock::time_point CreatedAt() const
+        {
+            return m_createdAt;
+        }
     };
 
     typedef TMessageText<wchar_t> CMessageText;
@@ -154,6 +161,8 @@ namespace mu::ui::window
         MESSAGE_TYPE		m_CurrentRenderMsgType;
         bool				m_bShowChatLog;
         bool m_bSceneAllowsShow = false;
+        // Since when the log is quiet (SetQuiet), if it is.
+        std::optional<std::chrono::steady_clock::time_point> m_quietSince;
         int		m_iCurrentRenderEndLine;
         float	m_fBackAlpha;
 
@@ -227,6 +236,10 @@ namespace mu::ui::window
         MESSAGE_TYPE GetCurrentMsgType() const;
 
         void ChangeMessage(MESSAGE_TYPE MsgType);
+
+        // Quiet, for the touch HUD's item windows, which take the whole screen: only the whispers that come from now
+        // on show. Everything else is still kept and shows again afterwards.
+        void SetQuiet(bool quiet);
 
         void ShowChatLog();
         void HideChatLog();
@@ -355,6 +368,8 @@ namespace mu::ui::window
         void Release();
 
         void AddText(const type_string& strText, MESSAGE_TYPE MsgType);
+        // The experience of a kill: a line as any other, but the toasts add the kills up on one line.
+        void AddExperience(int experience, bool master);
 
         void ClearAll();
         void ShowMessages() { m_bShowMessages = true; }
@@ -377,8 +392,13 @@ namespace mu::ui::window
         // Shows the messages as short-lived toasts (the touch HUD's, MessageToasts.h): at most `lines` lines, each
         // gone `lifetime` after it came, repeats counted on one line. Zero lines: the PC's six lasting lines.
         void ShowAsToasts(int lines, std::chrono::milliseconds lifetime);
+        // Quiet, for the touch HUD's item windows, which take the whole screen: of the toasts only those that come
+        // from now on show, without the experience.
+        void SetQuiet(bool quiet);
 
     private:
+        bool KeepText(const type_string& strText, MESSAGE_TYPE MsgType);
+        std::optional<std::chrono::steady_clock::time_point> m_quietSince;
         void RebuildToastLines();
         std::unique_ptr<UI::Hud::MessageToasts> m_toasts;
     };
