@@ -1912,6 +1912,10 @@ int mu::ui::window::COptionWindow::FindCurrentThemeIndex()
 void mu::ui::window::COptionWindow::RefreshThemeChoices()
 {
     m_themeNames = UI::RmlBridge::DiscoverAvailableThemes();
+    // With one theme the window leaves its row out.
+    if (CfgDefaults::CfgRmlThemeFixed)
+        std::erase_if(m_themeNames,
+                      [](const std::string& name) { return name != UI::RmlBridge::GetActiveThemeName(); });
     m_iThemeIndex = FindCurrentThemeIndex();
     auto& model = m_RmlView.GetModel();
     model.themeLabels.clear();

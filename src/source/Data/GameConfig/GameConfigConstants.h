@@ -170,6 +170,13 @@ namespace CfgDefaults
     // "legacy" reproduces the pre-RmlUi look with programmatic RCSS and no sprite dependency.
     // Defaults to legacy so nothing changes for existing players until they opt in.
     inline constexpr wchar_t CfgDefaultRmlTheme[] = L"season2";
+    // The Android app has the one theme its touch HUD is made for: a saved one doesn't count, and the options offer
+    // none to pick.
+#ifdef __ANDROID__
+    inline constexpr bool CfgRmlThemeFixed = true;
+#else
+    inline constexpr bool CfgRmlThemeFixed = false;
+#endif
 
     // 100% = unscaled. The options window's UI tab offers a fixed ladder of values
     // (UI::Options::UIScalePercentChoices()); a hand-edited config.ini may hold anything in
