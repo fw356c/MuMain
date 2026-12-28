@@ -13,6 +13,9 @@
 	<div class="screen">
 		<div id="panel">
 			<div id="back"></div>
+			<!-- Each side's colour, only with the touch controls (body.touch). -->
+			<div id="side_hero"></div>
+			<div id="side_enemy"></div>
 			<span class="duel-text hero counter-scaled" id="hero_name" data-style-font-size="bold_text_px + 'px'">{{hero_name}}</span>
 			<span class="duel-text vs counter-scaled" id="duel_vs" data-style-font-size="bold_text_px + 'px'">vs</span>
 			<span class="duel-text enemy counter-scaled" id="enemy_name" data-style-font-size="bold_text_px + 'px'">{{enemy_name}}</span>

@@ -6631,7 +6631,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Começou o duelo!!</value>
   </data>
   <data name="Duel Finished. You will be warped back to the viallage in %d seconds." xml:space="preserve">
-    <value>Fim do duelo. Você volta para a cidade em %d segundos.</value>
+    <value>Fim do duelo. O duelo se encerra em %d segundos.</value>
   </data>
   <data name="Duel Invite" xml:space="preserve">
     <value>Convite de duelo</value>

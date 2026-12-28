@@ -356,6 +356,76 @@ TEST_CASE("The touch layout puts the event timers at the top centre, clear of th
     Rml::SetRenderInterface(nullptr);
 }
 
+// The duel score on a phone (classic, which season2 uses): in the header, between the status frame and the menu row,
+// also when a docked window moves the row left; under the header on a squarer screen, which has no room up there.
+TEST_CASE("The touch layout puts the duel score between the status frame and the menu row [ui][window-placement]")
+{
+    NullRenderer renderer;
+    Rml::SetRenderInterface(&renderer);
+    REQUIRE(Rml::Initialise());
+    constexpr float Scale = 1.25f;
+    constexpr float BoardWidth = 200.f * Scale;
+    constexpr float BoardHeight = 42.f * Scale;
+    // touch_controls.rcss: the status frame ends at 238dp, the menu row starts 362dp left of the world's right edge.
+    constexpr float StatusRight = 238.f * Scale;
+    constexpr float MenuRow = 362.f * Scale;
+    struct Screen
+    {
+        int width;
+        int height;
+        float dockedWidth;
+        bool inHeader;
+    };
+    int index = 0;
+    for (const Screen screen : {Screen{1300, 600, 0.f, true}, Screen{1300, 600, 237.f, true}, Screen{1200, 600, 0.f, true},
+                                Screen{1440, 600, 0.f, true}, Screen{960, 600, 0.f, false}, Screen{800, 600, 0.f, false}})
+    {
+        CAPTURE(screen.width);
+        CAPTURE(screen.dockedWidth);
+        const std::string name = "workspace-touch-duel-" + std::to_string(index++);
+        auto* context = Rml::CreateContext(name, {screen.width, screen.height});
+        REQUIRE(context != nullptr);
+        context->SetDensityIndependentPixelRatio(Scale);
+        const float worldRight = static_cast<float>(screen.width) - screen.dockedWidth;
+        context->GetRootElement()->SetProperty("--hud-scale", std::to_string(Scale));
+        context->GetRootElement()->SetProperty("--world-left", "0px");
+        context->GetRootElement()->SetProperty("--world-right", std::to_string(worldRight) + "px");
+        auto* document = context->LoadDocumentFromMemory(WorkspaceFor("classic"));
+        REQUIRE(document != nullptr);
+        document->SetClass("touch-hud", true);
+        const auto openSized = [&](const char* window, float width, float height)
+        {
+            Rml::Element* slot = Slot(document, window);
+            REQUIRE(slot != nullptr);
+            slot->SetClass("open", true);
+            slot->SetProperty(Rml::PropertyId::Width, Rml::Property(width, Rml::Unit::PX));
+            slot->SetProperty(Rml::PropertyId::Height, Rml::Property(height, Rml::Unit::PX));
+        };
+        openSized("touch_status", 228.f * Scale, 78.f * Scale);
+        openSized("duel", BoardWidth, BoardHeight);
+        document->Show();
+        context->Update();
+        const float top = document->GetElementById("safe_area")->GetAbsoluteOffset().y;
+        context->GetRootElement()->SetProperty("--workspace-top", std::to_string(top) + "px");
+        context->Update();
+
+        const Rml::Vector2f board = Slot(document, "duel")->GetAbsoluteOffset();
+        if (screen.inHeader)
+        {
+            CHECK(board.y == doctest::Approx(8.f * Scale).epsilon(0.02));
+            CHECK(board.x >= StatusRight);
+            CHECK(board.x + BoardWidth <= worldRight - MenuRow);
+        }
+        else
+        {
+            CHECK(board.y >= top);
+        }
+        Rml::RemoveContext(name);
+    }
+    Rml::Shutdown();
+    Rml::SetRenderInterface(nullptr);
+}
+
 // A theme can remove the original dock height and let one fill-capable window occupy a fraction
 // of the safe area. The service reads this resolved border box and hands it to the window.
 // Classic (and Season 2, which uses its workspace): the log rests in the top-left corner, and while the player

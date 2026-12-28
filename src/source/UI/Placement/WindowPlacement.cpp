@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/FrameProfiler.h"
 
 #include "UI/Placement/WindowPlacement.h"
@@ -635,9 +636,17 @@ static void ArrangeNow()
         FRAME_PROFILE(UILayout);
         workspace->UpdateDocument();
     }
+    const float previousLeft = g_uncoveredLeft;
+    const float previousRight = g_uncoveredRight;
     UpdateUncoveredArea(workspace, slots);
     PlaceSlots(slots, dock);
     RestoreUnslotted(slots);
+
+    // The event HUDs' region follows the uncovered area, which is only known now, so they would stay a window
+    // behind. With the touch controls the duel score stands between the status frame and the menu row, which moves
+    // at once, so everything is arranged once more on the next frame, with the new bounds.
+    if (Core::Input::Touch::IsEnabled() && (previousLeft != g_uncoveredLeft || previousRight != g_uncoveredRight))
+        Invalidate();
 }
 
 void Arrange()

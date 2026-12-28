@@ -212,4 +212,14 @@ body.touch-hud .event-hud .slot[data-window="chaos_castle_time"],
 body.touch-hud .event-hud .slot[data-window="empire_guardian_timer"] { left: calc(258px * var(--hud-scale)); top: 4dp; }
 body.touch-hud .event-hud .slot[data-window="kanturu_info"] { left: calc(270.5px * var(--hud-scale)); top: 4dp; }
 body.touch-hud .event-hud .slot[data-window="doppelganger_frame"] { left: calc(206.5px * var(--hud-scale)); top: 4dp; }
+/* The duel score (200 wide, duel_window.rcss): under the header on a squarer screen; on a phone's wide one (18:9 and
+   wider) up in the header, level with the menu buttons and centred between the status frame's right end (238dp) and
+   the menu row's left one (362dp from the world's right), so it leaves the fight free. */
+body.touch-hud .event-hud .slot[data-window="duel"] { left: calc(220px * var(--hud-scale)); top: 4dp; }
+@media (min-aspect-ratio: 2/1) {
+	body.touch-hud .event-hud .slot[data-window="duel"] {
+		left: calc(220px * var(--hud-scale) - 62dp);
+		top: calc(8dp - var(--workspace-top, 25dp));
+	}
+}
 body.touch-hud .event-hud .slot[data-window="duel_watch_users"] { top: auto; bottom: 0; }

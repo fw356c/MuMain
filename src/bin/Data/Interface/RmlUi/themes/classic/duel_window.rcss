@@ -51,3 +51,19 @@ body { pointer-events: none; }
 
 /* The HUD takes no pointer events where it is placed (base.rcss gives a placed panel them). */
 #panel.slot-placed { pointer-events: none; }
+
+/* With the touch controls the score is a board of the menu buttons' height that stands between the status frame and
+   the menu row (workspace.rcss): each side in its colour, the name over the score, "vs" between them. The lines are
+   as high as their boxes, so a text of any size stays inside the frame. */
+#side_hero, #side_enemy { display: none; }
+body.touch #panel, body.touch #back { width: 200px; height: 42px; }
+body.touch #back { background-color: rgba(12, 9, 6, 205); border-color: rgb(196, 154, 60); border-radius: 4px; }
+body.touch #side_hero, body.touch #side_enemy { display: block; position: absolute; top: 1px; width: 85px; height: 40px; }
+body.touch #side_hero { left: 1px; border-radius: 3px 0 0 3px; decorator: horizontal-gradient(#0078e678 #0078e600); }
+body.touch #side_enemy { right: 1px; border-radius: 0 3px 3px 0; decorator: horizontal-gradient(#dc1e1e00 #dc1e1e78); }
+body.touch .duel-text.hero { left: -50px; color: #7cc8ff; }
+body.touch .duel-text.vs { left: 0; color: #e8b84a; }
+body.touch .duel-text.enemy { left: 50px; color: #ff8a80; }
+body.touch #hero_name, body.touch #enemy_name { top: 3px; line-height: calc(14px * var(--root-scale, 1)); }
+body.touch #duel_vs { top: 0; line-height: calc(42px * var(--root-scale, 1)); }
+body.touch .duel-text.score { top: 16px; line-height: calc(23px * var(--root-scale, 1)); color: #ffffff; font-effect: shadow(1px 1px black); }

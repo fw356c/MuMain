@@ -411,6 +411,10 @@ the potions, the fight buttons and the joystick. The themes' `workspace.rcss` pl
 The pets' life bars (and the elf's arrow count) stand under the menu row, flush with its right edge: the classic
 theme, which season2 uses, has them in the top right corner on a PC (`item_endurance.rcss`, `body.touch #pets`).
 
+The duel score is a board of its own there (classic, which season2 uses: `duel_window.rcss`, `body.touch`): each
+side in its colour, the name over the score. On a phone's wide screen (18:9 and wider) it stands in the header,
+between the status frame and the menu row, and moves with the row; on a squarer one, under the header.
+
 What took the PC bar's place:
 
 | PC bar | Touch HUD |
