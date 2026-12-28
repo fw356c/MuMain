@@ -278,7 +278,7 @@ login screen per base class: the phoenix for the Dark Wizard and the Summoner, t
 Dark Knight and the Rage Fighter, the scrolls for the Elf, the shark for the Magic Gladiator, the
 rider for the Dark Lord), the name, the level line (`Lv 350`, then `ML 37` with a master level and
 `R 12` with resets), four gauges with "current / max": life (red, green while poisoned), mana
-(blue), AG (gold) and SD (purple), and under them the map and the hero's tile
+(blue), AG (gold) and SD (purple), below them the life of each worn pet (side by side: a Dark Lord wears a horse and a raven), and at the end the map and the hero's tile
 (`Kanturu Relics  140, 96`). The numbers shrink to fit their bar.
 
 **The portrait** opens and closes the character window (C on a PC) at a tap, as the Character button does; the whole
@@ -311,8 +311,11 @@ each kill adds up on one line for as long as the kills keep coming.
 **While an item window is open** the messages keep off it: of the chat only the whispers that come meanwhile show, of
 the toasts only new ones without the experience. Everything is kept and shows again once the windows close, and all of
 it shows while the chat line is open (`CChatLogWindow::SetQuiet`, `CSystemLogWindow::SetQuiet`). The golden
-announcements (an invasion, a Game Master's notice) stand at the top of the screen, above the windows
+announcements (an invasion, a Game Master's notice) stand at the top of the screen, under the line of buffs, above the windows
 (`notices.rcss`, `body.touch`).
+
+**The theme** is always Season 2 in the Android app: a theme saved in `config.ini` doesn't count, and the options leave
+its row out (`CfgRmlThemeFixed`). On a PC the choice stays.
 
 **At the bottom centre, the chat**: three lines between the joystick and the fight buttons, over the
 experience bar, the chat line under them while typing. The chat's own line count (Options, or a drag
@@ -401,7 +404,8 @@ menu row move left of it, so it never covers them. The row stops at the status f
 window, on a squarer screen, its last buttons lie under the window. The item windows open over the middle instead, over the dimmed
 world and its buttons (Items above).
 
-The party list stands at the right edge between that row and the potions, its boxes wide enough for a name; the warning
+The party list stands in the free column right of that row, from the top edge down: a card for each member with the name,
+the life and the X, small enough that five of them end above the potions (`party_list.rcss`, `body.touch`); the warning
 icons of worn gear then move left of it.
 
 **Top right, a row of icons** (left of where the party list docks): **Inventory** (V),
@@ -440,9 +444,11 @@ the status frame and the menu buttons, instead of the PC's place above the bar's
 the potions, the fight buttons and the joystick. The themes' `workspace.rcss` place them (`body.touch-hud
 .event-hud`); a PC keeps the original's places.
 
-The pets' life bars (and the elf's arrow count) stand under the menu row, flush with its right edge: the classic
-theme, which season2 uses, has them in the top right corner on a PC (`item_endurance.rcss`, `body.touch #pets`). They
-hide while one of the HUD's popovers, which open there, is open.
+The pets' life bars are in the status frame, which grows by their row; the messages under the frame move down with it
+(`TouchHud::SyncStatusFrameHeight`). The elf's arrow count stands under the menu row, flush with its right edge (the
+classic theme, which season2 uses: `item_endurance.rcss`, `body.touch #pets`), and hides while one of the HUD's popovers,
+which open there, is open. The buffs stand in one line along the top, right of the frame, and under the score in a duel
+(`buff_strip.rcss`, `body.touch`).
 
 The duel score is a board of its own there (classic, which season2 uses: `duel_window.rcss`, `body.touch`): each
 side in its colour, the name over the score. On a phone's wide screen (18:9 and wider) it stands in the header,
