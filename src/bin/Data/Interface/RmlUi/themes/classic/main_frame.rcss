@@ -189,6 +189,8 @@
 #item_slot_1 { position: absolute; left: 31dp; top: 0dp; width: 20dp; height: 20dp; }
 #item_slot_2 { position: absolute; left: 62dp; top: 0dp; width: 20dp; height: 20dp; }
 .item-icon { position: absolute; left: 0; top: 0; width: 20dp; height: 20dp; pointer-events: none; }
+/* The Q slot drinks by itself (F7): a green rim. */
+#item_slot_0.auto { box-shadow: 0 0 0 1dp #8cff6a, 0 0 5dp rgba(120, 255, 80, 200); }
 /* The stack count in the bar's oval right of each slot: 0.97 draws it with RenderNumber (005122f0,
    9x10 digits, 6.3 apart) at x 226 + 31i, y 447 (004be48b), which puts a two- or three-digit
    count's middle about x 17 from the slot and its digits from y 447 to 457. */

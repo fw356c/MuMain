@@ -150,6 +150,13 @@ if(WIN32 AND TARGET ClientLibrary)
     )
 endif()
 
+# The touch controls' combo sequence and automatic potions, which hold no game state.
+mu_add_test(
+    NAME touch_fight_tests
+    SOURCES test_touch_fight.cpp
+    LINK_LIBS MuClient
+)
+
 # Skill aiming (direction skills, auto-attack). Its own target, so the helper rotation's ClientLibrary staging and
 # socket fixtures on Windows don't block it.
 mu_add_test(

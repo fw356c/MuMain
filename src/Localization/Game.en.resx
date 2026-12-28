@@ -316,6 +316,9 @@
   <data name="F4 : Adjust Chat Window size" xml:space="preserve">
     <value>F4 : Adjust Chat Window size</value>
   </data>
+  <data name="F7AutoPotion" xml:space="preserve">
+    <value>F7: Potion in Q drinks by itself on/off</value>
+  </data>
   <data name="F8 - Toggle Monster HP Bar" xml:space="preserve">
     <value>F8 - Toggle Monster HP Bar</value>
   </data>
@@ -10009,6 +10012,51 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="TouchSortNothing" xml:space="preserve">
     <value>The inventory is already sorted.</value>
+  </data>
+  <data name="TouchPvp" xml:space="preserve">
+    <value>PvP</value>
+  </data>
+  <data name="TouchPvpOn" xml:space="preserve">
+    <value>PvP on: tap a player to attack them.</value>
+  </data>
+  <data name="TouchPvpOff" xml:space="preserve">
+    <value>PvP off.</value>
+  </data>
+  <data name="TouchCombo" xml:space="preserve">
+    <value>Combo</value>
+  </data>
+  <data name="TouchComboConfig" xml:space="preserve">
+    <value>Combo setup</value>
+  </data>
+  <data name="TouchComboTitle" xml:space="preserve">
+    <value>Combo</value>
+  </data>
+  <data name="TouchComboStep" xml:space="preserve">
+    <value>Skill %d</value>
+  </data>
+  <data name="TouchComboDelay" xml:space="preserve">
+    <value>Wait %d &gt; %d</value>
+  </data>
+  <data name="TouchComboDelayAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="TouchComboDelaySeconds" xml:space="preserve">
+    <value>%.1f s</value>
+  </data>
+  <data name="TouchComboMounted" xml:space="preserve">
+    <value>The combo needs you on foot: its first skill is not cast while riding.</value>
+  </data>
+  <data name="TouchComboMissing" xml:space="preserve">
+    <value>You need more skills for a combo.</value>
+  </data>
+  <data name="AutoPotionOn" xml:space="preserve">
+    <value>Automatic potion on (%s).</value>
+  </data>
+  <data name="AutoPotionOff" xml:space="preserve">
+    <value>Automatic potion off (%s).</value>
+  </data>
+  <data name="AutoPotionNone" xml:space="preserve">
+    <value>This slot has no potion.</value>
   </data>
   <data name="TouchQuick" xml:space="preserve">
     <value>Quick commands</value>

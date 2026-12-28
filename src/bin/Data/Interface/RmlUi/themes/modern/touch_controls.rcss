@@ -1029,3 +1029,104 @@
 	font-effect: outline(1dp #000000);
 	pointer-events: none;
 }
+
+/* ---- PvP and Combo: over Auto, left of the skills' arc ---- */
+
+/* PvP is dark until it is on, then red: the attack button now fights the tapped player. */
+#touch_pvp {
+	right: 226dp;
+	bottom: 98dp;
+	width: 40dp;
+	height: 40dp;
+	border-radius: 20dp;
+}
+#touch_pvp.on {
+	border-color: #ff6a50;
+	background-color: rgba(130, 16, 8, 225);
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
+		inset 0 0 12dp rgba(255, 90, 60, 130),
+		0 0 10dp rgba(255, 70, 40, 180);
+	opacity: 1;
+}
+#touch_pvp.on .fight-label { color: #ffe0d0; }
+#touch_combo {
+	right: 187dp;
+	bottom: 152dp;
+	width: 52dp;
+	height: 52dp;
+	border-radius: 26dp;
+	border: 2dp #b8913f;
+	background-color: rgba(52, 16, 8, 190);
+}
+.fight-label {
+	position: absolute;
+	left: 3dp;
+	top: 0;
+	width: 32dp;
+	height: 38dp;
+	line-height: 38dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #f6dc8c;
+	pointer-events: none;
+}
+#touch_combo .fight-label { width: 42dp; height: 48dp; line-height: 48dp; }
+
+/* The combo popover: under the row, flush with its right end, in More's frame. */
+#combo_panel {
+	position: absolute;
+	font-family: "token(font-body)";
+	right: calc(100% - var(--world-right, 100%) + 86dp);
+	top: 54dp;
+	width: 250dp;
+	min-height: 120dp;
+	pointer-events: auto;
+}
+#combo_title {
+	display: block;
+	position: relative;
+	margin: 14dp 16dp 2dp 16dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #ffa538;
+	pointer-events: none;
+}
+#combo_rows { display: block; position: relative; margin: 0 14dp 18dp 18dp; }
+.combo-label { display: block; height: 16dp; line-height: 16dp; font-size: 10.5dp; font-weight: bold; color: #e8d29a; pointer-events: none; }
+.combo-skills { display: flex; min-height: 46dp; }
+/* The waits: the label, then - value +, each button a 36dp target. */
+.combo-wait { display: flex; align-items: center; height: 40dp; }
+.combo-wait-label { display: block; width: 76dp; line-height: 36dp; font-size: 10dp; color: #e8d29a; white-space: nowrap; pointer-events: none; }
+.combo-wait-value { display: block; width: 66dp; line-height: 36dp; font-size: 11dp; font-weight: bold; text-align: center; color: #ffc832; white-space: nowrap; pointer-events: none; }
+.combo-step-btn {
+	display: block;
+	box-sizing: border-box;
+	width: 36dp;
+	height: 34dp;
+	line-height: 32dp;
+	font-size: 16dp;
+	font-weight: bold;
+	text-align: center;
+	color: #f0d48a;
+	border: 1dp #9c7a36;
+	border-radius: 4dp;
+	background-color: rgba(24, 18, 10, 215);
+	pointer-events: auto;
+}
+.combo-step-btn:active { background-color: rgba(120, 90, 30, 200); border-color: #ffd86a; }
+#touch_combo_config .row-icon { decorator: image(touch-icon-skills); left: 6dp; top: 5dp; width: 21dp; height: 25dp; }
+
+/* A potion that drinks by itself (held for a second): lit green, as Auto. */
+.potion-btn.auto {
+	border-color: #8cff6a;
+	box-shadow:
+		inset 0 0 0 1dp rgba(0, 0, 0, 220),
+		inset 0 0 10dp rgba(140, 255, 90, 110),
+		0 0 8dp rgba(120, 255, 80, 170);
+	opacity: 1;
+}

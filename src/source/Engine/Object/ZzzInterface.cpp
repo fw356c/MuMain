@@ -24,6 +24,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "UI/Chat/ChatInput.h"
+#include "GameLogic/Automation/QuickAttack.h"
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/SkillCast.h"
 #include "GameLogic/Combat/SkillAim.h"
@@ -685,7 +686,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 || ((Core::Input::IsKeyDown(VK_CONTROL) || GameLogic::Automation::IsForcedTarget(c->Key)) && c != Hero))
         {
             return true;
         }
@@ -924,7 +925,7 @@ bool CheckAttack()
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 || ((Core::Input::IsKeyDown(VK_CONTROL) || GameLogic::Automation::IsForcedTarget(c->Key)) && c != Hero))
         {
             return true;
         }

@@ -5,6 +5,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
+#include "GameLogic/Automation/QuickAttack.h"
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
 #include "UI/Character/NameWindow.h"
@@ -15,6 +16,7 @@
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/HUD/Touch/TouchActions.h"
+#include "UI/HUD/Touch/TouchCombo.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
 #include "UI/HUD/Touch/TouchQuickCommands.h"
 #include "UI/HUD/Touch/TouchTalk.h"
@@ -267,6 +269,8 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("quick_open", &model.quickOpen);
     constructor.Bind("quick_rows", &model.quickRows);
 
+    BindCombo(constructor, model);
+
     constructor.Bind("attack_icon", &model.attackIcon);
     constructor.Bind("attack_cooldown", &model.attackCooldown);
     constructor.Bind("talk_name", &model.talkName);
@@ -318,6 +322,10 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("potion_2_bound", &model.potion2Bound);
     constructor.Bind("potion_3_bound", &model.potion3Bound);
     constructor.Bind("potion_4_bound", &model.potion4Bound);
+    constructor.Bind("potion_1_auto", &model.potion1Auto);
+    constructor.Bind("potion_2_auto", &model.potion2Auto);
+    constructor.Bind("potion_3_auto", &model.potion3Auto);
+    constructor.Bind("potion_4_auto", &model.potion4Auto);
     constructor.Bind("potion_1_count", &model.potion1Count);
     constructor.Bind("potion_2_count", &model.potion2Count);
     constructor.Bind("potion_3_count", &model.potion3Count);
@@ -359,6 +367,42 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
                                   });
 }
 
+void TouchHud::BindCombo(Rml::DataModelConstructor& constructor, Model& model)
+{
+    auto choice = constructor.RegisterStruct<ComboChoice>();
+    choice.RegisterMember("skill", &ComboChoice::skill);
+    choice.RegisterMember("icon", &ComboChoice::icon);
+    choice.RegisterMember("chosen", &ComboChoice::chosen);
+    constructor.RegisterArray<std::vector<ComboChoice>>();
+    constructor.Bind("pvp_on", &model.pvpOn);
+    constructor.Bind("combo_available", &model.comboAvailable);
+    constructor.Bind("combo_open", &model.comboOpen);
+    constructor.Bind("combo_step_1", &model.comboStep1);
+    constructor.Bind("combo_step_2", &model.comboStep2);
+    constructor.Bind("combo_step_3", &model.comboStep3);
+    constructor.Bind("combo_delay_1", &model.comboDelay1);
+    constructor.Bind("combo_delay_2", &model.comboDelay2);
+    constructor.Bind("label_combo_step_1", &model.labelComboStep1);
+    constructor.Bind("label_combo_step_2", &model.labelComboStep2);
+    constructor.Bind("label_combo_step_3", &model.labelComboStep3);
+    constructor.Bind("label_combo_delay_1", &model.labelComboDelay1);
+    constructor.Bind("label_combo_delay_2", &model.labelComboDelay2);
+
+    // Taps in the combo popover, as on the skill list.
+    constructor.BindEventCallback("touch_combo_pick",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (arguments.size() >= 2)
+                                          OnComboPicked(arguments[0].Get<int>(), arguments[1].Get<int>());
+                                  });
+    constructor.BindEventCallback("touch_combo_delay",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (arguments.size() >= 2)
+                                          OnComboDelay(arguments[0].Get<int>(), arguments[1].Get<int>());
+                                  });
+}
+
 void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
 {
     constructor.Bind("label_inventory", &model.labelInventory);
@@ -390,6 +434,10 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_quick", &model.labelQuick);
     constructor.Bind("label_quick_none", &model.labelQuickNone);
     constructor.Bind("label_talk", &model.labelTalk);
+    constructor.Bind("label_pvp", &model.labelPvp);
+    constructor.Bind("label_combo", &model.labelCombo);
+    constructor.Bind("label_combo_config", &model.labelComboConfig);
+    constructor.Bind("label_combo_title", &model.labelComboTitle);
 }
 
 void TouchHud::SyncModel()
@@ -403,6 +451,8 @@ void TouchHud::SyncModel()
     Status::Sync(binder);
     m_joystick.Sync(binder);
     SyncField(binder, &Model::helperActive, "helper_active", MUHelper::g_MuHelper.IsActive());
+    SyncField(binder, &Model::pvpOn, "pvp_on", GameLogic::Automation::IsPlayerAttackMode());
+    SyncField(binder, &Model::comboAvailable, "combo_available", Combo::IsAvailable());
     SyncField(binder, &Model::namesOn, "names_on", g_pNameWindow->IsShowingItemNames());
     SyncField(binder, &Model::invasionActive, "invasion_active", UI::InvasionStatus::IsInvasionRunning());
     if (!m_labelsSynced)
@@ -515,6 +565,15 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelQuick, "label_quick", Narrow(I18N::Game::TouchQuick));
     SyncField(binder, &Model::labelQuickNone, "label_quick_none", Narrow(I18N::Game::TouchQuickNone));
     SyncField(binder, &Model::labelTalk, "label_talk", Narrow(I18N::Game::TouchTalk));
+    SyncField(binder, &Model::labelPvp, "label_pvp", Narrow(I18N::Game::TouchPvp));
+    SyncField(binder, &Model::labelCombo, "label_combo", Narrow(I18N::Game::TouchCombo));
+    SyncField(binder, &Model::labelComboConfig, "label_combo_config", Narrow(I18N::Game::TouchComboConfig));
+    SyncField(binder, &Model::labelComboTitle, "label_combo_title", Narrow(I18N::Game::TouchComboTitle));
+    SyncField(binder, &Model::labelComboStep1, "label_combo_step_1", Combo::StepLabel(0));
+    SyncField(binder, &Model::labelComboStep2, "label_combo_step_2", Combo::StepLabel(1));
+    SyncField(binder, &Model::labelComboStep3, "label_combo_step_3", Combo::StepLabel(2));
+    SyncField(binder, &Model::labelComboDelay1, "label_combo_delay_1", Combo::DelayLabel(0));
+    SyncField(binder, &Model::labelComboDelay2, "label_combo_delay_2", Combo::DelayLabel(1));
 }
 
 void TouchHud::OnClick(const Rml::String& controlName)
@@ -559,6 +618,7 @@ void TouchHud::Act(TouchControl control)
     const bool moreWasOpen = model.moreOpen;
     const bool invasionsWereOpen = model.invasionsOpen;
     const bool quickWasOpen = model.quickOpen;
+    const bool comboWasOpen = model.comboOpen;
     // Back closes an open popover and nothing more, as Escape does.
     if (control == TouchControl::Back && (ClosePopover() || ClosePlayerMenu() || UI::Inventory::Touch::ClosePopover()))
         return;
@@ -583,6 +643,9 @@ void TouchHud::Act(TouchControl control)
     case TouchControl::Quick:
         SetQuickOpen(!quickWasOpen);
         return;
+    case TouchControl::ComboConfig:
+        SetComboOpen(!comboWasOpen);
+        return;
     case TouchControl::Dismiss:
     case TouchControl::Joystick:
         return;
@@ -597,7 +660,7 @@ bool TouchHud::ClosePopover()
     if (VisibleDocument() == nullptr)
         return false;
     const Model& model = m_view.GetModel();
-    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen && !model.quickOpen)
+    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen && !model.quickOpen && !model.comboOpen)
         return false;
     ClosePopovers();
     return true;
@@ -609,6 +672,7 @@ void TouchHud::ClosePopovers()
     SetInvasionsOpen(false);
     SetSkillsOpen(false);
     SetQuickOpen(false);
+    SetComboOpen(false);
 }
 
 bool ClosePopover()
@@ -655,6 +719,40 @@ void TouchHud::SetQuickOpen(bool open)
         }
     }
     SyncField(m_view.Binder(), &Model::quickOpen, "quick_open", open);
+}
+
+void TouchHud::SetComboOpen(bool open)
+{
+    if (open)
+        SyncCombo();
+    SyncField(m_view.Binder(), &Model::comboOpen, "combo_open", open);
+}
+
+// What the combo popover shows, read as it opens and after each change.
+void TouchHud::SyncCombo()
+{
+    auto& binder = m_view.Binder();
+    SyncField(binder, &Model::comboStep1, "combo_step_1", Combo::Choices(0));
+    SyncField(binder, &Model::comboStep2, "combo_step_2", Combo::Choices(1));
+    SyncField(binder, &Model::comboStep3, "combo_step_3", Combo::Choices(2));
+    SyncField(binder, &Model::comboDelay1, "combo_delay_1", Combo::DelayText(0));
+    SyncField(binder, &Model::comboDelay2, "combo_delay_2", Combo::DelayText(1));
+}
+
+void TouchHud::OnComboPicked(int step, int skill)
+{
+    if (!m_view.GetModel().comboOpen)
+        return;
+    Combo::ChooseSkill(step, skill);
+    SyncCombo();
+}
+
+void TouchHud::OnComboDelay(int delay, int tenths)
+{
+    if (!m_view.GetModel().comboOpen || delay < 0 || delay >= GameLogic::Automation::ComboDelayCount)
+        return;
+    Combo::ChangeDelay(delay, tenths);
+    SyncCombo();
 }
 
 void TouchHud::OnQuickPicked(const Rml::String& id)

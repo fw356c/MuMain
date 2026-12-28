@@ -8,7 +8,9 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Automation/Attack.h"
+#include "GameLogic/Automation/ComboSequence.h"
 #include "GameLogic/Automation/QuickAttack.h"
+#include "GameLogic/Items/ItemCategories.h"
 #include "I18N/All.h"
 #include "MUHelper/MuHelper.h"
 #include "UI/Events/RouletteWindow.h"
@@ -16,9 +18,12 @@
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Character/NameWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
+#include "UI/HUD/Touch/TouchCombo.h"
 #include "GameLogic/Skills/SkillRoles.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
+#include "World/MapInfra/MapManager.h"
 
 #include <chrono>
 #include <optional>
@@ -39,9 +44,34 @@ struct HeldAttack
     Clock::time_point nextStep{};
     // A buff or heal is cast once at the hero per press, not repeated.
     bool supportCastDone = false;
+    // The skill slot selected before a held combo, whose casts select their own.
+    std::optional<BYTE> slotBeforeCombo;
 };
 
 HeldAttack g_held;
+
+// Ends the held attack; a combo gives the hero back the skill they had selected.
+void EndHeldAttack()
+{
+    if (g_held.slotBeforeCombo && Hero != nullptr)
+        Hero->CurrentSkill = *g_held.slotBeforeCombo;
+    g_held = {};
+}
+// The held combo's place in its three skills.
+GameLogic::Automation::ComboRunner g_combo;
+// The map the PvP button was turned on in: it goes off on the next one.
+int g_pvpMap = -1;
+
+// How long a finger rests on a potion before the potion drinks by itself (or stops).
+constexpr auto PotionHoldTime = std::chrono::seconds(1);
+
+struct HeldPotion
+{
+    std::optional<TouchControl> control;
+    Clock::time_point pressedAt{};
+};
+
+HeldPotion g_heldPotion;
 
 // The main scene's windows exist and the hero is in the world.
 bool InWorld()
@@ -61,8 +91,29 @@ bool IsSupportSkill(ActionSkillType skill)
     return skill > AT_SKILL_UNDEFINED && !GameLogic::Skills::Roles::IsAttack(skill);
 }
 
+// One step of the combo: its next skill once the wait before it is over. Until the first skill can be cast (no mana,
+// cooling down) the hero attacks plainly, as with the attack button.
+void StepHeldCombo()
+{
+    const GameLogic::Automation::ComboSetup setup = Combo::Setup();
+    const Clock::time_point now = Clock::now();
+    const int step = g_combo.DueStep(setup, now);
+    if (step < 0)
+        return;
+    const QuickAttackResult result = GameLogic::Automation::QuickSkillStep(setup.skills[step]);
+    if (result == QuickAttackResult::Acted)
+        g_combo.OnCast(now);
+    else if (result == QuickAttackResult::Refused && step == 0)
+        GameLogic::Automation::QuickAttackStep(AT_SKILL_UNDEFINED);
+}
+
 void StepHeldAttack()
 {
+    if (g_held.control == TouchControl::Combo)
+    {
+        StepHeldCombo();
+        return;
+    }
     const ActionSkillType skill = CurrentSkill();
     if (!IsSupportSkill(skill))
     {
@@ -77,10 +128,27 @@ void StepHeldAttack()
 
 void StartHeldAttack(TouchControl control)
 {
+    EndHeldAttack();
     const int hotKey = SkillHotKeyOf(control);
     if (hotKey > 0 && !g_pSkillList->SelectHotKeySkill(hotKey))
         return;
-    g_held = {control, Clock::now(), false};
+    if (control == TouchControl::Combo)
+    {
+        if (!GameLogic::Automation::IsComboComplete(Combo::Setup()))
+        {
+            g_pSystemLogBox->AddText(I18N::Game::TouchComboMissing, mu::ui::window::TYPE_ERROR_MESSAGE);
+            return;
+        }
+        if (GameLogic::Items::IsRideableMountModel(Hero->Helper.Type))
+        {
+            g_pSystemLogBox->AddText(I18N::Game::TouchComboMounted, mu::ui::window::TYPE_ERROR_MESSAGE);
+            return;
+        }
+        g_combo.Reset();
+    }
+    g_held = {control, Clock::now()};
+    if (control == TouchControl::Combo)
+        g_held.slotBeforeCombo = Hero->CurrentSkill;
     StepHeldAttack();
     g_held.nextStep = Clock::now() + RepeatInterval;
 }
@@ -160,6 +228,45 @@ void ToggleChatCommands()
     PlayBuffer(SOUND_CLICK01);
 }
 
+void SetPvp(bool on)
+{
+    if (GameLogic::Automation::IsPlayerAttackMode() == on)
+        return;
+    GameLogic::Automation::SetPlayerAttackMode(on);
+    g_pvpMap = gMapManager.WorldActive;
+    if (g_pSystemLogBox != nullptr)
+        g_pSystemLogBox->AddText(on ? I18N::Game::TouchPvpOn : I18N::Game::TouchPvpOff,
+                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
+}
+
+// A tap on a potion drinks one; a hold makes it drink by itself, or stops it. The first drink comes with the press,
+// so a tap in a fight waits for nothing; with the automatic on it comes with a short tap's lift, as the hold that
+// turns it off is no wish to drink.
+void PressPotion(TouchControl control)
+{
+    g_heldPotion = {control, Clock::now()};
+    if (!g_pMainFrame->IsItemHotKeyAutoUseOn(PotionSlotOf(control)))
+        Core::Input::Touch::PressKey(KeyOf(control));
+}
+
+void ReleasePotion(TouchControl control)
+{
+    if (g_heldPotion.control != control)
+        return;
+    g_heldPotion = {};
+    if (InWorld() && g_pMainFrame->IsItemHotKeyAutoUseOn(PotionSlotOf(control)))
+        Core::Input::Touch::PressKey(KeyOf(control));
+}
+
+void TickPotionHold()
+{
+    if (!g_heldPotion.control || Clock::now() - g_heldPotion.pressedAt < PotionHoldTime)
+        return;
+    g_pMainFrame->ToggleItemHotKeyAutoUse(PotionSlotOf(*g_heldPotion.control));
+    // The finger's lift does nothing more.
+    g_heldPotion = {};
+}
+
 // Back to the original camera at its default distance.
 void ResetCamera()
 {
@@ -194,6 +301,11 @@ void Press(TouchControl control)
         StartHeldAttack(control);
         return;
     }
+    if (PotionSlotOf(control) >= 0)
+    {
+        PressPotion(control);
+        return;
+    }
     if (const int key = KeyOf(control); key != 0)
     {
         Core::Input::Touch::PressKey(key);
@@ -219,6 +331,10 @@ void Press(TouchControl control)
     case TouchControl::Chat:
         ToggleChat();
         break;
+    case TouchControl::Pvp:
+        SetPvp(!GameLogic::Automation::IsPlayerAttackMode());
+        PlayBuffer(SOUND_CLICK01);
+        break;
     case TouchControl::Auto:
         ToggleHelper();
         break;
@@ -230,11 +346,19 @@ void Press(TouchControl control)
 void Release(TouchControl control)
 {
     if (g_held.control == control)
-        g_held = {};
+        EndHeldAttack();
+    ReleasePotion(control);
 }
 
 void Tick()
 {
+    if (InWorld())
+    {
+        // The PvP button never follows the hero to another map, so nobody turns murderer by forgetting it.
+        if (gMapManager.WorldActive != g_pvpMap)
+            SetPvp(false);
+        TickPotionHold();
+    }
     if (!g_held.control)
         return;
     if (!InWorld())
@@ -251,6 +375,8 @@ void Tick()
 
 void ReleaseAll()
 {
-    g_held = {};
+    EndHeldAttack();
+    g_heldPotion = {};
+    SetPvp(false);
 }
 } // namespace UI::Touch::Actions

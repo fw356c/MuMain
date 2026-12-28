@@ -71,6 +71,7 @@ void AddKeyFunctionLines(std::vector<UI::Help::PageLine>& lines)
 
     // Engine-added camera/MU Helper hotkey entries, inserted between F4 and the shipped entries.
     const wchar_t* const extraHelpLines[] = {
+        I18N::Game::F7AutoPotion,
         I18N::Game::F8ToggleMonsterHPBar, I18N::Game::F9Toggle3DCamera,   I18N::Game::F10LockUnlockCameraZoom,
         I18N::Game::F11ResetCameraView,   I18N::Game::HomeToggleMUHelper, I18N::Game::JToggleChatCommands,
     };

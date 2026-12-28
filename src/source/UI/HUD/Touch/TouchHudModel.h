@@ -4,6 +4,7 @@
 
 #include "UI/Events/InvasionStatusWindow.h"
 #include "UI/HUD/SkillList.h"
+#include "UI/HUD/Touch/TouchCombo.h"
 #include "UI/HUD/Touch/TouchQuickCommands.h"
 
 #include <RmlUi/Core/Types.h>
@@ -31,6 +32,15 @@ struct TouchHudModel
     bool namesOn = false;
     // An invasion runs (the Invasions button's lamp).
     bool invasionActive = false;
+    // The PvP button is on.
+    bool pvpOn = false;
+    // The Combo button, for a knight past the combo quest, and its popover while open: the skills to choose from at
+    // each step and the waits between them.
+    bool comboAvailable = false;
+    bool comboOpen = false;
+    std::vector<ComboChoice> comboStep1, comboStep2, comboStep3;
+    Rml::String comboDelay1, comboDelay2;
+    Rml::String labelComboStep1, labelComboStep2, labelComboStep3, labelComboDelay1, labelComboDelay2;
     bool moreOpen = false;
     // The quick commands popover, while open: the server's commands it offers.
     bool quickOpen = false;
@@ -65,6 +75,8 @@ struct TouchHudModel
 
     // The potion strip (the Q/W/E/R slots): whether each slot holds an item, and its stack count.
     bool potion1Bound = false, potion2Bound = false, potion3Bound = false, potion4Bound = false;
+    // The slots that drink by themselves.
+    bool potion1Auto = false, potion2Auto = false, potion3Auto = false, potion4Auto = false;
     Rml::String potion1Count, potion2Count, potion3Count, potion4Count;
 
     // The joystick while a thumb holds it: its base and knob, in the document's px.
@@ -74,6 +86,7 @@ struct TouchHudModel
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelChatCommands,
         labelRoulette, labelJewelBank, labelShop, labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera,
-        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone, labelTalk;
+        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone, labelTalk, labelPvp, labelCombo, labelComboConfig,
+        labelComboTitle;
 };
 } // namespace UI::Touch

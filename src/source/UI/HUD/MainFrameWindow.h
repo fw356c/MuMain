@@ -64,6 +64,9 @@ namespace mu::ui::window
         void ShowItemHotKeysIn(Rml::ElementDocument* document);
         // The stack count of a Q/W/E/R slot's item (0 when unbound or not stacking).
         int GetItemHotKeyCount(int iHotKey);
+        // The hotkeys that drink their potion by themselves (CItemHotKey::ToggleAutoUse).
+        void ToggleItemHotKeyAutoUse(int iHotKey);
+        bool IsItemHotKeyAutoUseOn(int iHotKey) const;
         // The blinking alerts of the Character button (a quest to take) and the Friend button (a
         // letter or chat), as the bar shows them.
         bool HasCharacterAlert() const;
@@ -202,6 +205,8 @@ namespace mu::ui::window
             // Item hotkey chrome (#item_slots): hover border + stack-count for the 4 Q/W/E/R
             // slots. The 3D-rendered potion icon itself is untouched (permanent native content).
             bool itemSlot0Hovered = false, itemSlot1Hovered = false, itemSlot2Hovered = false, itemSlot3Hovered = false;
+            // The Q slot drinks by itself (F7).
+            bool itemSlot0Auto = false;
             Rml::String itemSlot0Count, itemSlot1Count, itemSlot2Count, itemSlot3Count;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MainFrameRmlModel& model);

@@ -20,6 +20,10 @@ enum class TouchControl : std::uint8_t
     Pick,
     // The MU Helper's start and stop (Home), the big round button by the attack button.
     Auto,
+    // PvP: while on, the attack button also fights the player tapped last, as a held Ctrl does on a PC.
+    Pvp,
+    // The Blade Knight's combo: the three skills set in its popover, one after the other while held.
+    Combo,
     // Opens the list of every learned skill and the pet's commands, to pick the current skill.
     Skills,
     // The Q/W/E/R item slots.
@@ -59,6 +63,8 @@ enum class TouchControl : std::uint8_t
     Menu,
     // The server's chat commands a player uses often (reset, auto reset, ...), in a popover of their own.
     Quick,
+    // Opens the combo's popover: its skills and the waits between them.
+    ComboConfig,
     // The whole screen behind the More or Invasions popover or the skill list while one is open: a
     // tap there closes it.
     Dismiss,

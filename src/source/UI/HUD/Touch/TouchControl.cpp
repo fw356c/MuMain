@@ -8,10 +8,11 @@ namespace
 {
 constexpr std::array<std::string_view, static_cast<std::size_t>(TouchControl::Count)> ControlNames = {
     "attack",    "skill_1",  "skill_2",  "skill_3",  "skill_4",       "skill_5",       "pick",     "auto",
+    "pvp",       "combo",
     "skills",    "potion_1", "potion_2", "potion_3", "potion_4",      "joystick",      "back",     "inventory",
     "character", "portrait", "chat",     "names",    "invasions",     "more",          "map",      "move",
     "party",     "guild",    "friends",  "quests",   "helper_config", "chat_commands", "roulette", "jewel_bank",
-    "shop",      "camera",   "menu",     "quick",    "dismiss",
+    "shop",      "camera",   "menu",     "quick",    "combo_config",  "dismiss",
 };
 
 int OffsetWithin(TouchControl control, TouchControl first, int count)
@@ -39,7 +40,7 @@ std::optional<TouchControl> ControlFromName(std::string_view name)
 
 bool RepeatsWhileHeld(TouchControl control)
 {
-    return control == TouchControl::Attack || SkillHotKeyOf(control) > 0;
+    return control == TouchControl::Attack || control == TouchControl::Combo || SkillHotKeyOf(control) > 0;
 }
 
 int SkillHotKeyOf(TouchControl control)

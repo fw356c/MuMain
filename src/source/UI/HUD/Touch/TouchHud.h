@@ -63,6 +63,11 @@ private:
     void SetInvasionsOpen(bool open);
     void SetSkillsOpen(bool open);
     void SetQuickOpen(bool open);
+    void SetComboOpen(bool open);
+    void SyncCombo();
+    void OnComboPicked(int step, int skill);
+    void OnComboDelay(int delay, int tenths);
+    void BindCombo(Rml::DataModelConstructor& constructor, Model& model);
     void OnQuickPicked(const Rml::String& id);
     void ClosePopovers();
     void OnClick(const Rml::String& controlName);

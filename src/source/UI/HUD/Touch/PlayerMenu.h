@@ -19,7 +19,8 @@
 namespace UI::Touch
 {
 // Whether a hold on the character opens the player menu: another player the command window acts on, outside the
-// battle zones, where the window does not open (a hold there casts the skill, as on a monster).
+// battle zones, where the window does not open, and while the PvP button is off, so a finger that rests on an enemy
+// opens nothing over the fight (a hold there casts the skill, as on a monster).
 [[nodiscard]] bool OffersPlayerMenu(int characterIndex);
 // Opens the menu for the character, if it offers one.
 void OpenPlayerMenu(int characterIndex);

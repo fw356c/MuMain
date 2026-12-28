@@ -275,6 +275,7 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("item_slot_1_hovered", &model.itemSlot1Hovered);
     c.Bind("item_slot_2_hovered", &model.itemSlot2Hovered);
     c.Bind("item_slot_3_hovered", &model.itemSlot3Hovered);
+    c.Bind("item_slot_0_auto", &model.itemSlot0Auto);
     c.Bind("item_slot_0_count", &model.itemSlot0Count);
     c.Bind("item_slot_1_count", &model.itemSlot1Count);
     c.Bind("item_slot_2_count", &model.itemSlot2Count);
@@ -360,6 +361,16 @@ int mu::ui::window::CMainFrameWindow::GetItemHotKeyCount(int iHotKey)
     return m_ItemHotKey.GetSlotItemCount(iHotKey);
 }
 
+void mu::ui::window::CMainFrameWindow::ToggleItemHotKeyAutoUse(int iHotKey)
+{
+    m_ItemHotKey.ToggleAutoUse(iHotKey);
+}
+
+bool mu::ui::window::CMainFrameWindow::IsItemHotKeyAutoUseOn(int iHotKey) const
+{
+    return m_ItemHotKey.IsAutoUseOn(iHotKey);
+}
+
 bool mu::ui::window::CMainFrameWindow::HasCharacterAlert() const
 {
     return m_RmlView.GetModel().chaInfoAlert;
@@ -401,6 +412,7 @@ bool mu::ui::window::CMainFrameWindow::UpdateKeyEvent()
 
 bool mu::ui::window::CMainFrameWindow::Update()
 {
+    m_ItemHotKey.UpdateAutoUse();
     if (m_bExpEffect == true)
     {
         if (timeGetTime() - m_dwExpEffectTime > 2000)
@@ -664,6 +676,7 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
     syncBool(&MainFrameRmlModel::itemSlot1Hovered, "item_slot_1_hovered", m_ItemHotKey.GetHoveredSlot() == 1);
     syncBool(&MainFrameRmlModel::itemSlot2Hovered, "item_slot_2_hovered", m_ItemHotKey.GetHoveredSlot() == 2);
     syncBool(&MainFrameRmlModel::itemSlot3Hovered, "item_slot_3_hovered", m_ItemHotKey.GetHoveredSlot() == 3);
+    syncBool(&MainFrameRmlModel::itemSlot0Auto, "item_slot_0_auto", m_ItemHotKey.IsAutoUseOn(HOTKEY_Q));
     syncText(&MainFrameRmlModel::itemSlot0Count, "item_slot_0_count", stackCountText(m_ItemHotKey.GetSlotItemCount(0)));
     syncText(&MainFrameRmlModel::itemSlot1Count, "item_slot_1_count", stackCountText(m_ItemHotKey.GetSlotItemCount(1)));
     syncText(&MainFrameRmlModel::itemSlot2Count, "item_slot_2_count", stackCountText(m_ItemHotKey.GetSlotItemCount(2)));

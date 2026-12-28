@@ -83,6 +83,12 @@ bool mu::ui::window::CItemHotKey::UpdateKeyEvent()
         iIndex = GetHotKeyItemIndex(HOTKEY_R);
     }
 
+    if (mu::ui::window::IsPress(VK_F7) == true)
+    {
+        ToggleAutoUse(HOTKEY_Q);
+        return false;
+    }
+
     if (iIndex != -1)
     {
         ITEM* pItem = NULL;
@@ -361,6 +367,80 @@ void mu::ui::window::CItemHotKey::OnHotkeySlotRightClick(int iSlotIndex)
     {
         SendRequestUse(iIndex, 0);
     }
+}
+
+namespace
+{
+// The letter of each slot's key, for the messages.
+constexpr const wchar_t* SlotLetters[mu::ui::window::HOTKEY_COUNT] = {L"Q", L"W", L"E", L"R"};
+
+bool IsAutoPotionType(int itemType)
+{
+    return GameLogic::Items::IsHealingPotionType(itemType) || GameLogic::Items::IsManaPotionType(itemType) ||
+           GameLogic::Items::IsShieldPotionType(itemType) || GameLogic::Items::IsComplexPotionType(itemType);
+}
+
+// A dragged item is the pointer's, a dead hero drinks nothing, and beside an open vault or trade the server refuses.
+bool CanDrinkNow()
+{
+    return Hero->Dead == 0 && mu::ui::window::CInventoryCtrl::GetPickedItem() == nullptr && IsCanUseItem();
+}
+} // namespace
+
+bool mu::ui::window::CItemHotKey::NeedsPotion(int iSlotIndex)
+{
+    const ITEM* pItem = m_AutoPotion.IsOn(iSlotIndex) ? GetSlotItem(iSlotIndex) : nullptr;
+    if (pItem == nullptr)
+        return false;
+    const int type = pItem->Type;
+    const bool complex = GameLogic::Items::IsComplexPotionType(type);
+    const bool life = complex || GameLogic::Items::IsHealingPotionType(type);
+    const bool shield = complex || GameLogic::Items::IsShieldPotionType(type);
+    return (life && CharacterAttribute->Life < CharacterAttribute->LifeMax) ||
+           (shield && CharacterAttribute->Shield < CharacterAttribute->ShieldMax) ||
+           (GameLogic::Items::IsManaPotionType(type) && CharacterAttribute->Mana < CharacterAttribute->ManaMax);
+}
+
+void mu::ui::window::CItemHotKey::ToggleAutoUse(int iSlotIndex)
+{
+    if (iSlotIndex < 0 || iSlotIndex >= HOTKEY_COUNT || g_pSystemLogBox == nullptr)
+        return;
+    const ITEM* pItem = GetSlotItem(iSlotIndex);
+    if (!m_AutoPotion.IsOn(iSlotIndex) && (pItem == nullptr || !IsAutoPotionType(pItem->Type)))
+    {
+        g_pSystemLogBox->AddText(I18N::Game::AutoPotionNone, TYPE_ERROR_MESSAGE);
+        return;
+    }
+    m_AutoPotion.Toggle(iSlotIndex);
+    wchar_t text[256]{};
+    mu_swprintf(text, m_AutoPotion.IsOn(iSlotIndex) ? I18N::Game::AutoPotionOn : I18N::Game::AutoPotionOff,
+                SlotLetters[iSlotIndex]);
+    g_pSystemLogBox->AddText(text, TYPE_SYSTEM_MESSAGE);
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::CItemHotKey::UpdateAutoUse()
+{
+    if (!m_AutoPotion.IsAnyOn() || Hero == nullptr || CharacterAttribute == nullptr)
+    {
+        if (CharacterAttribute != nullptr)
+            m_AutoPotionOwner = CharacterAttribute->Name;
+        return;
+    }
+    if (m_AutoPotionOwner != CharacterAttribute->Name)
+    {
+        m_AutoPotion.Clear();
+        return;
+    }
+    if (!CanDrinkNow())
+        return;
+    GameLogic::Automation::AutoPotion::Needs needs{};
+    for (int i = 0; i < HOTKEY_COUNT; ++i)
+        needs[i] = NeedsPotion(i);
+    const auto now = GameLogic::Automation::AutoPotion::Clock::now();
+    const std::optional<int> slot = m_AutoPotion.Due(needs, now);
+    if (slot && SendRequestUse(GetHotKeyItemIndex(*slot), 0))
+        m_AutoPotion.OnDrunk(*slot, now);
 }
 
 int mu::ui::window::CItemHotKey::GetSlotItemCount(int iSlotIndex)

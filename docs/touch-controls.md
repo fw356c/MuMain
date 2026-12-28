@@ -33,7 +33,7 @@ One finger is the mouse pointer.
 | The world | Hold and slide | The left button stays down: the hero keeps walking towards the finger. |
 | A monster (or an NPC) | Hold still about half a second | Turns into the right button, held: the selected skill is cast at it again and again until the finger lifts, also when the monster died meanwhile and left an item there. On bare ground a hold only walks. |
 | Another player | Tap | Picks them as the attack button's target (see the attack button below); a tap on anything else picks none. |
-| Another player | Hold still about half a second | Opens the player menu beside them (see The player menu below); lifting the finger then clicks nothing. In a battle zone (where the PC's command window does not open either) the hold casts the skill, as on a monster. |
+| Another player | Hold still about half a second | Opens the player menu beside them (see The player menu below); lifting the finger then clicks nothing. In a battle zone (where the PC's command window does not open either) and while PvP is on the hold casts the skill, as on a monster. |
 | The world | Two fingers, pinch | Zoom in and out (the wheel's zoom lock does not apply). |
 | The world | Two fingers, twist, or slide up and down together | Switch to the Orbital camera and rotate it. |
 | The world | Two fingers, quick tap | Back to the Default camera's starting view. |
@@ -345,9 +345,18 @@ phone's Back key below).
   murderer, anyone in Chaos Castle, the Illusion Temple's other team or a battle zone's enemy); else
   the nearest monster within 8 tiles. It walks into range and casts the current skill, or attacks
   plainly when the skill can't be cast (no mana, cooling down, no skill). A peaceful player is never
-  attacked by the button: a phone has no Ctrl. A buff, heal or defence skill is cast once on the hero instead.
+  attacked by the button unless PvP is on. A buff, heal or defence skill is cast once on the hero instead.
 - **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show.
   A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
+- **PvP** (a small button over Auto, red while on) stands in for the PC's held Ctrl: the attack button, the skills and
+  the combo then also fight a peaceful player, but only the one tapped last (`IsForcedTarget`), never one picked for
+  the player. It goes off by itself on another map and when the hero leaves the game.
+- **Combo** (over PvP; only a knight past the combo quest sees it): held, the hero casts the three skills of the combo in
+  order, again and again. **Mais > Montar combo** opens its popover: for each step the hero's skills the server takes
+  there, and two waits with - and + (**Automática**: as soon as the swing ends), together at most 2.4 seconds, as the
+  server gives a combo three. The setup is kept per character in `config.ini` (`[TouchCombo]`); a step whose skill
+  the hero lacks (another weapon) takes one that fits (`GameLogic/Automation/ComboSequence.h`). A riding hero is told
+  to go on foot: the game casts no weapon skill, the combo's first, from a mount.
 - **Auto** (the big round button left of the arc): the MU Helper, start or stop (Home); lit green
   with the stop sign while it runs. In a town or another safe zone it does not start, and a tap says
   so in the system messages.
@@ -367,7 +376,10 @@ phone's Back key below).
   PC bar's current-skill slot did; a tap on one makes it the current skill (the attack button's)
   and closes the list. The hotkeys' numbers show on their skills.
 - **Potions** (a strip of four above them, Q, W, E and R): the PC bar's item slots, with the item's
-  picture and its count; a tap uses it, as its key does.
+  picture and its count; a tap uses it, as its key does. A hold of one second makes a potion drink by itself (the
+  button lights green), another stops it: while the gauge it fills is not full, one potion about every half second,
+  the server's limit for all potions together, so several take turns (`GameLogic/Automation/AutoPotion.h`). On a PC F7
+  does the same for the Q slot.
 
 With a window docked on the right (character, party, the MU Helper setup...), the fight buttons and the
 menu row move left of it, so it never covers them; the item windows open over the middle instead, over the dimmed

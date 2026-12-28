@@ -102,6 +102,8 @@ QuickAttackResult FromSkill(SkillResult result)
 
 // The player SetPickedPlayer named; -1 for none.
 int g_pickedPlayerKey = -1;
+// SetPlayerAttackMode.
+bool g_playerAttackMode = false;
 
 // The game's own rule for attacking the selected character (CheckAttack reads the selection).
 bool GameAllowsAttacking(int characterIndex)
@@ -158,6 +160,35 @@ int QuickAttackTarget(float reachTiles)
 void SetPickedPlayer(int key)
 {
     g_pickedPlayerKey = key;
+}
+
+void SetPlayerAttackMode(bool on)
+{
+    if (g_playerAttackMode && !on)
+        ReleaseAutoAttack();
+    g_playerAttackMode = on;
+}
+
+bool IsPlayerAttackMode()
+{
+    return g_playerAttackMode;
+}
+
+bool IsForcedTarget(int characterKey)
+{
+    return g_playerAttackMode && characterKey >= 0 && characterKey == g_pickedPlayerKey;
+}
+
+QuickAttackResult QuickSkillStep(ActionSkillType skill)
+{
+    const int target = QuickAttackTarget();
+    if (target < 0)
+        return QuickAttackResult::NoTarget;
+    if (!IsKnownSkill(skill))
+        return QuickAttackResult::Refused;
+    PauseAutoAttack();
+    const SkillResult cast = CastSkill(skill, true, target, IsPlayerKey(target), HuntingDistance);
+    return SkillCannotBeCast(cast) ? QuickAttackResult::Refused : FromSkill(cast);
 }
 
 QuickAttackResult QuickAttackStep(ActionSkillType skill)

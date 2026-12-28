@@ -316,6 +316,9 @@
   <data name="F4 : Adjust Chat Window size" xml:space="preserve">
     <value>F4: Ajusta o tamanho da janela de chat</value>
   </data>
+  <data name="F7AutoPotion" xml:space="preserve">
+    <value>F7: Liga/desliga a poção automática do Q</value>
+  </data>
   <data name="F8 - Toggle Monster HP Bar" xml:space="preserve">
     <value>F8: Liga/desliga a barra de HP dos monstros</value>
   </data>
@@ -9993,6 +9996,51 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   </data>
   <data name="TouchSortNothing" xml:space="preserve">
     <value>O inventário já está organizado.</value>
+  </data>
+  <data name="TouchPvp" xml:space="preserve">
+    <value>PvP</value>
+  </data>
+  <data name="TouchPvpOn" xml:space="preserve">
+    <value>PvP ligado: toque em um jogador para atacar.</value>
+  </data>
+  <data name="TouchPvpOff" xml:space="preserve">
+    <value>PvP desligado.</value>
+  </data>
+  <data name="TouchCombo" xml:space="preserve">
+    <value>Combo</value>
+  </data>
+  <data name="TouchComboConfig" xml:space="preserve">
+    <value>Montar combo</value>
+  </data>
+  <data name="TouchComboTitle" xml:space="preserve">
+    <value>Combo do Blade Knight</value>
+  </data>
+  <data name="TouchComboStep" xml:space="preserve">
+    <value>Magia %d</value>
+  </data>
+  <data name="TouchComboDelay" xml:space="preserve">
+    <value>Espera %d &gt; %d</value>
+  </data>
+  <data name="TouchComboDelayAuto" xml:space="preserve">
+    <value>Automática</value>
+  </data>
+  <data name="TouchComboDelaySeconds" xml:space="preserve">
+    <value>%.1f s</value>
+  </data>
+  <data name="TouchComboMounted" xml:space="preserve">
+    <value>O combo só sai a pé: montado, a primeira magia não solta.</value>
+  </data>
+  <data name="TouchComboMissing" xml:space="preserve">
+    <value>Faltam magias para fazer o combo.</value>
+  </data>
+  <data name="AutoPotionOn" xml:space="preserve">
+    <value>Poção automática ligada (%s).</value>
+  </data>
+  <data name="AutoPotionOff" xml:space="preserve">
+    <value>Poção automática desligada (%s).</value>
+  </data>
+  <data name="AutoPotionNone" xml:space="preserve">
+    <value>Este atalho não tem poção.</value>
   </data>
   <data name="TouchQuick" xml:space="preserve">
     <value>Comandos rápidos</value>

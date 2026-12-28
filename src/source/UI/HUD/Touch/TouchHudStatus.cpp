@@ -141,17 +141,25 @@ void SyncPotions(RmlModelBinder<Model>& binder, mu::ui::window::CMainFrameWindow
         const char* boundName;
         Rml::String Model::*count;
         const char* countName;
+        bool Model::*automatic;
+        const char* automaticName;
     };
     static constexpr PotionFields Fields[PotionControlCount] = {
-        {&Model::potion1Bound, "potion_1_bound", &Model::potion1Count, "potion_1_count"},
-        {&Model::potion2Bound, "potion_2_bound", &Model::potion2Count, "potion_2_count"},
-        {&Model::potion3Bound, "potion_3_bound", &Model::potion3Count, "potion_3_count"},
-        {&Model::potion4Bound, "potion_4_bound", &Model::potion4Count, "potion_4_count"},
+        {&Model::potion1Bound, "potion_1_bound", &Model::potion1Count, "potion_1_count",
+         &Model::potion1Auto, "potion_1_auto"},
+        {&Model::potion2Bound, "potion_2_bound", &Model::potion2Count, "potion_2_count",
+         &Model::potion2Auto, "potion_2_auto"},
+        {&Model::potion3Bound, "potion_3_bound", &Model::potion3Count, "potion_3_count",
+         &Model::potion3Auto, "potion_3_auto"},
+        {&Model::potion4Bound, "potion_4_bound", &Model::potion4Count, "potion_4_count",
+         &Model::potion4Auto, "potion_4_auto"},
     };
     for (int slot = 0; slot < PotionControlCount; ++slot)
     {
         const int count = mainFrame.GetItemHotKeyCount(slot);
         const bool bound = mainFrame.GetItemHotKey(slot) != -1;
+        SyncField(binder, Fields[slot].automatic, Fields[slot].automaticName,
+                  mainFrame.IsItemHotKeyAutoUseOn(slot));
         SyncField(binder, Fields[slot].bound, Fields[slot].boundName, bound);
         SyncField(binder, Fields[slot].count, Fields[slot].countName,
                   count > 0 ? std::to_string(count) : Rml::String());

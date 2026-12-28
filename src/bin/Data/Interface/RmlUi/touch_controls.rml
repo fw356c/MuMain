@@ -132,16 +132,16 @@
 		</div>
 
 		<div id="potion_strip">
-			<div id="touch_potion_1" class="touch-btn potion-btn" data-class-empty="!potion_1_bound" data-touch="potion_1" data-event-click="touch_click('potion_1')">
+			<div id="touch_potion_1" class="touch-btn potion-btn" data-class-empty="!potion_1_bound" data-class-auto="potion_1_auto" data-touch="potion_1" data-event-click="touch_click('potion_1')">
 				<img id="item_icon_0" class="potion-icon"/><span class="potion-key">Q</span><span class="potion-count text-fit">{{potion_1_count}}</span>
 			</div>
-			<div id="touch_potion_2" class="touch-btn potion-btn" data-class-empty="!potion_2_bound" data-touch="potion_2" data-event-click="touch_click('potion_2')">
+			<div id="touch_potion_2" class="touch-btn potion-btn" data-class-empty="!potion_2_bound" data-class-auto="potion_2_auto" data-touch="potion_2" data-event-click="touch_click('potion_2')">
 				<img id="item_icon_1" class="potion-icon"/><span class="potion-key">W</span><span class="potion-count text-fit">{{potion_2_count}}</span>
 			</div>
-			<div id="touch_potion_3" class="touch-btn potion-btn" data-class-empty="!potion_3_bound" data-touch="potion_3" data-event-click="touch_click('potion_3')">
+			<div id="touch_potion_3" class="touch-btn potion-btn" data-class-empty="!potion_3_bound" data-class-auto="potion_3_auto" data-touch="potion_3" data-event-click="touch_click('potion_3')">
 				<img id="item_icon_2" class="potion-icon"/><span class="potion-key">E</span><span class="potion-count text-fit">{{potion_3_count}}</span>
 			</div>
-			<div id="touch_potion_4" class="touch-btn potion-btn" data-class-empty="!potion_4_bound" data-touch="potion_4" data-event-click="touch_click('potion_4')">
+			<div id="touch_potion_4" class="touch-btn potion-btn" data-class-empty="!potion_4_bound" data-class-auto="potion_4_auto" data-touch="potion_4" data-event-click="touch_click('potion_4')">
 				<img id="item_icon_3" class="potion-icon"/><span class="potion-key">R</span><span class="potion-count text-fit">{{potion_4_count}}</span>
 			</div>
 		</div>
@@ -149,6 +149,14 @@
 		<div id="touch_auto" class="touch-btn" data-class-on="helper_active" data-attr-data-hint="label_helper" data-touch="auto" data-event-click="touch_click('auto')">
 			<div class="auto-icon"></div>
 			<span class="auto-label text-fit">{{label_auto}}</span>
+		</div>
+
+		<!-- PvP, a held Ctrl's stand-in, and the knight's Combo, held to go on (docs/touch-controls.md). -->
+		<div id="touch_pvp" class="touch-btn" data-class-on="pvp_on" data-attr-data-hint="label_pvp" data-touch="pvp" data-event-click="touch_click('pvp')">
+			<span class="fight-label text-fit">{{label_pvp}}</span>
+		</div>
+		<div id="touch_combo" class="touch-btn" data-class-hidden="!combo_available" data-attr-data-hint="label_combo" data-touch="combo" data-event-click="touch_click('combo')">
+			<span class="fight-label text-fit">{{label_combo}}</span>
 		</div>
 
 		<div id="touch_skills" class="touch-btn" data-class-on="skills_open" data-attr-data-hint="label_skills" data-touch="skills" data-event-click="touch_click('skills')">
@@ -175,7 +183,7 @@
 
 	<!-- The popovers come last, over the buttons they open over. -->
 	<!-- While the More or Invasions popover or the skill list is open, a tap anywhere else closes it. -->
-	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !invasions_open &amp;&amp; !skills_open &amp;&amp; !quick_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
+	<div id="touch_dismiss" data-class-hidden="!more_open &amp;&amp; !invasions_open &amp;&amp; !skills_open &amp;&amp; !quick_open &amp;&amp; !combo_open" data-touch="dismiss" data-event-click="touch_click('dismiss')"></div>
 
 	<!-- What a keyboard opened less often, in a popover by the More button; a row in it closes it.
 	     The .panel-art layers are the theme's window frame, under the rows. -->
@@ -228,6 +236,9 @@
 			<div id="touch_quick" class="touch-btn more-row" data-touch="quick" data-event-click="touch_click('quick')">
 				<div class="row-icon"></div><span class="row-label text-fit">{{label_quick}}</span>
 			</div>
+			<div id="touch_combo_config" class="touch-btn more-row" data-class-hidden="!combo_available" data-touch="combo_config" data-event-click="touch_click('combo_config')">
+				<div class="row-icon"></div><span class="row-label text-fit">{{label_combo_config}}</span>
+			</div>
 		</div>
 	</div>
 
@@ -264,6 +275,48 @@
 				<span class="quick-label text-fit">{{q.label}}</span>
 			</div>
 			<div class="quick-empty" data-if="quick_rows.size == 0">{{label_quick_none}}</div>
+		</div>
+	</div>
+
+	<!-- The combo, in the More popover's frame under the row: for each of its three steps the hero's skills the step
+	     takes, the chosen one lit, and between them the waits with - and +. -->
+	<div id="combo_panel" data-class-hidden="!combo_open">
+		<div class="panel-art panel-back"></div>
+		<div class="panel-art panel-top"></div>
+		<div class="panel-art panel-middle"></div>
+		<div class="panel-art panel-bottom"></div>
+		<div id="combo_title">{{label_combo_title}}</div>
+		<div id="combo_rows">
+			<div class="combo-label text-fit">{{label_combo_step_1}}</div>
+			<div class="combo-skills">
+				<div class="skill-cell" data-for="c : combo_step_1" data-class-selected="c.chosen" data-event-click="touch_combo_pick(0, c.skill)">
+					<div class="skill-face" data-style-decorator="c.icon"></div>
+				</div>
+			</div>
+			<div class="combo-wait">
+				<span class="combo-wait-label text-fit">{{label_combo_delay_1}}</span>
+				<div class="combo-step-btn" data-event-click="touch_combo_delay(0, -1)">-</div>
+				<span class="combo-wait-value text-fit">{{combo_delay_1}}</span>
+				<div class="combo-step-btn" data-event-click="touch_combo_delay(0, 1)">+</div>
+			</div>
+			<div class="combo-label text-fit">{{label_combo_step_2}}</div>
+			<div class="combo-skills">
+				<div class="skill-cell" data-for="c : combo_step_2" data-class-selected="c.chosen" data-event-click="touch_combo_pick(1, c.skill)">
+					<div class="skill-face" data-style-decorator="c.icon"></div>
+				</div>
+			</div>
+			<div class="combo-wait">
+				<span class="combo-wait-label text-fit">{{label_combo_delay_2}}</span>
+				<div class="combo-step-btn" data-event-click="touch_combo_delay(1, -1)">-</div>
+				<span class="combo-wait-value text-fit">{{combo_delay_2}}</span>
+				<div class="combo-step-btn" data-event-click="touch_combo_delay(1, 1)">+</div>
+			</div>
+			<div class="combo-label text-fit">{{label_combo_step_3}}</div>
+			<div class="combo-skills">
+				<div class="skill-cell" data-for="c : combo_step_3" data-class-selected="c.chosen" data-event-click="touch_combo_pick(2, c.skill)">
+					<div class="skill-face" data-style-decorator="c.icon"></div>
+				</div>
+			</div>
 		</div>
 	</div>
 

@@ -8,6 +8,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Automation/Movement.h"
+#include "GameLogic/Automation/QuickAttack.h"
 #include "GameLogic/Combat/DuelMgr.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
@@ -257,7 +258,7 @@ bool OffersPlayerMenu(int characterIndex)
 {
     if (Hero == nullptr || characterIndex < 0 || characterIndex >= MAX_CHARACTERS_CLIENT)
         return false;
-    if (::IsStrifeMap(gMapManager.WorldActive))
+    if (::IsStrifeMap(gMapManager.WorldActive) || GameLogic::Automation::IsPlayerAttackMode())
         return false;
     const CHARACTER& player = CharactersClient[characterIndex];
     // The players the command window acts on (CCommandWindow::RunCommand), not the Christmas event's costumes.

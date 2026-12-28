@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <string>
 
+#include "GameLogic/Automation/AutoPotion.h"
 #include "UI/Core/WindowObject.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 
@@ -76,10 +78,19 @@ namespace mu::ui::window
         // Stack count for the slot's bound item (0 if unbound/non-stacking); feeds #item_slots' stack-label binding.
         int GetSlotItemCount(int iSlotIndex);
 
+        // Lets a slot drink by itself, or stops it, and says which; a slot without a potion says so instead. F7 on a
+        // keyboard for the Q slot, a hold on the touch controls' potion button for any.
+        void ToggleAutoUse(int iSlotIndex);
+        bool IsAutoUseOn(int iSlotIndex) const { return m_AutoPotion.IsOn(iSlotIndex); }
+        // Once a frame: drinks from the slots that do so by themselves, one potion at a time, while the gauge the
+        // potion fills is not full.
+        void UpdateAutoUse();
+
     private:
         int GetHotKeyItemIndex(int iType, bool bItemCount = false);
         int GetHotKeyItemCount(int iType);
         ITEM* GetSlotItem(int iSlotIndex);
+        bool NeedsPotion(int iSlotIndex);
         // A target's drawer: one frame of the slot's item, framed for `width` x `height`.
         void RenderSlot(int iSlotIndex, const Rml::Vector2f& offset, const Rml::Vector2f& size);
 
@@ -87,6 +98,9 @@ namespace mu::ui::window
         int m_iHotKeyItemLevel[HOTKEY_COUNT];
         std::unique_ptr<UI::Items::ItemCameraTarget> m_SlotTargets[HOTKEY_COUNT];
         bool m_bSlotIconsShown = false;
+        GameLogic::Automation::AutoPotion m_AutoPotion;
+        // Whose slots drink by themselves: another character starts with none.
+        std::wstring m_AutoPotionOwner;
 
         // -1 = nothing hovered; set by OnHotkeySlotHover(), cleared by OnUnhover().
         int m_iHoveredSlot = -1;

@@ -31,6 +31,13 @@ inline constexpr float QuickAttackReachTiles = 8.0f;
 // zone, Chaos Castle...); otherwise it hunts monsters as before.
 void SetPickedPlayer(int key);
 
+// The touch controls' PvP button, which stands in for a held Ctrl: while on, the game lets the hero attack the picked
+// player whoever they are (IsForcedTarget), and only them. Off until the player turns it on.
+void SetPlayerAttackMode(bool on);
+[[nodiscard]] bool IsPlayerAttackMode();
+// Whether the PvP button lets the hero attack this character; always false on a PC, whose player holds Ctrl.
+[[nodiscard]] bool IsForcedTarget(int characterKey);
+
 // The key of the character a quick attack aims at: the selected character when it is a living
 // monster, else the picked player when they can be attacked (SetPickedPlayer), else the living
 // monster nearest to the hero within `reachTiles`; -1 when there is none.
@@ -39,6 +46,10 @@ void SetPickedPlayer(int key);
 // Attacks the quick-attack target with `skill` (AT_SKILL_UNDEFINED: a plain attack). A skill
 // the target refuses falls back to a plain attack.
 QuickAttackResult QuickAttackStep(ActionSkillType skill);
+
+// Casts `skill` at the quick-attack target, with no plain attack in its place: Refused when the target or the hero
+// does not allow it (no mana, cooling down). For a combo, whose skills must come in their order.
+QuickAttackResult QuickSkillStep(ActionSkillType skill);
 
 // Casts a buff, healing or defence skill at the hero itself.
 QuickAttackResult CastAtSelf(ActionSkillType skill);
