@@ -5,6 +5,7 @@
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/Inventory/ItemEnduranceInfo.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/Touch/TouchHud.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/Scaling/UITransform.h"
 #include "I18N/All.h"
@@ -344,6 +345,7 @@ void mu::ui::window::CItemEnduranceInfo::BindRmlModel(Rml::DataModelConstructor&
     c.Bind("bold_line_height_px", &model.boldLineHeightPx);
     c.Bind("arrows", &model.arrows);
     c.Bind("in_party", &model.inParty);
+    c.Bind("covered", &model.covered);
 
     auto pet = c.RegisterStruct<PetFrameEntry>();
     pet.RegisterMember("bar_width", &PetFrameEntry::barWidth);
@@ -404,6 +406,7 @@ void mu::ui::window::CItemEnduranceInfo::SyncLeftColumn()
     }
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::arrows, "arrows", std::move(arrows));
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::inParty, "in_party", PartyNumber > 0);
+    SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::covered, "covered", UI::Touch::IsPopoverOpen());
 
     std::vector<PetFrameEntry> pets;
     const auto addFrame = [&](const wchar_t* name, int life, int maxLife)

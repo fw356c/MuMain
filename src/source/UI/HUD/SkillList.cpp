@@ -169,9 +169,7 @@ bool mu::ui::window::CSkillList::UpdateKeyEvent()
             {
                 if (mu::ui::window::IsPress('1' + i))
                 {
-                    // Saved as it changes, so a crash or a disconnect doesn't lose it.
-                    if (SetHotKey(i + 1, m_iHoveredGridSkillIndex))
-                        SaveOptionsIfInGame();
+                    AssignHotKey(i + 1, m_iHoveredGridSkillIndex);
 
                     return false;
                 }
@@ -179,8 +177,7 @@ bool mu::ui::window::CSkillList::UpdateKeyEvent()
 
             if (mu::ui::window::IsPress('0'))
             {
-                if (SetHotKey(0, m_iHoveredGridSkillIndex))
-                    SaveOptionsIfInGame();
+                AssignHotKey(0, m_iHoveredGridSkillIndex);
 
                 return false;
             }
@@ -253,6 +250,21 @@ bool mu::ui::window::CSkillList::SetHotKey(int iHotKey, int iSkillType)
 
     m_iHotKeySkillType[iHotKey] = iSkillType;
     return true;
+}
+
+void mu::ui::window::CSkillList::AssignHotKey(int iHotKey, int iSkillType)
+{
+    // Saved as it changes, so a crash or a disconnect doesn't lose it.
+    if (SetHotKey(iHotKey, iSkillType))
+        SaveOptionsIfInGame();
+}
+
+void mu::ui::window::CSkillList::ClearHotKey(int iHotKey)
+{
+    if (m_iHotKeySkillType[iHotKey] == -1)
+        return;
+    m_iHotKeySkillType[iHotKey] = -1;
+    SaveOptionsIfInGame();
 }
 
 int mu::ui::window::CSkillList::GetHotKey(int iHotKey)
@@ -900,12 +912,17 @@ void mu::ui::window::CSkillList::OnCurrentSkillHover(float iconLeft, float iconT
                  iconTop - kCurrentSkillBoxInsetY - kTooltipGapAbove);
 }
 
-void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
+void mu::ui::window::CSkillList::SelectSkill(int iSkillIndex)
 {
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
     Hero->CurrentSkill = iSkillIndex;
-    m_bSkillList = false;
     PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
+{
+    SelectSkill(iSkillIndex);
+    m_bSkillList = false;
 }
 
 void mu::ui::window::CSkillList::OnGridCellHover(int iSkillIndex, float cellLeft, float cellTop)
@@ -916,10 +933,8 @@ void mu::ui::window::CSkillList::OnGridCellHover(int iSkillIndex, float cellLeft
 
 void mu::ui::window::CSkillList::OnPetCellClick(int iSkillIndex)
 {
-    m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
-    Hero->CurrentSkill = iSkillIndex;
+    SelectSkill(iSkillIndex);
     m_bSkillList = false;
-    PlayBuffer(SOUND_CLICK01);
 }
 
 void mu::ui::window::CSkillList::OnPetCellHover(int iSkillIndex, float cellLeft, float cellTop)

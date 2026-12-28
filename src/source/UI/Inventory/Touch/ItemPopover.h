@@ -74,8 +74,10 @@ private:
     void EndMoving(bool putBack);
     void Sync();
     void SyncContent(const ITEM& item);
+    [[nodiscard]] std::vector<ItemPopoverButton> ActionButtons(const ITEM& item) const;
+    [[nodiscard]] std::vector<ItemPopoverButton> SlotButtons() const;
     void Place();
-    void Perform(ItemAction action);
+    void Perform(ItemAction action, int slot);
     void PickUp(ITEM& item, bool applying);
     void AskToDrop(ITEM& item);
     void Release();
@@ -90,6 +92,10 @@ private:
     bool m_swallowing = false;
     // A button tapped, done in the next frame's input (RmlUi reports it while it handles the event).
     std::optional<ItemAction> m_pendingAction;
+    // The slot of a tapped ShortcutSlot button.
+    int m_pendingSlot = -1;
+    // The popover asks which slot takes the item, in place of its actions.
+    bool m_choosingSlot = false;
     bool m_pendingClose = false;
     bool m_pendingCancel = false;
     // A tap on the veil, sent as the Back key in the next frame's input.

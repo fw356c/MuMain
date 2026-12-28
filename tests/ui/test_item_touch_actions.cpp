@@ -8,6 +8,7 @@
 #include "UI/Inventory/Touch/InventorySortPlan.h"
 #include "UI/Inventory/Touch/ItemTouchActions.h"
 
+#include <algorithm>
 #include <map>
 #include <set>
 #include <utility>
@@ -165,6 +166,23 @@ TEST_CASE("No one-tap move with a shop, for equipment, or with nothing to move t
     facts.place = ItemPlace::Storage;
     facts.inventoryOpen = false;
     CHECK(TransferTargetFor(facts) == TransferTarget::None);
+}
+
+TEST_CASE("Only an item the potion strip takes, in the inventory, offers a shortcut")
+{
+    ItemFacts facts = InventoryItem();
+    facts.usable = true;
+    const auto offers = [&facts]
+    {
+        const Actions actions = ActionsFor(facts);
+        return std::ranges::find(actions, ItemAction::Shortcut) != actions.end();
+    };
+    CHECK_FALSE(offers());
+    facts.shortcutable = true;
+    CHECK(offers());
+    CHECK(ActionsFor(facts)[1] == ItemAction::Shortcut);
+    facts.place = ItemPlace::Storage;
+    CHECK_FALSE(offers());
 }
 
 TEST_CASE("Every action has a name that leads back to it")

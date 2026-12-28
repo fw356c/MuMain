@@ -9,7 +9,8 @@
 	<!-- The touch controls' item popover (UI::Inventory::Touch::ItemPopover), only with the touch controls on. A tap
 	     on an item in an item window opens it next to the item (C++ places #ip_panel): what the item's tooltip says,
 	     scrolling when long, and a button per action (ItemTouchActions.h); a tap on one is
-	     item_popover_act(action). While an item is picked up to move, #ip_moving asks where it goes and offers to
+	     item_popover_act(action, slot). "Set shortcut" shows the potion strip's four slots in place of the
+	     actions, each with the item it holds. While an item is picked up to move, #ip_moving asks where it goes and offers to
 	     cancel. The rest of the document takes no fingers: a tap elsewhere reaches the windows and the world. -->
 	<div id="ip_panel" data-if="open" data-style-left="left + 'px'" data-style-top="top + 'px'">
 		<div class="panel-art panel-back"></div>
@@ -21,8 +22,9 @@
 			<div class="ip-line" data-for="l : lines" data-attr-class="'ip-line tone-' + l.tone" data-class-bold="l.bold" data-class-spacer="l.spacer">{{l.text}}</div>
 		</div>
 		<div id="ip_buttons">
-			<div class="ip-btn" data-for="b : buttons" data-class-danger="b.danger" data-event-click="item_popover_act(b.action)">
+			<div class="ip-btn" data-for="b : buttons" data-class-danger="b.danger" data-class-slot="b.slot &gt;= 0" data-event-click="item_popover_act(b.action, b.slot)">
 				<span class="ip-btn-label text-fit">{{b.label}}</span>
+				<span class="ip-btn-detail text-fit" data-if="b.slot &gt;= 0">{{b.detail}}</span>
 			</div>
 		</div>
 	</div>

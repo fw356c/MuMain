@@ -17,6 +17,7 @@
 #include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchCombo.h"
+#include "UI/HUD/Touch/TouchFeedback.h"
 #include "UI/HUD/Touch/TouchHudStatus.h"
 #include "UI/HUD/Touch/TouchQuickCommands.h"
 #include "UI/HUD/Touch/TouchTalk.h"
@@ -80,6 +81,23 @@ Rml::String Narrow(const wchar_t* text)
 bool IsTouchHudShowing(bool sceneAllowsShow)
 {
     return sceneAllowsShow && Core::Input::Touch::IsEnabled() && g_pNewUISystem != nullptr;
+}
+
+// The item windows take the phone's whole screen: the messages keep off them, except while the player types.
+void SyncQuietMessages(bool hudShown)
+{
+    const bool quiet = hudShown && UI::Placement::AnyContainSlotOpen() &&
+                       !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX);
+    if (g_pChatListBox != nullptr)
+        g_pChatListBox->SetQuiet(quiet);
+    if (g_pSystemLogBox != nullptr)
+        g_pSystemLogBox->SetQuiet(quiet);
+}
+
+// The hotkeys the arc's buttons cast (SkillHotKeyOf): 1 to SkillControlCount.
+bool IsSkillShortcut(int hotKey)
+{
+    return hotKey >= 1 && hotKey <= SkillControlCount;
 }
 
 // The PC bar's Q/W/E/R item icons are drawn in the potion strip while it shows.
@@ -166,6 +184,7 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
     {
         if (wasShown)
         {
+            SyncQuietMessages(false);
             ReleaseEverything();
             ShowItemIconsIn(nullptr);
             // The popovers are not left open for the HUD's next showing.
@@ -180,6 +199,7 @@ void TouchHud::SyncHudVisibility(bool sceneAllowsShow)
     }
     Core::Input::Touch::SetControlProvider(this);
     ShowItemIconsIn(document);
+    SyncQuietMessages(true);
     SyncModel();
 }
 
@@ -289,6 +309,8 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("skill_3_arc", &model.skill3Arc);
     constructor.Bind("skill_4_arc", &model.skill4Arc);
     constructor.Bind("skill_5_arc", &model.skill5Arc);
+    constructor.Bind("free_skill_arc", &model.freeSkillArc);
+    constructor.Bind("assigning_skill", &model.assigningSkill);
     constructor.Bind("helper_active", &model.helperActive);
     constructor.Bind("names_on", &model.namesOn);
     constructor.Bind("invasion_active", &model.invasionActive);
@@ -348,8 +370,22 @@ void TouchHud::BindModel(Rml::DataModelConstructor& constructor, Model& model)
     constructor.BindEventCallback("touch_skill_pick",
                                   [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                                   {
-                                      if (arguments.size() >= 2)
-                                          OnSkillPicked(arguments[0].Get<int>(), arguments[1].Get<bool>());
+                                      if (!arguments.empty())
+                                          OnSkillPicked(arguments[0].Get<int>());
+                                  });
+    // A tap on one of the list's shortcuts, and a long hold (the right button), which empties it.
+    constructor.BindEventCallback("touch_skill_assign",
+                                  [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                                  {
+                                      if (!arguments.empty())
+                                          OnShortcutTapped(arguments[0].Get<int>());
+                                  });
+    constructor.BindEventCallback("touch_skill_clear",
+                                  [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
+                                  {
+                                      constexpr int RightButton = 1;
+                                      if (!arguments.empty() && event.GetParameter<int>("button", 0) == RightButton)
+                                          OnShortcutCleared(arguments[0].Get<int>());
                                   });
     // A tap on a quick command, as on the skill list.
     constructor.BindEventCallback("touch_quick_pick",
@@ -438,6 +474,11 @@ void TouchHud::BindLabels(Rml::DataModelConstructor& constructor, Model& model)
     constructor.Bind("label_combo", &model.labelCombo);
     constructor.Bind("label_combo_config", &model.labelComboConfig);
     constructor.Bind("label_combo_title", &model.labelComboTitle);
+    constructor.Bind("label_assign_skill", &model.labelAssignSkill);
+    constructor.Bind("label_group_world", &model.labelGroupWorld);
+    constructor.Bind("label_group_social", &model.labelGroupSocial);
+    constructor.Bind("label_group_account", &model.labelGroupAccount);
+    constructor.Bind("label_group_settings", &model.labelGroupSettings);
 }
 
 void TouchHud::SyncModel()
@@ -501,6 +542,8 @@ void TouchHud::SyncSkills()
         SyncField(binder, Fields[slot].selected, Fields[slot].selectedName, selected);
         SyncField(binder, Fields[slot].arc, Fields[slot].arcName, assigned ? nextArc++ : NoArc);
     }
+    const bool hasFreePlace = nextArc < SkillControlCount && CharacterAttribute->SkillNumber > 0;
+    SyncField(binder, &Model::freeSkillArc, "free_skill_arc", hasFreePlace ? nextArc : NoArc);
 }
 
 // The skill list follows the PC bar's skill grid (CSkillList), which the Skills button opens.
@@ -510,7 +553,10 @@ void TouchHud::SyncSkillList()
     const bool open = g_pSkillList->IsSkillGridOpen();
     SyncField(binder, &Model::skillsOpen, "skills_open", open);
     if (!open)
+    {
+        SetAssignedSkill(std::nullopt);
         return;
+    }
     // Cooldowns change every frame while it is open, so the lists are copied whole.
     Model& model = m_view.GetModel();
     model.skillCells = g_pSkillList->GetGridSnapshot();
@@ -569,6 +615,11 @@ void TouchHud::SyncLabels()
     SyncField(binder, &Model::labelCombo, "label_combo", Narrow(I18N::Game::TouchCombo));
     SyncField(binder, &Model::labelComboConfig, "label_combo_config", Narrow(I18N::Game::TouchComboConfig));
     SyncField(binder, &Model::labelComboTitle, "label_combo_title", Narrow(I18N::Game::TouchComboTitle));
+    SyncField(binder, &Model::labelAssignSkill, "label_assign_skill", Narrow(I18N::Game::TouchAssignSkill));
+    SyncField(binder, &Model::labelGroupWorld, "label_group_world", Narrow(I18N::Game::TouchGroupWorld));
+    SyncField(binder, &Model::labelGroupSocial, "label_group_social", Narrow(I18N::Game::TouchGroupSocial));
+    SyncField(binder, &Model::labelGroupAccount, "label_group_account", Narrow(I18N::Game::TouchGroupAccount));
+    SyncField(binder, &Model::labelGroupSettings, "label_group_settings", Narrow(I18N::Game::TouchGroupSettings));
     SyncField(binder, &Model::labelComboStep1, "label_combo_step_1", Combo::StepLabel(0));
     SyncField(binder, &Model::labelComboStep2, "label_combo_step_2", Combo::StepLabel(1));
     SyncField(binder, &Model::labelComboStep3, "label_combo_step_3", Combo::StepLabel(2));
@@ -586,14 +637,35 @@ void TouchHud::OnClick(const Rml::String& controlName)
     Actions::Release(*control);
 }
 
-void TouchHud::OnSkillPicked(int skillIndex, bool isPet)
+// The list stays open, unlike the PC's grid, so the skill can go on a shortcut and the next one after it.
+void TouchHud::OnSkillPicked(int skillIndex)
 {
     if (g_pSkillList == nullptr || !g_pSkillList->IsSkillGridOpen())
         return;
-    if (isPet)
-        g_pSkillList->OnPetCellClick(skillIndex);
-    else
-        g_pSkillList->OnGridCellClick(skillIndex);
+    g_pSkillList->SelectSkill(skillIndex);
+    SetAssignedSkill(skillIndex);
+}
+
+void TouchHud::OnShortcutTapped(int hotKey)
+{
+    if (!m_assignedSkill || !IsSkillShortcut(hotKey))
+        return;
+    g_pSkillList->AssignHotKey(hotKey, *m_assignedSkill);
+    TapFeedback();
+}
+
+void TouchHud::OnShortcutCleared(int hotKey)
+{
+    if (g_pSkillList == nullptr || !g_pSkillList->IsSkillGridOpen() || !IsSkillShortcut(hotKey))
+        return;
+    g_pSkillList->ClearHotKey(hotKey);
+    TapFeedback();
+}
+
+void TouchHud::SetAssignedSkill(std::optional<int> skillIndex)
+{
+    m_assignedSkill = skillIndex;
+    SyncField(m_view.Binder(), &Model::assigningSkill, "assigning_skill", skillIndex.has_value());
 }
 
 void TouchHud::OnInvasionPicked(int group, bool header)
@@ -657,13 +729,18 @@ void TouchHud::Act(TouchControl control)
 
 bool TouchHud::ClosePopover()
 {
-    if (VisibleDocument() == nullptr)
-        return false;
-    const Model& model = m_view.GetModel();
-    if (!model.moreOpen && !model.invasionsOpen && !model.skillsOpen && !model.quickOpen && !model.comboOpen)
+    if (!IsPopoverOpen())
         return false;
     ClosePopovers();
     return true;
+}
+
+bool TouchHud::IsPopoverOpen() const
+{
+    if (VisibleDocument() == nullptr)
+        return false;
+    const Model& model = m_view.GetModel();
+    return model.moreOpen || model.invasionsOpen || model.skillsOpen || model.quickOpen || model.comboOpen;
 }
 
 void TouchHud::ClosePopovers()
@@ -680,6 +757,11 @@ bool ClosePopover()
     // The HUD's popovers, the player menu, then the item popover (or the item being moved, or the inventory being
     // sorted).
     return g_touchHud.ClosePopover() || ClosePlayerMenu() || UI::Inventory::Touch::ClosePopover();
+}
+
+bool IsPopoverOpen()
+{
+    return g_touchHud.IsPopoverOpen();
 }
 
 void TouchHud::SetMoreOpen(bool open)

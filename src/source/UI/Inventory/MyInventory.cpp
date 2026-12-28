@@ -857,15 +857,7 @@ bool CMyInventory::UpdateKeyEvent()
 
             if (CanRegisterItemHotKey(pItem->Type) == true)
             {
-                const int iItemLevel = pItem->Level;
-                const bool changed = g_pMainFrame->GetItemHotKey(iHotKey) != pItem->Type ||
-                                     g_pMainFrame->GetItemHotKeyLevel(iHotKey) != iItemLevel;
-                g_pMainFrame->SetItemHotKey(iHotKey, pItem->Type, iItemLevel);
-                // Saved as it changes, so a crash or a disconnect doesn't lose it.
-                if (changed)
-                {
-                    SaveOptionsIfInGame();
-                }
+                AssignItemHotKey(iHotKey, *pItem);
                 return false;
             }
         }
@@ -1777,6 +1769,16 @@ void CMyInventory::RenderItemToolTip(int iSlotIndex) const
             }
         }
     }
+}
+
+void CMyInventory::AssignItemHotKey(int iHotKey, const ITEM& item)
+{
+    const bool changed =
+        g_pMainFrame->GetItemHotKey(iHotKey) != item.Type || g_pMainFrame->GetItemHotKeyLevel(iHotKey) != item.Level;
+    g_pMainFrame->SetItemHotKey(iHotKey, item.Type, item.Level);
+    // Saved as it changes, so a crash or a disconnect doesn't lose it.
+    if (changed)
+        SaveOptionsIfInGame();
 }
 
 bool CMyInventory::CanRegisterItemHotKey(int iType)

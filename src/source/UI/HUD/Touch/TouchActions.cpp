@@ -21,6 +21,7 @@
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
 #include "UI/HUD/Touch/TouchCombo.h"
+#include "UI/HUD/Touch/TouchFeedback.h"
 #include "GameLogic/Skills/SkillRoles.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "World/MapInfra/MapManager.h"
@@ -263,6 +264,7 @@ void TickPotionHold()
     if (!g_heldPotion.control || Clock::now() - g_heldPotion.pressedAt < PotionHoldTime)
         return;
     g_pMainFrame->ToggleItemHotKeyAutoUse(PotionSlotOf(*g_heldPotion.control));
+    TapFeedback();
     // The finger's lift does nothing more.
     g_heldPotion = {};
 }
@@ -334,6 +336,7 @@ void Press(TouchControl control)
     case TouchControl::Pvp:
         SetPvp(!GameLogic::Automation::IsPlayerAttackMode());
         PlayBuffer(SOUND_CLICK01);
+        TapFeedback();
         break;
     case TouchControl::Auto:
         ToggleHelper();

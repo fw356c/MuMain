@@ -10268,4 +10268,22 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TwoHandedWeaponIsWorn" xml:space="preserve">
     <value>Take off the two-handed weapon to wear this item.</value>
   </data>
+  <data name="TouchAssignSkill" xml:space="preserve">
+    <value>Tap a skill, then a shortcut</value>
+  </data>
+  <data name="TouchItemShortcut" xml:space="preserve">
+    <value>Set shortcut</value>
+  </data>
+  <data name="TouchGroupWorld" xml:space="preserve">
+    <value>World</value>
+  </data>
+  <data name="TouchGroupSocial" xml:space="preserve">
+    <value>Social</value>
+  </data>
+  <data name="TouchGroupAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="TouchGroupSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
 </root>

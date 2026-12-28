@@ -14,6 +14,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 
+#include "Core/Input/TouchInput.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "World/MapInfra/MapManager.h"
@@ -283,8 +284,20 @@ int mu::ui::window::CItemHotKey::GetHotKeyItemCount(int iType)
     return 0;
 }
 
+namespace
+{
+bool IsAutoPotionType(int itemType)
+{
+    return GameLogic::Items::IsHealingPotionType(itemType) || GameLogic::Items::IsManaPotionType(itemType) ||
+           GameLogic::Items::IsShieldPotionType(itemType) || GameLogic::Items::IsComplexPotionType(itemType);
+}
+} // namespace
+
 void mu::ui::window::CItemHotKey::SetHotKey(int iHotKey, int iItemType, int iItemLevel)
 {
+    // Only a potion drinks by itself, so another item takes the slot's auto-use away.
+    if (m_AutoPotion.IsOn(iHotKey) && !IsAutoPotionType(iItemType))
+        m_AutoPotion.Toggle(iHotKey);
     if (iHotKey != -1 && CMyInventory::CanRegisterItemHotKey(iItemType) == true
         )
     {
@@ -373,12 +386,7 @@ namespace
 {
 // The letter of each slot's key, for the messages.
 constexpr const wchar_t* SlotLetters[mu::ui::window::HOTKEY_COUNT] = {L"Q", L"W", L"E", L"R"};
-
-bool IsAutoPotionType(int itemType)
-{
-    return GameLogic::Items::IsHealingPotionType(itemType) || GameLogic::Items::IsManaPotionType(itemType) ||
-           GameLogic::Items::IsShieldPotionType(itemType) || GameLogic::Items::IsComplexPotionType(itemType);
-}
+constexpr const wchar_t* SlotNumbers[mu::ui::window::HOTKEY_COUNT] = {L"1", L"2", L"3", L"4"};
 
 // A dragged item is the pointer's, a dead hero drinks nothing, and beside an open vault or trade the server refuses.
 bool CanDrinkNow()
@@ -413,8 +421,9 @@ void mu::ui::window::CItemHotKey::ToggleAutoUse(int iSlotIndex)
     }
     m_AutoPotion.Toggle(iSlotIndex);
     wchar_t text[256]{};
-    mu_swprintf(text, m_AutoPotion.IsOn(iSlotIndex) ? I18N::Game::AutoPotionOn : I18N::Game::AutoPotionOff,
-                SlotLetters[iSlotIndex]);
+    // A phone has no keys: its slots are numbered from the left.
+    const wchar_t* slotName = Core::Input::Touch::IsEnabled() ? SlotNumbers[iSlotIndex] : SlotLetters[iSlotIndex];
+    mu_swprintf(text, m_AutoPotion.IsOn(iSlotIndex) ? I18N::Game::AutoPotionOn : I18N::Game::AutoPotionOff, slotName);
     g_pSystemLogBox->AddText(text, TYPE_SYSTEM_MESSAGE);
     PlayBuffer(SOUND_CLICK01);
 }

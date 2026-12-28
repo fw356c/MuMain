@@ -184,6 +184,7 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     ItemFacts facts;
     facts.place = target.place;
     facts.usable = CInventoryActionController::KnowsUse(&item);
+    facts.shortcutable = CMyInventory::CanRegisterItemHotKey(item.Type);
     facts.appliesToItems = GameLogic::Items::IsJewelItem(&item) || GameLogic::Items::IsRefineStone(&item);
     facts.equippable = IsEquippable(item);
     facts.rightClickFree = IsRightClickFree();

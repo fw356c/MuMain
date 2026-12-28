@@ -246,6 +246,8 @@ namespace mu::ui::window
         }
 
         static bool CanRegisterItemHotKey(int iType);
+        // Puts the item's kind on an item hotkey (HOTKEY_Q...), kept with the character's options at once.
+        static void AssignItemHotKey(int iHotKey, const ITEM& item);
         static bool HandleInventoryActions(CInventoryCtrl* targetControl);
 
         // Public to allow refresh when resolution changes

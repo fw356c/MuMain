@@ -10252,4 +10252,22 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TwoHandedWeaponIsWorn" xml:space="preserve">
     <value>Remova a arma de duas mãos para equipar este item.</value>
   </data>
+  <data name="TouchAssignSkill" xml:space="preserve">
+    <value>Toque na magia e depois no atalho</value>
+  </data>
+  <data name="TouchItemShortcut" xml:space="preserve">
+    <value>Pôr no atalho</value>
+  </data>
+  <data name="TouchGroupWorld" xml:space="preserve">
+    <value>Mundo</value>
+  </data>
+  <data name="TouchGroupSocial" xml:space="preserve">
+    <value>Social</value>
+  </data>
+  <data name="TouchGroupAccount" xml:space="preserve">
+    <value>Conta</value>
+  </data>
+  <data name="TouchGroupSettings" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
 </root>

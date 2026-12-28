@@ -313,8 +313,8 @@ TEST_CASE("The touch layout puts the event timers at the top centre, clear of th
     constexpr float Scale = 1.39f;
     constexpr float TimerWidth = 124.f;
     constexpr float TimerHeight = 81.f;
-    // The highest bottom control: the potion strip, 232dp up and 40dp tall (touch_controls.rcss).
-    constexpr float PotionStripTop = 272.f;
+    // The highest bottom control: the potion strip, 228dp up and 48dp tall (touch_controls.rcss).
+    constexpr float PotionStripTop = 276.f;
     context->SetDensityIndependentPixelRatio(Scale);
     context->GetRootElement()->SetProperty("--hud-scale", std::to_string(Scale));
     for (const char* theme : {"legacy", "classic", "modern"})
@@ -366,9 +366,9 @@ TEST_CASE("The touch layout puts the duel score between the status frame and the
     constexpr float Scale = 1.25f;
     constexpr float BoardWidth = 200.f * Scale;
     constexpr float BoardHeight = 42.f * Scale;
-    // touch_controls.rcss: the status frame ends at 238dp, the menu row starts 362dp left of the world's right edge.
+    // touch_controls.rcss: the status frame ends at 238dp, the menu row starts 398dp left of the world's right edge.
     constexpr float StatusRight = 238.f * Scale;
-    constexpr float MenuRow = 362.f * Scale;
+    constexpr float MenuRow = 398.f * Scale;
     struct Screen
     {
         int width;

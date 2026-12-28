@@ -111,6 +111,16 @@ void Core::Platform::Android::HideSplash()
     activity.ClearedException();
 }
 
+void Core::Platform::Android::TapFeedback()
+{
+    const ActivityClass activity;
+    const jmethodID method = activity.StaticMethod("tapFeedback", "()V");
+    if (method == nullptr)
+        return;
+    activity.Env()->CallStaticVoidMethod(activity.Class(), method);
+    activity.ClearedException();
+}
+
 float Core::Platform::Android::ScreenShortSideInches()
 {
     const ActivityClass activity;

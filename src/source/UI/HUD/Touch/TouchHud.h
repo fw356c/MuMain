@@ -8,12 +8,15 @@
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <array>
+#include <optional>
 
 namespace UI::Touch
 {
 // Closes the More popover, the Invasions popover, the skill list or the player menu if one is open: false when there
 // was none to close (Escape, the phone's Back key or the back button, then go on to the windows).
 bool ClosePopover();
+// Whether one of the touch HUD's own popovers (More, Invasions, the skill list...) is open.
+[[nodiscard]] bool IsPopoverOpen();
 
 // The touch controls' HUD (touch_controls.rml), shown in the world when the touch controls are on.
 // It replaces the PC bar (main_frame.rml), which hides: the hero's status frame top left (class
@@ -40,6 +43,7 @@ public:
 
     // False when none of the popovers nor the skill list was open.
     bool ClosePopover();
+    [[nodiscard]] bool IsPopoverOpen() const;
 
     // IControlProvider
     [[nodiscard]] int ControlAt(float x, float y) override;
@@ -71,7 +75,10 @@ private:
     void OnQuickPicked(const Rml::String& id);
     void ClosePopovers();
     void OnClick(const Rml::String& controlName);
-    void OnSkillPicked(int skillIndex, bool isPet);
+    void OnSkillPicked(int skillIndex);
+    void OnShortcutTapped(int hotKey);
+    void OnShortcutCleared(int hotKey);
+    void SetAssignedSkill(std::optional<int> skillIndex);
     void OnInvasionPicked(int group, bool header);
     void Act(TouchControl control);
     void SetPressedLook(TouchControl control, bool pressed);
@@ -86,6 +93,8 @@ private:
     // Fingers holding each control, so its pressed look lasts until the last one lifts.
     std::array<int, static_cast<std::size_t>(TouchControl::Count)> m_fingersOn{};
     TouchJoystick m_joystick;
+    // The skill tapped in the open list, to go on the next shortcut tapped.
+    std::optional<int> m_assignedSkill;
     bool m_labelsSynced = false;
     // The chat was set to the touch layout's few lines once; the player's own setting wins after that.
     bool m_chatShortened = false;

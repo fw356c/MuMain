@@ -63,17 +63,19 @@ Never type the account's password through adb or into the chat: the player types
 7. Walk: tap the ground 1/4 of the screen to the right of the hero, wait 2 s, screenshot. Hold the ground for 3 s
    (`swipe X Y X Y 3000`) with a screenshot right after.
 8. Inventory: open it; tap an item: it lights gold and a framed popover opens right of the inventory with the item's
-   tooltip and its buttons (a potion: Usar, Mover, Largar; a weapon: Equipar...), screenshot. Tap Mover: the
+   tooltip and its buttons (a potion: Usar, Pôr no atalho, Mover, Largar; a weapon: Equipar...), screenshot. Tap Mover: the
    popover closes, a bar right of the inventory says "Toque onde o item vai" and the free cells light green, screenshot; tap an
    empty cell: the item lands there, screenshot. Tap an item, Mover, then tap the dimmed world: the item goes back. Tap
    an item and press `KEYCODE_BACK`: only the popover closes. Hold an item 2 s (`swipe X Y X Y 2000`): its popover
    opens (the PC's big tooltip never shows), lifting leaves it open, and nothing is used or equipped. Tap Largar on a cheap item: a confirmation asks first; cancel it. Tap an
    equipped item (a slot): Desequipar and Mover. Tap Organizar (bottom row of the inventory): the items move one by
    one into a packed order and the system messages say it is sorted, screenshot before and after.
-9. Potions and skills: tap the Q potion of the strip (lose some life first if you can), screenshot: its
-   count drops by one. Tap the Skills button: the list of every learned skill opens, screenshot; tap a
-   skill: the list closes and the attack button shows that skill, screenshot. Open it again and press
-   `KEYCODE_BACK`: only the list closes.
+9. Potions and skills: tap the first potion of the strip (lose some life first if you can), screenshot: its
+   count drops by one. Tap the Skills button: the five shortcuts and the list of every learned
+   skill open, screenshot; tap a skill: the attack button shows it, the shortcuts light up and the list stays; tap
+   shortcut 2: the skill stands there and on the arc, screenshot. Hold shortcut 2 for 1.5 s: it is empty again. Press
+   `KEYCODE_BACK`: only the list closes. In the inventory tap a potion, Pôr no atalho, 3: the strip's third slot shows
+   it with its count. Leave the game and enter again: the shortcuts are as you left them.
 10. Fight: go to a map with monsters (the "More" → Move list or the player's help), hold the attack button 3 s,
     screenshot during or right after; hold on a monster 2 s, screenshot.
 11. Options (Menu → Options): change "Resolução" to 100 %, screenshot; tap a few buttons to check the taps

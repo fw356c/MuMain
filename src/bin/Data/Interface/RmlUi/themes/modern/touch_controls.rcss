@@ -192,6 +192,9 @@
 	display: flex;
 	flex-wrap: wrap;
 }
+/* The page's columns, one after the other in this theme's two, without their titles. */
+.more-group { display: flex; flex-wrap: wrap; width: 224dp; }
+.more-title { display: none; }
 /* A row: the icon, then the name. Flat until pressed, so the frame reads as one window. */
 .more-row {
 	position: relative;
@@ -1034,8 +1037,10 @@
 
 /* PvP is dark until it is on, then red: the attack button now fights the tapped player. */
 #touch_pvp {
-	right: 226dp;
-	bottom: 98dp;
+	position: absolute;
+	font-family: "token(font-body)";
+	left: 14dp;
+	bottom: 226dp;
 	width: 40dp;
 	height: 40dp;
 	border-radius: 20dp;

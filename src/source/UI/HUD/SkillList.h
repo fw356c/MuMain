@@ -71,6 +71,10 @@ namespace mu::ui::window
 
         // Whether the binding changed.
         bool SetHotKey(int iHotKey, int iSkillType);
+        // SetHotKey() as the player asked for it: kept with the character's options at once.
+        void AssignHotKey(int iHotKey, int iSkillType);
+        // Leaves the hotkey without a skill, kept at once as well.
+        void ClearHotKey(int iHotKey);
         int GetHotKey(int iHotKey);
         int GetSkillIndex(int iSkillType);
 
@@ -121,6 +125,8 @@ namespace mu::ui::window
         void OnHotkeySlotHover(int iSlotIndex, float slotLeft, float slotTop);
         void OnCurrentSkillClick();
         void OnCurrentSkillHover(float iconLeft, float iconTop);
+        // Makes a skill or pet command the current one, the grid staying as it is.
+        void SelectSkill(int iSkillIndex);
         void OnGridCellClick(int iSkillIndex);
         void OnGridCellHover(int iSkillIndex, float cellLeft, float cellTop);
         void OnPetCellClick(int iSkillIndex);

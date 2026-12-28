@@ -49,6 +49,8 @@ struct ItemEnduranceRmlModel
 
     // Whether the hero is in a party, so a theme can keep the column clear of the party list.
     bool inParty = false;
+    // Whether a popover of the touch HUD is open where the pets' bars stand; never without the touch controls.
+    bool covered = false;
 
     std::vector<PetFrameEntry> pets;
     std::vector<DurabilityIconEntry> icons;

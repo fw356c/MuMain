@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -50,6 +51,19 @@ public class MuMainActivity extends SDLActivity {
     public static float getScreenShortSideInches() {
         MuMainSurface surface = gameSurface();
         return surface != null ? surface.screenShortSideInches() : 0.0f;
+    }
+
+    /** The phone's own tick for a touch, which its settings turn off. Called from the game's thread. */
+    public static void tapFeedback() {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                MuMainSurface surface = gameSurface();
+                if (surface != null) {
+                    surface.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                }
+            }
+        });
     }
 
     private static MuMainSurface gameSurface() {

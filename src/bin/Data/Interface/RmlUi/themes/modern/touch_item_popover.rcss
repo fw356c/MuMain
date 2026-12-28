@@ -108,6 +108,20 @@
 	pointer-events: none;
 }
 
+/* A slot to put the item on: its number, and under it the item it holds. */
+.ip-btn.slot .ip-btn-label { height: 22dp; line-height: 24dp; }
+.ip-btn-detail {
+	display: block;
+	width: 100%;
+	height: 18dp;
+	line-height: 16dp;
+	font-size: 10dp;
+	color: #f0d48a;
+	text-align: center;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
 /* While an item moves: a bar at the top centre, its text and Cancel. */
 #ip_moving {
 	position: absolute;

@@ -25,6 +25,9 @@ struct ItemPopoverButton
     // ItemTouchActions.h's ActionName().
     Rml::String action;
     Rml::String label;
+    // A slot to put the item on: its place (0 the first) and the item it holds now, on a second line.
+    int slot = -1;
+    Rml::String detail;
     // Drop: set apart, in red.
     bool danger = false;
 

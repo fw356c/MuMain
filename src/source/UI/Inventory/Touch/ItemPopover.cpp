@@ -6,6 +6,8 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/MainFrameWindow.h"
+#include "UI/HUD/Touch/TouchFeedback.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/InventoryCtrl.h"
@@ -87,6 +89,10 @@ const wchar_t* LabelOf(ItemAction action)
     {
     case ItemAction::Use:
         return I18N::Game::TouchItemUse;
+    case ItemAction::Shortcut:
+        return I18N::Game::TouchItemShortcut;
+    case ItemAction::ShortcutBack:
+        return I18N::Game::TouchBack;
     case ItemAction::Apply:
         return I18N::Game::TouchItemApply;
     case ItemAction::Equip:
@@ -104,6 +110,7 @@ const wchar_t* LabelOf(ItemAction action)
     case ItemAction::Drop:
         return I18N::Game::TouchItemDrop;
     case ItemAction::Transfer:
+    case ItemAction::ShortcutSlot:
     case ItemAction::Count:
         break;
     }
@@ -248,6 +255,8 @@ void ItemPopover::BindModel(Rml::DataModelConstructor& constructor, Model& model
     auto button = constructor.RegisterStruct<ItemPopoverButton>();
     button.RegisterMember("action", &ItemPopoverButton::action);
     button.RegisterMember("label", &ItemPopoverButton::label);
+    button.RegisterMember("slot", &ItemPopoverButton::slot);
+    button.RegisterMember("detail", &ItemPopoverButton::detail);
     button.RegisterMember("danger", &ItemPopoverButton::danger);
     constructor.RegisterArray<std::vector<ItemPopoverButton>>();
 
@@ -266,8 +275,11 @@ void ItemPopover::BindModel(Rml::DataModelConstructor& constructor, Model& model
                                   [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                                   {
                                       ItemAction action = ItemAction::Count;
-                                      if (!arguments.empty() && ActionFromName(arguments[0].Get<Rml::String>(), action))
-                                          m_pendingAction = action;
+                                      if (arguments.size() < 2 ||
+                                          !ActionFromName(arguments[0].Get<Rml::String>(), action))
+                                          return;
+                                      m_pendingAction = action;
+                                      m_pendingSlot = arguments[1].Get<int>();
                                   });
     constructor.BindEventCallback("item_popover_close", [this](Rml::DataModelHandle, Rml::Event&,
                                                                const Rml::VariantList&) { m_pendingClose = true; });
@@ -298,7 +310,7 @@ bool ItemPopover::TakesWindowMouseInput()
     if (m_pendingClose)
         Hide();
     if (m_pendingAction)
-        Perform(*m_pendingAction);
+        Perform(*m_pendingAction, m_pendingSlot);
     m_pendingCancel = m_pendingClose = false;
     m_pendingAction.reset();
 
@@ -428,6 +440,7 @@ void ItemPopover::Open(const ItemTarget& target)
     if (item == nullptr || !m_view.Ensure())
         return;
     m_target = target;
+    m_choosingSlot = false;
     CInventoryCtrl::SetTouchSelection(target.IsEquipment() ? 0 : target.key);
     Model& model = m_view.GetModel();
     model.lines = ModelLines(TooltipLines(target, *item));
@@ -441,6 +454,7 @@ void ItemPopover::Open(const ItemTarget& target)
 void ItemPopover::Hide()
 {
     m_target.reset();
+    m_choosingSlot = false;
     CInventoryCtrl::SetTouchSelection(0);
     if (m_view.IsBuilt())
         SyncField(m_view.Binder(), &Model::open, "open", false);
@@ -479,7 +493,7 @@ void ItemPopover::Sync()
     UI::RmlBridge::SyncDocumentVisibility(m_view.Document(), model.open || model.moving);
 }
 
-void ItemPopover::SyncContent(const ITEM& item)
+std::vector<ItemPopoverButton> ItemPopover::ActionButtons(const ITEM& item) const
 {
     const ItemFacts facts = FactsFor(*m_target, item);
     std::vector<ItemPopoverButton> buttons;
@@ -487,8 +501,37 @@ void ItemPopover::SyncContent(const ITEM& item)
     {
         const wchar_t* label =
             action == ItemAction::Transfer ? TransferLabelOf(TransferTargetFor(facts)) : LabelOf(action);
-        buttons.push_back({Rml::String(ActionName(action)), Narrow(label), action == ItemAction::Drop});
+        buttons.push_back(
+            {.action = Rml::String(ActionName(action)), .label = Narrow(label), .danger = action == ItemAction::Drop});
     }
+    return buttons;
+}
+
+// The potion strip's slots, numbered from the left, each with what it holds now.
+std::vector<ItemPopoverButton> ItemPopover::SlotButtons() const
+{
+    std::vector<ItemPopoverButton> buttons;
+    for (int slot = 0; slot < mu::ui::window::HOTKEY_COUNT; ++slot)
+    {
+        ItemPopoverButton button{.action = Rml::String(ActionName(ItemAction::ShortcutSlot)),
+                                 .label = std::to_string(slot + 1),
+                                 .slot = slot,
+                                 .detail = "-"};
+        ITEM held{};
+        held.Type = static_cast<short>(g_pMainFrame->GetItemHotKey(slot));
+        held.Level = g_pMainFrame->GetItemHotKeyLevel(slot);
+        if (held.Type >= 0)
+            button.detail = Narrow(DescribeItemTooltipName(held).text.c_str());
+        buttons.push_back(std::move(button));
+    }
+    buttons.push_back({.action = Rml::String(ActionName(ItemAction::ShortcutBack)),
+                       .label = Narrow(LabelOf(ItemAction::ShortcutBack))});
+    return buttons;
+}
+
+void ItemPopover::SyncContent(const ITEM& item)
+{
+    std::vector<ItemPopoverButton> buttons = m_choosingSlot ? SlotButtons() : ActionButtons(item);
     Model& model = m_view.GetModel();
     if (model.buttons != buttons)
     {
@@ -533,7 +576,7 @@ void ItemPopover::Place()
     SyncField(m_view.Binder(), &Model::top, "top", std::round(top));
 }
 
-void ItemPopover::Perform(ItemAction action)
+void ItemPopover::Perform(ItemAction action, int slot)
 {
     if (!m_target)
         return;
@@ -550,6 +593,18 @@ void ItemPopover::Perform(ItemAction action)
     {
     case ItemAction::Use:
         controller.UseItem(target.grid, item);
+        break;
+    case ItemAction::Shortcut:
+    case ItemAction::ShortcutBack:
+        // The popover stays, with the slots or the actions again.
+        m_choosingSlot = action == ItemAction::Shortcut;
+        return;
+    case ItemAction::ShortcutSlot:
+        if (slot >= 0 && slot < mu::ui::window::HOTKEY_COUNT)
+        {
+            mu::ui::window::CMyInventory::AssignItemHotKey(slot, *item);
+            UI::Touch::TapFeedback();
+        }
         break;
     case ItemAction::Equip:
         controller.EquipItem(target.grid, item);

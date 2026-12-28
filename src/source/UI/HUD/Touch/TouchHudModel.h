@@ -27,6 +27,8 @@ struct TouchHudModel
     // Each hotkey's place on the arc round the attack button, the ones with a skill closing up;
     // -1 for a hotkey without one (its button hides).
     int skill1Arc = -1, skill2Arc = -1, skill3Arc = -1, skill4Arc = -1, skill5Arc = -1;
+    // The arc's next free place, where a "+" opens the skill list; -1 with all five taken or no skill to put there.
+    int freeSkillArc = -1;
     bool helperActive = false;
     // The item names: shown at all, and only the notable and near ones (the default) rather than all.
     bool namesOn = false;
@@ -56,6 +58,8 @@ struct TouchHudModel
     bool skillsOpen = false;
     std::vector<mu::ui::window::SkillCellEntry> skillCells;
     std::vector<mu::ui::window::SkillCellEntry> petCells;
+    // A skill was tapped in the open list: the next tap on one of its five shortcuts puts it there.
+    bool assigningSkill = false;
 
     // The hero's status frame: the class (its emblem), the name, the level line and the gauges, each
     // as a fill fraction and "current / max".
@@ -86,7 +90,8 @@ struct TouchHudModel
     Rml::String labelInventory, labelCharacter, labelChat, labelHelper, labelAuto, labelNames, labelMore, labelMap,
         labelMove, labelParty, labelGuild, labelFriends, labelQuests, labelHelperConfig, labelChatCommands,
         labelRoulette, labelJewelBank, labelShop, labelInvasions, labelInvasionsTitle, labelInvasionsNone, labelCamera,
-        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone, labelTalk, labelPvp, labelCombo, labelComboConfig,
-        labelComboTitle;
+        labelMenu, labelPick, labelSkills, labelBack, labelQuick, labelQuickNone, labelTalk, labelPvp, labelCombo,
+        labelComboConfig, labelComboTitle, labelAssignSkill, labelGroupWorld, labelGroupSocial, labelGroupAccount,
+        labelGroupSettings;
 };
 } // namespace UI::Touch

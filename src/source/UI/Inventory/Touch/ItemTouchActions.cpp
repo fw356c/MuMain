@@ -7,13 +7,16 @@ namespace UI::Inventory::Touch
 namespace
 {
 constexpr std::array<std::string_view, static_cast<std::size_t>(ItemAction::Count)> ActionNames = {
-    "use", "apply", "equip", "unequip", "buy", "sell", "deposit", "move", "drop", "transfer",
+    "use", "shortcut", "shortcut_slot", "shortcut_back", "apply", "equip",    "unequip",
+    "buy", "sell",     "deposit",       "move",          "drop",  "transfer",
 };
 
 void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& actions)
 {
     if (facts.usable && facts.rightClickFree)
         actions.push_back(ItemAction::Use);
+    if (facts.shortcutable && facts.rightClickFree)
+        actions.push_back(ItemAction::Shortcut);
     if (facts.appliesToItems)
         actions.push_back(ItemAction::Apply);
     if (facts.equippable && facts.rightClickFree)

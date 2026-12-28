@@ -129,13 +129,13 @@ body {
 .icon-tint.half-left { left: 0; width: 11px; }
 .icon-tint.half-right { left: 11px; width: 11px; }
 
-/* With the touch controls the top-right corner is the menu row's (touch_controls.rcss: 40dp high from 8dp, its
+/* With the touch controls the top-right corner is the menu row's (touch_controls.rcss: 48dp high from 6dp, its
    right edge 86dp from the world's), so the pets' life stands under the row, flush with its right edge. The
    stretch is even here: a phone's wide screen would draw the bars much longer than high. The column's zero is
    the row's right edge; the arrow count is a line of its own above the frames. */
 body.touch #pets {
 	left: calc(var(--world-right, 100%) - 86dp);
-	top: 52dp;
+	top: 58dp;
 	transform: scale(var(--overlay-scale-y, 1));
 	--root-scale: var(--overlay-scale-y, 1);
 }

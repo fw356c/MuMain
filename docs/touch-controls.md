@@ -304,8 +304,15 @@ the client has no libcurl; Android's cleartext-HTTP rule applies to Java's HTTP 
 needs no network security config. On a PC with the touch controls off nothing is downloaded and nothing changes.
 
 **Under the status frame, the system messages** as short toasts: at most three lines, each gone six
-seconds after it came, and a message that repeats the newest line counts on it
-(`You already reached maximum master Level. (x6)`) instead of filling the screen.
+seconds after it came, and a message that repeats a line still shown counts on it
+(`You already reached maximum master Level. (x6)`) instead of filling the screen. The experience of
+each kill adds up on one line for as long as the kills keep coming.
+
+**While an item window is open** the messages keep off it: of the chat only the whispers that come meanwhile show, of
+the toasts only new ones without the experience. Everything is kept and shows again once the windows close, and all of
+it shows while the chat line is open (`CChatLogWindow::SetQuiet`, `CSystemLogWindow::SetQuiet`). The golden
+announcements (an invasion, a Game Master's notice) stand at the top of the screen, above the windows
+(`notices.rcss`, `body.touch`).
 
 **At the bottom centre, the chat**: three lines between the joystick and the fight buttons, over the
 experience bar, the chat line under them while typing. The chat's own line count (Options, or a drag
@@ -346,18 +353,20 @@ phone's Back key below).
   the nearest monster within 8 tiles. It walks into range and casts the current skill, or attacks
   plainly when the skill can't be cast (no mana, cooling down, no skill). A peaceful player is never
   attacked by the button unless PvP is on. A buff, heal or defence skill is cast once on the hero instead.
-- **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show.
+- **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show, and a "+" on the
+  next place while one is free, which opens the skill list.
   A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
-- **PvP** (a small button over Auto, red while on) stands in for the PC's held Ctrl: the attack button, the skills and
+- **PvP** (a button of its own on the left, over the joystick's area, red while on; away from the fight buttons, so no
+  thumb turns it on by mistake) stands in for the PC's held Ctrl: the attack button, the skills and
   the combo then also fight a peaceful player, but only the one tapped last (`IsForcedTarget`), never one picked for
   the player. It goes off by itself on another map and when the hero leaves the game.
-- **Combo** (over PvP; only a knight past the combo quest sees it): held, the hero casts the three skills of the combo in
+- **Combo** (left of the arc; only a knight past the combo quest sees it): held, the hero casts the three skills of the combo in
   order, again and again. **Mais > Montar combo** opens its popover: for each step the hero's skills the server takes
   there, and two waits with - and + (**Automática**: as soon as the swing ends), together at most 2.4 seconds, as the
   server gives a combo three. The setup is kept per character in `config.ini` (`[TouchCombo]`); a step whose skill
   the hero lacks (another weapon) takes one that fits (`GameLogic/Automation/ComboSequence.h`). A riding hero is told
   to go on foot: the game casts no weapon skill, the combo's first, from a mount.
-- **Auto** (the big round button left of the arc): the MU Helper, start or stop (Home); lit green
+- **Auto** (the big round button at the arc's lower end): the MU Helper, start or stop (Home); lit green
   with the stop sign while it runs. In a town or another safe zone it does not start, and a tap says
   so in the system messages.
 - **Falar** (the attack button, near an NPC in a town or another safe zone): with an NPC that talks within 6 tiles
@@ -371,18 +380,25 @@ phone's Back key below).
   hero is outside of), except those whose data says `touchTalk: false`: the town guards, who only say a line
   ([monster data](monster-data.md)). Outside safe zones it is always the attack button; pick-up is unchanged.
   A PC has no touch HUD, so nothing changes there.
-- **Pick up** (the hand, right of the arc's top end): Space, picks up the nearest item.
-- **Skills** (above pick up): opens the list of every learned skill and the pet's commands, as the
-  PC bar's current-skill slot did; a tap on one makes it the current skill (the attack button's)
-  and closes the list. The hotkeys' numbers show on their skills.
-- **Potions** (a strip of four above them, Q, W, E and R): the PC bar's item slots, with the item's
+- **Pick up** (the hand, over Auto): Space, picks up the nearest item.
+- **Skills** (over the arc, at the right edge): opens the list of every learned skill and the pet's commands, as the
+  PC bar's current-skill slot did, with the five shortcuts (hotkeys 1 to 5) above them. A tap on a skill makes it the
+  current one (the attack button's) and lights the shortcuts; a tap on a shortcut then puts the skill there, as Ctrl
+  and the number do on a PC, and holding a shortcut for a second empties it. The list stays open for the next one,
+  until a tap elsewhere or Back. The hotkeys' numbers show on their skills.
+- **Potions** (a strip of four beside it, 1 to 4 from the left; the PC's Q, W, E and R): the PC bar's item slots, with the item's
   picture and its count; a tap uses it, as its key does. A hold of one second makes a potion drink by itself (the
   button lights green), another stops it: while the gauge it fills is not full, one potion about every half second,
   the server's limit for all potions together, so several take turns (`GameLogic/Automation/AutoPotion.h`). On a PC F7
-  does the same for the Q slot.
+  does the same for the Q slot. **Pôr no atalho** in an inventory item's popover puts a potion (or a scroll, an ale...)
+  on a slot: the popover then shows the four slots with what they hold.
+
+The phone ticks (its own touch feedback, which its settings turn off) when PvP or a potion's auto-use is switched and
+when a shortcut is set or emptied.
 
 With a window docked on the right (character, party, the MU Helper setup...), the fight buttons and the
-menu row move left of it, so it never covers them; the item windows open over the middle instead, over the dimmed
+menu row move left of it, so it never covers them. The row stops at the status frame's right end: beside a wide
+window, on a squarer screen, its last buttons lie under the window. The item windows open over the middle instead, over the dimmed
 world and its buttons (Items above).
 
 The party list stands at the right edge between that row and the potions, its boxes wide enough for a name; the warning
@@ -394,7 +410,8 @@ icons of worn gear then move left of it.
 line also closes when its keyboard closes, a tap lands outside it or Enter is pressed; a line being
 written stays open), **Item names** (the eye: which names of the items on the ground show, see
 below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
-lamp blinks for a new letter or chat), which opens a small window under the row with **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
+lamp blinks for a new letter or chat), which opens a window under the row, its entries in four columns (**Mundo**,
+**Social**, **Conta**, **Ajustes**): **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
 Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Comandos de chat** (O: the chat commands window, its commands and their values),
 **Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;
@@ -424,7 +441,8 @@ the potions, the fight buttons and the joystick. The themes' `workspace.rcss` pl
 .event-hud`); a PC keeps the original's places.
 
 The pets' life bars (and the elf's arrow count) stand under the menu row, flush with its right edge: the classic
-theme, which season2 uses, has them in the top right corner on a PC (`item_endurance.rcss`, `body.touch #pets`).
+theme, which season2 uses, has them in the top right corner on a PC (`item_endurance.rcss`, `body.touch #pets`). They
+hide while one of the HUD's popovers, which open there, is open.
 
 The duel score is a board of its own there (classic, which season2 uses: `duel_window.rcss`, `body.touch`): each
 side in its colour, the name over the score. On a phone's wide screen (18:9 and wider) it stands in the header,

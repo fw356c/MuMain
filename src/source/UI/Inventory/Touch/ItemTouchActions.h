@@ -13,6 +13,11 @@ enum class ItemAction : std::uint8_t
 {
     // The right click uses it (a potion, a scroll, a ticket...).
     Use,
+    // Onto one of the potion strip's four slots (a potion, a scroll...), chosen next in the popover: a slot, or back
+    // to the actions.
+    Shortcut,
+    ShortcutSlot,
+    ShortcutBack,
     // It is used by dropping it on another item (a jewel, a refining stone): picked up, then tapped onto the item.
     Apply,
     Equip,
@@ -63,6 +68,8 @@ struct ItemFacts
     ItemPlace place = ItemPlace::Inventory;
     // The right click knows how to use it.
     bool usable = false;
+    // The potion strip's slots (the PC's Q/W/E/R) take it.
+    bool shortcutable = false;
     // It acts on another item it is dropped on.
     bool appliesToItems = false;
     // It has an equipment slot.
@@ -86,7 +93,8 @@ struct ItemFacts
 // equipment (Unequip).
 [[nodiscard]] TransferTarget TransferTargetFor(const ItemFacts& facts);
 
-// The actions for the item, in the order the popover lists them.
+// The actions for the item, in the order the popover lists them. ShortcutSlot and ShortcutBack are never among them:
+// they are the popover's next step after Shortcut.
 [[nodiscard]] std::vector<ItemAction> ActionsFor(const ItemFacts& facts);
 
 // The name of an action in the popover's buttons (its data-action), and back.

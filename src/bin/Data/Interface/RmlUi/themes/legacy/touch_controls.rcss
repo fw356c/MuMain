@@ -11,16 +11,19 @@
    - Top right, a row of small framed icon buttons: the windows, the item names, the invasions and
      More. It ends 86dp left of the uncovered world's right edge (--world-right: the screen's edge, or the left
      edge of the windows docked on the right), so the party list docked there keeps its place and
-     an open inventory never covers it. More opens a small framed popover under the row, a
-     two-column list of icon and name; the Invasions popover (the running invasions and their
+     an open inventory never covers it, but never starts left of 242dp, where the status frame ends:
+     the rest of it then lies under the window. More opens a framed popover under the row, four
+     titled columns of icon and name; the Invasions popover (the running invasions and their
      monsters alive) and the skill list open in the same place.
    - Bottom right (left of the docked windows too), the fight buttons: the attack button (88dp,
      12.5 mm) in the corner (in a safe zone near an NPC, the talk button: Falar, the NPC's name on a
-     plate under it), the skills on hotkeys 1-5 (48dp) on an arc round it, only the hotkeys
-     that hold a skill, the Auto button (64dp, the MU Helper) left of the arc, pick-up and the skill
-     list (40dp) up the right edge, and the potion strip (Q/W/E/R, 40dp each) above them.
+     plate under it), the skills on hotkeys 1-5 (52dp) on an arc round it, only the hotkeys
+     that hold a skill and a "+" on the next free place, the Auto button (64dp, the MU Helper), pick-up
+     (52dp) and the knight's Combo (56dp) left of the arc, and above it the potion strip (the PC's
+     Q/W/E/R, 48dp each) and the skill list (48dp).
    - Bottom left, the joystick: a thumb anywhere in the 330x210dp area becomes the stick's base
-     (104dp ring, 44dp knob); at rest the stick shows at its home place, dimmed.
+     (104dp ring, 44dp knob); at rest the stick shows at its home place, dimmed. PvP (48dp) stands
+     over that area, alone.
    - The bottom-left corner, under the joystick's ring: a small back arrow (Escape), where nothing
      else lives (the system messages are short toasts under the status frame, the chat stands at the
      bottom centre: the workspace's touch-hud layout).
@@ -46,6 +49,7 @@
 @spritesheet touch-bt05-sheet { src: "../../../partCharge1/newui_menu_Bt05.jpg"; touch-icon-roulette: 5px 53px 20px 20px; }
 @spritesheet touch-cashshop-sheet { src: "../../../partCharge1/menu_cashshop.jpg"; touch-icon-shop: 0px 0px 24px 24px; }
 @spritesheet touch-system-sheet { src: "../../../newui_Bt_Chat_system.jpg"; touch-icon-command: 4px 3px 19px 19px; }
+@spritesheet touch-reset-sheet { src: "../../../InGameShop/ingame_Bt_Reset.tga"; touch-icon-quick: 3px 3px 19px 19px; }
 @spritesheet touch-chat-sheet { src: "../../../newui_Bt_Chat_normal.jpg"; touch-icon-chat: 4px 3px 19px 19px; }
 @spritesheet touch-party-sheet { src: "../../../newui_Bt_Chat_party.jpg"; touch-icon-party: 4px 3px 19px 19px; }
 @spritesheet touch-guild-sheet { src: "../../../newui_Bt_Chat_guild.jpg"; touch-icon-guild: 4px 3px 19px 19px; }
@@ -88,11 +92,12 @@
 
 /* ---- What every button is ---- */
 
-/* Dark bronze in a thin gold rim; a pressed button lights up and gives a little. */
+/* Dark bronze in a thin gold rim, dark enough to stand out against the skills' flashes; a pressed button lights up
+   and gives a little. */
 .touch-btn {
 	pointer-events: auto;
 	box-sizing: border-box;
-	background-color: rgba(24, 18, 10, 185);
+	background-color: rgba(22, 17, 11, 232);
 	border: 1dp #9c7a36;
 	box-shadow:
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
@@ -100,7 +105,6 @@
 		0 1dp 4dp rgba(0, 0, 0, 160);
 	color: #f0d48a;
 	font-effect: shadow(1dp 1dp black);
-	opacity: 0.82;
 	transition: background-color 0.08s quadratic-out;
 }
 .touch-btn.pressed {
@@ -110,42 +114,42 @@
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 0 12dp rgba(255, 210, 60, 100),
 		0 0 8dp rgba(255, 200, 60, 150);
-	opacity: 1;
 	transform: scale(0.92);
 }
 
 /* ---- The menu row: top right ---- */
 
+/* 312dp wide; 554dp is that and the 242dp left to the status frame. */
 #menu_row {
-	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 8dp;
-	height: 40dp;
+	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 554dp));
+	top: 6dp;
+	height: 48dp;
 	display: flex;
 	flex-direction: row;
 }
 .menu-btn {
 	position: relative;
-	width: 40dp;
-	height: 40dp;
-	margin-left: 6dp;
+	width: 48dp;
+	height: 48dp;
+	margin-left: 4dp;
 	border-radius: 4dp;
 }
 .menu-icon {
 	position: absolute;
-	left: 6dp;
-	top: 6dp;
-	width: 26dp;
-	height: 26dp;
+	left: 9dp;
+	top: 9dp;
+	width: 28dp;
+	height: 28dp;
 	pointer-events: none;
 }
 #touch_inventory .menu-icon { decorator: image(touch-icon-inventory); }
 #touch_character .menu-icon { decorator: image(touch-icon-character); }
 #touch_chat .menu-icon { decorator: image(touch-icon-chat); }
 #touch_more .menu-icon { decorator: image(touch-icon-more); }
-#touch_names .menu-icon { left: 4dp; top: 4dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
+#touch_names .menu-icon { left: 8dp; top: 8dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
 #touch_names.on .menu-icon { image-color: #ffffff; }
 /* Invasions: crossed swords, lit while one runs. */
-#touch_invasions .menu-icon { left: 8dp; top: 8dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
+#touch_invasions .menu-icon { left: 12dp; top: 12dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
 #touch_invasions.on .menu-icon { image-color: #ffffff; }
 .menu-btn.on, #touch_invasions.open {
 	border-color: #ffd23c;
@@ -153,7 +157,6 @@
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 0 10dp rgba(255, 210, 60, 80),
 		0 0 6dp rgba(255, 200, 60, 120);
-	opacity: 0.95;
 }
 
 /* The lamp of a toggle, in its top-right corner: dim red off, lit green on. */
@@ -187,11 +190,13 @@
 
 /* ---- The More popover: under the row, flush with its right end ---- */
 
+/* Beside a docked window it may lie over the status frame, but every column stays on the screen (528dp: its width and
+   a gap). */
 #more_panel {
-	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 54dp;
-	width: 250dp;
-	height: 322dp;
+	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 528dp));
+	top: 60dp;
+	width: 524dp;
+	height: 268dp;
 	pointer-events: auto;
 }
 .panel-art { position: absolute; left: 0; right: 0; pointer-events: none; }
@@ -202,23 +207,34 @@
 
 #more_rows {
 	position: absolute;
-	left: 14dp;
-	top: 16dp;
-	width: 224dp;
+	left: 18dp;
+	top: 20dp;
+	width: 488dp;
 	display: flex;
-	flex-wrap: wrap;
+}
+/* A column: its title, then its rows. */
+.more-group { display: flex; flex-direction: column; width: 122dp; }
+.more-title {
+	display: block;
+	width: 110dp;
+	height: 22dp;
+	line-height: 20dp;
+	margin-left: 6dp;
+	font-size: 12dp;
+	font-weight: bold;
+	color: #ffa538;
+	white-space: nowrap;
+	pointer-events: none;
 }
 /* A row: the icon, then the name. Flat until pressed, so the frame reads as one window. */
 .more-row {
 	position: relative;
-	width: 110dp;
-	height: 36dp;
-	margin: 0 2dp 0 0;
+	width: 118dp;
+	height: 48dp;
 	background-color: transparent;
 	border-width: 0;
 	border-radius: 3dp;
 	box-shadow: none;
-	opacity: 1;
 }
 .more-row.pressed {
 	background-color: rgba(120, 90, 30, 170);
@@ -227,46 +243,49 @@
 }
 .row-icon {
 	position: absolute;
-	left: 4dp;
-	top: 6dp;
+	left: 6dp;
+	top: 12dp;
 	width: 24dp;
 	height: 24dp;
 	pointer-events: none;
 }
 .row-label {
 	position: absolute;
-	left: 33dp;
+	left: 34dp;
 	top: 0;
-	width: 76dp;
-	height: 36dp;
-	line-height: 36dp;
-	font-size: 10.5dp;
+	width: 82dp;
+	height: 48dp;
+	line-height: 48dp;
+	font-size: 12dp;
 	color: #e8d29a;
 	white-space: nowrap;
 	pointer-events: none;
 }
-#touch_map .row-icon { left: 7dp; top: 9dp; width: 18dp; height: 18dp; decorator: image(touch-icon-map); }
+/* A long name breaks onto a second line instead of shrinking. */
+.row-label.two { display: flex; align-items: center; line-height: 15dp; white-space: normal; }
+#touch_map .row-icon { left: 9dp; top: 15dp; width: 18dp; height: 18dp; decorator: image(touch-icon-map); }
 #touch_move .row-icon { decorator: image(touch-icon-move); }
 #touch_party .row-icon { decorator: image(touch-icon-party); }
 #touch_guild .row-icon { decorator: image(touch-icon-guild); }
 #touch_friends .row-icon { decorator: image(touch-icon-friends); }
 #touch_quests .row-icon { decorator: image(touch-icon-quests); }
-#touch_helper_config .row-icon { top: 9dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
-#touch_camera .row-icon { top: 7dp; height: 22dp; decorator: image(touch-icon-camera); }
+#touch_helper_config .row-icon { top: 15dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
+#touch_camera .row-icon { top: 13dp; height: 22dp; decorator: image(touch-icon-camera); }
 #touch_menu .row-icon { decorator: image(touch-icon-menu); }
 #touch_chat_commands .row-icon { decorator: image(touch-icon-command); }
 #touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
 #touch_jewel_bank .row-icon { decorator: image(touch-icon-inventory); }
 #touch_shop .row-icon { decorator: image(touch-icon-shop); }
-#touch_quick .row-icon { decorator: image(touch-icon-command); }
-.more-row .alert-lamp { right: 6dp; top: 6dp; }
+#touch_quick .row-icon { decorator: image(touch-icon-quick); }
+/* On the icon, clear of the name. */
+.more-row .alert-lamp { left: 24dp; right: auto; top: 9dp; }
 
 /* ---- The Invasions popover: under the row, flush with its right end, in More's frame ---- */
 
-/* As wide as More, as tall as its rows up to More's height; a longer list scrolls. */
+/* As tall as its rows; a longer list scrolls. */
 #invasions_panel {
 	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 54dp;
+	top: 60dp;
 	width: 250dp;
 	min-height: 120dp;
 	pointer-events: auto;
@@ -333,10 +352,10 @@
 
 /* ---- The quick commands: under the row, flush with its right end, in More's frame ---- */
 
-/* As wide as More; the server's commands two to a row, each a 44dp button. */
+/* The server's commands two to a row, each a 44dp button. */
 #quick_panel {
 	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 54dp;
+	top: 60dp;
 	width: 250dp;
 	min-height: 110dp;
 	pointer-events: auto;
@@ -409,22 +428,22 @@
 #action_cluster {
 	right: calc(100% - var(--world-right, 100%));
 	bottom: 6dp;
-	width: 280dp;
-	height: 280dp;
+	width: 300dp;
+	height: 300dp;
 }
 #action_cluster .touch-btn {
 	position: absolute;
 }
 
-/* The attack button: centre 72dp from the right edge and 82dp from the bottom. */
+/* The attack button: centre 72dp from the right edge and 80dp from the bottom. */
 #touch_attack {
 	right: 28dp;
-	bottom: 38dp;
+	bottom: 36dp;
 	width: 88dp;
 	height: 88dp;
 	border-radius: 44dp;
 	border: 2dp #b8913f;
-	background-color: rgba(52, 16, 8, 190);
+	background-color: rgba(58, 20, 10, 236);
 	box-shadow:
 		inset 0 0 0 2dp rgba(0, 0, 0, 220),
 		inset 0 0 18dp rgba(255, 120, 40, 70),
@@ -464,7 +483,7 @@
 #attack_talk_label,
 #attack_talk_name { display: none; }
 #touch_attack.talk {
-	background-color: rgba(14, 34, 40, 200);
+	background-color: rgba(14, 34, 40, 240);
 	box-shadow:
 		inset 0 0 0 2dp rgba(0, 0, 0, 220),
 		inset 0 0 18dp rgba(110, 210, 255, 80),
@@ -512,25 +531,38 @@
 	pointer-events: none;
 }
 
-/* The skills on an arc of 106dp round the attack button's centre, 29 degrees apart from straight
-   up (arc0) to below level on its left (arc4): each button's offset is the centre plus the arc
-   point, minus half a button. */
+/* The skills on an arc of 112dp round the attack button's centre, from the right edge over it (arc0) to
+   below level on its left (arc4), at least 7dp apart. */
 .skill-btn {
-	width: 48dp;
-	height: 48dp;
-	border-radius: 24dp;
+	width: 52dp;
+	height: 52dp;
+	border-radius: 26dp;
 }
-.skill-btn.arc0 { right: 48dp;  bottom: 164dp; }
-.skill-btn.arc1 { right: 99dp;  bottom: 151dp; }
-.skill-btn.arc2 { right: 138dp; bottom: 114dp; }
-.skill-btn.arc3 { right: 154dp; bottom: 64dp; }
-.skill-btn.arc4 { right: 143dp; bottom: 12dp; }
+.skill-btn.arc0 { right: 8dp;   bottom: 158dp; }
+.skill-btn.arc1 { right: 67dp;  bottom: 165dp; }
+.skill-btn.arc2 { right: 121dp; bottom: 136dp; }
+.skill-btn.arc3 { right: 154dp; bottom: 85dp; }
+.skill-btn.arc4 { right: 154dp; bottom: 23dp; }
+/* The place of the next shortcut, quieter than a skill. */
+#skill_free { border-color: #7a6538; background-color: rgba(18, 14, 9, 150); }
+.free-mark {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 50dp;
+	height: 50dp;
+	line-height: 48dp;
+	text-align: center;
+	font-size: 24dp;
+	color: #d8bd7c;
+	pointer-events: none;
+}
 .skill-face {
 	position: absolute;
-	left: 13dp;
-	top: 5dp;
-	width: 20dp;
-	height: 28dp;
+	left: 14dp;
+	top: 6dp;
+	width: 22dp;
+	height: 31dp;
 	pointer-events: none;
 }
 .skill-key {
@@ -539,8 +571,8 @@
 	bottom: 1dp;
 	width: 100%;
 	text-align: center;
-	font-size: 9dp;
-	line-height: 10dp;
+	font-size: 10dp;
+	line-height: 11dp;
 	color: #ffe9a8;
 	pointer-events: none;
 }
@@ -550,39 +582,38 @@
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 0 10dp rgba(255, 210, 60, 80),
 		0 0 7dp rgba(255, 200, 60, 160);
-	opacity: 0.95;
 }
 
-/* Picking up and the skill list, up the right edge right of the arc's top end. */
+/* Picking up, over Auto; the skill list, over the arc at the right edge. */
 #touch_pick {
-	right: 6dp;
-	bottom: 134dp;
-	width: 40dp;
-	height: 40dp;
-	border-radius: 20dp;
+	right: 215dp;
+	bottom: 94dp;
+	width: 52dp;
+	height: 52dp;
+	border-radius: 26dp;
 }
 .pick-icon {
 	position: absolute;
-	left: 6dp;
-	top: 6dp;
-	width: 26dp;
-	height: 26dp;
+	left: 10dp;
+	top: 10dp;
+	width: 30dp;
+	height: 30dp;
 	pointer-events: none;
 	decorator: image(touch-icon-pick);
 }
 #touch_skills {
 	right: 6dp;
-	bottom: 182dp;
-	width: 40dp;
-	height: 40dp;
+	bottom: 228dp;
+	width: 48dp;
+	height: 48dp;
 	border-radius: 6dp;
 }
 #touch_skills.on { border-color: #ffd23c; }
 /* Four small skill icons in a square, for "every skill". */
 .skills-icon {
 	position: absolute;
-	left: 7dp;
-	top: 5dp;
+	left: 11dp;
+	top: 9dp;
 	width: 24dp;
 	height: 28dp;
 	pointer-events: none;
@@ -593,13 +624,13 @@
 
 /* A big round button, dark until the helper runs, then lit green with its stop sign. */
 #touch_auto {
-	right: 210dp;
-	bottom: 26dp;
+	right: 222dp;
+	bottom: 14dp;
 	width: 64dp;
 	height: 64dp;
 	border-radius: 32dp;
 	border: 2dp #b8913f;
-	background-color: rgba(20, 30, 14, 190);
+	background-color: rgba(24, 36, 17, 236);
 	box-shadow:
 		inset 0 0 0 2dp rgba(0, 0, 0, 220),
 		inset 0 0 14dp rgba(140, 220, 90, 50),
@@ -607,12 +638,11 @@
 }
 #touch_auto.on {
 	border-color: #8cff6a;
-	background-color: rgba(30, 70, 20, 220);
+	background-color: rgba(30, 70, 20, 240);
 	box-shadow:
 		inset 0 0 0 2dp rgba(0, 0, 0, 220),
 		inset 0 0 18dp rgba(140, 255, 90, 120),
 		0 0 12dp rgba(120, 255, 80, 170);
-	opacity: 1;
 }
 .auto-icon {
 	position: absolute;
@@ -639,56 +669,57 @@
 }
 #touch_auto.on .auto-label { color: #d8ffc8; }
 
-/* ---- PvP and Combo: over Auto, left of the skills' arc ---- */
+/* ---- PvP: on the left, over the joystick's area; Combo: left of the skills' arc ---- */
 
 /* PvP is dark until it is on, then red: the attack button now fights the tapped player. */
 #touch_pvp {
-	right: 226dp;
-	bottom: 98dp;
-	width: 40dp;
-	height: 40dp;
-	border-radius: 20dp;
+	position: absolute;
+	left: 14dp;
+	bottom: 226dp;
+	width: 48dp;
+	height: 48dp;
+	border-radius: 24dp;
+	font-family: "token(font-body)";
 }
 #touch_pvp.on {
 	border-color: #ff6a50;
-	background-color: rgba(130, 16, 8, 225);
+	background-color: rgba(140, 18, 8, 240);
 	box-shadow:
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 0 12dp rgba(255, 90, 60, 130),
 		0 0 10dp rgba(255, 70, 40, 180);
-	opacity: 1;
 }
 #touch_pvp.on .fight-label { color: #ffe0d0; }
 #touch_combo {
-	right: 187dp;
-	bottom: 152dp;
-	width: 52dp;
-	height: 52dp;
-	border-radius: 26dp;
+	right: 180dp;
+	bottom: 154dp;
+	width: 56dp;
+	height: 56dp;
+	border-radius: 28dp;
 	border: 2dp #b8913f;
-	background-color: rgba(52, 16, 8, 190);
+	background-color: rgba(58, 20, 10, 236);
 }
 .fight-label {
 	position: absolute;
 	left: 3dp;
 	top: 0;
-	width: 32dp;
-	height: 38dp;
-	line-height: 38dp;
+	width: 40dp;
+	height: 46dp;
+	line-height: 46dp;
 	text-align: center;
-	font-size: 11dp;
+	font-size: 13dp;
 	font-weight: bold;
 	color: #f6dc8c;
 	pointer-events: none;
 }
-#touch_combo .fight-label { width: 42dp; height: 48dp; line-height: 48dp; }
+#touch_combo .fight-label { width: 46dp; height: 52dp; line-height: 52dp; }
 
 /* The combo popover: under the row, flush with its right end, in More's frame. */
 #combo_panel {
 	position: absolute;
 	font-family: "token(font-body)";
 	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 54dp;
+	top: 60dp;
 	width: 250dp;
 	min-height: 120dp;
 	pointer-events: auto;
@@ -728,27 +759,27 @@
 	pointer-events: auto;
 }
 .combo-step-btn:active { background-color: rgba(120, 90, 30, 200); border-color: #ffd86a; }
-#touch_combo_config .row-icon { decorator: image(touch-icon-skills); left: 6dp; top: 5dp; width: 21dp; height: 25dp; }
+#touch_combo_config .row-icon { decorator: image(touch-icon-skills); left: 7dp; top: 11dp; width: 21dp; height: 25dp; }
 
-/* ---- The potion strip: the Q/W/E/R slots, above pick-up ---- */
+/* ---- The potion strip: the PC's Q/W/E/R slots, over the arc, left of the skill list ---- */
 
 #potion_strip {
-	right: 6dp;
-	bottom: 232dp;
-	width: 178dp;
-	height: 40dp;
+	right: 60dp;
+	bottom: 228dp;
+	width: 216dp;
+	height: 48dp;
 	display: flex;
 	flex-direction: row;
 	justify-content: flex-end;
 }
 #potion_strip .touch-btn { position: relative; }
 .potion-btn {
-	width: 40dp;
-	height: 40dp;
+	width: 48dp;
+	height: 48dp;
 	margin-left: 5dp;
 	border-radius: 4dp;
 }
-.potion-btn.empty { opacity: 0.45; }
+.potion-btn.empty { opacity: 0.6; }
 /* A potion that drinks by itself (held for a second): lit green, as Auto. */
 .potion-btn.auto {
 	border-color: #8cff6a;
@@ -756,35 +787,25 @@
 		inset 0 0 0 1dp rgba(0, 0, 0, 220),
 		inset 0 0 10dp rgba(140, 255, 90, 110),
 		0 0 8dp rgba(120, 255, 80, 170);
-	opacity: 1;
 }
 /* The item's own picture (a live render the PC bar's item slots draw into it). */
 .potion-icon {
 	position: absolute;
-	left: 4dp;
+	left: 7dp;
 	top: 3dp;
-	width: 30dp;
-	height: 32dp;
-	pointer-events: none;
-}
-.potion-key {
-	position: absolute;
-	left: 3dp;
-	top: 1dp;
-	font-size: 8dp;
-	line-height: 9dp;
-	color: #c8b070;
+	width: 32dp;
+	height: 34dp;
 	pointer-events: none;
 }
 .potion-count {
 	position: absolute;
 	right: 2dp;
 	bottom: 1dp;
-	width: 34dp;
-	height: 11dp;
-	line-height: 11dp;
+	width: 42dp;
+	height: 13dp;
+	line-height: 13dp;
 	text-align: right;
-	font-size: 10dp;
+	font-size: 12dp;
 	font-weight: bold;
 	color: #ffffff;
 	font-effect: outline(1dp #000000);
@@ -793,25 +814,54 @@
 
 /* ---- The skill list: under the menu row, where More opens ---- */
 
-/* As tall as its rows (two for most heroes), so it stays clear of the potion strip. */
+/* As tall as its rows; eight skills to a row, so the longest lists still fit the screen. */
 #skills_panel {
-	right: calc(100% - var(--world-right, 100%) + 86dp);
-	top: 54dp;
-	width: 336dp;
+	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 480dp));
+	top: 60dp;
+	width: 476dp;
 	min-height: 120dp;
 	pointer-events: auto;
 }
+/* The five shortcuts, as round as on the arc; lit while a tapped skill waits for one. */
+#skill_shortcuts { display: block; position: relative; margin: 16dp 12dp 0 24dp; }
+#skill_shortcuts_title {
+	display: block;
+	width: 420dp;
+	height: 18dp;
+	line-height: 18dp;
+	font-size: 12dp;
+	font-weight: bold;
+	color: #ffa538;
+	white-space: nowrap;
+	pointer-events: none;
+}
+#shortcut_row { display: flex; margin-top: 4dp; }
+.shortcut {
+	position: relative;
+	box-sizing: border-box;
+	width: 54dp;
+	height: 54dp;
+	margin-right: 12dp;
+	border-radius: 27dp;
+	border: 1dp #9c7a36;
+	background-color: rgba(18, 14, 9, 225);
+	pointer-events: auto;
+}
+.shortcut .skill-face { left: 15dp; }
+.shortcut.empty { border-color: #5a4a2a; }
+.shortcut.lit { border-color: #ffd23c; box-shadow: 0 0 9dp rgba(255, 200, 60, 200); }
+.shortcut:active { background-color: rgba(120, 90, 30, 200); }
 #skill_cells {
 	position: relative;
-	margin: 16dp 12dp 14dp 16dp;
+	margin: 12dp 12dp 14dp 24dp;
 	display: flex;
 	flex-wrap: wrap;
 }
 .skill-cell {
 	position: relative;
-	width: 40dp;
-	height: 44dp;
-	margin: 0 4dp 2dp 0;
+	width: 48dp;
+	height: 50dp;
+	margin: 0 6dp 6dp 0;
 	box-sizing: border-box;
 	border: 1dp #6a5430;
 	border-radius: 3dp;
@@ -823,8 +873,8 @@
 	box-shadow: 0 0 6dp rgba(255, 200, 60, 160);
 }
 .skill-cell .skill-face {
-	left: 10dp;
-	top: 6dp;
+	left: 12dp;
+	top: 5dp;
 }
 .cell-cooldown {
 	position: absolute;
@@ -929,7 +979,7 @@
 #status_head {
 	position: absolute;
 	left: 66dp;
-	top: 8dp;
+	top: 7dp;
 	width: 138dp;
 	height: 13dp;
 	display: flex;
@@ -942,7 +992,7 @@
 	max-width: 92dp;
 	height: 13dp;
 	line-height: 13dp;
-	font-size: 11dp;
+	font-size: 12dp;
 	font-weight: bold;
 	color: #f0d48a;
 	white-space: nowrap;
@@ -992,10 +1042,11 @@
 	background-color: rgba(0, 0, 0, 190);
 	pointer-events: none;
 }
-#status_hp { left: 64dp; top: 23dp; width: 156dp; height: 12dp; }
-#status_mp { left: 64dp; top: 37dp; width: 156dp; height: 11dp; }
-#status_ag { left: 64dp; top: 50dp; width: 77dp; height: 10dp; }
-#status_sd { left: 143dp; top: 50dp; width: 77dp; height: 10dp; }
+/* Life is the tallest: it is what a glance looks for. */
+#status_hp { left: 64dp; top: 21dp; width: 156dp; height: 17dp; }
+#status_mp { left: 64dp; top: 39dp; width: 156dp; height: 12dp; }
+#status_ag { left: 64dp; top: 52dp; width: 77dp; height: 11dp; }
+#status_sd { left: 143dp; top: 52dp; width: 77dp; height: 11dp; }
 .bar-fill {
 	position: absolute;
 	left: 0;
@@ -1014,22 +1065,23 @@
 	right: 2dp;
 	height: 100%;
 	text-align: center;
-	font-size: 9dp;
+	font-size: 10dp;
 	line-height: 10dp;
 	color: #ffffff;
 	white-space: nowrap;
 	font-effect: outline(1dp #000000);
 }
-#status_ag .bar-text, #status_sd .bar-text { font-size: 8dp; line-height: 8dp; }
+#status_hp .bar-text { font-size: 12dp; line-height: 15dp; font-weight: bold; }
+#status_ag .bar-text, #status_sd .bar-text { font-size: 9dp; line-height: 9dp; }
 /* The map and the hero's tile, a small line under the gauges. */
 #status_place {
 	position: absolute;
 	left: 66dp;
-	top: 62dp;
+	top: 63dp;
 	width: 152dp;
 	height: 12dp;
 	line-height: 12dp;
-	font-size: 9.5dp;
+	font-size: 10.5dp;
 	color: #e8d29a;
 	white-space: nowrap;
 	font-effect: outline(1dp #000000);
@@ -1060,8 +1112,8 @@
 	pointer-events: none;
 }
 #stick_rest {
-	left: 62dp;
-	bottom: 44dp;
+	left: 74dp;
+	bottom: 50dp;
 	opacity: 0.55;
 }
 #stick_base {
@@ -1098,17 +1150,16 @@
 /* Where nothing else lives: the messages stand at the top left and the chat at the bottom centre. */
 #touch_back {
 	position: absolute;
-	left: 10dp;
-	bottom: 12dp;
-	width: 34dp;
-	height: 34dp;
-	border-radius: 17dp;
-	opacity: 0.75;
+	left: 8dp;
+	bottom: 8dp;
+	width: 48dp;
+	height: 48dp;
+	border-radius: 24dp;
 }
 .back-icon {
 	position: absolute;
-	left: 8dp;
-	top: 7dp;
+	left: 14dp;
+	top: 14dp;
 	width: 17dp;
 	height: 18dp;
 	pointer-events: none;
@@ -1137,10 +1188,10 @@
 }
 #exp_label {
 	position: absolute;
-	left: 52dp;
+	left: 64dp;
 	bottom: 6dp;
 	font-family: "token(font-body)";
-	font-size: 9dp;
+	font-size: 11dp;
 	color: #e8d29a;
 	font-effect: outline(1dp #000000);
 	pointer-events: none;

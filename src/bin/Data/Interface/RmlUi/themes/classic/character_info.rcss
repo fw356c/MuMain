@@ -121,6 +121,9 @@
 .attr-label-vit, .attr-value-vit { top: 240px; }
 .attr-label-ene, .attr-value-ene { top: 300px; }
 .attr-label-cmd, .attr-value-cmd { top: 360px; }
+/* A phone's text is larger, and Command's name the longest: its box reaches as far as the + button's column. */
+body.touch .attr-textbox-cmd { width: 108px; }
+body.touch .attr-value-cmd { width: calc(102px * var(--root-scale)); }
 .attr-value.attr-boosted, .attr-label.attr-boosted { color: rgb(100, 150, 255); }
 .attr-value.attr-potion,  .attr-label.attr-potion  { color: rgb(255, 120, 0); }
 .levelup-point-text.hidden, .attr-label.hidden, .attr-value.hidden { display: none; }
