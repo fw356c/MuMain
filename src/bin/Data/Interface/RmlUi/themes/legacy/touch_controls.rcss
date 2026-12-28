@@ -671,10 +671,11 @@
 
 /* ---- PvP: on the left, over the joystick's area; Combo: left of the skills' arc ---- */
 
-/* PvP is dark until it is on, then red: the attack button now fights the tapped player. */
+/* PvP is dark until it is on, then red: the attack button now fights the tapped player. It stands in from the edge:
+   the middle of a phone's short side is where the camera is. */
 #touch_pvp {
 	position: absolute;
-	left: 14dp;
+	left: 64dp;
 	bottom: 226dp;
 	width: 48dp;
 	height: 48dp;

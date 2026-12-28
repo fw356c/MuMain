@@ -359,8 +359,8 @@ phone's Back key below).
 - **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show, and a "+" on the
   next place while one is free, which opens the skill list.
   A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
-- **PvP** (a button of its own on the left, over the joystick's area, red while on; away from the fight buttons, so no
-  thumb turns it on by mistake) stands in for the PC's held Ctrl: the attack button, the skills and
+- **PvP** (a button of its own on the left, over the joystick's area and in from the edge, where a phone's camera
+  is; red while on; away from the fight buttons, so no thumb turns it on by mistake) stands in for the PC's held Ctrl: the attack button, the skills and
   the combo then also fight a peaceful player, but only the one tapped last (`IsForcedTarget`), never one picked for
   the player. It goes off by itself on another map and when the hero leaves the game.
 - **Combo** (left of the arc; only a knight past the combo quest sees it): held, the hero casts the three skills of the combo in
