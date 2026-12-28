@@ -5,7 +5,7 @@ namespace MuLauncher.Ui;
 /// <summary>The window's resolution ([Window] Width and Height), from the main display's modes and the current one.</summary>
 internal sealed class ResolutionEditor
 {
-    private readonly ComboBox _list = ChoiceEditor.StyledComboBox();
+    private readonly ThemeComboBox _list = new();
     private readonly IReadOnlyList<(int Width, int Height)> _displayModes;
     private IReadOnlyList<(int Width, int Height)> _resolutions = [];
 

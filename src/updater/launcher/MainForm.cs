@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using MuLauncher.Core;
 using MuLauncher.Ui;
+using MuLauncher.Ui.Scene;
 
 namespace MuLauncher;
 
@@ -9,33 +10,63 @@ namespace MuLauncher;
 /// signed manifest (mandatory update). A build without a real update key cannot update and says so; Jogar then opens
 /// the client as it is.
 /// </summary>
-internal sealed class MainForm : Form
+internal sealed class MainForm : ThemeForm
 {
-    private const int WindowWidth = 720;
-    private const int WindowHeight = 420;
-    private const int EdgeMargin = 40;
-    private const int ProgressTop = 268;
-    private const int ButtonTop = 330;
-    private const int ButtonHeight = 40;
-    private const int FooterTop = 384;
+    private const float PlayFontSize = 18f;
+    private const float RetryFontSize = 14f;
+    private const string TextPlay = "JOGAR";
+    private const string TextWaiting = "AGUARDE";
+    private const string TextRetry = "TENTAR DE NOVO";
+    private const string ServerName = "MU SEASON 2";
+    private const int WindowWidth = 960;
+    private const int WindowHeight = 510;
+    private const int EdgeMargin = 32;
+    private const int ActionWidth = 240;
+    private const int ColumnGap = 40;
+    private const int StatusTop = 344;
+    private const int TransferTop = 390;
+    private const int ProgressTop = 416;
+    private const int ProgressHeight = 10;
+    private const int PlayHeight = 64;
+    private const int SecondaryTop = 420;
+    private const int SecondaryHeight = 36;
+    private const int SecondaryGap = 8;
+    private const int FooterTop = 474;
+    // Milliseconds between frames: the big moments, the usual, and while the player is in another window.
+    private const int SwiftInterval = 15;
+    private const int CalmInterval = 30;
+    private const int BackgroundInterval = 100;
+    // After a pause (a busy machine, a restored window) the scene goes on instead of jumping.
+    private const double LongestStep = 0.12;
+    // The art while the launcher looks for an update; a download takes it from here to fully lit.
+    private const double CheckingLight = 0.25;
+    private const double BarGleamTime = 1.6;
+    private const double PlayGleamTime = 3.4;
+    private const int WindowButtonSize = 32;
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(200);
     private const double SpeedSmoothing = 0.3;
 
     private readonly LauncherEnvironment _environment;
+    private readonly LauncherSkin _skin;
+    private readonly System.Windows.Forms.Timer _animation = new() { Interval = SwiftInterval };
+    private readonly Stopwatch _animationClock = new();
+    private readonly bool _animated = MotionPreference.Allowed;
+    private HeroScene? _scene;
+    private double _playTime;
+    private bool _leaving;
     private readonly string[] _args;
-    private readonly Label _status = NewLabel(LauncherTheme.BodyFont(10.5f, FontStyle.Bold), LauncherTheme.Text);
-    private readonly Label _file = NewLabel(LauncherTheme.BodyFont(8.5f), LauncherTheme.TextDim);
-    private readonly Label _transfer = NewLabel(LauncherTheme.BodyFont(8.5f), LauncherTheme.TextDim, ContentAlignment.MiddleRight);
-    private readonly Label _footer = NewLabel(LauncherTheme.BodyFont(8f), LauncherTheme.TextDim, ContentAlignment.MiddleCenter);
-    private readonly GoldProgressBar _progressBar = new();
-    private readonly GoldButton _play = new() { Text = "Jogar", Primary = true, Enabled = false };
-    private readonly GoldButton _options = new() { Text = "Opções" };
-    private readonly GoldButton _site = new() { Text = "Site" };
-    private readonly GoldButton _exit = new() { Text = "Sair" };
+    private readonly Label _status = NewLabel(LauncherTheme.BodyFont(11f, FontStyle.Bold), LauncherTheme.Text);
+    private readonly Label _file = NewLabel(LauncherTheme.BodyFont(9f), LauncherTheme.TextDim);
+    private readonly Label _transfer = NewLabel(LauncherTheme.BodyFont(9f), LauncherTheme.TextDim, ContentAlignment.MiddleRight);
+    private readonly Label _footer = NewLabel(LauncherTheme.BodyFont(9f), LauncherTheme.TextDim);
+    private readonly ThemeProgressBar _progressBar = new();
+    private readonly ThemeButton _play = new() { Primary = true, Enabled = false, Font = LauncherTheme.TitleFont(PlayFontSize) };
+    private readonly ThemeButton _options = new() { Text = "Opções" };
+    private readonly ThemeButton _site = new() { Text = "Site" };
+    private readonly WindowButton _minimize = new(closes: false);
+    private readonly WindowButton _close = new(closes: true);
     private readonly System.Windows.Forms.Timer _progressTimer = new() { Interval = (int)ProgressInterval.TotalMilliseconds };
     private readonly CancellationTokenSource _closing = new();
-    private readonly Font _titleFont = LauncherTheme.TitleFont(34f);
-    private readonly Font _subtitleFont = LauncherTheme.TitleFont(13f);
 
     private UpdateSession? _session;
     private SoundPackSession? _sounds;
@@ -48,31 +79,77 @@ internal sealed class MainForm : Form
     {
         _environment = environment;
         _args = args;
+        _skin = LauncherSkin.Load(environment.ClientRoot);
         BuildWindow();
         _progressTimer.Tick += (_, _) => ShowProgress();
         _play.Click += async (_, _) => await OnPlayClickedAsync();
         _options.Click += (_, _) => OpenOptions();
+        _minimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
+        _close.Click += (_, _) => Close();
         _site.Click += (_, _) => OpenSite();
-        _exit.Click += (_, _) => Close();
-        Shown += async (_, _) => await UpdateAsync();
+        _animation.Tick += (_, _) => Animate();
+        Shown += async (_, _) =>
+        {
+            StartScene();
+            await UpdateAsync();
+        };
     }
+
+    /// <summary>
+    /// An error nobody handled goes to the log. The scene stops, since its drawing may be the cause; an update that
+    /// goes on is left alone, and one that ended by the error can be tried again.
+    /// </summary>
+    public void OnUnexpectedError(Exception exception)
+    {
+        LauncherLog.Write(_environment.ClientRoot, $"Unexpected error: {exception}");
+        _animation.Stop();
+        if (_leaving)
+        {
+            Close();
+            return;
+        }
+
+        if (_session is null && !_play.Enabled)
+        {
+            ShowFailure("Erro inesperado. Tente de novo; se continuar, avise a equipe do servidor.", retry: true);
+        }
+    }
+
+    protected override int DragHeight => HeroScene.LivingHeight;
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        LauncherTheme.PaintWindowBackground(e.Graphics, ClientRectangle);
-        var titleBounds = new Rectangle(0, 44, ClientSize.Width, 64);
-        LauncherTheme.DrawEmbossedText(e.Graphics, "MU ONLINE", _titleFont, titleBounds, LauncherTheme.Gold);
-        LauncherTheme.PaintOrnamentLine(e.Graphics, ClientSize.Width / 2, 118, 200);
-        var subtitleBounds = new Rectangle(0, 128, ClientSize.Width, 28);
-        LauncherTheme.DrawEmbossedText(e.Graphics, "Season 2", _subtitleFont, subtitleBounds, LauncherTheme.GoldLight);
+        if (_scene is not null)
+        {
+            e.Graphics.DrawImageUnscaled(_scene.Picture, 0, 0);
+        }
+
+        LauncherTheme.PaintFootGlow(e.Graphics, ClientRectangle, LogicalToDeviceUnits(22));
+        using var line = new Pen(LauncherTheme.Line);
+        e.Graphics.DrawRectangle(line, 0, 0, Width - 1, Height - 1);
+    }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        if (_leaving)
+        {
+            // A new scene wouldn't know that the launcher is closing.
+            return;
+        }
+
+        BuildScene();
+        Invalidate(true);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _closing.Cancel();
         _progressTimer.Dispose();
-        _titleFont.Dispose();
-        _subtitleFont.Dispose();
+        _animation.Dispose();
+        _scene?.Dispose();
+        _scene = null;
+        _skin.Dispose();
         base.OnFormClosed(e);
     }
 
@@ -80,33 +157,168 @@ internal sealed class MainForm : Form
     {
         Text = "MU Online — Launcher";
         ClientSize = new Size(WindowWidth, WindowHeight);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = LauncherTheme.StoneDark;
-        DoubleBuffered = true;
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96f, 96f);
+        Icon = LoadIcon(_environment.ExePath);
 
-        var width = WindowWidth - 2 * EdgeMargin;
-        Place(_status, EdgeMargin, ProgressTop - 50, width, 24);
-        Place(_file, EdgeMargin, ProgressTop - 24, width * 3 / 5, 20);
-        Place(_transfer, EdgeMargin + width * 3 / 5, ProgressTop - 24, width * 2 / 5, 20);
-        Place(_progressBar, EdgeMargin, ProgressTop, width, 16);
-        Place(_options, EdgeMargin, ButtonTop, 110, ButtonHeight);
-        Place(_site, EdgeMargin + 120, ButtonTop, 110, ButtonHeight);
-        Place(_exit, EdgeMargin + 240, ButtonTop, 110, ButtonHeight);
-        Place(_play, WindowWidth - EdgeMargin - 180, ButtonTop, 180, ButtonHeight);
-        Place(_footer, EdgeMargin, FooterTop, width, 20);
-        _site.Enabled = _environment.Config.SiteUrl is not null;
+        const int ActionLeft = WindowWidth - EdgeMargin - ActionWidth;
+        const int TextWidth = ActionLeft - ColumnGap - EdgeMargin;
+        Place(_play, ActionLeft, StatusTop, ActionWidth, PlayHeight);
+        PlaceSecondaryButtons(ActionLeft);
+        Place(_minimize, WindowWidth - 2 * WindowButtonSize - 12, 12, WindowButtonSize, WindowButtonSize);
+        Place(_close, WindowWidth - WindowButtonSize - 12, 12, WindowButtonSize, WindowButtonSize);
+        // Two lines: the longest messages are cut off in one.
+        Place(_status, EdgeMargin, StatusTop, TextWidth, 42);
+        Place(_file, EdgeMargin, TransferTop, TextWidth / 2, 22);
+        Place(_transfer, EdgeMargin + TextWidth / 2, TransferTop, TextWidth / 2, 22);
+        Place(_progressBar, EdgeMargin, ProgressTop, TextWidth, ProgressHeight);
+        Place(_footer, EdgeMargin, FooterTop, WindowWidth - 2 * EdgeMargin, 20);
         AcceptButton = _play;
         ShowFooter(null);
     }
 
-    private void Place(Control control, int x, int y, int width, int height)
+    // No icon from a program on a network share: the window then keeps the default one.
+    private static Icon? LoadIcon(string exePath)
     {
-        control.SetBounds(x, y, width, height);
-        Controls.Add(control);
+        try
+        {
+            return Icon.ExtractAssociatedIcon(exePath);
+        }
+        catch (Exception exception) when (exception is ArgumentException or IOException)
+        {
+            return null;
+        }
+    }
+
+    // Opções takes the whole row when there is no site to open.
+    private void PlaceSecondaryButtons(int left)
+    {
+        if (_environment.Config.SiteUrl is null)
+        {
+            Place(_options, left, SecondaryTop, ActionWidth, SecondaryHeight);
+            return;
+        }
+
+        const int Half = (ActionWidth - SecondaryGap) / 2;
+        Place(_site, left, SecondaryTop, Half, SecondaryHeight);
+        Place(_options, left + Half + SecondaryGap, SecondaryTop, Half, SecondaryHeight);
+    }
+
+    private void BuildScene()
+    {
+        var previous = _scene;
+        _scene = new HeroScene(_skin.Header, ServerName, DeviceDpi / 96.0) { Light = previous?.Light ?? 0 };
+        previous?.Dispose();
+        _scene.ShowStill();
+    }
+
+    private void StartScene()
+    {
+        _scene?.Dispose();
+        _scene = new HeroScene(_skin.Header, ServerName, DeviceDpi / 96.0);
+        if (!_animated)
+        {
+            _scene.ShowStill();
+            Invalidate();
+            return;
+        }
+
+        _animationClock.Restart();
+        _animation.Start();
+    }
+
+    private void Animate()
+    {
+        var seconds = Math.Min(LongestStep, _animationClock.Elapsed.TotalSeconds);
+        _animationClock.Restart();
+        if (WindowState != FormWindowState.Minimized)
+        {
+            Advance(seconds);
+        }
+        else if (_leaving)
+        {
+            Close();
+            return;
+        }
+
+        SetFrameRate();
+    }
+
+    private void SetFrameRate()
+    {
+        var calm = ActiveForm is null ? BackgroundInterval : CalmInterval;
+        var interval = _scene is { IsInFullSwing: true } ? SwiftInterval : calm;
+        if (_animation.Interval != interval)
+        {
+            _animation.Interval = interval;
+        }
+    }
+
+    private void Advance(double seconds)
+    {
+        if (_scene is not { } scene)
+        {
+            return;
+        }
+
+        var pointer = PointToClient(Cursor.Position);
+        scene.Pointer = ClientRectangle.Contains(pointer) ? 2.0 * pointer.X / Width - 1 : 0;
+        scene.Advance(seconds);
+        Invalidate(Scaled(0, 0, WindowWidth, HeroScene.LivingHeight));
+        AdvanceControls(seconds);
+        if (_leaving && scene.HasLeft)
+        {
+            Close();
+        }
+    }
+
+    private void AdvanceControls(double seconds)
+    {
+        var receiving = _progressBar.Visible && _progressBar.Fraction is > 0 and < 1;
+        if (receiving)
+        {
+            _progressBar.Gleam = (Math.Max(0, _progressBar.Gleam) + seconds / BarGleamTime) % 1;
+            _progressBar.Invalidate();
+        }
+        else if (_progressBar.Gleam >= 0)
+        {
+            _progressBar.Gleam = -1;
+            _progressBar.Invalidate();
+        }
+
+        if (!_play.Enabled)
+        {
+            return;
+        }
+
+        _playTime += seconds;
+        _play.Glow = 0.5 - 0.5 * Math.Cos(_playTime * Math.PI * 2 / PlayGleamTime);
+        _play.Gleam = _playTime / PlayGleamTime * 2 % 2;
+        _play.Invalidate();
+    }
+
+    // How far the art is lit; without animations it changes at once.
+    private void SetSceneLight(double light)
+    {
+        if (_scene is not { } scene || scene.Light == light)
+        {
+            return;
+        }
+
+        scene.Light = light;
+        if (!_animated)
+        {
+            scene.ShowStill();
+            Invalidate();
+        }
+    }
+
+    private void IgniteScene()
+    {
+        SetSceneLight(1);
+        if (_animated)
+        {
+            _scene?.Ignite();
+        }
     }
 
     private static Label NewLabel(Font font, Color color, ContentAlignment alignment = ContentAlignment.MiddleLeft) => new()
@@ -121,6 +333,9 @@ internal sealed class MainForm : Form
     private async Task UpdateAsync()
     {
         SetRetryMode(false);
+        _progressBar.Fraction = 0;
+        SetSceneLight(CheckingLight);
+        _progressBar.Visible = true;
         _play.Enabled = false;
         using var verifier = UpdateSignatureVerifier.FromPem(_environment.PublicKeyPem);
         if (verifier is null)
@@ -220,30 +435,60 @@ internal sealed class MainForm : Form
         _launch = result.Manifest.Launch;
         ShowReady();
         ShowFooter(result.Manifest.Version);
-        _play.Enabled = true;
+        UnlockPlay();
         _play.Focus();
     }
 
     private void ShowUnconfigured()
     {
+        _progressBar.Visible = false;
         SetStatus("Atualização não configurada nesta versão do launcher (sem chave pública). Jogar abre o cliente como está.", LauncherTheme.Warning);
         LauncherLog.Write(_environment.ClientRoot, "No update key embedded: updates are off (developer build).");
-        _play.Enabled = true;
+        UnlockPlay();
     }
 
     private void ShowFailure(string message, bool retry)
     {
         SetStatus(message, LauncherTheme.Error);
+        SetSceneLight(0);
+        _progressBar.Visible = false;
         _file.Text = string.Empty;
         _transfer.Text = string.Empty;
         SetRetryMode(retry);
+        if (!retry)
+        {
+            // Nothing is under way that "wait" could refer to.
+            _play.Text = TextPlay;
+        }
     }
 
     private void SetRetryMode(bool retry)
     {
         _retryMode = retry;
-        _play.Text = retry ? "Tentar de novo" : "Jogar";
+        _play.Text = retry ? TextRetry : TextWaiting;
+        SetPlayFontSize(retry ? RetryFontSize : PlayFontSize);
         _play.Enabled = retry;
+    }
+
+    private void SetPlayFontSize(float size)
+    {
+        if (_play.Font.SizeInPoints == size)
+        {
+            return;
+        }
+
+        var previous = _play.Font;
+        _play.Font = LauncherTheme.TitleFont(size);
+        previous.Dispose();
+    }
+
+    private void UnlockPlay()
+    {
+        _playTime = 0;
+        IgniteScene();
+        SetPlayFontSize(PlayFontSize);
+        _play.Text = TextPlay;
+        _play.Enabled = true;
     }
 
     private void SetStatus(string text, Color color)
@@ -254,8 +499,10 @@ internal sealed class MainForm : Form
 
     private void ShowFooter(string? serverVersion)
     {
-        var installed = InstalledVersion.Read(_environment.ClientRoot) ?? "—";
-        _footer.Text = $"Versão instalada: {installed}    ·    Servidor: {serverVersion ?? "—"}    ·    Launcher {_environment.Version}";
+        var installed = InstalledVersion.Read(_environment.ClientRoot) ?? "ainda não instalada";
+        _footer.Text = serverVersion is null || serverVersion == installed
+            ? $"Versão {installed}. Launcher {_environment.Version}."
+            : $"Versão {installed}, servidor em {serverVersion}. Launcher {_environment.Version}.";
     }
 
     private void ShowProgress()
@@ -291,6 +538,7 @@ internal sealed class MainForm : Form
             case UpdatePhase.Downloading:
                 SetStatus($"Baixando atualização: arquivo {progress.DoneFiles} de {progress.TotalFiles}", LauncherTheme.Text);
                 ShowTransfer(progress);
+                SetSceneLight(CheckingLight + (1 - CheckingLight) * _progressBar.Fraction);
                 break;
         }
     }
@@ -303,7 +551,7 @@ internal sealed class MainForm : Form
         _lastBytes = done;
         var remaining = Math.Max(0, progress.TotalBytes - done);
         _file.Text = progress.CurrentFile;
-        _transfer.Text = $"Faltam {ByteFormat.Size(remaining)}  ·  {ByteFormat.Speed(_speed)}";
+        _transfer.Text = $"{done / (double)Math.Max(1, progress.TotalBytes):0%}, faltam {ByteFormat.Size(remaining)} ({ByteFormat.Speed(_speed)})";
         _progressBar.Fraction = progress.TotalBytes == 0 ? 0 : (double)done / progress.TotalBytes;
     }
 
@@ -339,7 +587,21 @@ internal sealed class MainForm : Form
 
         // The game names its settings folder after its working directory (see UserFolderLocator): the client folder.
         Process.Start(new ProcessStartInfo(program) { WorkingDirectory = _environment.ClientRoot, UseShellExecute = false });
-        Close();
+        CloseInLight();
+    }
+
+    // The game is already starting; the flash only covers the moment until its window comes.
+    private void CloseInLight()
+    {
+        if (!_animated || _scene is null)
+        {
+            Close();
+            return;
+        }
+
+        _leaving = true;
+        _play.Enabled = false;
+        _scene.Leave();
     }
 
     private void RestartLauncher()

@@ -58,12 +58,12 @@ public static class GameSettingsCatalog
         new(GroupGraphics, Render, "AmbientOcclusion", "Oclusão ambiente", SettingKind.Toggle, On),
         new(GroupGraphics, Render, "UseS6PlayerModels", "Modelos originais (S6) dos personagens", SettingKind.Toggle, On),
 
-        new(GroupPerformance, Render, "DisableEffects", "Desligar efeitos", SettingKind.Toggle, Off),
-        new(GroupPerformance, Render, "DisableParticles", "Desligar partículas", SettingKind.Toggle, Off),
-        new(GroupPerformance, Render, "DisableSkillEffectModels", "Desligar modelos dos efeitos de habilidades", SettingKind.Toggle, Off),
-        new(GroupPerformance, Render, "DisableBodyShadows", "Desligar sombras dos corpos", SettingKind.Toggle, Off),
-        new(GroupPerformance, Render, "DisableWingShadow", "Desligar sombra das asas", SettingKind.Toggle, Off),
-        new(GroupPerformance, Render, "DisableBoids", "Desligar pássaros e peixes", SettingKind.Toggle, Off),
+        new(GroupPerformance, Render, "DisableEffects", "Efeitos", SettingKind.Toggle, Off, Inverted: true),
+        new(GroupPerformance, Render, "DisableParticles", "Partículas", SettingKind.Toggle, Off, Inverted: true),
+        new(GroupPerformance, Render, "DisableSkillEffectModels", "Modelos dos efeitos de habilidades", SettingKind.Toggle, Off, Inverted: true),
+        new(GroupPerformance, Render, "DisableBodyShadows", "Sombras dos corpos", SettingKind.Toggle, Off, Inverted: true),
+        new(GroupPerformance, Render, "DisableWingShadow", "Sombra das asas", SettingKind.Toggle, Off, Inverted: true),
+        new(GroupPerformance, Render, "DisableBoids", "Pássaros e peixes", SettingKind.Toggle, Off, Inverted: true),
 
         new(GroupLanguage, "UI", "Locale", "Idioma da interface", SettingKind.Choice, "en",
         [

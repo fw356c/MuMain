@@ -5,25 +5,19 @@ namespace MuLauncher.Ui;
 /// <summary>A slider for a whole number from the setting's minimum to its maximum, with the number beside it.</summary>
 internal sealed class RangeEditor : SettingEditor
 {
-    private readonly FlowLayoutPanel _panel = new() { AutoSize = true, BackColor = Color.Transparent, WrapContents = false, Anchor = AnchorStyles.Left };
-    private readonly TrackBar _slider;
-    private readonly Label _number = new() { AutoSize = true, ForeColor = LauncherTheme.GoldLight, BackColor = Color.Transparent, Padding = new Padding(0, 6, 0, 0) };
+    private readonly Panel _panel = new() { Size = new Size(230, 28), BackColor = Color.Transparent, Anchor = AnchorStyles.Left };
+    private readonly ThemeSlider _slider;
+    private readonly Label _number = new() { TextAlign = ContentAlignment.MiddleRight, ForeColor = LauncherTheme.Text, BackColor = Color.Transparent };
 
     public RangeEditor(int min, int max)
     {
-        _slider = new TrackBar
-        {
-            Minimum = min,
-            Maximum = max,
-            Width = 180,
-            TickStyle = TickStyle.None,
-            BackColor = LauncherTheme.Panel,
-            SmallChange = 1,
-            LargeChange = Math.Max(1, (max - min) / 10),
-        };
-        _slider.ValueChanged += (_, _) => _number.Text = _slider.Value.ToString(CultureInfo.InvariantCulture);
+        _slider = new ThemeSlider(min, max);
+        _slider.SetBounds(0, 0, 186, 28);
+        _number.SetBounds(188, 0, 42, 28);
+        _slider.ValueChanged += (_, _) => ShowNumber();
         _panel.Controls.Add(_slider);
         _panel.Controls.Add(_number);
+        ShowNumber();
     }
 
     public override Control Control => _panel;
@@ -33,9 +27,12 @@ internal sealed class RangeEditor : SettingEditor
         get => _slider.Value.ToString(CultureInfo.InvariantCulture);
         set
         {
-            var number = int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var parsed) ? parsed : _slider.Minimum;
-            _slider.Value = Math.Clamp(number, _slider.Minimum, _slider.Maximum);
-            _number.Text = _slider.Value.ToString(CultureInfo.InvariantCulture);
+            if (int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
+            {
+                _slider.Value = number;
+            }
         }
     }
+
+    private void ShowNumber() => _number.Text = _slider.Value.ToString(CultureInfo.InvariantCulture);
 }

@@ -3,7 +3,7 @@
 `MuLauncher.exe` sits in the client folder, next to `Main.exe`, and is what players start. It brings the client up
 to date from the game VM's update channel (`http://<game host>:8082/pc/`) and only then lets the player in: the
 update is mandatory. It also edits the game's own options and opens the server's site. Texts are in Portuguese; the
-look (dark stone, gold) is drawn in code, with no images.
+look follows the server's site (night blue, crimson, gold) and is drawn in code.
 
 The whole pipeline (CI, releases, the VM): [`docs/auto-update.md`](../../../docs/auto-update.md); the update key:
 [`../README.md`](../README.md).
@@ -13,8 +13,8 @@ The whole pipeline (CI, releases, the VM): [`docs/auto-update.md`](../../../docs
 - **Jogar**: unlocked only when every file matches the signed manifest; it starts the manifest's `launch`
   (`Main.exe`) with the client folder as working directory and closes the launcher. After a failure the button reads
   **Tentar de novo**.
-- **Opções**: the game options (below). **Site**: opens `SiteUrl` in the browser (off when there is none).
-  **Sair**.
+- **Opções**: the game options (below).
+- **Site**: opens `SiteUrl` in the browser; the button is only there when there is one.
 - A status line, the file being checked or downloaded, what is left and the speed, and a footer with the installed
   version, the server's version and the launcher's own.
 
@@ -49,6 +49,19 @@ The launcher never touches a file the manifest doesn't list, and refuses even li
 After the client's update, with Jogar already unlocked, the launcher downloads the missing sounds and music from
 `sounds/` beside the PC channel (`Core/SoundPackSession`, `src/updater/sounds/README.md`). A failure only goes to the
 launcher's log. Starting the game closes the launcher; the files still missing come at its next start.
+
+## The site's pictures
+
+The launcher shows the pictures of the server's site when the client folder has them in `launcher-skin/`; without
+them it draws a plain header. They are licensed to the server's owner: never add them to this repository.
+
+| File | Size |
+|---|---|
+| `header.jpg` | 1370 x 528: the art (431 px) and the ornamented bar under it |
+
+The art is dark while the launcher looks for an update, lights up with the download and is fully lit when Jogar is
+unlocked. The scene (`Ui/Scene/`) stands still when animation effects are off in Windows or over a remote desktop.
+The places of the art's own lights are in `HeroScene`: another picture needs them moved.
 
 ## launcher.ini
 
