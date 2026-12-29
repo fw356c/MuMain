@@ -10271,6 +10271,6 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Ajustes</value>
   </data>
   <data name="TradeCoinsEnterAmount" xml:space="preserve">
-    <value>Digite quanto quer oferecer (0 = retirar).</value>
+    <value>Quanto quer oferecer? (0 retira)</value>
   </data>
 </root>

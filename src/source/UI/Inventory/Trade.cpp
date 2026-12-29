@@ -266,11 +266,11 @@ void CTrade::BindRmlModel(Rml::DataModelConstructor& c, TradeRmlModel& model)
             ProcessCloseBtn();
         });
     c.BindEventCallback("trade_zen_click",
-        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-        {
-            ShowTradeAmountDialog({}, {});
-            ::PlayBuffer(SOUND_CLICK01);
-        });
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            ShowTradeAmountDialog({}, {});
+                            ::PlayBuffer(SOUND_CLICK01);
+                        });
     c.BindEventCallback("trade_my_confirm_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {

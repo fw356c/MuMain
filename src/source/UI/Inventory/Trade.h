@@ -179,8 +179,14 @@ namespace mu::ui::window
         int GetMyTradeWait() const { return m_nMyTradeWait; }
         void SetYourTradeGold(int nGold) { m_nYourTradeGold = nGold; }
 
-        const GameLogic::PersonalShop::ItemPrice& GetMyTradeCoins() const { return m_MyTradeCoins; }
-        const GameLogic::PersonalShop::ItemPrice& GetYourTradeCoins() const { return m_YourTradeCoins; }
+        const GameLogic::PersonalShop::ItemPrice& GetMyTradeCoins() const
+        {
+            return m_MyTradeCoins;
+        }
+        const GameLogic::PersonalShop::ItemPrice& GetYourTradeCoins() const
+        {
+            return m_YourTradeCoins;
+        }
         void SetTradeCoins(bool isOwnOffer, const GameLogic::PersonalShop::ItemPrice& coins);
 
         void SendRequestMyGoldInput(int nInputGold);

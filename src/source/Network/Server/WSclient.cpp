@@ -7502,7 +7502,8 @@ void ReceiveTradeYourGold(const BYTE* ReceiveBuffer)
 void ReceiveTradeCoins(std::span<const BYTE> ReceiveBuffer)
 {
     if (const auto offer = Network::Packets::TradeCoins::Parse(ReceiveBuffer))
-        UI::Trade::CoinsChanged(offer->isOwn, GameLogic::PersonalShop::DecodeExtendedPrice(offer->amount, offer->coinType, 0));
+        UI::Trade::CoinsChanged(offer->isOwn,
+                                GameLogic::PersonalShop::DecodeExtendedPrice(offer->amount, offer->coinType, 0));
 }
 
 void ReceiveTradeYourResult(const BYTE* ReceiveBuffer)
