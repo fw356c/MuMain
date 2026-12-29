@@ -153,6 +153,7 @@ using namespace mu::ui::window;
 #include "UI/Events/RouletteWindow.h"
 #include "UI/NPCs/CastleHuntFeeClient.h"
 #include "Network/Server/CraftingBonusPacket.h"
+#include "Network/Server/CraftingPreviewPacket.h"
 #include "UI/Events/InvasionStatusWindow.h"
 #include "Scenes/ClassicScenes.h"
 
@@ -14194,6 +14195,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         break;
     case 0x87:
         ReceiveMixExit(ReceiveBuffer);
+        break;
+    case Network::Packets::CraftingPreview::HeadCode:
+        if (const auto preview = Network::Packets::CraftingPreview::Parse(received_span))
+            GameLogic::Crafting::SetCurrentCraftingPreview(*preview);
         break;
     case 0x8E:
     {

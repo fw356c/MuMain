@@ -310,14 +310,10 @@ namespace SEASON3A
         {
             return m_MixRecipe[GetMixInventoryType()].GetCurRecipe();
         }
-        int GetSuccessRate()
-        {
-            return m_MixRecipe[GetMixInventoryType()].GetSuccessRate();
-        }
-        int GetReqiredZen()
-        {
-            return m_MixRecipe[GetMixInventoryType()].GetReqiredZen();
-        }
+        // The success rate without the crafting bonus and without GetPlusChaosRate(), and the price in zen: the
+        // server's own values, once it sent them for the current mix (GameLogic/Items/CraftingPreview.h).
+        int GetSuccessRate();
+        int GetReqiredZen();
         int GetCurMixID()
         {
             return m_MixRecipe[GetMixInventoryType()].GetCurMixID();

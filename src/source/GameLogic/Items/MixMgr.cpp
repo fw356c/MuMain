@@ -14,6 +14,8 @@
 #include "GameLogic/Skills/SkillManager.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "GameLogic/Items/WingTalismans.h"
+#include "GameLogic/Items/CraftingBonus.h"
+#include "GameLogic/Items/CraftingPreview.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 
 #include <algorithm>
@@ -724,6 +726,30 @@ MIX_RECIPE* CMixRecipes::GetMostSimilarRecipe()
 {
     if (m_iMostSimilarMixIndex == 0) return NULL;
     return m_Recipes[m_iMostSimilarMixIndex - 1];
+}
+
+int CMixRecipeMgr::GetSuccessRate()
+{
+    const int localRate = m_MixRecipe[GetMixInventoryType()].GetSuccessRate();
+    const auto* preview = GameLogic::Crafting::CurrentCraftingPreview(GetCurMixID());
+    // The server decides about each item of Osbourne's refinery, so its rate of the mix is always 100 percent.
+    if (preview == nullptr || GetMixInventoryType() == MIXTYPE_OSBOURNE)
+        return localRate;
+
+    // The window shows the Crywolf benefit of the event tickets behind this rate; the server's rate includes it.
+    constexpr int kMaximumSuccessRate = 100;
+    const int ticketBonus = GetCurRecipe()->m_bMixOption == 'F' ? GetPlusChaosRate() : 0;
+    const int rate = GameLogic::Crafting::RateBeforeCraftingBonus(
+        preview->successRate, GameLogic::Crafting::CurrentCraftingBonus().total,
+        std::min(localRate + ticketBonus, kMaximumSuccessRate));
+    return std::max(rate - ticketBonus, 0);
+}
+
+int CMixRecipeMgr::GetReqiredZen()
+{
+    if (const auto* preview = GameLogic::Crafting::CurrentCraftingPreview(GetCurMixID()))
+        return static_cast<int>(preview->price);
+    return m_MixRecipe[GetMixInventoryType()].GetReqiredZen();
 }
 
 int CMixRecipes::GetCurMixID()

@@ -12,6 +12,7 @@
 #include "UI/Core/WindowCommon.h" // ShowChaosMixMenuDialog
 #include "GameLogic/Items/MixMgr.h"
 #include "GameLogic/Items/CraftingBonus.h"
+#include "GameLogic/Items/CraftingPreview.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Engine/Object/ZzzObject.h"
@@ -320,6 +321,7 @@ void CMixInventory::DeleteAllItems()
 void CMixInventory::OpeningProcess()
 {
     g_MixRecipeMgr.SetPlusChaosRate(0);
+    GameLogic::Crafting::ClearCurrentCraftingPreview();
     SocketClient->ToGameServer()->SendCrywolfChaosRateBenefitRequest();
 
     SetMixState(mu::ui::window::CMixInventory::MIX_READY);

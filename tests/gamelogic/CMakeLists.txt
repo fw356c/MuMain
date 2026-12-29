@@ -295,6 +295,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_crafting_preview
+    SOURCES
+        test_crafting_preview.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/CraftingBonus.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/CraftingPreview.cpp
+)
+
+mu_add_test(
     NAME test_crafting_bonus
     SOURCES
         test_crafting_bonus.cpp
