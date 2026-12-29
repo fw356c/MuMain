@@ -79,7 +79,7 @@ void ShowTradeAmountDialog(const ItemPrice& currency, const std::wstring& initia
 void ShowTradeCurrencyMenu(const ItemPrice& current, const std::wstring& typedText)
 {
     GenericMenuConfig cfg;
-    cfg.id = "trade-currency";
+    cfg.id = "personal-shop-price-type"; // looks like the menu of the personal shop
     cfg.title = I18N::Game::Currency;
     for (const ItemPrice& currency : TradeCurrencies())
     {

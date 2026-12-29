@@ -380,18 +380,48 @@
 .btn.gcd-btn-primary.stock-ok:hover, .btn.gcd-btn-primary.stock-ok:active { decorator: image(classic-gcd-ok-hover); image-color: #ffffff; }
 .btn.gcd-btn-cancel.stock-cancel { decorator: image(classic-gcd-cancel); image-color: #ffffff; color: rgba(0, 0, 0, 0); }
 .btn.gcd-btn-cancel.stock-cancel:hover, .btn.gcd-btn-cancel.stock-cancel:active { decorator: image(classic-gcd-cancel-hover); image-color: #ffffff; }
+/* A second action between the stock OK and Cancel ("Currency"): the same plate, from the letterless ends of the OK. */
+@spritesheet classic-gcd-stone-plate-sheet
+{
+	src: ../../../Classic/Ok.jpg;
+	classic-gcd-stone-plate-left: 0px 0px 24px 21px;
+	classic-gcd-stone-plate-middle: 19px 0px 5px 21px;
+	classic-gcd-stone-plate-right: 46px 0px 24px 21px;
+}
+@spritesheet classic-gcd-stone-plate-hover-sheet
+{
+	src: ../../../Classic/Ok2.jpg;
+	classic-gcd-stone-plate-hover-left: 0px 0px 24px 21px;
+	classic-gcd-stone-plate-hover-middle: 19px 0px 5px 21px;
+	classic-gcd-stone-plate-hover-right: 46px 0px 24px 21px;
+}
+.btn.gcd-btn-primary.stock-ok ~ .btn.gcd-btn-secondary {
+	decorator: tiled-horizontal(classic-gcd-stone-plate-left, classic-gcd-stone-plate-middle, classic-gcd-stone-plate-right);
+	image-color: #ffffff;
+	color: #0c0b09;
+	font-weight: bold;
+	text-transform: uppercase;
+}
+.btn.gcd-btn-primary.stock-ok ~ .btn.gcd-btn-secondary:hover, .btn.gcd-btn-primary.stock-ok ~ .btn.gcd-btn-secondary:active {
+	decorator: tiled-horizontal(classic-gcd-stone-plate-hover-left, classic-gcd-stone-plate-hover-middle, classic-gcd-stone-plate-hover-right);
+	image-color: #ffffff;
+	color: #ffe878;
+}
 .gcd-btn-primary   { left: 21dp; }
 .gcd-btn-primary.solo { left: 71dp; }
 /* Paired: whichever of secondary/cancel is the sole second button sits in this one slot -- both
    selectors share the position since only one is ever visible outside of `.triple`. */
 .gcd-btn-secondary, .gcd-btn-cancel { left: 120dp; }
-/* Triple (all three shown, e.g. Create/Decrease/Cancel; 0.97 has none) -- native's own `triwidth =
-   panelWidth/3` centering (CUseFruitCheckMsgBox::SetButtonInfo(), CustomMessageBox.cpp), each
-   plate narrowed to 64 and centred within its own 213dp/3 = 71dp third. #panel-qualified so a
-   tall or portrait box's paired places above do not override it. */
-#panel .gcd-btn-primary.triple { left: 4dp; width: 64dp; }
-#panel .gcd-btn-secondary.triple { left: 75dp; width: 64dp; }
-#panel .gcd-btn-cancel.triple { left: 146dp; width: 64dp; }
+/* Triple (all three shown, e.g. Create/Decrease/Cancel; 0.97 has none): the box is wider, so the
+   three plates keep their 70 width, 14 apart. #panel-qualified so a tall or portrait box's paired
+   places above do not override it. */
+#panel.three-buttons { width: 270dp; margin-left: -135dp; }
+/* The strips carry the box's side edges, so the wider box stretches one tall piece of the stone instead. */
+@spritesheet classic-gcd-tall-stone-sheet { src: ../../../Classic/Message_box1_40x7.jpg; classic-gcd-tall-stone: 0px 0px 213px 110px; }
+#panel.three-buttons .gcd-sprite-middle { decorator: image(classic-gcd-tall-stone fill); }
+#panel .gcd-btn-primary.triple { left: 16dp; }
+#panel .gcd-btn-secondary.triple { left: 100dp; }
+#panel .gcd-btn-cancel.triple { left: 184dp; }
 
 /* Scrolling lists: the Season 1 client's win_scrollbar (as the classic social windows'), in place of
    base.rcss's S6 track and knob: 13x13 arrows at both ends, the track between two 106,97,88 lines,

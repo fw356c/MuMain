@@ -767,13 +767,20 @@
 #panel[data-id="personal-shop-price-type"] .gmd-btn,
 #panel[data-id="personal-shop-price-type"] .gmd-btn:hover,
 #panel[data-id="personal-shop-price-type"] .gmd-btn:active {
-	width: 120dp;
+	width: 114dp;
 	height: 22dp;
 	line-height: 22dp;
 	margin: 3dp 0;
 	image-color: rgb(204, 204, 204);
 	decorator: image(classic-tr-plate fill);
 }
+/* Two columns (seven currencies and more): both fit the box. */
+#panel[data-id="personal-shop-price-type"] { width: 270dp; margin-left: -135dp; }
+#panel[data-id="personal-shop-price-type"] .gmd-button-cell.cols-2 { width: 114dp; margin: 0 2dp; }
+#panel[data-id="personal-shop-price-type"] .gmd-btn.cols-2,
+#panel[data-id="personal-shop-price-type"] .gmd-btn.cols-2:hover,
+#panel[data-id="personal-shop-price-type"] .gmd-btn.cols-2:active { width: 114dp; }
+#panel[data-id="personal-shop-price-type"] .gmd-btn.cols-2 .gmd-btn-label { line-height: 10dp; }
 #panel[data-id="personal-shop-price-type"] .gmd-btn:hover,
 #panel[data-id="personal-shop-price-type"] .gmd-btn:active { image-color: #ffffff; }
 #panel[data-id="personal-shop-price-type"] .gmd-btn-label { color: rgb(223, 191, 103); }
@@ -853,6 +860,7 @@
    layer above, which left them with no back at all on a phone (their texts and buttons floating over the windows).
    They get the touch frame back here. */
 #panel.touch.native-frame .window-shell-sprite-back,
+#panel.touch[data-id="personal-shop-price-type"] .window-shell-sprite-back,
 #panel.touch.system-menu .window-shell-sprite-back {
 	left: 0;
 	top: 0;
