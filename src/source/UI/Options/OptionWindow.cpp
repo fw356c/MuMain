@@ -429,6 +429,12 @@ void mu::ui::window::COptionWindow::BindRenderOptionModel(Rml::DataModelConstruc
     c.Bind("render_resolution_index", &model.renderResolutionIndex);
     c.Bind("render_resolution_value_label", &model.renderResolutionValueLabel);
     c.Bind("render_resolution_tooltip", &model.renderResolutionTooltip);
+    c.Bind("send_log_shown", &model.sendLogShown);
+    c.Bind("send_log_label", &model.sendLogLabel);
+    c.Bind("send_log_button", &model.sendLogButton);
+    c.Bind("send_log_tooltip", &model.sendLogTooltip);
+    c.BindEventCallback("option_send_log", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { UI::Options::SendLog::Send(); });
     c.BindEventCallback("option_toggle_edge_smoothing", [this](Rml::DataModelHandle, Rml::Event&,
                                                                const Rml::VariantList&) { RmlToggleEdgeSmoothing(); });
     c.Bind("graphics_quality_labels", &model.graphicsQualityLabels);
@@ -2280,6 +2286,9 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     syncDropdownValue(model.resolutionValueLabel, "resolution_value_label", model.resolutionLabels, model.resolutionIndex);
     SyncWindowModeRow(model);
     SyncRenderResolutionRow(model);
+    SyncLabel(model.sendLogLabel, "send_log_label", I18N::Game::SendLog);
+    SyncLabel(model.sendLogButton, "send_log_button", I18N::Game::SendLogButton);
+    SyncLabel(model.sendLogTooltip, "send_log_tooltip", I18N::Game::SendLogTooltip);
 
     if (model.languageLabels.empty())
     {

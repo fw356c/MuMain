@@ -18,6 +18,7 @@ public static class ManifestToolTests
         (nameof(AndroidManifestDescribesTheCopiedApk), AndroidManifestDescribesTheCopiedApk),
         (nameof(AndroidManifestCarriesTheEngineFields), AndroidManifestCarriesTheEngineFields),
         (nameof(AndroidDataManifestListsTheAssets), AndroidDataManifestListsTheAssets),
+        (nameof(AndroidDataPacksTheDownloadedFolders), AndroidDataPacksTheDownloadedFolders),
         (nameof(AndroidDataCommandSignsAndChecksEngines), AndroidDataCommandSignsAndChecksEngines),
         (nameof(SignatureRoundTripsAndRejectsTampering), SignatureRoundTripsAndRejectsTampering),
         (nameof(PlaceholderPublicKeyIsRefused), PlaceholderPublicKeyIsRefused),
@@ -153,6 +154,44 @@ public static class ManifestToolTests
                      "sorted paths without the APK's baseline file");
         Assert.True(File.Exists(Path.Combine(output.Path, "files", "Data", "Interface", "a b.rml")), "file copied");
         Assert.True(!File.Exists(Path.Combine(output.Path, "files", "data-manifest.json")), "baseline not copied");
+    }
+
+    private static void AndroidDataPacksTheDownloadedFolders()
+    {
+        using var assets = new TemporaryFolder();
+        using var output = new TemporaryFolder();
+        assets.Write("Data/Local/Text.json", "text");
+        assets.Write("Data/big1.bin", new string('a', (int)(DataPackBuilder.PackBytes / 2) + 1));
+        assets.Write("Data/big2.bin", new string('b', (int)(DataPackBuilder.PackBytes / 2) + 1));
+        assets.Write("fonts/a.ttf", "font");
+        assets.Write("shaders/a.spv", "shader");
+
+        var builder = new AndroidDataManifestBuilder(ExclusionList.LoadDefault());
+        var result = builder.Build(assets.Path, output.Path, "0.1.70", 70, 70, ["Data", "fonts"]);
+
+        using var document = JsonDocument.Parse(File.ReadAllBytes(result.ManifestPath));
+        var packs = document.RootElement.GetProperty("packs").EnumerateArray().ToList();
+        Assert.Equal(2, packs.Count, "packs");
+        foreach (var entry in document.RootElement.GetProperty("files").EnumerateArray())
+        {
+            var path = entry.GetProperty("path").GetString()!;
+            if (path == "shaders/a.spv")
+            {
+                Assert.True(!entry.TryGetProperty("pack", out _), "the APK's own file is in no pack");
+                continue;
+            }
+
+            var pack = packs[entry.GetProperty("pack").GetInt32()];
+            var file = Path.Combine(output.Path, "packs", pack.GetProperty("name").GetString()!);
+            Assert.Equal(pack.GetProperty("sha256").GetString(), FileHasher.Sha256Hex(file), "pack hash");
+            Assert.Equal(pack.GetProperty("size").GetInt64(), new FileInfo(file).Length, "pack size");
+            using var zip = System.IO.Compression.ZipFile.OpenRead(file);
+            Assert.Equal(entry.GetProperty("size").GetInt64(), zip.GetEntry(path)!.Length, path + " in its pack");
+        }
+
+        using var baseline = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(output.Path, "apk-baseline.json")));
+        var kept = baseline.RootElement.GetProperty("files").EnumerateArray().Select(entry => entry.GetProperty("path").GetString());
+        Assert.Equal("shaders/a.spv", string.Join('|', kept), "what the APK keeps");
     }
 
     private static void AndroidDataCommandSignsAndChecksEngines()

@@ -17,6 +17,8 @@
     <application android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/AppTheme"
         android:extractNativeLibs="true"
         android:hardwareAccelerated="true"
@@ -52,6 +54,12 @@
              sessions): read only, only APKs in cache/mu-update/, only for the activity UpdateActivity grants it to. -->
         <provider android:name=".UpdateApkProvider"
             android:authorities="${applicationId}.update"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Lends the log the player sends ("Enviar log" in the options) to the app chosen in the share list. -->
+        <provider android:name=".LogProvider"
+            android:authorities="${applicationId}.log"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

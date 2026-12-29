@@ -11,7 +11,10 @@ on-screen controls yet (skills, potions, chat), and the interface is the desktop
   source; saved logins and the shop's downloads are unavailable (no OpenSSL or libcurl).
 - The network library (`ClientLibrary`) is compiled with .NET Native AOT for `linux-bionic-arm64`, linked by the
   NDK's clang, and named `libMUniqueClientLibrary.so` so that Android packs it beside the game.
-- The game's content (`Data/`, `fonts/`, `shaders/`) is in the APK's assets, which SDL's title storage reads.
+- The game's content (`Data/`, `fonts/`, `shaders/`) is read from the APK's assets with SDL's title storage, over them
+  what the app downloaded. CI's APK carries only the shaders and the defaults, about 20 MB: the app downloads `Data/` and
+  `fonts/` ("Data without a new APK"). A local build carries everything `stage.sh` staged; one without `Data/` needs a
+  data channel, or Gradle stops.
 - Many phone GPUs (Mali among them) lack Vulkan's clip distances, so the vertex shaders' SPIR-V in the APK is the
   set compiled without them, `src/shaders/compiled/no_clip_distance/` (`MU_NO_CLIP_DISTANCE`); desktop builds keep
   the other. The clip they leave out only hid surfaces less than 1 unit in front of the camera, whose nearest
@@ -25,7 +28,10 @@ on-screen controls yet (skills, potions, chat), and the interface is the desktop
 - `android/` is the Gradle project: SDL's Java sources (from `src/ThirdParty/SDL/android-project`), the activity
   `org.mumain.client.MuMainActivity`, and what `android/stage.sh` staged from the CMake build.
 - `config.ini` and the log are in the app's shared folder, `Android/data/org.mumain.client/files/`, reachable from a
-  PC over USB; the log also goes to logcat: `adb logcat -s MuMain SDL`.
+  PC over USB; the log also goes to logcat: `adb logcat -s MuMain SDL`. A player sends it from the options window
+  (Display, "Log do jogo"): Android's share list with one text file, the phone's model and the log's last 2 MB
+  (`LogReport`, lent by `LogProvider`). The log says when the app went to the background and came back, when the
+  connection was lost and when the character was back in the game.
 - The app is profileable and keeps its symbols ([PROFILING.md](PROFILING.md)): with the game running,
   `adb shell simpleperf record --app org.mumain.client -g --duration 15 -o /data/local/tmp/perf.data` then
   `adb shell simpleperf report -i /data/local/tmp/perf.data --sort dso,symbol` shows where a frame's time goes.
@@ -150,13 +156,18 @@ no "Instalar" tap. A new APK is needed only when the engine changes (the native 
   with the same key into `manifest.json.sig`, lists every data file with its size and SHA-256.
 - The APK carries the same list of its own assets (`assets/data-manifest.json`, written by CI). A file the APK already
   has byte for byte is never downloaded; only the others are, into a staging folder (`files/data-overlay/staging/`),
-  4 at a time, each resumed where it stopped and checked (size and SHA-256). Only when every file of the new version
-  is there does the app switch to it: the files move into `files/data-overlay/root/`, files no longer needed (or now
+  4 at a time, each resumed where it stopped and checked (size and SHA-256).
+- The manifest also names packs (`packs/<name>.zip`, about 24 MB of files each), which hold every file of `Data/` and
+  `fonts/`. The app takes a pack when it is smaller than the files it still needs from it, so the first download is
+  about 480 MB in 33 requests and an update of a few files is those files. A missing or damaged pack is made up for by
+  its files one by one.
+- Only when every file of the new version is there does the app switch to it: the files move into `files/data-overlay/root/`, files no longer needed (or now
   the same as the APK's) are deleted, the APK's files that the channel no longer has are listed in
   `files/data-overlay/removed.txt`, and `index.json` names the new version and its files. The switch is written down
   first (`next-index.json`); one cut short (the app killed) is finished at the next start from the files on the phone,
   without the network. So the game always reads one complete version, never a mix.
-- The screen shows "Atualizando dados… X de Y" with the bar and the megabytes; the game opens by itself when it ends.
+- A download of 50 MB or more asks first, with its size (mobile data); one under way goes on without asking. The screen
+  shows the bar, the megabytes and the percentage; the game opens by itself when it ends.
   The update is mandatory only while the data channel answers with a manifest signed by the update key:
   - A download that fails with the channel answering (a network drop) is retried 3 times by itself; then the screen
     offers "Tentar novamente" (the files already downloaded are kept), "Jogar com os dados atuais" and "Sair". Not
@@ -178,7 +189,12 @@ no "Instalar" tap. A new APK is needed only when the engine changes (the native 
   (everything but `src/bin/Data`, `src/bin/fonts`, docs, tests and the PC launcher) and the built-in server are
   unchanged, else the new build's own version code, so every player installs that APK once. For a native change
   the check can't see (none is known), run the workflow with "apk_update" checked.
-- An APK newer than the channel's data (a fresh install from GitHub before the VM fetched its build) reads its own
+- An APK without the data (`BuildConfig.DATA_IN_APK` false, CI's) opens the game only with the whole data of its own
+  build or a later one (`index.json`'s `engine`). Until then "Jogar com os dados atuais" isn't offered, and the app tries
+  again by itself: every 10 seconds without a connection, every 30 while the channel still has an older build's data. A
+  file lost from the phone is downloaded again alone.
+- An APK with the data that is newer than the channel's (a fresh install before the VM fetched its build) reads its own
   assets: the app deletes the overlay. A build without an update check deletes it too.
+- Android's backup leaves the downloaded data out (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`).
 - `adb logcat -s MuMainUpdate` shows the data channel's version, `minEngine`, the active version and how many files
   it downloads, or why the channel counts as unavailable.

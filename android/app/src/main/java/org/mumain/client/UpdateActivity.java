@@ -62,6 +62,9 @@ public class UpdateActivity extends Activity {
     private static final int REQUEST_SYSTEM_INSTALL = 1;
     /** The preference with the player's SoundPack.Choice. */
     private static final String SOUND_CHOICE = "sound-choice";
+    /** Pauses before the data download is tried again by itself, when the game can't start without it. */
+    private static final long DATA_RETRY_MILLISECONDS = 10000;
+    private static final long DATA_NOT_PUBLISHED_RETRY_MILLISECONDS = 30000;
     private static final String[] XIAOMI_VERSION_PROPERTIES = {"ro.miui.ui.version.name", "ro.mi.os.version.name"};
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
@@ -69,6 +72,8 @@ public class UpdateActivity extends Activity {
     private UpdateCheck.Release mRelease;
     /** The channel's android.json, kept for the data update's retries. */
     private UpdateCheck.Release mChannelRelease;
+    /** The data download's next try by itself. */
+    private final Runnable mDataRetry = this::retryData;
     private DataOverlay mOverlay;
     private File mDownloaded;
     private volatile boolean mClosed;
@@ -140,6 +145,7 @@ public class UpdateActivity extends Activity {
     @Override
     protected void onDestroy() {
         mClosed = true;
+        mMain.removeCallbacks(mDataRetry);
         cancelDataUpdate();
         super.onDestroy();
     }
@@ -193,7 +199,8 @@ public class UpdateActivity extends Activity {
             // This APK's native code is current: what an earlier APK update downloaded is no longer needed, and the
             // data update brings the rest.
             deleteDownloads(null);
-            checkData(release);
+            mChannelRelease = release;
+            checkData(true);
             return;
         }
         offerApk(release);
@@ -209,10 +216,11 @@ public class UpdateActivity extends Activity {
 
     /**
      * Compares the data channel with this APK's assets and the overlay, and downloads what differs (DataUpdater). A
-     * data channel without a signed manifest doesn't keep the game from starting: it starts with the current data.
+     * data channel without a signed manifest doesn't keep the game from starting: it starts with the current data, once
+     * there is any. `mayAsk`: a big download waits for the player's tap.
      */
-    private void checkData(UpdateCheck.Release release) {
-        mChannelRelease = release;
+    private void checkData(boolean mayAsk) {
+        mMain.removeCallbacks(mDataRetry);
         if (BuildConfig.DATA_UPDATE_URL.isEmpty()) {
             startGame();
             return;
@@ -222,11 +230,18 @@ public class UpdateActivity extends Activity {
         mOverlay = overlay;
         new Thread(() -> {
             DataUpdater updater = new DataUpdater(overlay, BuildConfig.DATA_UPDATE_URL, mKey, readBaseline(),
-                    BuildConfig.VERSION_CODE, () -> getFilesDir().getUsableSpace(), DATA_RETRY_PAUSE_MILLISECONDS);
-            DataUpdater.Result result = updater.run((filesDone, fileCount, bytesDone, byteCount) ->
-                    post(() -> showDataDownloading(filesDone, fileCount, bytesDone, byteCount)));
+                    BuildConfig.DATA_IN_APK, BuildConfig.VERSION_CODE, () -> getFilesDir().getUsableSpace(),
+                    DATA_RETRY_PAUSE_MILLISECONDS);
+            DataUpdater.Result result = updater.run(mayAsk, (filesDone, fileCount, bytesDone, byteCount) ->
+                    post(() -> showDataDownloading(bytesDone, byteCount)));
             post(() -> onDataUpdated(result));
         }, "MuMainDataCheck").start();
+    }
+
+    private void retryData() {
+        if (!mClosed && !isFinishing()) {
+            checkData(false);
+        }
     }
 
     /** The manifest of this APK's own assets (CI writes it), or null in a build without one or with a broken one. */
@@ -247,12 +262,24 @@ public class UpdateActivity extends Activity {
     }
 
     private void onDataUpdated(DataUpdater.Result result) {
+        if (mClosed) {
+            return;
+        }
+        if (result.outcome == DataUpdater.Outcome.ASK_FIRST) {
+            showDataQuestion(result);
+            return;
+        }
+        if (!result.playable) {
+            onDataMissing(result);
+            return;
+        }
         switch (result.outcome) {
             case UP_TO_DATE:
             case APK_DATA:
                 checkSounds();
                 return;
             case UNAVAILABLE:
+            case NOT_PUBLISHED_YET:
                 startGameWithNotice();
                 return;
             case NEEDS_APK:
@@ -262,9 +289,31 @@ public class UpdateActivity extends Activity {
                 showDataError(getString(R.string.update_data_error_space, megabytes(result.downloadBytes)));
                 return;
             default:
-                if (!mClosed) {
-                    showDataError(getString(R.string.update_data_error_network));
+                showDataError(getString(R.string.update_data_error_network));
+        }
+    }
+
+    /**
+     * This APK has no data of its own and the phone not all of it yet: the game can't start. What only takes time (the
+     * connection, a build whose data the server doesn't have yet) is tried again by itself, too.
+     */
+    private void onDataMissing(DataUpdater.Result result) {
+        switch (result.outcome) {
+            case NEEDS_APK:
+                if (UpdateCheck.isNewer(mChannelRelease.versionCode, BuildConfig.VERSION_CODE)) {
+                    offerApk(mChannelRelease);
+                    return;
                 }
+                showDataMissing(getString(R.string.data_not_published), DATA_NOT_PUBLISHED_RETRY_MILLISECONDS);
+                return;
+            case NOT_PUBLISHED_YET:
+                showDataMissing(getString(R.string.data_not_published), DATA_NOT_PUBLISHED_RETRY_MILLISECONDS);
+                return;
+            case NO_SPACE:
+                showDataMissing(getString(R.string.data_no_space, megabytes(result.downloadBytes)), 0);
+                return;
+            default:
+                showDataMissing(getString(R.string.data_no_connection), DATA_RETRY_MILLISECONDS);
         }
     }
 
@@ -303,10 +352,10 @@ public class UpdateActivity extends Activity {
         final DataOverlay overlay = new DataOverlay(getFilesDir(), SoundPack.OVERLAY_FOLDER);
         mOverlay = overlay;
         final DataUpdater updater = new DataUpdater(overlay, BuildConfig.SOUND_UPDATE_URL, mKey,
-                SoundPack.noBaseline(), SoundPack.NO_ENGINE, () -> getFilesDir().getUsableSpace(),
+                SoundPack.noBaseline(), true, SoundPack.NO_ENGINE, () -> getFilesDir().getUsableSpace(),
                 DATA_RETRY_PAUSE_MILLISECONDS);
         new Thread(() -> {
-            overlay.recover();
+            overlay.recover(true);
             try {
                 DataUpdate.Manifest pack = updater.fetchManifest();
                 DataUpdate.Manifest effects = SoundPack.select(pack, SoundPack.Choice.EFFECTS);
@@ -352,7 +401,7 @@ public class UpdateActivity extends Activity {
     private void downloadSounds(DataUpdater updater, DataUpdate.Manifest chosen) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         new Thread(() -> {
-            DataUpdater.Result result = updater.apply(chosen, (filesDone, fileCount, bytesDone, byteCount) ->
+            DataUpdater.Result result = updater.apply(chosen, false, (filesDone, fileCount, bytesDone, byteCount) ->
                     post(() -> showSoundsDownloading(filesDone, fileCount, bytesDone, byteCount)));
             post(() -> onSoundsUpdated(result));
         }, "MuMainSoundDownload").start();
@@ -802,13 +851,32 @@ public class UpdateActivity extends Activity {
      */
     private void showDataError(String message) {
         showPanel(getString(R.string.update_data_title), message);
-        showPrimary(R.string.update_retry, v -> checkData(mChannelRelease));
+        showPrimary(R.string.update_retry, v -> checkData(false));
         showAlternative(getString(R.string.update_data_play_current), v -> startGame());
     }
 
-    private void showDataDownloading(int filesDone, int fileCount, long bytesDone, long byteCount) {
-        showProgress(getString(R.string.update_data_title),
-                getString(R.string.update_data_downloading, filesDone, fileCount),
+    /** The first download of the data (or a big update): its size, and the start is the player's. */
+    private void showDataQuestion(DataUpdater.Result result) {
+        showPanel(getString(R.string.update_data_title), getString(
+                result.playable ? R.string.data_question_update : R.string.data_question_first,
+                megabytes(result.downloadBytes)));
+        showPrimary(R.string.data_download, v -> checkData(false));
+    }
+
+    /** Nothing to play with yet; `retryMilliseconds` 0 leaves the next try to the player. */
+    private void showDataMissing(String message, long retryMilliseconds) {
+        showPanel(getString(R.string.update_data_title), message);
+        showPrimary(R.string.update_retry, v -> checkData(false));
+        mMain.removeCallbacks(mDataRetry);
+        if (retryMilliseconds > 0) {
+            mMain.postDelayed(mDataRetry, retryMilliseconds);
+        }
+    }
+
+    private void showDataDownloading(long bytesDone, long byteCount) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        int percent = byteCount > 0 ? (int) (bytesDone * 100 / byteCount) : 0;
+        showProgress(getString(R.string.update_data_title), getString(R.string.update_data_downloading, percent),
                 bytesDone, byteCount, R.string.update_data_progress);
     }
 

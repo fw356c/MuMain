@@ -102,9 +102,9 @@ public class DataUpdaterTest {
     }
 
     private DataUpdater.Result run(String channelUrl) {
-        DataUpdater updater = new DataUpdater(mOverlay, channelUrl, mKeys.getPublic(), mBaseline, INSTALLED,
+        DataUpdater updater = new DataUpdater(mOverlay, channelUrl, mKeys.getPublic(), mBaseline, true, INSTALLED,
                 () -> PLENTY_OF_SPACE, NO_PAUSE);
-        return updater.run((filesDone, fileCount, bytesDone, byteCount) -> {
+        return updater.run(true, (filesDone, fileCount, bytesDone, byteCount) -> {
         });
     }
 
@@ -270,7 +270,7 @@ public class DataUpdaterTest {
             next.put(entry.path, entry);
         }
         Files.write(overlayFile("next-removed.txt").toPath(), DataUpdate.writeRemoved(plan.removed));
-        Files.write(overlayFile("next-index.json").toPath(), DataUpdate.writeIndex("v2", next));
+        Files.write(overlayFile("next-index.json").toPath(), DataUpdate.writeIndex("v2", INSTALLED, next));
         // The switch moved one file and stopped.
         DataUpdate.FileEntry moved = channel.files.get("Data/a.txt");
         Files.move(mOverlay.stagedFile(moved).toPath(), overlayFile("root/Data/a.txt").toPath(),
@@ -330,10 +330,10 @@ public class DataUpdaterTest {
     public void tooLittleSpaceLeavesTheActiveState() throws Exception {
         activateVersion1();
         serve("v2", version2());
-        DataUpdater updater = new DataUpdater(mOverlay, mChannel.url(), mKeys.getPublic(), mBaseline, INSTALLED,
+        DataUpdater updater = new DataUpdater(mOverlay, mChannel.url(), mKeys.getPublic(), mBaseline, true, INSTALLED,
                 () -> 0, NO_PAUSE);
 
-        DataUpdater.Result result = updater.run((filesDone, fileCount, bytesDone, byteCount) -> {
+        DataUpdater.Result result = updater.run(true, (filesDone, fileCount, bytesDone, byteCount) -> {
         });
 
         assertEquals(DataUpdater.Outcome.NO_SPACE, result.outcome);

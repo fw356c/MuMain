@@ -121,6 +121,18 @@ void Core::Platform::Android::TapFeedback()
     activity.ClearedException();
 }
 
+void Core::Platform::Android::SendLog(const std::string& logFolder)
+{
+    const ActivityClass activity;
+    const jmethodID method = activity.StaticMethod("sendLog", "(Ljava/lang/String;)V");
+    if (method == nullptr)
+        return;
+    const jstring folder = activity.Env()->NewStringUTF(logFolder.c_str());
+    activity.Env()->CallStaticVoidMethod(activity.Class(), method, folder);
+    activity.ClearedException();
+    activity.Env()->DeleteLocalRef(folder);
+}
+
 float Core::Platform::Android::ScreenShortSideInches()
 {
     const ActivityClass activity;

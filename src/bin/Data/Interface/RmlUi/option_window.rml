@@ -80,6 +80,11 @@
 				</div>
 			</div>
 		</div>
+		<!-- A phone's log, handed to the share list: its folder is hidden from the phone's file managers. -->
+		<div class="option-row option-row-tipped" data-if="send_log_shown" data-attr-data-hint="send_log_tooltip">
+			<span class="option-row-label">{{send_log_label}}</span>
+			<div class="option-tuning-reset" data-event-click="option_send_log">{{send_log_button}}</div>
+		</div>
 		<div class="option-row option-select-row" data-if="!render_resolution_shown" data-class-locked="resolution_locked">
 			<span class="option-row-label">{{resolution_row_label}}</span>
 			<div class="option-dropdown">

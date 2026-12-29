@@ -24,9 +24,12 @@ import java.util.regex.Pattern;
  * <ul>
  * <li>The channel (http://&lt;host&gt;:8082/android-data/): manifest.json, signed like android.json into manifest.json.sig,
  * lists every data file with its size and SHA-256, the APK version it was built with ("engine") and the oldest APK
- * version whose native code reads it ("minEngine"); each file is at files/&lt;path&gt;.</li>
+ * version whose native code reads it ("minEngine"); each file is at files/&lt;path&gt;, and in one of the packs
+ * (DataPack) at packs/&lt;name&gt;, which bring a whole game faster.</li>
  * <li>The baseline: the same manifest of the APK's own assets, which CI puts into the APK as assets/data-manifest.json.
- * A file the APK already has, byte for byte, is never downloaded.</li>
+ * A file the APK already has, byte for byte, is never downloaded. The APKs of the channel carry only what belongs to
+ * their native code (BuildConfig.DATA_IN_APK false): the maps, models, textures and fonts all come from the channel,
+ * and the game starts only once they are there.</li>
  * <li>The overlay: data-overlay/ in the app's files folder. The active state, always complete: root/ holds the
  * downloaded files under their paths, index.json their sizes and SHA-256 and the version they are ("activeVersion"),
  * removed.txt the APK's files that the channel no longer has, which the game hides. A new version is downloaded into
@@ -53,8 +56,10 @@ public final class DataUpdate {
     /** The first data update's download folder (APK 54), which moved files into root/ one by one: an update cut short. */
     public static final String OVERLAY_LEGACY_DOWNLOADS = "downloads";
 
+    private static final Pattern PACK_NAME = Pattern.compile("[0-9A-Za-z_-]+\\.zip");
     private static final Pattern SHA256_HEX = Pattern.compile("[0-9a-f]{64}");
     private static final String FILES_FOLDER = "files/";
+    private static final String PACKS_FOLDER = "packs/";
 
     private DataUpdate() {
     }
@@ -64,11 +69,20 @@ public final class DataUpdate {
         public final String path;
         public final long size;
         public final String sha256;
+        /** The pack that holds the file (an index into the manifest's packs), or NO_PACK. */
+        final int pack;
+
+        static final int NO_PACK = -1;
 
         public FileEntry(String path, long size, String sha256) {
+            this(path, size, sha256, NO_PACK);
+        }
+
+        FileEntry(String path, long size, String sha256, int pack) {
             this.path = path;
             this.size = size;
             this.sha256 = sha256;
+            this.pack = pack;
         }
 
         boolean sameContent(FileEntry other) {
@@ -82,13 +96,32 @@ public final class DataUpdate {
         public final int engine;
         public final int minEngine;
         public final Map<String, FileEntry> files;
+        final List<DataPack> packs;
 
         Manifest(String version, int engine, int minEngine, Map<String, FileEntry> files) {
+            this(version, engine, minEngine, files, Collections.emptyList());
+        }
+
+        Manifest(String version, int engine, int minEngine, Map<String, FileEntry> files, List<DataPack> packs) {
             this.version = version;
             this.engine = engine;
             this.minEngine = minEngine;
             this.files = files;
+            this.packs = packs;
         }
+
+        /** No version and no files: an overlay without data, an APK without a baseline. */
+        static Manifest empty() {
+            return new Manifest("", 0, 0, new TreeMap<>());
+        }
+    }
+
+    static long bytes(Iterable<FileEntry> files) {
+        long bytes = 0;
+        for (FileEntry entry : files) {
+            bytes += entry.size;
+        }
+        return bytes;
     }
 
     /** What to do with the channel's data on this APK. */
@@ -121,18 +154,22 @@ public final class DataUpdate {
         public final Map<String, FileEntry> kept;
         /** The APK's files the channel doesn't have, sorted: the game hides them. */
         public final List<String> removed;
+        /** The size of the downloaded files on the phone. */
         public final long downloadBytes;
+        /** What crosses the network for them: less, when packs bring them. */
+        final long transferBytes;
+        /** The channel's packs. */
+        final List<DataPack> packs;
 
-        Plan(List<FileEntry> downloads, List<String> deletes, Map<String, FileEntry> kept, List<String> removed) {
+        Plan(List<FileEntry> downloads, List<String> deletes, Map<String, FileEntry> kept, List<String> removed,
+             List<DataPack> packs) {
             this.downloads = downloads;
             this.deletes = deletes;
             this.kept = kept;
             this.removed = removed;
-            long bytes = 0;
-            for (FileEntry entry : downloads) {
-                bytes += entry.size;
-            }
-            this.downloadBytes = bytes;
+            this.packs = packs;
+            this.downloadBytes = bytes(downloads);
+            this.transferBytes = DataPack.route(downloads, packs).bytes;
         }
 
         public boolean nothingToDownload() {
@@ -175,7 +212,7 @@ public final class DataUpdate {
             }
         }
         Collections.sort(removed);
-        return new Plan(downloads, new ArrayList<>(deletes), kept, removed);
+        return new Plan(downloads, new ArrayList<>(deletes), kept, removed, channel.packs);
     }
 
     /**
@@ -193,8 +230,13 @@ public final class DataUpdate {
 
     /** Whether asking the channel again may help after this failure. */
     public static boolean isWorthRetrying(IOException failure) {
+        final int tooManyConnections = 429; // the update server's limit, shared by the phones behind one address
         final int firstServerError = 500;
-        return !(failure instanceof HttpStatusException) || ((HttpStatusException) failure).status >= firstServerError;
+        if (!(failure instanceof HttpStatusException)) {
+            return true;
+        }
+        int status = ((HttpStatusException) failure).status;
+        return status == tooManyConnections || status >= firstServerError;
     }
 
     /**
@@ -216,22 +258,41 @@ public final class DataUpdate {
             String version = json.optString("version", "");
             int engine = json.optInt("engine", 0);
             int minEngine = json.optInt("minEngine", engine);
-            return new Manifest(version, engine, minEngine, parseFiles(json.getJSONArray("files"), name));
+            List<DataPack> packs = parsePacks(json.optJSONArray("packs"), name);
+            return new Manifest(version, engine, minEngine, parseFiles(json.getJSONArray("files"), packs.size(), name),
+                    packs);
         } catch (JSONException e) {
             throw new IOException(name + ": " + e.getMessage(), e);
         }
     }
 
-    private static Map<String, FileEntry> parseFiles(JSONArray files, String name) throws IOException, JSONException {
+    private static List<DataPack> parsePacks(JSONArray packs, String name) throws IOException, JSONException {
+        List<DataPack> parsed = new ArrayList<>();
+        for (int i = 0; packs != null && i < packs.length(); ++i) {
+            JSONObject json = packs.getJSONObject(i);
+            DataPack pack = new DataPack(json.getString("name"), json.getLong("size"),
+                    json.getString("sha256").toLowerCase(Locale.ROOT));
+            if (!PACK_NAME.matcher(pack.name).matches() || pack.size <= 0
+                    || !SHA256_HEX.matcher(pack.sha256).matches()) {
+                throw new IOException(name + ": bad pack " + pack.name);
+            }
+            parsed.add(pack);
+        }
+        return parsed;
+    }
+
+    private static Map<String, FileEntry> parseFiles(JSONArray files, int packCount, String name)
+            throws IOException, JSONException {
         Map<String, FileEntry> entries = new TreeMap<>();
         for (int i = 0; i < files.length(); ++i) {
-            FileEntry entry = parseEntry(files.getJSONObject(i), name);
+            FileEntry entry = parseEntry(files.getJSONObject(i), packCount, name);
             entries.put(entry.path, entry);
         }
         return entries;
     }
 
-    private static FileEntry parseEntry(JSONObject json, String name) throws IOException, JSONException {
+    private static FileEntry parseEntry(JSONObject json, int packCount, String name)
+            throws IOException, JSONException {
         String path = json.getString("path");
         long size = json.getLong("size");
         String sha256 = json.getString("sha256").toLowerCase(Locale.ROOT);
@@ -241,27 +302,31 @@ public final class DataUpdate {
         if (size < 0 || !SHA256_HEX.matcher(sha256).matches()) {
             throw new IOException(name + ": bad size or sha256 for " + path);
         }
-        return new FileEntry(path, size, sha256);
+        int pack = json.optInt("pack", FileEntry.NO_PACK);
+        if (pack < FileEntry.NO_PACK || pack >= packCount) {
+            throw new IOException(name + ": no pack " + pack + " for " + path);
+        }
+        return new FileEntry(path, size, sha256, pack);
     }
 
     /** The overlay's index (index.json); an unreadable one is an empty overlay, whose files are then all orphans. */
-    public static Map<String, FileEntry> parseIndex(byte[] index) {
+    static Manifest parseIndex(byte[] index) {
         try {
-            return parse(index, OVERLAY_INDEX).files;
+            return parse(index, OVERLAY_INDEX);
         } catch (IOException e) {
-            return new TreeMap<>();
+            return Manifest.empty();
         }
     }
 
-    /** The index of the overlay's files, in the manifest's own format. */
-    public static byte[] writeIndex(String version, Map<String, FileEntry> files) {
+    /** The index of the overlay's files, in the manifest's own format; `engine` is the build the data is of. */
+    public static byte[] writeIndex(String version, int engine, Map<String, FileEntry> files) {
         try {
             JSONArray entries = new JSONArray();
             for (FileEntry entry : files.values()) {
                 entries.put(new JSONObject().put("path", entry.path).put("size", entry.size)
                         .put("sha256", entry.sha256));
             }
-            return new JSONObject().put("version", version).put("files", entries).toString()
+            return new JSONObject().put("version", version).put("engine", engine).put("files", entries).toString()
                     .getBytes(StandardCharsets.UTF_8);
         } catch (JSONException e) {
             throw new IllegalStateException(e);
@@ -310,6 +375,10 @@ public final class DataUpdate {
             appendEncoded(url, parts[i]);
         }
         return url.toString();
+    }
+
+    static String packUrl(String channel, DataPack pack) {
+        return UpdateCheck.fileUrl(channel, PACKS_FOLDER) + pack.name;
     }
 
     private static void appendEncoded(StringBuilder url, String part) {

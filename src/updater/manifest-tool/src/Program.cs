@@ -15,7 +15,8 @@ public static class Program
           MuManifestTool build <clientDir> <outDir> --version X [--launch Main.exe] [--key <pkcs8 pem>]
           MuManifestTool android <apk> <outDir> --version-code N --version-name S [--min-version-code M]
                                  [--engine-hash H] [--key <pkcs8 pem>]
-          MuManifestTool android-data <assetsDir> <outDir> --version X --engine N --min-engine M [--key <pkcs8 pem>]
+          MuManifestTool android-data <assetsDir> <outDir> --version X --engine N --min-engine M
+                                      [--downloaded <folder,folder>] [--key <pkcs8 pem>]
           MuManifestTool verify <file> <file.sig> <public key pem>
         """;
 
@@ -97,8 +98,9 @@ public static class Program
         }
 
         var builder = new AndroidDataManifestBuilder(ExclusionList.LoadDefault());
+        var downloaded = command.Optional("downloaded")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
         var result = builder.Build(command.Positionals[0], command.Positionals[1], command.Require("version"), engine,
-                                   minEngine);
+                                   minEngine, downloaded);
         Console.WriteLine($"android-data: {result.FileCount} files, {result.ExcludedCount} excluded, version " +
                           $"{result.Version}, engine {engine}, minEngine {minEngine}");
         SignIfKeyGiven(command, result.ManifestPath);

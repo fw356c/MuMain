@@ -298,8 +298,17 @@ static std::atomic<bool> s_cameToForeground{false};
 
 static bool NoteForeground(void*, SDL_Event* event)
 {
+    // Logged for a lost connection's cause: a phone stops the game, network included, while another app is in front.
     if (event->type == SDL_EVENT_DID_ENTER_FOREGROUND)
+    {
         s_cameToForeground = true;
+        mu::log::Get("core")->info("The app is in front again");
+    }
+    else if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND)
+    {
+        mu::log::Get("core")->info("The app went to the background");
+        mu::log::Flush();
+    }
     return true;
 }
 

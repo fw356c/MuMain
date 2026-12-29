@@ -54,6 +54,12 @@
 						</div>
 						<span class="opt-row-tip">{{render_resolution_tooltip}}</span>
 					</div>
+					<!-- A phone's log, handed to the share list: its folder is hidden from the phone's file managers. -->
+					<div class="opt-row opt-row-tipped" data-if="send_log_shown">
+						<span class="opt-label">{{send_log_label}}</span>
+						<div class="opt-control"><div class="option-tuning-reset" data-event-click="option_send_log">{{send_log_button}}</div></div>
+						<span class="opt-row-tip">{{send_log_tooltip}}</span>
+					</div>
 					<!-- Borderless fullscreen runs at the desktop's resolution: the row shows it locked. -->
 					<div class="opt-row" data-if="!render_resolution_shown" data-class-locked="resolution_locked">
 						<span class="opt-label">{{resolution_row_label}}</span>

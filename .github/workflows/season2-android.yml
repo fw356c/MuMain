@@ -1,8 +1,8 @@
 # Builds the Android client (arm64-v8a) of the season2-custom branch and uploads the APK as artifact. The APK carries
-# the game data (Data/, fonts/, shaders/) of the same commit; it is signed with the repository's release key when the secrets hold one (else a debug key), to be installed directly.
+# the game data (Data/, fonts/, shaders/) of the same commit, unless it is published (below); it is signed with the repository's release key when the secrets hold one (else a debug key), to be installed directly.
 # How the pieces fit: docs/build/android/README.md.
 # Run on season2-custom with the release key and the MU_UPDATE_SIGNING_KEY secret, it also publishes the APK and the
-# data channel (android-data.zip: the data files, which the app downloads without a new APK) as a GitHub Release that
+# data channel (android-data.zip: the data files, which the app downloads; the APK is some 20 MB without them) as a GitHub Release that
 # the game VM serves to the app's updater (the update pipeline: docs/auto-update.md).
 name: Season 2 Android build
 
@@ -145,8 +145,8 @@ jobs:
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
       # The data channel (docs/auto-update.md, "Android data"): every staged asset with its SHA-256, signed, and the
-      # files. The same manifest goes into the APK as assets/data-manifest.json, so the app downloads only the files
-      # that differ from its own. minEngine is the oldest APK whose native code reads this data: the previous release's
+      # files, also in packs for the first download. The APK keeps only what belongs to its native code (the shaders and
+      # the shipped settings), listed in its assets/data-manifest.json; the app downloads the rest and what differs. minEngine is the oldest APK whose native code reads this data: the previous release's
       # when the sources of the native code (everything but the data, docs and tests) and the built-in server are the
       # same as its, else this build (every player then installs this APK once); the apk_update input forces that.
       - name: Build the data channel
@@ -185,9 +185,11 @@ jobs:
           dotnet run --project src/updater/manifest-tool/src -c Release -- \
             android-data out/build/android-arm64/apk/assets out/package/android-data \
             --version "0.1.$GITHUB_RUN_NUMBER" --engine "$GITHUB_RUN_NUMBER" --min-engine "$min_engine" \
-            --key "$RUNNER_TEMP/mu-update-key.pem"
-          cp out/package/android-data/manifest.json out/build/android-arm64/apk/assets/data-manifest.json
-          (cd out/package/android-data && zip -q -r -X ../android-data.zip .)
+            --downloaded Data,fonts --key "$RUNNER_TEMP/mu-update-key.pem"
+          # The APK leaves the maps, models, textures and fonts to the download: an update of it is then some 20 MB.
+          mv out/package/android-data/apk-baseline.json out/build/android-arm64/apk/assets/data-manifest.json
+          rm -rf out/build/android-arm64/apk/assets/Data out/build/android-arm64/apk/assets/fonts
+          (cd out/package/android-data && zip -q -r -X -n .zip ../android-data.zip .)
           echo "engine_hash=$engine_hash" >> "$GITHUB_OUTPUT"
           echo "min_engine=$min_engine" >> "$GITHUB_OUTPUT"
 

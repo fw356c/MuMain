@@ -64,8 +64,8 @@ public class DataUpdateTest {
     public void keepsTheOverlaysCurrentFilesAndReplacesStaleOnes() throws Exception {
         DataUpdate.Manifest baseline = manifest(60, 60, entry("Data/a.json", 1, A));
         DataUpdate.Manifest channel = manifest(62, 60, entry("Data/a.json", 2, B), entry("Data/c.json", 3, C));
-        Map<String, DataUpdate.FileEntry> overlay = DataUpdate.parseIndex(DataUpdate.writeIndex("0.1.61",
-                manifest(61, 60, entry("Data/a.json", 2, B), entry("Data/c.json", 3, A)).files));
+        Map<String, DataUpdate.FileEntry> overlay = DataUpdate.parseIndex(DataUpdate.writeIndex("0.1.61", 61,
+                manifest(61, 60, entry("Data/a.json", 2, B), entry("Data/c.json", 3, A)).files)).files;
 
         DataUpdate.Plan plan = DataUpdate.plan(channel, baseline, overlay, present(overlay));
 
@@ -148,6 +148,6 @@ public class DataUpdateTest {
 
     @Test
     public void anUnreadableIndexIsAnEmptyOverlay() {
-        assertTrue(DataUpdate.parseIndex("not json".getBytes(StandardCharsets.UTF_8)).isEmpty());
+        assertTrue(DataUpdate.parseIndex("not json".getBytes(StandardCharsets.UTF_8)).files.isEmpty());
     }
 }

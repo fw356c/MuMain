@@ -182,6 +182,13 @@ void Shutdown()
     state.explicitlyInitialized = false;
 }
 
+void Flush()
+{
+    LoggerState& state = State();
+    std::lock_guard lock(state.mutex);
+    state.sink->flush();
+}
+
 std::shared_ptr<spdlog::logger> Get(const std::string& name)
 {
     LoggerState& state = State();

@@ -1,15 +1,28 @@
 package org.mumain.client;
 
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
+
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * The client's activity: SDL's, which loads libSDL3.so and the game, libmain.so. The network library
@@ -64,6 +77,45 @@ public class MuMainActivity extends SDLActivity {
                 }
             }
         });
+    }
+
+    /**
+     * Sends the game's log: opens Android's share list with it as one text file. Called from the game's thread, which
+     * has written the log out; logFolder is where it is (MuError.log, and MuError.1.log when it got full).
+     */
+    public static void sendLog(final String logFolder) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (mSingleton instanceof MuMainActivity) {
+                ((MuMainActivity) mSingleton).shareLog(new File(logFolder));
+            }
+        });
+    }
+
+    private void shareLog(File logFolder) {
+        File folder = LogProvider.logFolder(getCacheDir());
+        File[] earlier = folder.listFiles();
+        if (earlier != null) {
+            for (File report : earlier) {
+                report.delete();
+            }
+        }
+        Date now = new Date();
+        File report = new File(folder, LogReport.fileName(new SimpleDateFormat("dd-MM-HH'h'mm", Locale.ROOT).format(now)));
+        String heading = getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE
+                + "), " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", "
+                + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(now);
+        try {
+            LogReport.write(report, heading, new File(logFolder, "MuError.log"), new File(logFolder, "MuError.1.log"));
+            Uri uri = LogProvider.uriFor(getPackageName(), report);
+            Intent send = new Intent(Intent.ACTION_SEND).setType(LogReport.MIME_TYPE)
+                    .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            // The share list passes the grant on to the app chosen from the clip data.
+            send.setClipData(ClipData.newRawUri(report.getName(), uri));
+            startActivity(Intent.createChooser(send, getString(R.string.send_log)));
+        } catch (IOException | ActivityNotFoundException e) {
+            Log.w("MuMain", "The log can't be sent: " + e);
+            Toast.makeText(this, R.string.send_log_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private static MuMainSurface gameSurface() {

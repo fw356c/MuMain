@@ -38,7 +38,7 @@ public class SoundPackTest {
         mKeys = generator.generateKeyPair();
         mChannel = new FakeDataChannel();
         mOverlay = new DataOverlay(mTemporary.getRoot(), SoundPack.OVERLAY_FOLDER);
-        mUpdater = new DataUpdater(mOverlay, mChannel.url(), mKeys.getPublic(), SoundPack.noBaseline(),
+        mUpdater = new DataUpdater(mOverlay, mChannel.url(), mKeys.getPublic(), SoundPack.noBaseline(), true,
                 SoundPack.NO_ENGINE, () -> 1L << 40, 1);
     }
 
@@ -61,8 +61,8 @@ public class SoundPackTest {
     }
 
     private DataUpdater.Outcome download(SoundPack.Choice choice) throws IOException {
-        mOverlay.recover();
-        return mUpdater.apply(SoundPack.select(mUpdater.fetchManifest(), choice),
+        mOverlay.recover(true);
+        return mUpdater.apply(SoundPack.select(mUpdater.fetchManifest(), choice), false,
                 (filesDone, fileCount, bytesDone, byteCount) -> {
                 }).outcome;
     }
@@ -90,7 +90,7 @@ public class SoundPackTest {
         download(SoundPack.Choice.EFFECTS);
 
         DataOverlay data = new DataOverlay(mTemporary.getRoot());
-        data.recover();
+        data.recover(true);
         data.clear();
 
         assertTrue(has(EFFECT));

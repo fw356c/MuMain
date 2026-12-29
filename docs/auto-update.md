@@ -26,9 +26,10 @@ server's `host:port`. After the usual build and artifact:
   - `MuMain-season2-pc-full.zip`: the whole client, for new players (downloaded from GitHub, not from the VM);
   - `pc-update.zip`: `manifest.json`, `manifest.json.sig` and `files/` (every shipped file under its path).
 - **Android** runs the manifest tool on the staged assets (`android-data`: the data channel, whose manifest also
-  goes into the APK as `assets/data-manifest.json`), builds the APK, runs the tool on it and publishes the Release
+  goes into the APK as `assets/data-manifest.json`, without the files the APK leaves out), builds the APK without
+  `Data/` and `fonts/`, runs the tool on it and publishes the Release
   `season2-android-<run>` with `MuMain-<run>.apk`, `android.json`, `android.json.sig` and `android-data.zip`
-  (`manifest.json`, `manifest.json.sig`, `files/`). The APK's versionCode is the run number, the same as in
+  (`manifest.json`, `manifest.json.sig`, `files/`, `packs/`). The APK's versionCode is the run number, the same as in
   `android.json` and as the data manifest's `engine`. Both manifests carry the oldest APK that doesn't need this
   one (`minVersionCode` in android.json, `minEngine` in the data manifest): see "Android data" below.
 
@@ -65,6 +66,10 @@ and maintenance commands: `deploy/season2/VPS.md` in OpenMU, section "Atualizaç
 | `http://<host>:8082/android/MuMain-<run>.apk` | the APK | one year, immutable (the name carries the version) |
 | `http://<host>:8082/android-data/manifest.json` (+ `.sig`) | Android data manifest | `no-cache` |
 | `http://<host>:8082/android-data/files/<path>` | each data file, like `/pc/files/` | `no-cache` |
+| `http://<host>:8082/android-data/packs/<name>.zip` | many data files in one, for the first download | `no-cache` |
+
+The VM switches the Android data before the APK, and leaves the APK as it is when the data couldn't be fetched: the APK
+carries no game data, so an app that installs it needs its data served already.
 
 The VM verifies nothing: the clients check the manifest's signature with the public key built into them, then
 every file's size and SHA-256.
@@ -82,7 +87,7 @@ every file's size and SHA-256.
 
 ## Android data
 
-What counts as data: everything the APK carries as assets (`android/stage.sh`): `Data/` (interface, texts, items,
+What counts as data: everything `android/stage.sh` stages as assets, in the APK or downloaded: `Data/` (interface, texts, items,
 monsters, maps, textures, sounds), `fonts/`, `shaders/`, `config.ini.template`, the icon. The engine: the native
 libraries (`libmain.so`, SDL, the .NET library) and the Java code. A data change reaches the players without an APK;
 an engine change needs the APK, with the installer's tap.
@@ -106,13 +111,14 @@ new APK"):
 |---|---|
 | answers with a manifest signed by the update key, newer data | downloads it, mandatory: the game starts when it is in place |
 | the same, but the download fails (network drop) | 3 automatic retries, then "Tentar novamente" or "Jogar com os dados atuais" |
+| the first start of an APK without the data (CI's) | asks, then downloads everything in packs, about 480 MB; the game never starts without all of it |
 | 404, no answer, 5xx (after 3 tries), a broken or unsigned manifest | starts the game with the current data, after a 2-second line "Servidor de atualização indisponível; usando os dados atuais." |
 | data for a newer APK (`minEngine`) | the mandatory APK update; without a newer APK on the APK channel, the current data |
-| data older than the APK | the APK's own data (the downloaded data is deleted) |
+| data older than the APK | an APK with the data: its own. One without: waits, trying again every 30 seconds |
 
-"The current data" is always one complete version: the last update that finished, or the APK's own data. A new
+"The current data" is always one complete version: the last update that finished, or the own data of an APK that has it. A new
 version is downloaded aside and switched to only when every file is there, so the VM not serving the data channel
-(nginx not reloaded, the channel not fetched yet) never keeps the game from starting, and an unsigned manifest is
+(nginx not reloaded, the channel not fetched yet) never keeps a phone that has the data from starting, and an unsigned manifest is
 never applied.
 
 ## Sounds and music

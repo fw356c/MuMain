@@ -2,6 +2,8 @@
 
 #if defined(__ANDROID__)
 
+#include <string>
+
 // The phone's screen, as the Java side (org.mumain.client.MuMainActivity) knows it: the image quality the game's
 // surface is drawn at, and the screen's physical size. Called from the game's thread.
 namespace Core::Platform::Android
@@ -21,6 +23,9 @@ void TapFeedback();
 
 // The game drew its first frame: the opening picture over the surface fades out. Once is enough.
 void HideSplash();
+
+// Opens Android's share list with the game's log, from the folder it is in (UTF-8).
+void SendLog(const std::string& logFolder);
 } // namespace Core::Platform::Android
 
 #endif

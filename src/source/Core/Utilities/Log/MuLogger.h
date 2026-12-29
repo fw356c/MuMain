@@ -12,6 +12,8 @@ namespace mu::log
 // targetSinks get every line the file gets, the ones logged before Init included (TargetLogSinks.h).
 void Init(const std::filesystem::path& logDirectory = {}, std::vector<spdlog::sink_ptr> targetSinks = {});
 void Shutdown();
+// Writes out what the log file still holds back, before something else reads it.
+void Flush();
 std::shared_ptr<spdlog::logger> Get(const std::string& name);
 
 inline volatile int g_errorReportFd = -1;

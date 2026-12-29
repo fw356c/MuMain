@@ -11,6 +11,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.Signature;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A data channel on localhost for the JVM tests: a minimal HTTP/1.0 server that answers GET with the files put into it
- * (404 for the others, or a set status), signs manifests like CI's manifest tool and counts the requests per path.
+ * (404 for the others, or a set status; from the byte a Range asks for; cut short when told to), signs manifests like CI's manifest tool and counts the requests per path.
  */
 final class FakeDataChannel implements AutoCloseable {
     private static final int SHUTDOWN_MILLISECONDS = 2000;
@@ -27,6 +28,8 @@ final class FakeDataChannel implements AutoCloseable {
     private final Thread mThread;
     private final Map<String, byte[]> mFiles = new ConcurrentHashMap<>();
     private final Map<String, Integer> mStatuses = new ConcurrentHashMap<>();
+    private final Map<String, Integer> mCuts = new ConcurrentHashMap<>();
+    private final Map<String, Long> mSent = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> mRequests = new ConcurrentHashMap<>();
 
     FakeDataChannel() throws IOException {
@@ -60,6 +63,16 @@ final class FakeDataChannel implements AutoCloseable {
     /** Answers `status` for a name (files/... for a data file) instead of its content. */
     void fail(String name, int status) {
         mStatuses.put("/android-data/" + name, status);
+    }
+
+    /** Each answer for `name` ends after `bytes` of what is left, as a dropped connection does. */
+    void cutAfter(String name, int bytes) {
+        mCuts.put("/android-data/" + name, bytes);
+    }
+
+    /** The bytes sent for a name over all requests. */
+    long sent(String name) {
+        return mSent.getOrDefault("/android-data/" + name, 0L);
     }
 
     int requests(String name) {
@@ -104,8 +117,11 @@ final class FakeDataChannel implements AutoCloseable {
         BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(),
                 StandardCharsets.US_ASCII));
         String requestLine = in.readLine();
+        int from = 0;
         for (String header = in.readLine(); header != null && !header.isEmpty(); header = in.readLine()) {
-            // The headers (Range among them) are ignored: every answer is the whole file.
+            if (header.startsWith("Range: bytes=")) {
+                from = Integer.parseInt(header.substring("Range: bytes=".length(), header.length() - 1));
+            }
         }
         if (requestLine == null) {
             return;
@@ -118,11 +134,13 @@ final class FakeDataChannel implements AutoCloseable {
             status = 404;
         }
         OutputStream out = socket.getOutputStream();
-        byte[] body = status == null ? content : new byte[0];
-        String head = "HTTP/1.0 " + (status == null ? 200 : status) + " X\r\nContent-Length: " + body.length
+        byte[] body = status == null ? Arrays.copyOfRange(content, from, content.length) : new byte[0];
+        String head = "HTTP/1.0 " + (status == null ? (from > 0 ? 206 : 200) : status) + " X\r\nContent-Length: " + body.length
                 + "\r\nConnection: close\r\n\r\n";
         out.write(head.getBytes(StandardCharsets.US_ASCII));
-        out.write(body);
+        int length = Math.min(body.length, mCuts.getOrDefault(path, body.length));
+        out.write(body, 0, length);
         out.flush();
+        mSent.merge(path, (long) length, Long::sum);
     }
 }

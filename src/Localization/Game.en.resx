@@ -1495,6 +1495,15 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Render Scale Tooltip" xml:space="preserve">
     <value>Draws the 3D world at a share of the window's size and upscales it (FSR 1) for more frames per second; the interface stays sharp. Enhanced look only</value>
   </data>
+  <data name="Send Log" xml:space="preserve">
+    <value>Game log</value>
+  </data>
+  <data name="Send Log Button" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Send Log Tooltip" xml:space="preserve">
+    <value>Send the log to support, by WhatsApp for example.</value>
+  </data>
   <data name="Automatic Resolution" xml:space="preserve">
     <value>Automatic</value>
   </data>

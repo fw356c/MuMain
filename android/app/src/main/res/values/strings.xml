@@ -28,13 +28,20 @@
     <string name="update_system_installer_closed">A atualização ainda não foi instalada. Ela é obrigatória para jogar.\n\nToque em Instalar pelo instalador do Android e confirme em Instalar/Atualizar. Se o aparelho pedir, permita a instalação de apps do MuSkadi.</string>
     <string name="update_error_no_installer">O instalador do Android não pôde ser aberto (%1$s). Toque em Tentar novamente.</string>
     <string name="update_data_checking">Verificando os dados do jogo…</string>
-    <string name="update_data_title">Atualizando dados</string>
-    <string name="update_data_downloading">Atualizando dados… %1$d de %2$d</string>
+    <string name="update_data_title">Dados do jogo</string>
+    <string name="update_data_downloading">Baixando… %1$d%%\nDeixe o app aberto. Se a conexão cair, o download continua de onde parou.</string>
     <string name="update_data_progress">%1$s de %2$s MB. O jogo abre sozinho ao terminar.</string>
     <string name="update_data_error_network">Não foi possível baixar os dados novos do jogo. Confira sua conexão e toque em Tentar novamente (o que já foi baixado é mantido), ou jogue agora com os dados atuais.</string>
     <string name="update_data_error_space">Não há espaço livre suficiente para os dados novos do jogo (%1$s MB). Libere espaço e toque em Tentar novamente, ou jogue agora com os dados atuais.</string>
     <string name="update_data_play_current">Jogar com os dados atuais</string>
     <string name="update_data_unavailable">Servidor de atualização indisponível; usando os dados atuais.</string>
+    <!-- The APK carries no maps, models and textures: their first download, which the game can't start without. -->
+    <string name="data_question_first">Falta baixar os mapas, modelos e texturas: %1$s MB, uma vez só. Depois disso, as atualizações são pequenas.\n\nPrefira o Wi-Fi.</string>
+    <string name="data_question_update">Há %1$s MB de dados novos do jogo para baixar.\n\nPrefira o Wi-Fi.</string>
+    <string name="data_download">Baixar</string>
+    <string name="data_no_connection">A conexão caiu antes do fim do download. O que já foi baixado está guardado, e o app tenta de novo sozinho em alguns segundos.</string>
+    <string name="data_no_space">Não há espaço livre suficiente para os dados do jogo: libere %1$s MB e toque em Tentar novamente.</string>
+    <string name="data_not_published">A versão nova ainda está chegando ao servidor. Leva alguns minutos, e o app tenta de novo sozinho.</string>
     <!-- The sound pack (SoundPack): optional, chosen once. -->
     <string name="sounds_title">Sons e músicas</string>
     <string name="sounds_message">Os sons e as músicas são baixados à parte, uma vez só. Prefira o Wi-Fi.\n\nSe escolher Agora não, o jogo abre sem som e pergunta de novo na próxima vez.</string>
@@ -44,4 +51,6 @@
     <string name="sounds_downloading">Baixando os sons… %1$d de %2$d</string>
     <string name="sounds_play_now">Jogar agora</string>
     <string name="sounds_error_space">Não há espaço livre suficiente para os sons (%1$s MB). Você pode jogar sem eles; na próxima vez o jogo pergunta de novo.</string>
+    <string name="send_log">Enviar log</string>
+    <string name="send_log_failed">Não foi possível enviar o log.</string>
 </resources>

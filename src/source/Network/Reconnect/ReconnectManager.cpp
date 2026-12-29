@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cwchar>
 
+#include "Core/Utilities/Log/MuLogger.h"
 #include "Network/Server/WSclient.h"   // SocketClient, ConnectForLogin, DeleteSocket,
                                        // ResetClientToLoginScene, protocol states
 #include "Scenes/SceneCore.h"          // SceneFlag
@@ -398,6 +399,7 @@ void ReconnectManager::UpdateJoining()
             m_muHelperWasActive = false;
         }
 
+        mu::log::Get("network")->info("Back in the game after the lost connection");
         // The dialog can be up for a fraction of a second; this line stays in the chat to say what happened.
         if (!m_resuming)
         {

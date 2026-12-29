@@ -12,6 +12,7 @@
 #include "Data/GameConfig/GameConfigValidation.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Options/SendLogRow.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 namespace Rml { class ElementDocument; class Element; class Event; }
@@ -350,6 +351,11 @@ namespace mu::ui::window
             int renderResolutionIndex = 0;
             Rml::String renderResolutionValueLabel;
             Rml::String renderResolutionTooltip;
+            // A phone's Send log row (UI::Options::SendLog).
+            bool sendLogShown = UI::Options::SendLog::Offered();
+            Rml::String sendLogLabel;
+            Rml::String sendLogButton;
+            Rml::String sendLogTooltip;
             std::vector<Rml::String> languageLabels;
             int languageIndex = 0;
             Rml::String languageRowLabel;

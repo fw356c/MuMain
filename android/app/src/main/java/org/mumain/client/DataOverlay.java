@@ -12,6 +12,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,8 @@ final class DataOverlay {
     private final File mRoot;
     private final File mStaging;
     private volatile boolean mCancelled;
+    /** The active state as last read, null when it has to be read again: the index lists every file of the game. */
+    private DataUpdate.Manifest mActive;
 
     DataOverlay(File filesFolder) {
         this(filesFolder, DataUpdate.OVERLAY_FOLDER);
@@ -77,6 +80,7 @@ final class DataOverlay {
 
     /** Removes the whole overlay: the game reads the APK's assets alone. */
     void clear() {
+        mActive = null;
         deleteTree(mFolder);
     }
 
@@ -84,9 +88,12 @@ final class DataOverlay {
      * Makes the active state complete without the network: finishes a switch cut short, and deletes the files in root/
      * that the index doesn't name. An active state that can't be made complete (a file gone, the first data update's
      * download cut short, which mixed versions in root/) is cleared: the game reads the APK's own data then. staging/
-     * stays, for the next download to go on from.
+     * stays, for the next download to go on from. Without data in the APK there is nothing to fall back to, and
+     * downloading it all again for one lost file would be a waste: `dataInApk` false keeps the files that are right,
+     * under no version, so the game doesn't start before the next download brought the rest.
      */
-    void recover() {
+    void recover(boolean dataInApk) {
+        mActive = null;
         if (new File(mFolder, DataUpdate.OVERLAY_LEGACY_DOWNLOADS).exists()) {
             Log.w(TAG, "An earlier data update was cut short in root/: the APK's own data until the next one.");
             clear();
@@ -96,36 +103,89 @@ final class DataOverlay {
             try {
                 finishSwitch();
             } catch (IOException e) {
-                Log.w(TAG, "The switch to the new data can't be finished (" + e + "): the APK's own data.");
-                clear();
+                Log.w(TAG, "The switch to the new data can't be finished: " + e);
+                abandon(DataUpdate.OVERLAY_NEXT_INDEX, dataInApk);
                 return;
             }
         }
         Map<String, DataUpdate.FileEntry> index = loadIndex();
         deleteOrphans(mRoot, "", index);
         if (present(index).size() != index.size()) {
-            Log.w(TAG, "Files of the active data are missing: the APK's own data until the next update.");
+            Log.w(TAG, "Files of the active data are missing.");
+            abandon(DataUpdate.OVERLAY_INDEX, dataInApk);
+        }
+    }
+
+    /** Gives up the state `indexName` describes: the APK's own data, or without any, the state's intact files. */
+    private void abandon(String indexName, boolean dataInApk) {
+        if (dataInApk) {
+            clear();
+            return;
+        }
+        Map<String, DataUpdate.FileEntry> intact = new TreeMap<>();
+        for (DataUpdate.FileEntry entry : readIndex(indexName).files.values()) {
+            if (isIntact(entry)) {
+                intact.put(entry.path, entry);
+            }
+        }
+        deleteOrphans(mRoot, "", intact);
+        mActive = null;
+        try {
+            writeAtomically(DataUpdate.OVERLAY_INDEX, DataUpdate.writeIndex("", 0, intact));
+            deleteFile(new File(mFolder, DataUpdate.OVERLAY_NEXT_INDEX));
+            deleteFile(new File(mFolder, DataUpdate.OVERLAY_NEXT_REMOVED));
+        } catch (IOException e) {
+            Log.w(TAG, "The intact data can't be kept: " + e);
             clear();
         }
     }
 
-    /** The active version (index.json's), empty without one. */
-    String activeVersion() {
-        File index = new File(mFolder, DataUpdate.OVERLAY_INDEX);
-        if (!index.isFile()) {
-            return "";
+    private boolean isIntact(DataUpdate.FileEntry entry) {
+        File file = fileOf(entry.path);
+        if (!file.isFile() || file.length() != entry.size) {
+            return false;
         }
         try {
-            return DataUpdate.parse(readAll(index), DataUpdate.OVERLAY_INDEX).version;
+            return sha256(file).equals(entry.sha256);
         } catch (IOException e) {
-            return "";
+            return false;
         }
     }
 
-    /** The active state's files (index.json). */
+    /** The active state (index.json), empty without one. */
+    private DataUpdate.Manifest active() {
+        if (mActive == null) {
+            mActive = readIndex(DataUpdate.OVERLAY_INDEX);
+        }
+        return mActive;
+    }
+
+    private DataUpdate.Manifest readIndex(String name) {
+        File index = new File(mFolder, name);
+        return index.isFile() ? DataUpdate.parseIndex(readAll(index)) : DataUpdate.Manifest.empty();
+    }
+
+    /** The active version, empty without one. */
+    String activeVersion() {
+        return active().version;
+    }
+
+    /** The build the active data is of; 0 without data, or with data switched to before the index said it. */
+    int activeEngine() {
+        return active().engine;
+    }
+
+    /** The active state's files. */
     Map<String, DataUpdate.FileEntry> loadIndex() {
-        File index = new File(mFolder, DataUpdate.OVERLAY_INDEX);
-        return index.isFile() ? DataUpdate.parseIndex(readAll(index)) : new TreeMap<>();
+        return active().files;
+    }
+
+    /** Whether the active state is the channel's version already, with nothing to download, delete or hide. */
+    boolean isCurrent(DataUpdate.Plan plan, DataUpdate.Manifest channel) {
+        return plan.nothingToDownload() && plan.deletes.isEmpty() && activeVersion().equals(channel.version)
+                && activeEngine() == channel.engine
+                && Arrays.equals(readAll(new File(mFolder, DataUpdate.OVERLAY_REMOVED)),
+                        DataUpdate.writeRemoved(plan.removed));
     }
 
     /** The indexed files that are in root/ with the index's size. */
@@ -140,35 +200,73 @@ final class DataOverlay {
         return present;
     }
 
+    /** The plan's files that aren't in staging/ yet. */
+    private List<DataUpdate.FileEntry> missing(DataUpdate.Plan plan) {
+        List<DataUpdate.FileEntry> missing = new ArrayList<>();
+        for (DataUpdate.FileEntry entry : plan.downloads) {
+            if (!isStaged(entry)) {
+                missing.add(entry);
+            }
+        }
+        return missing;
+    }
+
+    /** The space the rest of the plan's download takes: its files, and the packs while they are taken apart. */
+    long spaceNeeded(DataUpdate.Plan plan) {
+        List<DataUpdate.FileEntry> missing = missing(plan);
+        long biggestPack = 0;
+        for (int pack : DataPack.route(missing, plan.packs).packs.keySet()) {
+            biggestPack = Math.max(biggestPack, plan.packs.get(pack).size);
+        }
+        return DataUpdate.bytes(missing) + PARALLEL_DOWNLOADS * biggestPack;
+    }
+
+    /** What staging/ holds, whole files and parts: more after a try that got something, however it ended. */
+    long stagedBytes() {
+        long bytes = 0;
+        File[] children = mStaging.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                bytes += child.length();
+            }
+        }
+        return bytes;
+    }
+
     /**
      * Downloads the plan's files into staging/, going on from what an earlier try left there; the files staged for
      * another version that this one doesn't have are deleted first. root/ isn't touched. Throws when a file can't be
-     * downloaded whole.
+     * downloaded whole. The progress counts what crosses the network.
      */
     void stage(DataUpdate.Plan plan, String channel, Progress progress) throws IOException {
         if (!mStaging.isDirectory() && !mStaging.mkdirs()) {
             throw new IOException("can't create " + mStaging);
         }
         deleteUnplanned(plan);
-        List<DataUpdate.FileEntry> missing = new ArrayList<>();
-        long stagedBytes = 0;
-        for (DataUpdate.FileEntry entry : plan.downloads) {
-            if (isStaged(entry)) {
-                stagedBytes += entry.size;
-            } else {
-                missing.add(entry);
+        List<DataUpdate.FileEntry> missing = missing(plan);
+        DataPack.Route route = DataPack.route(missing, plan.packs);
+        Counts done = new Counts(plan.downloads.size() - missing.size(),
+                Math.max(plan.transferBytes - route.bytes, 0));
+        final int fileCount = plan.downloads.size();
+        final long byteCount = plan.transferBytes;
+        final AtomicLong lastShown = new AtomicLong();
+        final Runnable shown = () -> {
+            long now = System.currentTimeMillis();
+            long last = lastShown.get();
+            boolean due = now - last >= PROGRESS_EVERY_MILLISECONDS || done.files.get() == fileCount;
+            if (due && lastShown.compareAndSet(last, now)) {
+                progress.onProgress(done.files.get(), fileCount, Math.min(done.bytes.get(), byteCount), byteCount);
             }
-        }
-        int stagedFiles = plan.downloads.size() - missing.size();
-        progress.onProgress(stagedFiles, plan.downloads.size(), stagedBytes, plan.downloadBytes);
-        downloadAll(missing, plan, channel, new Counts(stagedFiles, stagedBytes), progress);
+        };
+        shown.run();
+        downloadAll(route, plan.packs, channel, done, shown);
     }
 
     /**
      * Makes the plan's version the active state: every file it downloads must be staged. The new index and removed
      * list are written down before anything moves (the switch's journal), then finishSwitch.
      */
-    void switchTo(DataUpdate.Plan plan, String version) throws IOException {
+    void switchTo(DataUpdate.Plan plan, String version, int engine) throws IOException {
         Map<String, DataUpdate.FileEntry> next = new TreeMap<>(plan.kept);
         for (DataUpdate.FileEntry entry : plan.downloads) {
             if (!isStaged(entry)) {
@@ -176,8 +274,9 @@ final class DataOverlay {
             }
             next.put(entry.path, entry);
         }
+        mActive = null;
         writeAtomically(DataUpdate.OVERLAY_NEXT_REMOVED, DataUpdate.writeRemoved(plan.removed));
-        writeAtomically(DataUpdate.OVERLAY_NEXT_INDEX, DataUpdate.writeIndex(version, next));
+        writeAtomically(DataUpdate.OVERLAY_NEXT_INDEX, DataUpdate.writeIndex(version, engine, next));
         finishSwitch();
     }
 
@@ -229,6 +328,9 @@ final class DataOverlay {
             wanted.add(DataUpdate.stagedName(entry));
             wanted.add(DataUpdate.downloadName(entry));
         }
+        for (DataPack pack : plan.packs) {
+            wanted.add(pack.downloadName());
+        }
         File[] children = mStaging.listFiles();
         if (children == null) {
             return;
@@ -251,24 +353,32 @@ final class DataOverlay {
         }
     }
 
-    private void downloadAll(List<DataUpdate.FileEntry> missing, DataUpdate.Plan plan, String channel, Counts done,
-                             Progress progress) throws IOException {
-        final int fileCount = plan.downloads.size();
-        final Runnable shown = () -> progress.onProgress(done.files.get(), fileCount, done.bytes.get(),
-                plan.downloadBytes);
+    /** One download of a run: a pack, or a file. */
+    private interface Download {
+        void run() throws IOException;
+    }
+
+    private void downloadAll(DataPack.Route route, List<DataPack> packs, String channel, Counts done, Runnable shown)
+            throws IOException {
+        List<Download> downloads = new ArrayList<>();
+        for (Map.Entry<Integer, List<DataUpdate.FileEntry>> wanted : route.packs.entrySet()) {
+            DataPack pack = packs.get(wanted.getKey());
+            downloads.add(() -> downloadPack(channel, pack, wanted.getValue(), done, shown));
+        }
+        for (DataUpdate.FileEntry entry : route.singles) {
+            downloads.add(() -> downloadSingle(channel, entry, done, shown));
+        }
         final AtomicReference<IOException> failure = new AtomicReference<>();
         ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_DOWNLOADS);
         try {
             List<Future<?>> tasks = new ArrayList<>();
-            for (DataUpdate.FileEntry entry : missing) {
+            for (Download download : downloads) {
                 tasks.add(pool.submit(() -> {
                     if (failure.get() != null || mCancelled) {
                         return;
                     }
                     try {
-                        downloadChecked(channel, entry, done.bytes, shown);
-                        done.files.incrementAndGet();
-                        shown.run();
+                        download.run();
                     } catch (IOException e) {
                         failure.compareAndSet(null, e);
                     }
@@ -299,26 +409,100 @@ final class DataOverlay {
         }
     }
 
-    /** One file: downloaded (resumed when a part is there), checked and renamed to its staged name. */
-    private void downloadChecked(String channel, DataUpdate.FileEntry entry, AtomicLong bytesDone, Runnable shown)
+    /** One file: downloaded and moved to its staged name. */
+    private void downloadSingle(String channel, DataUpdate.FileEntry entry, Counts done, Runnable shown)
             throws IOException {
-        File part = new File(mStaging, DataUpdate.downloadName(entry));
-        String url = DataUpdate.fileUrl(channel, entry.path);
+        File part = partOf(entry);
+        downloadChecked(DataUpdate.fileUrl(channel, entry.path), part, entry.size, entry.sha256, done.bytes, shown);
+        rename(part, stagedFile(entry));
+        done.files.incrementAndGet();
+        shown.run();
+    }
+
+    /**
+     * A pack: downloaded, and its `files` taken out into their staged names. A pack that the channel doesn't have, or
+     * that holds something else than the manifest says, is made up for by its files one by one.
+     */
+    private void downloadPack(String channel, DataPack pack, List<DataUpdate.FileEntry> files, Counts done,
+                              Runnable shown) throws IOException {
+        File zip = new File(mStaging, pack.downloadName());
+        try {
+            downloadChecked(DataUpdate.packUrl(channel, pack), zip, pack.size, pack.sha256, done.bytes, shown);
+        } catch (DataUpdate.HttpStatusException e) {
+            if (DataUpdate.isWorthRetrying(e)) {
+                throw e;
+            }
+            Log.w(TAG, "No pack " + pack.name + ", its files one by one: " + e);
+            downloadSingles(channel, files, done, shown);
+            return;
+        }
+        try {
+            DataPack.extract(zip, files, new DataPack.Target() {
+                @Override
+                public File part(DataUpdate.FileEntry entry) {
+                    return partOf(entry);
+                }
+
+                @Override
+                public void done(DataUpdate.FileEntry entry) throws IOException {
+                    if (mCancelled) {
+                        throw new IOException("closed");
+                    }
+                    rename(partOf(entry), stagedFile(entry));
+                    done.files.incrementAndGet();
+                    shown.run();
+                }
+            });
+        } catch (IOException e) {
+            if (mCancelled) {
+                throw e;
+            }
+            Log.w(TAG, "Pack " + pack.name + " is no use, the rest of its files one by one: " + e);
+            downloadSingles(channel, files, done, shown);
+        }
+        deleteFile(zip);
+    }
+
+    private void downloadSingles(String channel, List<DataUpdate.FileEntry> files, Counts done, Runnable shown)
+            throws IOException {
+        for (DataUpdate.FileEntry entry : files) {
+            if (!isStaged(entry)) {
+                deleteFile(partOf(entry));
+                downloadSingle(channel, entry, done, shown);
+            }
+        }
+    }
+
+    private File partOf(DataUpdate.FileEntry entry) {
+        return new File(mStaging, DataUpdate.downloadName(entry));
+    }
+
+    private static String sha256(File file) throws IOException {
+        try (InputStream in = new FileInputStream(file)) {
+            return UpdateCheck.sha256Hex(in);
+        }
+    }
+
+    /**
+     * Downloads to `part` until it has the size and SHA-256. What a dropped connection left stays, for the next try or
+     * run to go on from; only a whole file that isn't the right one is deleted.
+     */
+    private void downloadChecked(String url, File part, long size, String sha256, AtomicLong bytesDone, Runnable shown)
+            throws IOException {
         IOException last = null;
         for (int attempt = 1; attempt <= ATTEMPTS; ++attempt) {
             long counted = 0;
             try {
-                counted = download(url, part, entry.size, bytesDone, shown);
-                String sha256;
-                try (InputStream in = new FileInputStream(part)) {
-                    sha256 = UpdateCheck.sha256Hex(in);
-                }
-                if (part.length() == entry.size && sha256.equals(entry.sha256)) {
-                    rename(part, stagedFile(entry));
+                counted = download(url, part, size, bytesDone, shown);
+                String downloaded = sha256(part);
+                if (part.length() == size && downloaded.equals(sha256)) {
                     return;
                 }
-                last = new IOException(entry.path + ": size " + part.length() + ", sha256 " + sha256
-                        + " instead of " + entry.size + ", " + entry.sha256);
+                last = new IOException(url + ": size " + part.length() + ", sha256 " + downloaded + " instead of "
+                        + size + ", " + sha256);
+                if (part.length() == size) {
+                    deleteFile(part);
+                }
             } catch (IOException e) {
                 last = e;
             }
@@ -327,7 +511,9 @@ final class DataOverlay {
             }
             // Counted again by the next try.
             bytesDone.addAndGet(-counted);
-            deleteFile(part);
+            if (!DataUpdate.isWorthRetrying(last)) {
+                break;
+            }
         }
         throw last;
     }
@@ -352,14 +538,13 @@ final class DataOverlay {
             int code = connection.getResponseCode();
             boolean append = have > 0 && code == HttpURLConnection.HTTP_PARTIAL;
             if (code != HttpURLConnection.HTTP_OK && !append) {
-                throw new IOException(url + ": HTTP " + code);
+                throw new DataUpdate.HttpStatusException(url, code);
             }
             if (!append) {
                 bytesDone.addAndGet(-have);
                 counted = 0;
             }
             long done = append ? have : 0;
-            long lastShown = 0;
             try (InputStream in = connection.getInputStream();
                  OutputStream out = new FileOutputStream(part, append)) {
                 byte[] buffer = new byte[BUFFER_BYTES];
@@ -374,16 +559,15 @@ final class DataOverlay {
                     out.write(buffer, 0, read);
                     bytesDone.addAndGet(read);
                     counted += read;
-                    long now = System.currentTimeMillis();
-                    if (now - lastShown > PROGRESS_EVERY_MILLISECONDS) {
-                        lastShown = now;
-                        shown.run();
-                    }
+                    shown.run();
                 }
             }
+            // Read to its end, the connection serves the next file.
             return counted;
-        } finally {
+        } catch (IOException e) {
+            bytesDone.addAndGet(-counted);
             connection.disconnect();
+            throw e;
         }
     }
 

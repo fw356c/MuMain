@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the game's downloaded files, which the app gets again by itself, would exceed the backup's size. -->
+<full-backup-content>
+    <exclude domain="file" path="data-overlay/" />
+    <exclude domain="file" path="sound-overlay/" />
+</full-backup-content>
