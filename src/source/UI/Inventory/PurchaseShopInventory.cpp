@@ -11,6 +11,7 @@
 #include "Network/Server/WSclient.h"
 #include "I18N/All.h"
 
+#include "GameLogic/Items/PersonalShopCurrency.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 
 // RmlUi migration -- see this class's header comment.
@@ -285,8 +286,10 @@ void mu::ui::window::CPurchaseShopInventory::SyncRmlModel()
     syncWide(&PurchaseShopRmlModel::alreadyInStoreLine, "already_in_store_line", I18N::Game::AlreadyInThePersonalStore);
     syncWide(&PurchaseShopRmlModel::cancelPurchasedLine, "cancel_purchased_line", I18N::Game::CancelPurchasedItem);
     syncWide(&PurchaseShopRmlModel::cantBeReturnedLine, "cant_be_returned_line", I18N::Game::CanTBeReturned);
-    syncWide(&PurchaseShopRmlModel::allItemTradingLine, "all_item_trading_line", I18N::Game::AllItemTrading);
-    syncWide(&PurchaseShopRmlModel::zenOnlyLine, "zen_only_line", I18N::Game::CanOnlyBeDoneUsingZen);
+    const bool zenOnly = !GameLogic::PersonalShop::AreOtherPricesThanZenAllowed();
+    syncWide(&PurchaseShopRmlModel::allItemTradingLine, "all_item_trading_line",
+             zenOnly ? I18N::Game::AllItemTrading : L"");
+    syncWide(&PurchaseShopRmlModel::zenOnlyLine, "zen_only_line", zenOnly ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
 }
 
 bool mu::ui::window::CPurchaseShopInventory::Render()

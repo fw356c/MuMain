@@ -420,7 +420,10 @@ void ItemPopover::HandleHold()
 // The held item drops where the next tap on a grid or slot puts it, as a click does; a tap off them puts it back.
 bool ItemPopover::HandleMoving()
 {
-    if (CInventoryCtrl::GetPickedItem() == nullptr)
+    // A hidden item has been placed: it waits for the server or for a dialog (the price in the personal shop), whose
+    // taps aren't for the item.
+    const auto* picked = CInventoryCtrl::GetPickedItem();
+    if (picked == nullptr || !picked->IsVisible())
     {
         EndMoving(false);
         return false;
@@ -651,7 +654,8 @@ void ItemPopover::PickUp(ITEM& item, bool applying)
     {
         picked = g_pMyInventory->PickUpEquipped(target.equipmentSlot);
     }
-    else if (CInventoryCtrl::CreatePickedItem(target.grid, &item, true))
+    // Held by its middle: the finger is on the popover's button, not on the item.
+    else if (CInventoryCtrl::CreatePickedItem(target.grid, &item, false))
     {
         target.grid->RemoveItem(&item);
         picked = true;
