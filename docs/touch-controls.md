@@ -360,7 +360,10 @@ phone's Back key below).
   murderer, anyone in Chaos Castle, the Illusion Temple's other team or a battle zone's enemy); else
   the nearest monster within 8 tiles. It walks into range and casts the current skill, or attacks
   plainly when the skill can't be cast (no mana, cooling down, no skill). A peaceful player is never
-  attacked by the button unless PvP is on. A buff, heal or defence skill is cast once on the hero instead.
+  attacked by the button unless PvP is on. The next attack starts as soon as the swing before it ends, as with the mouse.
+  A skill that aims at nobody (a buff, heal or defence skill, an elf's summon, Recovery, a party teleport) is cast once
+  a press, on the spot. Nova charges while held and goes off when the finger lifts. Teleport takes the wizard the way
+  they face, to the farthest free tile the skill reaches.
 - **The skills on hotkeys 1 to 5**, on an arc round it: only the hotkeys that hold a skill show, and a "+" on the
   next place while one is free, which opens the skill list.
   A tap selects the skill (as its number key) and attacks with it; holding keeps attacking.
@@ -372,7 +375,7 @@ phone's Back key below).
   order, again and again. **Mais > Montar combo** opens its popover: for each step the hero's skills the server takes
   there, and two waits with - and + (**Automática**: as soon as the swing ends), together at most 2.4 seconds, as the
   server gives a combo three. The setup is kept per character in `config.ini` (`[TouchCombo]`); a step whose skill
-  the hero lacks (another weapon) takes one that fits (`GameLogic/Automation/ComboSequence.h`). A riding hero is told
+  the hero lacks (another weapon) takes one that fits, a fast one first (`GameLogic/Automation/ComboSequence.h`). A riding hero is told
   to go on foot: the game casts no weapon skill, the combo's first, from a mount.
 - **Auto** (the big round button at the arc's lower end): the MU Helper, start or stop (Home); lit green
   with the stop sign while it runs. In a town or another safe zone it does not start, and a tap says

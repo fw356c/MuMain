@@ -1113,17 +1113,32 @@ void SetCharacterPos(CHARACTER* c, BYTE posX, BYTE posY, vec3_t position)
     SendCharacterMove(c->Key, c->Object.Angle[2], 1, PathX, PathY, PathX[0], PathY[0]);
 }
 
+static void SendTargetedSkillNow(int Type, int Key)
+{
+    SocketClient->ToGameServer()->SendTargetedSkill(Type, Key);
+    g_ConsoleDebug->Write(MCD_SEND, L"0x19 [SendRequestMagic(%d %d)]", Type, Key);
+}
+
 void SendRequestMagic(int Type, int Key)
 {
     if (!IsCanBCSkill(Type))
         return;
 
-    if (Type == 40 || Type == 263 || Type == 261 || abs((int)(GetTickCount() - g_dwLatestMagicTick)) > 300)
+    // Only the same skill again waits: a buff right after an attack is a request of its own.
+    static int latestMagicType = -1;
+    if (Type == 40 || Type == 263 || Type == 261 || Type != latestMagicType ||
+        abs((int)(GetTickCount() - g_dwLatestMagicTick)) > 300)
     {
+        latestMagicType = Type;
         g_dwLatestMagicTick = GetTickCount();
-        SocketClient->ToGameServer()->SendTargetedSkill(Type, Key);
-        g_ConsoleDebug->Write(MCD_SEND, L"0x19 [SendRequestMagic(%d %d)]", Type, Key);
+        SendTargetedSkillNow(Type, Key);
     }
+}
+
+void SendSwingMagic(int Type, int Key)
+{
+    if (IsCanBCSkill(Type))
+        SendTargetedSkillNow(Type, Key);
 }
 
 extern int CurrentSkill;

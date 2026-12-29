@@ -51,6 +51,15 @@ QuickAttackResult QuickAttackStep(ActionSkillType skill);
 // does not allow it (no mana, cooling down). For a combo, whose skills must come in their order.
 QuickAttackResult QuickSkillStep(ActionSkillType skill);
 
-// Casts a buff, healing or defence skill at the hero itself.
+// Casts a skill that aims at nobody (Roles::NeedsNoTarget) at the hero itself.
 QuickAttackResult CastAtSelf(ActionSkillType skill);
+
+// Nova charges from its start until its release; the server releases a full charge by itself.
+void StartNova();
+[[nodiscard]] bool IsChargingNova();
+void ReleaseNova();
+
+// Teleports the hero the way they face, to the farthest free tile the skill reaches: a finger has no cursor to point
+// with. Working while a swing or a walk plays, which it waits for.
+QuickAttackResult TeleportAhead();
 } // namespace GameLogic::Automation

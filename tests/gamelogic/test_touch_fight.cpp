@@ -5,6 +5,7 @@
 
 #include "GameLogic/Automation/AutoPotion.h"
 #include "GameLogic/Automation/ComboSequence.h"
+#include "GameLogic/Skills/SkillRoles.h"
 
 #include <initializer_list>
 #include <vector>
@@ -30,7 +31,9 @@ TEST_CASE("An unset combo takes the hero's skills in the server's order [gamelog
     CHECK(IsComboComplete(setup));
     CHECK(setup.skills[0] == AT_SKILL_SLASH);
     CHECK(setup.skills[1] != setup.skills[2]);
-    CHECK(setup.skills[2] != AT_SKILL_STRIKE_OF_DESTRUCTION);
+    // Rageful Blow and Strike of Destruction swing slowly whatever the agility.
+    CHECK(setup.skills[1] == AT_SKILL_DEATHSTAB);
+    CHECK(setup.skills[2] == AT_SKILL_TWISTING_SLASH);
 }
 
 TEST_CASE("A combo needs a skill for each step [gamelogic][touch-combo]")
@@ -127,4 +130,16 @@ TEST_CASE("Automatic potions take turns, one at a time [gamelogic][auto-potion]"
     CHECK_FALSE(potions.IsOn(0));
     potions.Clear();
     CHECK_FALSE(potions.IsAnyOn());
+}
+
+TEST_CASE("A summon is cast without a target, an attack is not [gamelogic][touch-attack]")
+{
+    using GameLogic::Skills::Roles::NeedsNoTarget;
+    CHECK(NeedsNoTarget(AT_SKILL_SUMMON));
+    CHECK(NeedsNoTarget(AT_SKILL_SUMMON + 6));
+    CHECK(NeedsNoTarget(AT_SKILL_SWELL_LIFE));
+    CHECK(NeedsNoTarget(AT_SKILL_RECOVER));
+    CHECK_FALSE(NeedsNoTarget(AT_SKILL_SUMMON - 1));
+    CHECK_FALSE(NeedsNoTarget(AT_SKILL_DEATHSTAB));
+    CHECK_FALSE(NeedsNoTarget(AT_SKILL_NOVA));
 }

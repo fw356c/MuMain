@@ -288,6 +288,19 @@ bool SkillWarrior(CHARACTER* c, const ITEM* p)
     return Success;
 }
 
+// The Dark Lord's strike with the scepter, on foot or mounted.
+static void SetPlayerStrike(CHARACTER* c)
+{
+    OBJECT* o = &c->Object;
+    const int mount = c->SafeZone ? -1 : c->Helper.Type;
+    if (mount >= MODEL_HORN_OF_UNIRIA && mount <= MODEL_DARK_HORSE_ITEM)
+        SetAction(o, PLAYER_ATTACK_RIDE_STRIKE);
+    else if (mount == MODEL_HORN_OF_FENRIR)
+        SetAction(o, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
+    else
+        SetAction(o, PLAYER_ATTACK_STRIKE);
+}
+
 void UseSkillWarrior(CHARACTER* c, OBJECT* o)
 {
     // The skill's sounds play for the caster (Q-SM13).
@@ -338,6 +351,7 @@ void UseSkillWarrior(CHARACTER* c, OBJECT* o)
         case AT_SKILL_FIREBURST_STR:
         case AT_SKILL_FIREBURST_MASTERY:
         case AT_SKILL_SPACE_SPLIT:
+            SetPlayerStrike(c);
             break;
         case AT_SKILL_RUSH:
             SetAction(o, PLAYER_ATTACK_RUSH);
@@ -411,7 +425,7 @@ void UseSkillWarrior(CHARACTER* c, OBJECT* o)
         }
         else
         {
-            SendRequestMagic(Skill, TKey);
+            SendSwingMagic(Skill, TKey);
         }
     }
 
@@ -523,12 +537,12 @@ void UseSkillWizard(CHARACTER* c, OBJECT* o)
     case AT_SKILL_ICE_STR_MG:
     case AT_SKILL_FIREBALL:
     case AT_SKILL_JAVELIN:
-        SendRequestMagic(Skill, TKey);
+        SendSwingMagic(Skill, TKey);
         SetPlayerMagic(c);
         LetHeroStop();
         break;
     case AT_SKILL_DEATH_CANNON:
-        SendRequestMagic(Skill, TKey);
+        SendSwingMagic(Skill, TKey);
         SetAction(o, PLAYER_ATTACK_DEATH_CANNON);
         SetAttackSpeed();
         LetHeroStop();
@@ -592,7 +606,7 @@ void UseSkillElf(CHARACTER* c, OBJECT* o)
         }
         if (!CheckArrow())
             break;
-        SendRequestMagic(Skill, TKey);
+        SendSwingMagic(Skill, TKey);
         SetPlayerAttack(c);
     }
     break;
@@ -600,7 +614,7 @@ void UseSkillElf(CHARACTER* c, OBJECT* o)
     case AT_SKILL_DEEPIMPACT:
         if (!CheckArrow())
             break;
-        SendRequestMagic(Skill, TKey);
+        SendSwingMagic(Skill, TKey);
         SetPlayerHighBowAttack(c);
         break;
     }

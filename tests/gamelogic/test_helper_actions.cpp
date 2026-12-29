@@ -4,6 +4,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzObject.h"
+#include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Pickup.h"
 #include "GameLogic/Automation/Skill.h"
 #include "GameLogic/Skills/SkillManager.h"
@@ -33,6 +34,7 @@ std::vector<std::pair<ActionSkillType, int>> submittedCasts;
 std::map<ActionSkillType, GameLogic::Automation::SkillResult> castResults;
 std::map<int, GameLogic::Automation::SkillResult> targetCastResults;
 std::vector<int> pickupAttempts;
+bool castsStartSwing = false;
 GameLogic::Automation::PickupResult pickupResult;
 
 struct HelperActionFixture
@@ -165,7 +167,11 @@ namespace GameLogic::Automation
 {
 SkillResult CastSkill(ActionSkillType skill, bool, int targetKey, bool, int)
 {
+    if (castsStartSwing && IsSwingInProgress())
+        return SkillResult::Busy;
     submittedCasts.emplace_back(skill, targetKey);
+    if (castsStartSwing)
+        Hero->Object.CurrentAction = PLAYER_ATTACK_SKILL_SWORD1;
     if (const auto target = targetCastResults.find(targetKey); target != targetCastResults.end())
         return target->second;
     const auto result = castResults.find(skill);
@@ -372,4 +378,69 @@ TEST_CASE("A drop already walked to is picked up before the return home [helper_
     pickupResult = GameLogic::Automation::PickupResult::Requested;
     fixture.Tick(std::chrono::seconds(1));
     CHECK(pickupAttempts == std::vector<int>{DropSlot, DropSlot});
+}
+
+TEST_CASE("The next attack starts when the swing ends, not at the next paced step [helper_actions]")
+{
+    constexpr auto Frame = std::chrono::milliseconds(16);
+    HelperActionFixture fixture;
+    MUHelper::g_MuHelper.DeleteItem(DropSlot);
+    fixture.hero.Object.CurrentAction = PLAYER_ATTACK_SKILL_SWORD1;
+    fixture.Tick();
+    submittedCasts.clear();
+
+    fixture.Tick(Frame);
+    CHECK(submittedCasts.empty());
+
+    fixture.hero.Object.CurrentAction = PLAYER_STOP_MALE;
+    fixture.Tick(Frame);
+    REQUIRE(submittedCasts.size() == 1);
+    CHECK(submittedCasts[0].second == 123);
+
+    // No swing came of it, e.g. a refused cast: the next try waits for the paced step.
+    fixture.Tick(Frame);
+    CHECK(submittedCasts.size() == 1);
+}
+
+TEST_CASE("Loot met during a swing comes before the next attack [helper_actions]")
+{
+    constexpr auto Frame = std::chrono::milliseconds(16);
+    HelperActionFixture fixture;
+    pickupResult = GameLogic::Automation::PickupResult::Busy;
+    fixture.hero.Object.CurrentAction = PLAYER_ATTACK_SKILL_SWORD1;
+    fixture.Tick();
+    submittedCasts.clear();
+    pickupAttempts.clear();
+
+    pickupResult = GameLogic::Automation::PickupResult::Approaching;
+    fixture.hero.Object.CurrentAction = PLAYER_STOP_MALE;
+    fixture.Tick(Frame);
+    CHECK(pickupAttempts == std::vector{DropSlot});
+    CHECK(submittedCasts.empty());
+}
+
+TEST_CASE("Attacks follow each other at the speed of the swings [helper_actions]")
+{
+    constexpr auto Frame = std::chrono::milliseconds(10);
+    constexpr int SwingFrames = 10;
+    HelperActionFixture fixture;
+    MUHelper::g_MuHelper.DeleteItem(DropSlot);
+    castsStartSwing = true;
+    int swingLeft = 0;
+    int casts = 0;
+    for (int frame = 0; frame < 100; ++frame)
+    {
+        if (swingLeft > 0 && --swingLeft == 0)
+            fixture.hero.Object.CurrentAction = PLAYER_STOP_MALE;
+        const bool standing = swingLeft == 0;
+        fixture.Tick(Frame);
+        if (standing && fixture.hero.Object.CurrentAction == PLAYER_ATTACK_SKILL_SWORD1)
+        {
+            ++casts;
+            swingLeft = SwingFrames;
+        }
+    }
+    castsStartSwing = false;
+    // One second of 100 ms swings; one attack per paced step would be 4.
+    CHECK(casts >= 9);
 }

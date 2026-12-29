@@ -35,6 +35,7 @@ constexpr auto PICKUP_RETRY_DELAY = std::chrono::seconds(1);
 constexpr auto PICKUP_REQUEST_RETRY_DELAY = std::chrono::seconds(3);
 constexpr int MAX_PICKUP_REQUESTS = 3;
 constexpr auto TARGET_RETRY_DELAY = std::chrono::seconds(2);
+constexpr auto WORK_INTERVAL = std::chrono::milliseconds(250);
 
 SpinLock _targetsLock;
 SpinLock _itemsLock;
@@ -135,6 +136,9 @@ namespace MUHelper
         m_iSecondsAway = 0;
         m_now = std::chrono::steady_clock::now();
         m_nextSecondAt = m_now + std::chrono::seconds(1);
+        m_nextWorkAt = m_now;
+        m_bActionsOwed = false;
+        m_bAttackFollows = false;
         m_iNextBuffCastAt = 0;
 
         m_bTimerActivatedBuffOngoing = false;
@@ -200,56 +204,89 @@ namespace MUHelper
             m_nextSecondAt += std::chrono::seconds(1);
         }
 
-        Work();
-    }
-
-    void CMuHelper::Work()
-    {
         try
         {
-            if (!ActivatePet())
-            {
-                return;
-            }
-
-            // Emergency potions never wait behind actions that can.
-            ConsumePotion();
-
-            if (!Buff())
-            {
-                return;
-            }
-
-            if (!RecoverHealth())
-            {
-                return;
-            }
-
-            // A drop already walked to is picked up before regrouping; otherwise a short return delay turns
-            // every loot walk into a round trip. Regrouping still comes before choosing more loot.
-            if (m_iCurrentItem != MAX_ITEMS && !ObtainItem())
-            {
-                return;
-            }
-
-            if (!Regroup())
-            {
-                return;
-            }
-
-            if (!ObtainItem())
-            {
-                return;
-            }
-
-            Attack();
-
-            RepairEquipments();
+            Step();
         }
         catch (...)
         {
             g_ConsoleDebug->Write(MCD_NORMAL, L"[MU Helper] Exception occurred. Ignoring...");
         }
+    }
+
+    void CMuHelper::Step()
+    {
+        const bool bSwinging = GameLogic::Automation::IsSwingInProgress();
+        if (m_now >= m_nextWorkAt)
+        {
+            m_nextWorkAt = m_now + WORK_INTERVAL;
+            // Back-to-back swings would keep refusing buffs, heals and loot walks; they go first when this one ends.
+            m_bActionsOwed = bSwinging;
+            Work();
+        }
+        else if (!bSwinging && m_bActionsOwed)
+        {
+            m_bActionsOwed = false;
+            RunActions();
+        }
+        else if (!bSwinging && m_bAttackFollows)
+        {
+            // The next attack starts as soon as the swing ends, as it does by hand.
+            Attack();
+            m_bAttackFollows = GameLogic::Automation::IsSwingInProgress();
+        }
+    }
+
+    void CMuHelper::Work()
+    {
+        if (!ActivatePet())
+        {
+            return;
+        }
+
+        // Emergency potions never wait behind actions that can.
+        ConsumePotion();
+
+        if (RunActions())
+        {
+            RepairEquipments();
+        }
+    }
+
+    bool CMuHelper::RunActions()
+    {
+        m_bAttackFollows = false;
+
+        if (!Buff())
+        {
+            return false;
+        }
+
+        if (!RecoverHealth())
+        {
+            return false;
+        }
+
+        // A drop already walked to is picked up before regrouping; otherwise a short return delay turns
+        // every loot walk into a round trip. Regrouping still comes before choosing more loot.
+        if (m_iCurrentItem != MAX_ITEMS && !ObtainItem())
+        {
+            return false;
+        }
+
+        if (!Regroup())
+        {
+            return false;
+        }
+
+        if (!ObtainItem())
+        {
+            return false;
+        }
+
+        Attack();
+        m_bAttackFollows = GameLogic::Automation::IsSwingInProgress();
+        return true;
     }
 
     void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)

@@ -18,4 +18,7 @@ void AimAtGround(CHARACTER* c, int skill, float distance, const float ground[3])
 // turns it on around a cast with no target of its own (a self buff, a skill centred on the caster): the player's
 // cursor, wherever it was left, must neither aim that cast nor make the hero walk to it.
 void SetAimAtSelf(bool aimAtSelf);
+// The same for a point on the ground, until ClearGroundAim: a cast without a cursor to aim it.
+void SetGroundAim(const float ground[3]);
+void ClearGroundAim();
 } // namespace GameLogic::Combat

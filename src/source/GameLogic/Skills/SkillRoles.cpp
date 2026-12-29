@@ -78,4 +78,13 @@ bool IsDefense(int iSkillType)
     }
     return false;
 }
+
+bool NeedsNoTarget(int iSkillType)
+{
+    // Goblin, Stone Golem, Assassin, Elite Yeti, Dark Knight, Bali and Soldier.
+    constexpr int ElfSummonCount = 7;
+    const bool elfSummon = iSkillType >= AT_SKILL_SUMMON && iSkillType < AT_SKILL_SUMMON + ElfSummonCount;
+    return !IsAttack(iSkillType) || elfSummon || iSkillType == AT_SKILL_RECOVER ||
+           iSkillType == AT_SKILL_PARTY_TELEPORT;
+}
 } // namespace GameLogic::Skills::Roles

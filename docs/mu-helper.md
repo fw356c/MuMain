@@ -42,6 +42,11 @@ health is below the threshold before anything else. A buff, heal, or Drain Life
 that cannot be cast moves on instead of holding up the actions after it; only a
 cast still under way does.
 
+Potions, pets, repairs, and the choice between buffs, heals, loot, returning, and
+attacking run four times a second. Attacks are not held to that pace: the next one
+starts on the frame after the swing ends, as fast as attacking by hand. A buff,
+heal, loot walk, or return that came due during a swing goes before that attack.
+
 Buffs cast on the character itself (the Dark Lord's Critical Damage, the Elf's
 Infinity Arrow, a Knight's Swell Life, the Summoner's and Rage Fighter's buffs)
 and skills centred on the caster are aimed at the character, never at the mouse

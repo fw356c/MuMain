@@ -122,6 +122,7 @@ using namespace mu::ui::window;
 
 #include "World/MapInfra/PortalMgr.h"
 #include "GameLogic/Combat/DuelMgr.h"
+#include "GameLogic/Combat/HeroSwingEcho.h"
 
 #include "GameLogic/Social/GambleSystem.h"
 #include "GameLogic/Quests/DialogStructure.h"
@@ -4449,6 +4450,9 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->SkillSuccess = (Success != 0);
         sc->Skill = MagicNumber;
     }
+    std::optional<GameLogic::Combat::OwnSwingScope> ownSwing;
+    if (sc == Hero && !GameLogic::Combat::HeroSwingsOnAnswer(MagicNumber, so->CurrentAction))
+        ownSwing.emplace(*sc);
     switch (MagicNumber)
     {
     case AT_SKILL_MONSTER_SUMMON:

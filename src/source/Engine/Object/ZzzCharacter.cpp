@@ -54,6 +54,7 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "Render/Effects/StatDownDebuffLights.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
+#include "GameLogic/Combat/AnimationSpeed.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "GameLogic/Monsters/MonsterSetupApply.h"
@@ -870,124 +871,11 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
 extern int CurrentSkill;
 int AttackHand = 0;
 
-#define RGZ_FIX_ATTACK_SPEED
-
 void SetAttackSpeed()
 {
-#ifndef RGZ_FIX_ATTACK_SPEED
-    float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f;
-    float MagicSpeed1 = CharacterAttribute->MagicSpeed * 0.004f;
-    float MagicSpeed2 = CharacterAttribute->MagicSpeed * 0.002f;
-#else
-    float AttackSpeed1 = CharacterAttribute->AttackSpeed;
-    float MagicSpeed1 = CharacterAttribute->MagicSpeed;
-    float MagicSpeed2 = CharacterAttribute->MagicSpeed;
-
-    if (CharacterAttribute->AttackSpeed >= 509 && CharacterAttribute->AttackSpeed <= 549)
-    {
-        AttackSpeed1 = AttackSpeed1 * 0.0026000f;
-    }
-    else if (CharacterAttribute->AttackSpeed >= 550 && CharacterAttribute->AttackSpeed <= 750)
-    {
-        AttackSpeed1 = AttackSpeed1 * 0.0017000f;
-    }
-    else if (CharacterAttribute->AttackSpeed > 750)
-    {
-        // Above the tuned bands (servers without a speed limit: a Dark Knight with 32767 agility has 2184) the
-        // animation keeps getting faster, ever less so, from the 1.275 of 750 towards 2.025, the top of the bands
-        // (508 * 0.004), instead of jumping to 0.004 per point (8.7 at 2184), which cuts the attacks short.
-        constexpr float TopOfBands = 750 * 0.0017000f;
-        constexpr float MaximumGain = 0.75f;
-        constexpr float GainScale = 1000.0f;
-        AttackSpeed1 = TopOfBands + MaximumGain * (1.0f - std::exp(-(AttackSpeed1 - 750.0f) / GainScale));
-    }
-    else
-    {
-        AttackSpeed1 = AttackSpeed1 * 0.0040000f;
-    }
-
-    if (CharacterAttribute->MagicSpeed >= 509 && CharacterAttribute->MagicSpeed <= 549)
-    {
-        MagicSpeed1 = MagicSpeed1 * 0.0026000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 550 && CharacterAttribute->MagicSpeed <= 750)
-    {
-        MagicSpeed1 = MagicSpeed1 * 0.0017000f;
-    }
-    else if (CharacterAttribute->MagicSpeed > 750)
-    {
-        // The same curve as the attack speed above 750 (see there).
-        constexpr float TopOfBands = 750 * 0.0017000f;
-        constexpr float MaximumGain = 0.75f;
-        constexpr float GainScale = 1000.0f;
-        MagicSpeed1 = TopOfBands + MaximumGain * (1.0f - std::exp(-(MagicSpeed1 - 750.0f) / GainScale));
-    }
-    else
-    {
-        MagicSpeed1 = MagicSpeed1 * 0.0040000f;
-    }
-
-    if (CharacterAttribute->MagicSpeed >= 455 && CharacterAttribute->MagicSpeed <= 479)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0024700f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 605 && CharacterAttribute->MagicSpeed <= 636)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0019000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 637 && CharacterAttribute->MagicSpeed <= 668)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0018000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 669 && CharacterAttribute->MagicSpeed <= 688)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0017000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 855 && CharacterAttribute->MagicSpeed <= 1040)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0016300f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 1041 && CharacterAttribute->MagicSpeed <= 1104)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0015500f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 1301 && CharacterAttribute->MagicSpeed <= 1500)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0017500f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 1501 && CharacterAttribute->MagicSpeed <= 1524)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0015000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 1525 && CharacterAttribute->MagicSpeed <= 1800)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0014500f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 1801 && CharacterAttribute->MagicSpeed <= 1999)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0013000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 2000 && CharacterAttribute->MagicSpeed <= 2167)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0012500f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 2168 && CharacterAttribute->MagicSpeed <= 2354)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0011500f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 2855 && CharacterAttribute->MagicSpeed <= 3011)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0009000f;
-    }
-    else if (CharacterAttribute->MagicSpeed >= 3011)
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0008100f;
-    }
-    else
-    {
-        MagicSpeed2 = MagicSpeed2 * 0.0020000f;
-    }
-#endif
+    const float AttackSpeed1 = GameLogic::Combat::AttackAnimationGain(CharacterAttribute->AttackSpeed);
+    const float MagicSpeed1 = GameLogic::Combat::AttackAnimationGain(CharacterAttribute->MagicSpeed);
+    const float MagicSpeed2 = GameLogic::Combat::MagicAnimationGain(CharacterAttribute->MagicSpeed);
 
     Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_FIST].PlaySpeed = 0.6f + AttackSpeed1;
 
@@ -2805,7 +2693,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     case AT_SKILL_FIRE_SLASH_STR:
         if (o->Type == MODEL_PLAYER)
         {
-            SetAction(o, PLAYER_ATTACK_SKILL_WHEEL);
+            // The hero swung when casting; with a ping longer than the swing this would be a second one without a hit.
+            if (c != Hero)
+                SetAction(o, PLAYER_ATTACK_SKILL_WHEEL);
 
             if (c->CheckAttackTime(1) || c->CheckAttackTime(2))
             {
@@ -2830,8 +2720,8 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
                     CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 0, o, o->PKKey, FindHotKey(iSkill));
                 }
 
-                float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f;//
-                Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_SKILL_WHEEL].PlaySpeed = 0.54f + AttackSpeed1;
+                Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_SKILL_WHEEL].PlaySpeed =
+                    0.54f + GameLogic::Combat::AttackAnimationGain(CharacterAttribute->AttackSpeed);
                 c->AttackTime = 15;
             }
         }

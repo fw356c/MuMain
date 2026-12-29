@@ -53,11 +53,16 @@ public:
     void AddItem(int iItemId, POINT posDropped);
     void DeleteItem(int iItemId);
 
-    // One helper step at `now`; TimerProc passes the current time.
+    // One helper step at `now`, called every frame; TimerProc passes the current time.
     void Tick(std::chrono::steady_clock::time_point now);
 
 private:
+    // Decides what this frame is for: the paced step, the actions a swing held up, or the next attack.
+    void Step();
+    // The paced step: potions, pets and repairs, and the actions.
     void Work();
+    // Whatever the hero does with a swing or a walk; false when something came before the attack.
+    bool RunActions();
     int ActivatePet();
     int Buff();
     int BuffTarget(CHARACTER* pTargetChar, ActionSkillType iBuffSkill);
@@ -115,6 +120,9 @@ private:
     int m_iObtainingDistance;
     std::chrono::steady_clock::time_point m_now;
     std::chrono::steady_clock::time_point m_nextSecondAt;
+    std::chrono::steady_clock::time_point m_nextWorkAt;
+    bool m_bActionsOwed = false;
+    bool m_bAttackFollows = false;
     int m_iSecondsElapsed;
     int m_iNextBuffCastAt;
     int m_iSecondsAway;

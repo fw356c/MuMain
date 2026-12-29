@@ -119,7 +119,11 @@ bool CheckTile(CHARACTER* c, OBJECT* o, float Range);
 void LetHeroStop(CHARACTER* c = NULL, BOOL bSetMovementFalse = FALSE);
 void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, unsigned char* PathX, unsigned char* PathY, unsigned char TargetX, unsigned char TargetY);
 void Attack(CHARACTER* c);
+// Sends a targeted skill, the same one at most once in 300 ms; the others are dropped.
 void SendRequestMagic(int Type, int Key);
+// Sends an attack skill whose swing already paces it: a fast hero swings in less than 300 ms, and a dropped request
+// would be a swing without a hit.
+void SendSwingMagic(int Type, int Key);
 void SendRequestMagicContinue(int Type, int x, int y, int Angle, BYTE Dest, BYTE Tpos, WORD TKey, BYTE* pSkillSerial);
 BYTE GetDestValue(int xPos, int yPos, int xDst, int yDst);
 

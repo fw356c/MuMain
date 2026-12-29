@@ -206,11 +206,11 @@ void AttackElf(CHARACTER* c, int Skill, float Distance)
                 return;
             }
 
-            SendRequestMagic(Skill, CharactersClient[g_MovementSkill.m_iTarget].Key);
+            SendSwingMagic(Skill, CharactersClient[g_MovementSkill.m_iTarget].Key);
         }
         else
         {
-            SendRequestMagic(Skill, HeroKey);
+            SendSwingMagic(Skill, HeroKey);
         }
         SetPlayerMagic(c);
         return;
@@ -1031,6 +1031,7 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
                     }
                     SendRequestMagicContinue(Skill, (c->PositionX),
                         (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, pos, TKey, 0);
+                    SetAttackSpeed();
                     SetAction(o, PLAYER_ATTACK_SKILL_FURY_STRIKE);
                     CompleteKnightCast(c);
                 }
@@ -1056,6 +1057,7 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
                         TKey = getTargetCharacterKey(c, g_MovementSkill.m_iTarget);
                     }
                     SendRequestMagicContinue(Skill, TargetX, TargetY, (BYTE)(o->Angle[2] / 360.f * 256.f), 0, pos, TKey, 0);
+                    SetAttackSpeed();
                     SetAction(o, PLAYER_SKILL_BLOW_OF_DESTRUCTION);
                     CompleteKnightCast(c);
                 }

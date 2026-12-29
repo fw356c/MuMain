@@ -2,10 +2,15 @@
 #include "GameLogic/Automation/QuickAttack.h"
 
 #include "GameLogic/Automation/Attack.h"
+#include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Automation/Skill.h"
+#include "Render/Terrain/ZzzLodTerrain.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
+#include "GameLogic/Combat/CombatTarget.h"
+#include "GameLogic/Combat/SkillExecution.h"
+#include "GameLogic/Skills/SkillManager.h"
 
 #include <cmath>
 
@@ -136,6 +141,16 @@ bool IsPlayerKey(int key)
     return index >= 0 && index < MAX_CHARACTERS_CLIENT && CharactersClient[index].Object.Kind == KIND_PLAYER;
 }
 
+// Whether the hero can teleport onto the tile: the walls the cast itself asks for (AttackWizard).
+bool IsTeleportTile(int x, int y)
+{
+    constexpr int NoObstacle = TW_ACTION | TW_HEIGHT;
+    if (x < 0 || y < 0 || x >= TERRAIN_SIZE || y >= TERRAIN_SIZE)
+        return false;
+    return (TerrainWall[TERRAIN_INDEX_REPEAT(x, y)] & ~NoObstacle) == 0 &&
+           CheckWall(Hero->PositionX, Hero->PositionY, x, y);
+}
+
 bool IsKnownSkill(ActionSkillType skill)
 {
     return skill > AT_SKILL_UNDEFINED && g_SkillDatabase.Find(skill) != nullptr;
@@ -215,5 +230,53 @@ QuickAttackResult CastAtSelf(ActionSkillType skill)
         return QuickAttackResult::Refused;
     // Players allowed: the hero is one.
     return FromSkill(CastSkill(skill, true, HeroKey, true, HuntingDistance));
+}
+
+void StartNova()
+{
+    PauseAutoAttack();
+    CastAtSelf(AT_SKILL_NOVA_BEGIN);
+}
+
+bool IsChargingNova()
+{
+    return Hero != nullptr && Hero->Object.CurrentAction == PLAYER_SKILL_HELL_BEGIN;
+}
+
+QuickAttackResult TeleportAhead()
+{
+    if (Hero == nullptr || !IsKnownSkill(AT_SKILL_TELEPORT))
+        return QuickAttackResult::Refused;
+    if (IsSwingInProgress() || IsWalkInProgress() || !GameLogic::Combat::IsSkillActionReady(Hero))
+        return QuickAttackResult::Working;
+
+    constexpr float TileCenter = 0.5f;
+    const float facing = Hero->Object.Angle[2] * Q_PI / 180.0f;
+    const int reach = static_cast<int>(gSkillManager.GetSkillDistance(AT_SKILL_TELEPORT, Hero));
+    for (int tiles = reach; tiles > 0; --tiles)
+    {
+        const int x = Hero->PositionX + static_cast<int>(std::lround(std::sin(facing) * tiles));
+        const int y = Hero->PositionY - static_cast<int>(std::lround(std::cos(facing) * tiles));
+        if (!IsTeleportTile(x, y))
+            continue;
+        const vec3_t ground = {(x + TileCenter) * TERRAIN_SCALE, (y + TileCenter) * TERRAIN_SCALE,
+                               Hero->Object.Position[2]};
+        PauseAutoAttack();
+        const int previousSelection = SelectedCharacter;
+        SelectedCharacter = -1;
+        GameLogic::Combat::SetGroundAim(ground);
+        GameLogic::Combat::ExecuteSkill(Hero, AT_SKILL_TELEPORT, static_cast<float>(reach));
+        GameLogic::Combat::ClearGroundAim();
+        SelectedCharacter = previousSelection;
+        return QuickAttackResult::Acted;
+    }
+    return QuickAttackResult::Refused;
+}
+
+void ReleaseNova()
+{
+    // Not through CastSkill, which would wait for the charging pose to end.
+    if (IsChargingNova())
+        GameLogic::Combat::ExecuteSkill(Hero, AT_SKILL_NOVA, gSkillManager.GetSkillDistance(AT_SKILL_NOVA, Hero));
 }
 } // namespace GameLogic::Automation

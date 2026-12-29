@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include <array>
+#include <optional>
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillAim.h"
 
@@ -54,6 +56,8 @@ namespace GameLogic::Combat
 namespace
 {
 bool aimsAtSelf = false;
+// SetGroundAim.
+std::optional<std::array<float, 3>> groundAim;
 
 // A direction skill only takes the direction from its aim, so an aim beyond the
 // skill's range is pulled back along it instead of making the hero walk there.
@@ -78,6 +82,12 @@ bool CheckTarget(CHARACTER* c, int skill, float distance)
     if (aimsAtSelf && c == Hero)
     {
         AimAtGround(c, skill, distance, c->Object.Position);
+        return true;
+    }
+
+    if (groundAim && c == Hero)
+    {
+        AimAtGround(c, skill, distance, groundAim->data());
         return true;
     }
 
@@ -112,5 +122,15 @@ void AimAtGround(CHARACTER* c, int skill, float distance, const float ground[3])
 void SetAimAtSelf(bool aimAtSelf)
 {
     aimsAtSelf = aimAtSelf;
+}
+
+void SetGroundAim(const float ground[3])
+{
+    groundAim = {ground[0], ground[1], ground[2]};
+}
+
+void ClearGroundAim()
+{
+    groundAim.reset();
 }
 } // namespace GameLogic::Combat

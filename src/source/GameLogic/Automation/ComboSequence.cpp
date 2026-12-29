@@ -11,9 +11,10 @@ namespace
 {
 constexpr std::array FirstSkills = {AT_SKILL_SLASH, AT_SKILL_CYCLONE, AT_SKILL_LUNGE, AT_SKILL_FALLING_SLASH,
                                     AT_SKILL_UPPERCUT};
-constexpr std::array SecondSkills = {AT_SKILL_TWISTING_SLASH, AT_SKILL_RAGEFUL_BLOW, AT_SKILL_DEATHSTAB,
+// The first a hero has fills an empty step, so the two whose swing agility does not speed up come last.
+constexpr std::array SecondSkills = {AT_SKILL_TWISTING_SLASH, AT_SKILL_DEATHSTAB, AT_SKILL_RAGEFUL_BLOW,
                                      AT_SKILL_STRIKE_OF_DESTRUCTION};
-constexpr std::array ThirdSkills = {AT_SKILL_TWISTING_SLASH, AT_SKILL_RAGEFUL_BLOW, AT_SKILL_DEATHSTAB};
+constexpr std::array ThirdSkills = {AT_SKILL_TWISTING_SLASH, AT_SKILL_DEATHSTAB, AT_SKILL_RAGEFUL_BLOW};
 
 constexpr int SecondStep = 1;
 constexpr int ThirdStep = 2;

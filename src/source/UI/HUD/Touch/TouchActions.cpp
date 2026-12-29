@@ -36,15 +36,20 @@ namespace
 using Clock = std::chrono::steady_clock;
 using GameLogic::Automation::QuickAttackResult;
 
-// How often a held attack takes its next step; the automation itself waits for walks and swings.
+// How often a held attack looks for its next step. The end of a swing is not held to it, so attacks follow each
+// other as fast as with the mouse.
 constexpr auto RepeatInterval = std::chrono::milliseconds(100);
 
 struct HeldAttack
 {
     std::optional<TouchControl> control;
     Clock::time_point nextStep{};
-    // A buff or heal is cast once at the hero per press, not repeated.
-    bool supportCastDone = false;
+    // The hero was swinging at the last frame.
+    bool swinging = false;
+    // A skill that aims at nobody is cast once per press, not repeated.
+    bool castOnTheSpotDone = false;
+    // The held button charges a Nova, which its lift releases.
+    bool chargesNova = false;
     // The skill slot selected before a held combo, whose casts select their own.
     std::optional<BYTE> slotBeforeCombo;
 };
@@ -54,6 +59,8 @@ HeldAttack g_held;
 // Ends the held attack; a combo gives the hero back the skill they had selected.
 void EndHeldAttack()
 {
+    if (g_held.chargesNova)
+        GameLogic::Automation::ReleaseNova();
     if (g_held.slotBeforeCombo && Hero != nullptr)
         Hero->CurrentSkill = *g_held.slotBeforeCombo;
     g_held = {};
@@ -87,9 +94,9 @@ ActionSkillType CurrentSkill()
     return static_cast<ActionSkillType>(CharacterAttribute->Skill[Hero->CurrentSkill]);
 }
 
-bool IsSupportSkill(ActionSkillType skill)
+bool IsCastOnTheSpot(ActionSkillType skill)
 {
-    return skill > AT_SKILL_UNDEFINED && !GameLogic::Skills::Roles::IsAttack(skill);
+    return skill > AT_SKILL_UNDEFINED && GameLogic::Skills::Roles::NeedsNoTarget(skill);
 }
 
 // One step of the combo: its next skill once the wait before it is over. Until the first skill can be cast (no mana,
@@ -108,6 +115,15 @@ void StepHeldCombo()
         GameLogic::Automation::QuickAttackStep(AT_SKILL_UNDEFINED);
 }
 
+// The hold charges, the lift releases. A charge the server released at its fullest starts over.
+void StepHeldNova()
+{
+    if (GameLogic::Automation::IsChargingNova())
+        return;
+    GameLogic::Automation::StartNova();
+    g_held.chargesNova = GameLogic::Automation::IsChargingNova();
+}
+
 void StepHeldAttack()
 {
     if (g_held.control == TouchControl::Combo)
@@ -116,15 +132,25 @@ void StepHeldAttack()
         return;
     }
     const ActionSkillType skill = CurrentSkill();
-    if (!IsSupportSkill(skill))
+    if (skill == AT_SKILL_NOVA)
+    {
+        StepHeldNova();
+        return;
+    }
+    const bool teleports = skill == AT_SKILL_TELEPORT;
+    if (!teleports && !IsCastOnTheSpot(skill))
     {
         GameLogic::Automation::QuickAttackStep(skill);
         return;
     }
-    if (g_held.supportCastDone)
+    if (g_held.castOnTheSpotDone)
         return;
-    const QuickAttackResult result = GameLogic::Automation::CastAtSelf(skill);
-    g_held.supportCastDone = result != QuickAttackResult::Working;
+    // Not every skill reports its cast, but each one starts a swing.
+    const bool wasSwinging = GameLogic::Automation::IsSwingInProgress();
+    const QuickAttackResult result =
+        teleports ? GameLogic::Automation::TeleportAhead() : GameLogic::Automation::CastAtSelf(skill);
+    const bool swingStarted = !wasSwinging && GameLogic::Automation::IsSwingInProgress();
+    g_held.castOnTheSpotDone = result != QuickAttackResult::Working || swingStarted;
 }
 
 void StartHeldAttack(TouchControl control)
@@ -370,10 +396,14 @@ void Tick()
         return;
     }
     const Clock::time_point now = Clock::now();
-    if (now < g_held.nextStep)
+    const bool swinging = GameLogic::Automation::IsSwingInProgress();
+    const bool swingEnded = g_held.swinging && !swinging;
+    g_held.swinging = swinging;
+    if (now < g_held.nextStep && !swingEnded)
         return;
     g_held.nextStep = now + RepeatInterval;
     StepHeldAttack();
+    g_held.swinging = GameLogic::Automation::IsSwingInProgress();
 }
 
 void ReleaseAll()

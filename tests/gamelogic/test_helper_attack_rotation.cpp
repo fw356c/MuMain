@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstring>
 
 #ifdef MU_TEST_COMBAT_AOT_TRANSPORT
@@ -919,23 +920,26 @@ TEST_CASE("Helper timer feeds real execution outcomes back into rotation [helper
         g_SkillDatabase.GetRows()[skill].Distance = 6;
     MUHelper::g_MuHelper.Load(fixture.config);
     MUHelper::g_MuHelper.Start();
+    // The timer runs every frame; each step here is one paced step later.
+    auto now = std::chrono::steady_clock::now();
+    const auto step = [&now] { MUHelper::g_MuHelper.Tick(now += std::chrono::milliseconds(250)); };
     MUHelper::g_MuHelper.AddTarget(target.Key, false);
     for (int attempt = 0; attempt < 9; ++attempt)
     {
-        MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+        step();
         CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
         CHECK(CharacterAttribute->SkillDelay[0] == 0);
     }
     // The real admission check refuses insufficient AG and advances once.
     Hero->Object.CurrentAction = PLAYER_STOP_MALE;
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 101;
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     Hero->Object.CurrentAction = PLAYER_SKILL_CHAIN_LIGHTNING;
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == ExtraOne);
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 0;
     MUHelper::g_MuHelper.Load(fixture.config);
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     auto& replacement = characters[1];
     replacement.Key = 124;
@@ -946,25 +950,25 @@ TEST_CASE("Helper timer feeds real execution outcomes back into rotation [helper
     replacement.Object.Position[0] = replacement.Object.Position[1] = 100 * TERRAIN_SCALE;
     target.Dead = 1;
     MUHelper::g_MuHelper.AddTarget(replacement.Key, false);
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     replacement.Object.Live = false;
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     target.Dead = 0;
     MUHelper::g_MuHelper.AddTarget(target.Key, false);
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     Hero->Object.CurrentAction = PLAYER_STOP_MALE;
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 101;
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     Hero->Object.CurrentAction = PLAYER_SKILL_CHAIN_LIGHTNING;
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == ExtraOne);
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 0;
     MUHelper::g_MuHelper.Stop();
     MUHelper::g_MuHelper.Start();
-    MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
+    step();
     CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     MUHelper::g_MuHelper.Stop();
     MUHelper::g_MuHelper.DeleteAllTargets();

@@ -8,4 +8,6 @@ namespace GameLogic::Skills::Roles
 [[nodiscard]] bool IsBuff(int iSkillType);
 [[nodiscard]] bool IsHealing(int iSkillType);
 [[nodiscard]] bool IsDefense(int iSkillType);
+// A skill the hero casts on the spot, with nobody to aim at: a buff, healing or defence skill at the hero, a summon.
+[[nodiscard]] bool NeedsNoTarget(int iSkillType);
 } // namespace GameLogic::Skills::Roles
