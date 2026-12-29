@@ -10286,4 +10286,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchGroupSettings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="TradeCoinsEnterAmount" xml:space="preserve">
+    <value>Enter the amount you would like to offer (0: take back).</value>
+  </data>
 </root>

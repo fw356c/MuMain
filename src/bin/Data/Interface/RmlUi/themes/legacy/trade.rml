@@ -75,6 +75,8 @@
 		      data-class-gold-hundred-thousand="your_gold_tier == 'hundred-thousand'"
 		      data-class-gold-million="your_gold_tier == 'million'"
 		      data-class-gold-ten-million="your_gold_tier == 'ten-million'">{{your_gold_text}}</span>
+		<!-- The offered account coins (WCoin, Goblin Points), beside the zen or below it. -->
+		<span id="your_coins_text" class="sharp-text coins-text coins-text-your" data-class-hidden="your_coins_text == ''" data-style-font-size="text_px + 'px'"><span class="native-fit">{{your_coins_text}}</span></span>
 
 		<div id="divider"></div>
 
@@ -87,6 +89,8 @@
 		      data-class-gold-hundred-thousand="my_gold_tier == 'hundred-thousand'"
 		      data-class-gold-million="my_gold_tier == 'million'"
 		      data-class-gold-ten-million="my_gold_tier == 'ten-million'">{{my_gold_text}}</span>
+		<!-- The offered account coins (WCoin, Goblin Points), beside the zen or below it. -->
+		<span id="my_coins_text" class="sharp-text coins-text coins-text-my" data-class-hidden="my_coins_text == ''" data-style-font-size="text_px + 'px'"><span class="native-fit">{{my_coins_text}}</span></span>
 
 		<div id="my_confirm" class="checkbox-row confirm-my"
 		     data-class-waiting="my_confirm_waiting" data-event-click="trade_my_confirm_click">
@@ -97,7 +101,7 @@
 
 		<div id="btn_zen" class="trade-btn trade-btn-zen" data-event-click="trade_zen_click" data-attr-data-hint="zen_tooltip"></div>
 
-		<div id="trade_help" class="sharp-text sharp-flow" data-style-font-size="text_px + 'px'">
+		<div id="trade_help" class="sharp-text sharp-flow" data-class-below-coins="your_coins_text != ''" data-style-font-size="text_px + 'px'">
 			<div id="your_confirm" class="checkbox-row confirm-your">
 				<div class="checkbox-box" data-class-checked="your_confirm_checked"></div>
 			</div>

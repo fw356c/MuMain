@@ -44,6 +44,11 @@ void PartnerGoldChanged(int gold)
     g_pTrade->SetYourTradeGold(gold);
 }
 
+void CoinsChanged(bool isOwnOffer, const GameLogic::PersonalShop::ItemPrice& coins)
+{
+    g_pTrade->SetTradeCoins(isOwnOffer, coins);
+}
+
 void PartnerConfirmChanged(PartnerConfirm state)
 {
     g_pTrade->ProcessToReceiveYourConfirm(state);

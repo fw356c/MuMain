@@ -73,6 +73,22 @@
 .trade-gold-my         { top: 356px; }
 .trade-gold-my-value   { top: 361px; }
 
+/* The offered account coins: a line below the zen. */
+.coins-text {
+	position: absolute;
+	left: 15px;
+	width: 160px;
+	text-align: left;
+	color: token(text-warm);
+	font-weight: bold;
+	font-size: 11px;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.coins-text-your { top: 175px; }
+.coins-text-my   { top: 381px; }
+
 /* Confirm/accept control -- a real circular OK button (.modern-icon-btn-px's recipe, circular +
    smaller), not the flat checkbox primitive that read as a bare outline square. Centered on the
    same points the legacy 36x29 accept-button hit-boxes were. */

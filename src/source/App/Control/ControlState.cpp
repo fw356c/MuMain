@@ -133,6 +133,8 @@ json TradeState()
     trade["partner_items"] = TradeGridItems(g_pTrade->GetYourInvenCtrl());
     trade["my_zen"] = g_pTrade->GetMyTradeGold();
     trade["partner_zen"] = g_pTrade->GetYourTradeGold();
+    trade["my_coins"] = g_pTrade->GetMyTradeCoins().Amount;
+    trade["partner_coins"] = g_pTrade->GetYourTradeCoins().Amount;
     trade["my_confirmed"] = g_pTrade->IsMyConfirmed();
     // Frames until the confirm button takes clicks again after an offer changed.
     trade["my_confirm_wait"] = g_pTrade->GetMyTradeWait();

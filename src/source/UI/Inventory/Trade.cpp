@@ -4,6 +4,7 @@
 
 #include "UI/Inventory/Trade.h"
 #include "GameLogic/Items/TradeChangeWarning.h"
+#include "Network/Server/TradeCoinsPacket.h"
 #include "UI/Inventory/HeldItemPlacement.h"
 #include "UI/Inventory/TradeWorseOffers.h"
 #include "Engine/Object/CompareItemResult.h"
@@ -13,6 +14,7 @@
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/GenericMenuDialog.h"
 
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Items/TradeRestrictions.h"
@@ -31,6 +33,8 @@
 #include <algorithm>
 #include <array>
 #include <span>
+#include <string>
+#include <vector>
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -55,6 +59,104 @@ namespace CompareResult = Engine::Items::CompareResult;
 bool TradeWindowIsOpen()
 {
     return g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE);
+}
+
+using GameLogic::PersonalShop::ItemPrice;
+using GameLogic::PersonalShop::PriceKind;
+
+// The currencies which can be offered: zen, and the account coins the server allows for the personal shop. Its price
+// items (jewels) are left out, as they go into the trade as items.
+std::vector<ItemPrice> TradeCurrencies()
+{
+    std::vector<ItemPrice> currencies = GameLogic::PersonalShop::GetAllowedPriceTypes();
+    std::erase_if(currencies, [](const ItemPrice& currency) { return currency.Kind == PriceKind::Item; });
+    return currencies;
+}
+
+void ShowTradeAmountDialog(const ItemPrice& currency, const std::wstring& initialText);
+
+// Choosing a currency, or closing the menu, shows the amount dialog again with the typed amount.
+void ShowTradeCurrencyMenu(const ItemPrice& current, const std::wstring& typedText)
+{
+    GenericMenuConfig cfg;
+    cfg.id = "trade-currency";
+    cfg.title = I18N::Game::Currency;
+    for (const ItemPrice& currency : TradeCurrencies())
+    {
+        GenericMenuConfig::MenuButton button;
+        button.label = GameLogic::PersonalShop::GetCurrencyName(currency);
+        button.onClick = [currency, typedText] { ShowTradeAmountDialog(currency, typedText); };
+        cfg.buttons.push_back(std::move(button));
+    }
+
+    GenericMenuConfig::MenuButton cancel;
+    cancel.label = I18N::Game::Cancel;
+    cancel.compact = true;
+    cancel.dismiss = true;
+    cancel.onClick = [current, typedText] { ShowTradeAmountDialog(current, typedText); };
+    cfg.buttons.push_back(std::move(cancel));
+    cfg.onCancel = [current, typedText] { ShowTradeAmountDialog(current, typedText); };
+
+    g_pGenericMenuDialog->Show(std::move(cfg));
+}
+
+// The amount of zen or account coins to offer. When the server allows account coins, the dialog names the currency in
+// its own line, and its secondary button opens the menu of the currencies, as in the personal shop.
+void ShowTradeAmountDialog(const ItemPrice& currency, const std::wstring& initialText)
+{
+    // The trade can end while the menu of the currencies is open.
+    if (!TradeWindowIsOpen())
+        return;
+
+    const bool isZen = currency.Kind == PriceKind::Zen;
+    GenericDialogConfig cfg;
+    cfg.showCancel = true;
+    cfg.lines = {
+        {isZen ? I18N::Game::EnterTheAmountOfZenYouWouldLikeToTrade : I18N::Game::TradeCoinsEnterAmount, false}};
+    cfg.input = GenericDialogConfig::InputField{};
+    cfg.input->mode = GenericDialogConfig::InputField::Mode::Text;
+    cfg.input->maxLength = 8;
+    cfg.input->numericOnly = true;
+    cfg.input->initialText = initialText;
+    cfg.isValid = TradeWindowIsOpen;
+    if (TradeCurrencies().size() > 1)
+    {
+        wchar_t currencyLine[MAX_TEXT_LENGTH] = {};
+        mu_swprintf(currencyLine, I18N::Game::CurrencyLs, GameLogic::PersonalShop::GetCurrencyName(currency));
+        cfg.lines.push_back({currencyLine, true, RGBA(255, 210, 60, 255)});
+        cfg.secondaryLabel = I18N::Game::Currency;
+        cfg.onSecondary = [currency] { ShowTradeCurrencyMenu(currency, g_pGenericConfirmDialog->GetInputText()); };
+    }
+
+    cfg.onPrimary = [currency, isZen]
+    {
+        const std::wstring text = g_pGenericConfirmDialog->GetInputText();
+        ItemPrice offer = currency;
+        offer.Amount = text.empty() ? 0 : _wtoi(text.c_str());
+        // A typed 0 takes offered coins back.
+        if (text.empty() || (isZen && offer.Amount == 0))
+        {
+            g_pGenericConfirmDialog->KeepOpen();
+            return;
+        }
+
+        if (isZen)
+            g_pTrade->SendRequestMyGoldInput(offer.Amount);
+        else
+            g_pTrade->SendRequestMyCoins(offer);
+    };
+    g_pGenericConfirmDialog->Show(std::move(cfg));
+}
+
+// "1,000 WCoin (C)"; empty without coins.
+std::wstring TradeCoinsText(const ItemPrice& coins)
+{
+    if (coins.Amount <= 0)
+        return {};
+
+    wchar_t amount[64]{};
+    ::ConvertGold(coins.Amount, amount);
+    return std::wstring(amount) + L" " + GameLogic::PersonalShop::GetCurrencyName(coins);
 }
 } // namespace
 
@@ -130,11 +232,13 @@ void CTrade::BindRmlModel(Rml::DataModelConstructor& c, TradeRmlModel& model)
     c.Bind("your_level_bucket", &model.yourLevelBucket);
     c.Bind("your_gold_text", &model.yourGoldText);
     c.Bind("your_gold_tier", &model.yourGoldTier);
+    c.Bind("your_coins_text", &model.yourCoinsText);
     c.Bind("your_confirm_checked", &model.yourConfirmChecked);
 
     c.Bind("my_id_text", &model.myIdText);
     c.Bind("my_gold_text", &model.myGoldText);
     c.Bind("my_gold_tier", &model.myGoldTier);
+    c.Bind("my_coins_text", &model.myCoinsText);
     c.Bind("my_confirm_checked", &model.myConfirmChecked);
     c.Bind("my_confirm_waiting", &model.myConfirmWaiting);
 
@@ -162,29 +266,9 @@ void CTrade::BindRmlModel(Rml::DataModelConstructor& c, TradeRmlModel& model)
             ProcessCloseBtn();
         });
     c.BindEventCallback("trade_zen_click",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
-            // Numeric Mode::Text amount entry, same shape as every other zen-input dialog.
-            mu::ui::window::GenericDialogConfig cfg;
-            cfg.showCancel = true;
-            cfg.lines = { { I18N::Game::EnterTheAmountOfZenYouWouldLikeToTrade, false } };
-            cfg.input = mu::ui::window::GenericDialogConfig::InputField{};
-            cfg.input->mode = mu::ui::window::GenericDialogConfig::InputField::Mode::Text;
-            cfg.input->maxLength = 8;
-            cfg.input->numericOnly = true;
-            cfg.isValid = TradeWindowIsOpen;
-            cfg.onPrimary = [this]
-            {
-                const std::wstring strText = mu::ui::window::g_pGenericConfirmDialog->GetInputText();
-                const int iInputZen = strText.empty() ? 0 : _wtoi(strText.c_str());
-                if (iInputZen == 0)
-                {
-                    mu::ui::window::g_pGenericConfirmDialog->KeepOpen();
-                    return;
-                }
-                SendRequestMyGoldInput(iInputZen);
-            };
-            mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+            ShowTradeAmountDialog({}, {});
             ::PlayBuffer(SOUND_CLICK01);
         });
     c.BindEventCallback("trade_my_confirm_click",
@@ -225,6 +309,8 @@ void CTrade::InitTradeInfo()
     m_nYourGuildType = -1;
     m_nYourTradeGold = 0;
     m_nMyTradeGold = 0;
+    m_YourTradeCoins = {};
+    m_MyTradeCoins = {};
     m_nMyTradeWait = 0;
     m_bYourConfirm = m_bMyConfirm = false;
 }
@@ -497,6 +583,9 @@ void CTrade::SyncRmlModel()
     syncText(&TradeRmlModel::myGoldTier, "my_gold_tier",
              UI::RmlBridge::GoldTierKey(GameLogic::Items::ClassifyGoldAmount(m_nMyTradeGold)));
 
+    syncWide(&TradeRmlModel::yourCoinsText, "your_coins_text", TradeCoinsText(m_YourTradeCoins).c_str());
+    syncWide(&TradeRmlModel::myCoinsText, "my_coins_text", TradeCoinsText(m_MyTradeCoins).c_str());
+
     syncWide(&TradeRmlModel::myIdText, "my_id_text", Hero->ID);
 
     syncBool(&TradeRmlModel::yourConfirmChecked, "your_confirm_checked", m_bYourConfirm);
@@ -662,6 +751,25 @@ void CTrade::SendRequestMyGoldInput(int nInputGold)
     {
         mu::ui::window::CreateOkMessageBox(I18N::Game::YouAreShortOfZen);
     }
+}
+
+void CTrade::SendRequestMyCoins(const GameLogic::PersonalShop::ItemPrice& coins)
+{
+    if (m_bMyConfirm)
+        UncheckMyConfirm();
+
+    if (m_MyTradeCoins.Amount > 0)
+        m_nMyTradeWait = MyTradeWaitAfterChange;
+
+    // The server checks the balance, and answers with the offer which counts.
+    const auto packet =
+        Network::Packets::TradeCoins::Encode(static_cast<std::uint32_t>(coins.Amount), coins.PriceItemType);
+    SocketClient->Send(packet.data(), static_cast<std::int32_t>(packet.size()));
+}
+
+void CTrade::SetTradeCoins(bool isOwnOffer, const GameLogic::PersonalShop::ItemPrice& coins)
+{
+    (isOwnOffer ? m_MyTradeCoins : m_YourTradeCoins) = coins;
 }
 
 void CTrade::ProcessCloseBtn()
