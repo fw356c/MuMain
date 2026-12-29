@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MU Online</string>
+    <string name="app_name">MuSkadi</string>
     <!-- The mandatory update (UpdateActivity). -->
     <string name="update_checking">Verificando atualizações…</string>
     <string name="update_title">Atualização obrigatória</string>
@@ -10,7 +10,7 @@
     <string name="update_progress">%1$s de %2$s MB</string>
     <string name="update_installing">Instalando… Confirme no aviso do Android, se ele aparecer. O jogo fecha ao terminar: abra-o de novo pelo ícone.</string>
     <string name="update_done">Atualização instalada. Abra o jogo de novo pelo ícone.</string>
-    <string name="update_permission">Para instalar a atualização, o Android precisa que você permita que o MU Online instale apps.\n\nToque em Abrir configurações, ative \"Permitir desta fonte\" e volte para cá.</string>
+    <string name="update_permission">Para instalar a atualização, o Android precisa que você permita que o MuSkadi instale apps.\n\nToque em Abrir configurações, ative \"Permitir desta fonte\" e volte para cá.</string>
     <string name="update_open_settings">Abrir configurações</string>
     <string name="update_retry">Tentar novamente</string>
     <string name="update_exit">Sair</string>
@@ -20,12 +20,12 @@
     <string name="update_error_download">O download foi interrompido. Confira sua conexão e toque em Tentar novamente: ele continua de onde parou.</string>
     <string name="update_error_corrupt">O arquivo baixado está corrompido. Toque em Tentar novamente para baixá-lo de novo.</string>
     <string name="update_error_cancelled">A instalação foi cancelada. A atualização é obrigatória para jogar.</string>
-    <string name="update_error_signing_key">O Android recusou a atualização porque ela foi assinada com outra chave. Desinstale o MU Online e instale a nova versão manualmente (será preciso entrar de novo).</string>
+    <string name="update_error_signing_key">O Android recusou a atualização porque ela foi assinada com outra chave. Desinstale o MuSkadi e instale a nova versão manualmente (será preciso entrar de novo).</string>
     <string name="update_error_storage">Não há espaço livre suficiente para instalar a atualização. Libere espaço e tente novamente.</string>
     <string name="update_error_install">A instalação falhou (%1$s). Tente novamente.</string>
     <string name="update_system_installer">Instalar pelo instalador do Android</string>
     <string name="update_opening_system_installer">A instalação direta não funcionou neste aparelho. Abrindo o instalador do Android… Toque em Instalar/Atualizar. O jogo fecha ao terminar: abra-o de novo pelo ícone.</string>
-    <string name="update_system_installer_closed">A atualização ainda não foi instalada. Ela é obrigatória para jogar.\n\nToque em Instalar pelo instalador do Android e confirme em Instalar/Atualizar. Se o aparelho pedir, permita a instalação de apps do MU Online.</string>
+    <string name="update_system_installer_closed">A atualização ainda não foi instalada. Ela é obrigatória para jogar.\n\nToque em Instalar pelo instalador do Android e confirme em Instalar/Atualizar. Se o aparelho pedir, permita a instalação de apps do MuSkadi.</string>
     <string name="update_error_no_installer">O instalador do Android não pôde ser aberto (%1$s). Toque em Tentar novamente.</string>
     <string name="update_data_checking">Verificando os dados do jogo…</string>
     <string name="update_data_title">Atualizando dados</string>

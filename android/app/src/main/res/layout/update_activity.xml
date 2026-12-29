@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The update screen (UpdateActivity). While it checks, only the window's opening picture and the status line show;
-     the panel covers it with the emblem, the message and the buttons when there is something to say. -->
+     the panel covers it with the logo, the message and the buttons when there is something to say. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -30,11 +30,13 @@
             android:paddingRight="48dp"
             android:paddingBottom="16dp">
 
+            <!-- No higher: the buttons stay visible on a 360dp high screen with the phone's letters 15% larger. -->
             <ImageView
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="168dp"
+                android:layout_height="90dp"
                 android:contentDescription="@null"
-                android:src="@mipmap/ic_launcher_foreground" />
+                android:scaleType="fitCenter"
+                android:src="@drawable/brand_logo" />
 
             <TextView android:id="@+id/update_title"
                 android:layout_width="wrap_content"

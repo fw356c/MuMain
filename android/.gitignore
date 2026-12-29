@@ -1,4 +1,7 @@
 .gradle/
 build/
 app/build/
+# The brand's licensed pictures (docs/build/android/README.md, "Brand"): never in this public repository.
+app/brand-res/
+*.webp
 local.properties

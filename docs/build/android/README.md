@@ -52,6 +52,16 @@ The APK is `android/app/build/outputs/apk/release/app-release.apk`, signed with 
 
 NDK 27 does not work: its libc++ fails on RmlUi's `std::make_shared` of a `Calculation::Node`.
 
+## Brand
+
+The app's icon and opening logo are licensed to the server's owner, so they are not in this public repository. The CI
+fetches them from the game VM (`launcher-skin/android-marca.zip`, checked against the SHA-256 in `season2-android.yml`)
+into `android/app/brand-res`, which git ignores; without them, or with other ones, the build fails. A release build uses
+that folder in place of main's pictures of the same names. A build without the folder shows the icon's own emblem.
+
+A new pack: upload it to the VM's `updates/launcher-skin/` and put its SHA-256 into the workflow. The pictures are part
+of the APK, so every player installs the build that brings them.
+
 ## Updates
 
 The app updates itself, and the update is mandatory: the game doesn't start on an outdated build. The channel is
@@ -88,7 +98,7 @@ the update server on the game's VM (`src/updater/README.md`): `http://<host>:808
   running, the update wasn't installed, and the screen says so with "Instalar pelo instalador do Android" and "Sair".
   The game still doesn't start until the new version is installed. The decisions (Xiaomi's system, the unattended
   session, which failures go on to the installer app) are in `InstallRoute`, with JVM tests.
-- Installing needs "Install unknown apps" for MU Online (Android 8 and later, `REQUEST_INSTALL_PACKAGES`): without it
+- Installing needs "Install unknown apps" for MuSkadi (Android 8 and later, `REQUEST_INSTALL_PACKAGES`): without it
   the screen explains it and "Abrir configurações" opens that setting; back in the app, the update goes on.
 - Without an answer (no network, the VM or its port 8082 down, a missing android.json, a bad signature) the game
   doesn't start: the screen says so and offers only "Tentar novamente" and "Sair". That is what mandatory means,

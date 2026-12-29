@@ -87,6 +87,13 @@ android {
         assets.srcDirs = ["${stage}/assets"]
         res.srcDirs += [generatedUpdateRes]
     }
+    // The brand's pictures (icon and opening logo), which are licensed and not in this repository: the CI fetches them
+    // (README, "Brand"). They replace main's of the same names, so they belong to the build type: in main, the names
+    // would be duplicates. Without the folder the app has main's own icon.
+    def brandRes = file('brand-res')
+    if (brandRes.isDirectory()) {
+        sourceSets.release.res.srcDirs = [brandRes]
+    }
     packagingOptions {
         // SDLActivity loads libmain.so from nativeLibraryDir, so the libraries are extracted at install.
         jniLibs {

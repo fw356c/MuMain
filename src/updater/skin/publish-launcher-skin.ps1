@@ -83,8 +83,10 @@ if ($NoUpload) { Write-Host "Pronto (sem enviar): $archive"; return }
 
 Write-Host '2/2 Enviando para a VM...'
 Invoke-Program 'scp' @('-i', $SshKey, $archive, "${Server}:$ServerFolder/.launcher-skin.zip")
-# Unpacked beside the old pack, which is replaced only when the new one is whole.
+# Unpacked beside the old pack, which is replaced only when the new one is whole. The Android app's pictures, which
+# its build fetches from the same folder, stay.
 $unpack = "set -e; cd '$ServerFolder'; rm -rf .launcher-skin-new .launcher-skin-old; python3 -m zipfile -e .launcher-skin.zip .launcher-skin-new; " +
+    'if [ -f launcher-skin/android-marca.zip ]; then cp -p launcher-skin/android-marca.zip .launcher-skin-new/; fi; ' +
     'chmod -R a+rX .launcher-skin-new; if [ -d launcher-skin ]; then mv launcher-skin .launcher-skin-old; fi; mv .launcher-skin-new launcher-skin; ' +
     'rm -rf .launcher-skin-old .launcher-skin.zip; echo Publicado: $(find launcher-skin/files -type f | wc -l) imagens'
 Invoke-Program 'ssh' @('-i', $SshKey, $Server, $unpack)

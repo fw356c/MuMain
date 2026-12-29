@@ -47,6 +47,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # The brand's pictures (icon and opening logo): licensed, so they come from the game VM and never from this public
+      # repository (docs/build/android/README.md, "Brand"). First, so a missing or changed pack fails in seconds, and
+      # never gives an APK with the old icon. A new pack needs its SHA-256 here.
+      - name: Fetch the brand pictures
+        env:
+          BRAND_URL: http://134.65.226.175:8082/launcher-skin/android-marca.zip
+          BRAND_SHA256: a4172ef69e853d49678e0a24072f82bfe717b649039479a5e2fc340a7cd77131
+        run: |
+          pack="$RUNNER_TEMP/android-marca.zip"
+          fail() { echo "::error::$1"; exit 1; }
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 20 --max-time 120 -o "$pack" "$BRAND_URL" \
+            || fail "The brand pictures could not be downloaded from $BRAND_URL. No APK is built without them."
+          echo "$BRAND_SHA256  $pack" | sha256sum --check --quiet \
+            || fail "The brand pictures are not the expected ones (SHA-256 $(sha256sum "$pack" | cut -d' ' -f1)). No APK is built."
+          unzip -q "$pack" -d android/app/brand-res
+          for picture in drawable-nodpi/brand_logo mipmap-{m,h,xh,xxh,xxxh}dpi/{ic_launcher,ic_launcher_foreground}; do
+            [ -f "android/app/brand-res/$picture.webp" ] || fail "The brand pictures lack $picture.webp."
+          done
+
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
