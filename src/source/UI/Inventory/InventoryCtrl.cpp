@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "Core/Input/TouchPointer.h"
 #include "UI/Core/UIManager.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryActionController.h"
@@ -237,8 +238,14 @@ int mu::ui::window::CPickedItem::GetSourceLinealPos()
 UI::Items::HeldItemPlace mu::ui::window::CPickedItem::PlaceIn(const CInventoryCtrl& grid) const
 {
     const POINT pointer = CInventoryCtrl::PointerPos();
-    return UI::Items::PlaceHeldItem(grid.Geometry(), static_cast<float>(pointer.x), static_cast<float>(pointer.y),
-                                    m_Anchor);
+    const float x = static_cast<float>(pointer.x);
+    const float y = static_cast<float>(pointer.y);
+    const UI::Items::HeldItemPlace place = UI::Items::PlaceHeldItem(grid.Geometry(), x, y, m_Anchor);
+    if (!Core::Input::Touch::OwnsPointer() || m_pPickedItem == nullptr)
+        return place;
+
+    const ITEM_ATTRIBUTE& attribute = ItemAttribute[m_pPickedItem->Type];
+    return UI::Items::KeepInGrid(grid.Geometry(), x, y, attribute.Width, attribute.Height, place);
 }
 
 bool mu::ui::window::CPickedItem::GetTargetPos(CInventoryCtrl* pDest, int& iTargetColumnX, int& iTargetRowY)

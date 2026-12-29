@@ -340,6 +340,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_trade_coins_packet
+    SOURCES
+        test_trade_coins_packet.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Network/Server/TradeCoinsPacket.cpp
+)
+
+mu_add_test(
     NAME test_crafting_preview_packet
     SOURCES
         test_crafting_preview_packet.cpp

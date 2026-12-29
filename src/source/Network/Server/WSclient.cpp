@@ -154,6 +154,7 @@ using namespace mu::ui::window;
 #include "UI/NPCs/CastleHuntFeeClient.h"
 #include "Network/Server/CraftingBonusPacket.h"
 #include "Network/Server/CraftingPreviewPacket.h"
+#include "Network/Server/TradeCoinsPacket.h"
 #include "UI/Events/InvasionStatusWindow.h"
 #include "Scenes/ClassicScenes.h"
 
@@ -7498,6 +7499,13 @@ void ReceiveTradeYourGold(const BYTE* ReceiveBuffer)
     UI::Trade::PartnerGoldChanged(int(Data->Value));
 }
 
+void ReceiveTradeCoins(std::span<const BYTE> ReceiveBuffer)
+{
+    if (const auto offer = Network::Packets::TradeCoins::Parse(ReceiveBuffer))
+        UI::Trade::CoinsChanged(offer->isOwn,
+                                GameLogic::PersonalShop::DecodeExtendedPrice(offer->amount, offer->coinType, 0));
+}
+
 void ReceiveTradeYourResult(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
@@ -14381,6 +14389,9 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         {
             UI::Storage::VaultPagesChanged(ReceiveBuffer[4], ReceiveBuffer[5], ReceiveBuffer[6]);
         }
+        break;
+    case Network::Packets::TradeCoins::HeadCode: // account coins in a trade, a custom extension of the server
+        ReceiveTradeCoins(received_span);
         break;
     case 0xFC: // the invasion status, a custom extension of the server
         if (!bIsC1C3 && Size > 4 && ReceiveBuffer[4] == 0x00)

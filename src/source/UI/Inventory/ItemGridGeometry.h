@@ -120,4 +120,9 @@ struct HeldItemPlace
 // The held item's place in `grid`, with the pointer at (pointerX, pointerY) there. The drop and the drop preview
 // both use it.
 HeldItemPlace PlaceHeldItem(const GridGeometry& grid, float pointerX, float pointerY, const PickupAnchor& anchor);
+
+// Moves the place of an item of `width` x `height` cells fully into the grid, when the pointer is in the grid: a tap on
+// a cell at its edge doesn't let the item hang over.
+HeldItemPlace KeepInGrid(const GridGeometry& grid, float pointerX, float pointerY, int width, int height,
+                         HeldItemPlace place);
 } // namespace UI::Items

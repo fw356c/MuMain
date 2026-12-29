@@ -88,6 +88,22 @@
 .gold-text-your { top: 158px; }
 .gold-text-my   { top: 364px; }
 
+/* The offered account coins: a line below the zen. The partner's is right of "Warning", which then keeps its line for
+   itself, above the confirmation. */
+.coins-text {
+	position: absolute;
+	text-align: left;
+	color: token(text-info);
+	font-weight: bold;
+	font-size: 1em;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.coins-text-your { left: 64px; top: 175px; width: calc(114px * var(--root-scale)); }
+.coins-text-my   { left: 17px; top: 379px; width: calc(155px * var(--root-scale)); }
+#trade_help.below-coins .warning-label { display: block; }
+
 /* Confirm checkboxes reuse base.rcss's shared .checkbox-row/.checkbox-box/.checkbox-box.checked
    primitive (same one Login uses), overridden locally to this window's real 36x29 accept-button
    art instead of Login's small 16x16 tick box -- same pattern login.rcss itself uses to swap in

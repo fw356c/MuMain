@@ -12,7 +12,8 @@
 	     by name. -->
 	<div id="panel" class="center-both" data-model="generic_confirm_dialog" data-class-tall="has_tall_panel"
 	     data-style-margin-top="canvas_top + 'dp'"
-	     data-class-portrait="has_portrait2d_overlay">
+	     data-class-portrait="has_portrait2d_overlay"
+	     data-class-three-buttons="has_secondary &amp;&amp; show_cancel">
 		<!-- Native CCommonMessageBox's sprite composite: back fill, top cap, middle fill, bottom cap. -->
 		<div class="gcd-sprite-back"></div>
 		<div class="gcd-sprite-top"></div>

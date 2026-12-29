@@ -6,6 +6,7 @@
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/Inventory/ItemGridModel.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "GameLogic/Items/PersonalShopCurrency.h"
 #include "UI/Core/WindowObject.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Inventory/MyInventory.h"
@@ -56,6 +57,9 @@ namespace mu::ui::window
         int            m_nYourTradeGold;       // Other player's trade gold
         int            m_nMyTradeGold;         // My trade gold
         int            m_nTempMyTradeGold;     // Temporary buffer for my trade gold
+        // The offered account coins (WCoin, Goblin Points), as the server confirmed them; amount 0: none.
+        GameLogic::PersonalShop::ItemPrice m_YourTradeCoins;
+        GameLogic::PersonalShop::ItemPrice m_MyTradeCoins;
         bool           m_bYourConfirm;         // Other player's confirmation status
         bool           m_bMyConfirm;           // My confirmation status
         int            m_nMyTradeWait;         // Delay to prevent spamming my confirm button
@@ -86,11 +90,13 @@ namespace mu::ui::window
             int yourLevelBucket = 0; // ConvertYourLevel() -- the theme colors each bucket
             Rml::String yourGoldText;
             Rml::String yourGoldTier; // UI::RmlBridge::GoldTierKey() of the amount
+            Rml::String yourCoinsText; // empty: no coins are offered
             bool yourConfirmChecked = false;
 
             Rml::String myIdText;
             Rml::String myGoldText;
             Rml::String myGoldTier;
+            Rml::String myCoinsText;
             bool myConfirmChecked = false;
             bool myConfirmWaiting = false;
 
@@ -173,7 +179,19 @@ namespace mu::ui::window
         int GetMyTradeWait() const { return m_nMyTradeWait; }
         void SetYourTradeGold(int nGold) { m_nYourTradeGold = nGold; }
 
+        const GameLogic::PersonalShop::ItemPrice& GetMyTradeCoins() const
+        {
+            return m_MyTradeCoins;
+        }
+        const GameLogic::PersonalShop::ItemPrice& GetYourTradeCoins() const
+        {
+            return m_YourTradeCoins;
+        }
+        void SetTradeCoins(bool isOwnOffer, const GameLogic::PersonalShop::ItemPrice& coins);
+
         void SendRequestMyGoldInput(int nInputGold);
+        // Offers account coins; they replace the ones offered before, amount 0 takes them back.
+        void SendRequestMyCoins(const GameLogic::PersonalShop::ItemPrice& coins);
         // Right-click: the item under the cursor in sourceCtrl (the inventory or
         // an extension) goes into my trade grid.
         bool ProcessMyInvenItemAutoMove(CInventoryCtrl* sourceCtrl);

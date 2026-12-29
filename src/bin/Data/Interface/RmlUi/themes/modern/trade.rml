@@ -85,6 +85,8 @@
 		      data-class-gold-hundred-thousand="your_gold_tier == 'hundred-thousand'"
 		      data-class-gold-million="your_gold_tier == 'million'"
 		      data-class-gold-ten-million="your_gold_tier == 'ten-million'">{{your_gold_text}}</span>
+		<!-- The offered account coins (WCoin, Goblin Points), below the zen. -->
+		<span id="your_coins_text" class="coins-text coins-text-your" data-class-hidden="your_coins_text == ''"><span class="text-fit">{{your_coins_text}}</span></span>
 
 		<div id="your_confirm" class="trade-confirm-btn confirm-your" data-class-checked="your_confirm_checked">
 			<span class="confirm-glyph">&#10003;</span>
@@ -103,6 +105,8 @@
 		      data-class-gold-hundred-thousand="my_gold_tier == 'hundred-thousand'"
 		      data-class-gold-million="my_gold_tier == 'million'"
 		      data-class-gold-ten-million="my_gold_tier == 'ten-million'">{{my_gold_text}}</span>
+		<!-- The offered account coins (WCoin, Goblin Points), below the zen. -->
+		<span id="my_coins_text" class="coins-text coins-text-my" data-class-hidden="my_coins_text == ''"><span class="text-fit">{{my_coins_text}}</span></span>
 
 		<div id="my_confirm" class="trade-confirm-btn confirm-my" data-class-checked="my_confirm_checked"
 		     data-class-waiting="my_confirm_waiting" data-event-click="trade_my_confirm_click">

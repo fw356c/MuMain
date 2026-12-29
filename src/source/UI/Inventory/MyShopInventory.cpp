@@ -394,8 +394,6 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
     model.alreadyInStoreText = StringUtils::WideToNarrow(I18N::Game::AlreadyInThePersonalStore);
     model.cancelSoldText = StringUtils::WideToNarrow(I18N::Game::CancelSoldItem);
     model.cantBeReturnedText = StringUtils::WideToNarrow(I18N::Game::CanTBeReturned);
-    model.allItemTradingText = StringUtils::WideToNarrow(I18N::Game::AllItemTrading);
-    model.canOnlyBeDoneUsingZenText = StringUtils::WideToNarrow(I18N::Game::CanOnlyBeDoneUsingZen);
     model.stillOpeningText = StringUtils::WideToNarrow(I18N::Game::StillOpening);
 }
 
@@ -441,7 +439,9 @@ void mu::ui::window::CMyShopInventory::BlurShopTitleOnOutsideClick()
     if (field == nullptr)
         return;
 
-    if (field->IsPseudoClassSet("focus") && !field->IsPseudoClassSet("hover"))
+    // A lifted finger ends every hover, so a tap on the field is told by where the pointer is.
+    if (field->IsPseudoClassSet("focus") && !field->IsPseudoClassSet("hover") &&
+        !UI::RmlBridge::IsPointerWithin(field))
         field->Blur();
 }
 
@@ -754,6 +754,11 @@ void mu::ui::window::CMyShopInventory::SyncRmlModel()
     syncWide(&MyShopRmlModel::closeTooltip, "close_tooltip", I18N::Game::Closed);
 
     syncBool(&MyShopRmlModel::showStillOpening, "show_still_opening", m_EnablePersonalShop);
+
+    const bool zenOnly = !GameLogic::PersonalShop::AreOtherPricesThanZenAllowed();
+    syncWide(&MyShopRmlModel::allItemTradingText, "all_item_trading_text", zenOnly ? I18N::Game::AllItemTrading : L"");
+    syncWide(&MyShopRmlModel::canOnlyBeDoneUsingZenText, "can_only_be_done_using_zen_text",
+             zenOnly ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
 }
 
 bool mu::ui::window::CMyShopInventory::Render()

@@ -10270,4 +10270,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchGroupSettings" xml:space="preserve">
     <value>Ajustes</value>
   </data>
+  <data name="TradeCoinsEnterAmount" xml:space="preserve">
+    <value>Quanto quer oferecer? (0 retira)</value>
+  </data>
 </root>

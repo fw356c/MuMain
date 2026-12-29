@@ -88,6 +88,22 @@ HeldItemPlace PlaceHeldItem(const GridGeometry& grid, float pointerX, float poin
     grid.ItemCellOf(static_cast<float>(place.left), static_cast<float>(place.top), place.column, place.row);
     return place;
 }
+
+HeldItemPlace KeepInGrid(const GridGeometry& grid, float pointerX, float pointerY, int width, int height,
+                         HeldItemPlace place)
+{
+    if (!grid.Contains(pointerX, pointerY) || width > grid.Columns() || height > grid.Rows())
+        return place;
+
+    const int column = std::clamp(place.column, 0, grid.Columns() - width);
+    const int row = std::clamp(place.row, 0, grid.Rows() - height);
+    if (column == place.column && row == place.row)
+        return place;
+
+    const GridRect box = grid.CellsRect(column, row, width, height);
+    return {static_cast<int>(std::lround(box.x)), static_cast<int>(std::lround(box.y)), column, row};
+}
+
 namespace Paging
 {
 int ShownRows(float drawnHeight, float pitchY, int rows)

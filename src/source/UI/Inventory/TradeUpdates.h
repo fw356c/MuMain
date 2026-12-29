@@ -4,6 +4,11 @@
 #include <span>
 #include <string_view>
 
+namespace GameLogic::PersonalShop
+{
+struct ItemPrice;
+}
+
 // Trade changes the server reports, applied to the trade window's own state. Item slots are the
 // trade grid's; item data is the item's serialized form, borrowed for the call.
 namespace UI::Trade
@@ -51,6 +56,8 @@ void PartnerItemAdded(int slot, std::span<const std::uint8_t> itemData);
 void PartnerItemRemoved(int slot);
 void OwnGoldAnswered(bool accepted);
 void PartnerGoldChanged(int gold);
+// The account coins which this player or the partner offers now; amount 0: none.
+void CoinsChanged(bool isOwnOffer, const GameLogic::PersonalShop::ItemPrice& coins);
 void PartnerConfirmChanged(PartnerConfirm state);
 void Closed(CloseReason reason);
 }

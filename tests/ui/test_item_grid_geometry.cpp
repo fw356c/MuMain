@@ -210,6 +210,29 @@ TEST_CASE("a held item keeps each axis's own pitch in a grid of non-square cells
     CHECK(place.row == 1);
 }
 
+TEST_CASE("an item held by its middle stays in the grid at a tap on an edge cell")
+{
+    using UI::Items::KeepInGrid;
+    const GridGeometry grid{100.f, 200.f, 20.f, 20.f, 8, 4};
+    const PickupAnchor middle{1.f, 1.5f}; // of a 2x3 item
+
+    // A tap on the first cell, and one on the last.
+    const HeldItemPlace first = KeepInGrid(grid, 105.f, 205.f, 2, 3, PlaceHeldItem(grid, 105.f, 205.f, middle));
+    CHECK(first.column == 0);
+    CHECK(first.row == 0);
+    CHECK(first.left == 100);
+    CHECK(first.top == 200);
+    const HeldItemPlace last = KeepInGrid(grid, 255.f, 275.f, 2, 3, PlaceHeldItem(grid, 255.f, 275.f, middle));
+    CHECK(last.column == 6);
+    CHECK(last.row == 1);
+
+    // Inside, the place is the finger's; outside of the grid, it isn't pulled in.
+    const HeldItemPlace inside = PlaceHeldItem(grid, 180.f, 240.f, middle);
+    CHECK(KeepInGrid(grid, 180.f, 240.f, 2, 3, inside).column == inside.column);
+    const HeldItemPlace outside = PlaceHeldItem(grid, 60.f, 210.f, middle);
+    CHECK(KeepInGrid(grid, 60.f, 210.f, 2, 3, outside).column == outside.column);
+}
+
 TEST_CASE("an 8x15 grid shown 8 rows at a time has two pages sharing a row")
 {
     using namespace UI::Items::Paging;

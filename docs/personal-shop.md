@@ -47,3 +47,15 @@ counts as one piece, and the jewel bundles of the jewel mix as their number of
 pieces. The server doesn't split bundles and gives no change, so the buyer
 needs items which match the price exactly. When the items or coins are not
 enough, the server says which amount is missing.
+
+## Trading
+
+The account coins which the server allows for prices can also be offered in a
+trade between two players: the zen button of the trade window opens the amount
+dialog, whose "Currency" button chooses between zen and the coins. The offered
+coins are shown beside the zen; an amount of 0 takes them back. Jewels aren't in
+this menu, as they go into the trade as items.
+
+The client sends the offer as C1 FE, and shows what the server answers with the
+same code, for both traders. The server moves the coins between the accounts
+when the trade is finished; until then, they stay in the account.

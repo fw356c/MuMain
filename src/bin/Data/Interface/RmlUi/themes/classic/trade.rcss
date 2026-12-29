@@ -104,6 +104,22 @@
 .gold-text.gold-ten-million { color: #ff0000; }
 #your_gold_text, #my_gold_text { width: auto; }
 
+/* The offered account coins: a line below the zen, which moves the help text of the partner down. */
+.coins-text {
+	position: absolute;
+	left: 60px;
+	width: calc(118px * var(--root-scale));
+	text-align: left;
+	color: rgb(210, 230, 255);
+	font-weight: bold;
+	font-size: 1em;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.coins-text-your { top: 179px; }
+.coins-text-my   { top: 379px; }
+
 @spritesheet trade-classic-accept1-sheet { src: ../../../Classic/Accept_box01.jpg; trade-classic-accept: 0px 0px 24px 24px; }
 @spritesheet trade-classic-accept2-sheet { src: ../../../Classic/Accept_box02.jpg; trade-classic-accepted: 0px 0px 24px 24px; }
 .checkbox-row { position: absolute; width: 24px; height: 24px; }
@@ -141,6 +157,7 @@
 	white-space: normal;
 	pointer-events: none;
 }
+#trade_help.below-coins { top: 194px; }
 .warning-label {
 	display: inline-block;
 	color: #d20000;
