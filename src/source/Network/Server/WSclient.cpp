@@ -2429,6 +2429,7 @@ BOOL ReceiveTeleport(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     o->Angle[2] = ((float)(Data->Angle) - 1.f) * 45.f;
     if (Data->Flag == 0)
     {
+        OnGateRefused();
         CreateTeleportEnd(o);
     }
     else

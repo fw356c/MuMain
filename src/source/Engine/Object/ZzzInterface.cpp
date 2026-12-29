@@ -2798,9 +2798,31 @@ void Attack(CHARACTER* c)
 
 BOOL g_bWhileMovingZone = FALSE;
 DWORD g_dwLatestZoneMoving = 0;
+// The gate the hero entered last, and whether the server refused it: it isn't asked for again before the hero left it.
+static int s_enteredGate = -1;
+static bool s_gateRefused = false;
+
+static bool IsHeroOnGate(const GATE_ATTRIBUTE& gate)
+{
+    return gate.Map == gMapManager.WorldActive && Hero->PositionX >= gate.x1 && Hero->PositionY >= gate.y1 &&
+           Hero->PositionX <= gate.x2 && Hero->PositionY <= gate.y2;
+}
+
+void OnGateRefused()
+{
+    // Above 30 the world isn't drawn, which only the answer to the gate's request ends.
+    if (LoadingWorld <= 30)
+        return;
+    LoadingWorld = 30;
+    g_bWhileMovingZone = FALSE;
+    s_gateRefused = true;
+}
 
 void CheckGate()
 {
+    if (s_gateRefused && !IsHeroOnGate(GateAttribute[s_enteredGate]))
+        s_gateRefused = false;
+
     if ((g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true)) || (gMapManager.IsCursedTemple() && g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, false)))
     {
         return;
@@ -2814,6 +2836,9 @@ void CheckGate()
             if ((Hero->PositionX) >= gs->x1 && (Hero->PositionY) >= gs->y1 &&
                 (Hero->PositionX) <= gs->x2 && (Hero->PositionY) <= gs->y2)
             {
+                if (s_gateRefused && i == s_enteredGate)
+                    continue;
+
                 GATE_ATTRIBUTE* gt = &GateAttribute[gs->Target];
                 if ((LoadingWorld) == 0 && Hero->JumpTime == 0)
                 {
@@ -2891,6 +2916,7 @@ void CheckGate()
                             else
                             {
                                 LoadingWorld = 9999999;
+                                s_enteredGate = i;
 
                                 if (gt->Map == WD_30BATTLECASTLE || gt->Map == WD_31HUNTING_GROUND)
                                 {

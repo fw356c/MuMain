@@ -51,6 +51,8 @@ extern int  ActionTarget;
 extern int   g_iFollowCharacter;
 extern int  HeroTile;
 extern int  LoadingWorld;
+// The server refused the gate the hero entered: the world, hidden since the request, is drawn again.
+void OnGateRefused();
 
 extern int ItemKey;
 extern bool g_bGMObservation;
