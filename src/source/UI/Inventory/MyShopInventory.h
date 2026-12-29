@@ -54,6 +54,10 @@ namespace mu::ui::window
             bool closeLocked = true;
             Rml::String closeTooltip;
 
+            // The names on the Open and Close buttons, which only the touch controls' layout shows.
+            Rml::String openLabel;
+            Rml::String closeLabel;
+
             // Former RenderTextInfo() -- only stillOpening's visibility ever changes at runtime
             // (m_EnablePersonalShop), so every other line here is set once (BuildRmlUi()) and never
             // re-synced. Colors are
@@ -128,6 +132,11 @@ namespace mu::ui::window
         void ResetSubject();
         bool IsEnableInputValueTextBox();
         void SetInputValueTextBox(bool bIsEnable);
+
+        // The touch controls' item actions: asks for a new price of an item in the shop, with the present one filled
+        // in; and moves the item under the pointer to the inventory. Either closes the open shop first.
+        void EditPriceOf(ITEM& item);
+        bool TakeItemOutAtPointer();
 
     public:
         bool InsertItem(int iIndex, std::span<const BYTE> pbyItemPacket);

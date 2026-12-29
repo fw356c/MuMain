@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "UI/Inventory/PurchaseShopInventory.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
@@ -280,16 +281,24 @@ void mu::ui::window::CPurchaseShopInventory::SyncRmlModel()
     // Dynamic: set per-shop-owner via ChangeTitleText() (see WSclient.cpp's shop-open packet handler).
     syncWide(&PurchaseShopRmlModel::shopOwnerText, "shop_owner_text", m_TitleText.c_str());
 
+    // The touch controls' notice says the same in two sentences.
+    const bool touch = Core::Input::Touch::IsEnabled();
     syncWide(&PurchaseShopRmlModel::warningLabel, "warning_label", I18N::Game::Warning);
-    syncWide(&PurchaseShopRmlModel::sellingPriceLine, "selling_price_line", I18N::Game::SellingPriceWhenOpeningTheStore);
-    syncWide(&PurchaseShopRmlModel::verifyLine, "verify_line", I18N::Game::PleaseVerify);
-    syncWide(&PurchaseShopRmlModel::alreadyInStoreLine, "already_in_store_line", I18N::Game::AlreadyInThePersonalStore);
-    syncWide(&PurchaseShopRmlModel::cancelPurchasedLine, "cancel_purchased_line", I18N::Game::CancelPurchasedItem);
-    syncWide(&PurchaseShopRmlModel::cantBeReturnedLine, "cant_be_returned_line", I18N::Game::CanTBeReturned);
+    syncWide(&PurchaseShopRmlModel::sellingPriceLine, "selling_price_line",
+             touch ? I18N::Game::TouchShopCheckPriceToBuy : I18N::Game::SellingPriceWhenOpeningTheStore);
+    syncWide(&PurchaseShopRmlModel::verifyLine, "verify_line",
+             touch ? I18N::Game::TouchShopPurchaseIsFinal : I18N::Game::PleaseVerify);
+    syncWide(&PurchaseShopRmlModel::alreadyInStoreLine, "already_in_store_line",
+             touch ? L"" : I18N::Game::AlreadyInThePersonalStore);
+    syncWide(&PurchaseShopRmlModel::cancelPurchasedLine, "cancel_purchased_line",
+             touch ? L"" : I18N::Game::CancelPurchasedItem);
+    syncWide(&PurchaseShopRmlModel::cantBeReturnedLine, "cant_be_returned_line",
+             touch ? L"" : I18N::Game::CanTBeReturned);
     const bool zenOnly = !GameLogic::PersonalShop::AreOtherPricesThanZenAllowed();
     syncWide(&PurchaseShopRmlModel::allItemTradingLine, "all_item_trading_line",
-             zenOnly ? I18N::Game::AllItemTrading : L"");
-    syncWide(&PurchaseShopRmlModel::zenOnlyLine, "zen_only_line", zenOnly ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
+             zenOnly ? (touch ? I18N::Game::TouchShopZenOnly : I18N::Game::AllItemTrading) : L"");
+    syncWide(&PurchaseShopRmlModel::zenOnlyLine, "zen_only_line",
+             zenOnly && !touch ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
 }
 
 bool mu::ui::window::CPurchaseShopInventory::Render()

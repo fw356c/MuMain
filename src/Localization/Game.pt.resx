@@ -10273,4 +10273,43 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TradeCoinsEnterAmount" xml:space="preserve">
     <value>Quanto quer oferecer? (0 retira)</value>
   </data>
+  <data name="TouchItemChangePrice" xml:space="preserve">
+    <value>Mudar preço</value>
+  </data>
+  <data name="TouchItemOutOfShop" xml:space="preserve">
+    <value>Tirar da loja</value>
+  </data>
+  <data name="ShopPriceLs" xml:space="preserve">
+    <value>Preço: %ls %ls</value>
+  </data>
+  <data name="ShopPriceWholeStackD" xml:space="preserve">
+    <value>Valor pelas %d unidades juntas</value>
+  </data>
+  <data name="TouchShopOpen" xml:space="preserve">
+    <value>Abrir loja</value>
+  </data>
+  <data name="TouchShopClose" xml:space="preserve">
+    <value>Fechar loja</value>
+  </data>
+  <data name="TouchShopRename" xml:space="preserve">
+    <value>Mudar nome</value>
+  </data>
+  <data name="TouchShopIsOpen" xml:space="preserve">
+    <value>Loja aberta</value>
+  </data>
+  <data name="TouchShopCheckPrices" xml:space="preserve">
+    <value>Confira os preços antes de abrir.</value>
+  </data>
+  <data name="TouchShopSaleIsFinal" xml:space="preserve">
+    <value>Item vendido não tem volta.</value>
+  </data>
+  <data name="TouchShopCheckPriceToBuy" xml:space="preserve">
+    <value>Confira o preço antes de comprar.</value>
+  </data>
+  <data name="TouchShopPurchaseIsFinal" xml:space="preserve">
+    <value>Compra feita não tem volta.</value>
+  </data>
+  <data name="TouchShopZenOnly" xml:space="preserve">
+    <value>Vendas só em Zen.</value>
+  </data>
 </root>

@@ -8,7 +8,7 @@ namespace
 {
 constexpr std::array<std::string_view, static_cast<std::size_t>(ItemAction::Count)> ActionNames = {
     "use", "shortcut", "shortcut_slot", "shortcut_back", "apply", "equip",    "unequip",
-    "buy", "sell",     "deposit",       "move",          "drop",  "transfer",
+    "buy", "sell",     "deposit",       "move",          "drop",  "transfer", "change_price",
 };
 
 void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& actions)
@@ -59,6 +59,11 @@ std::vector<ItemAction> ActionsFor(const ItemFacts& facts)
         actions.push_back(ItemAction::Move);
         break;
     case ItemPlace::MyShop:
+        actions.push_back(ItemAction::ChangePrice);
+        if (TransferTargetFor(facts) != TransferTarget::None)
+            actions.push_back(ItemAction::Transfer);
+        actions.push_back(ItemAction::Move);
+        break;
     case ItemPlace::LuckyItem:
         actions.push_back(ItemAction::Move);
         break;
@@ -87,11 +92,11 @@ TransferTarget TransferTargetFor(const ItemFacts& facts)
     case ItemPlace::Storage:
     case ItemPlace::TradeOwn:
     case ItemPlace::Mix:
+    case ItemPlace::MyShop:
         return facts.inventoryOpen ? TransferTarget::Inventory : TransferTarget::None;
     case ItemPlace::Equipment:
     case ItemPlace::NpcShop:
     case ItemPlace::PersonalShop:
-    case ItemPlace::MyShop:
     case ItemPlace::TradeOther:
     case ItemPlace::LuckyItem:
         break;

@@ -1046,10 +1046,7 @@ void mu::ui::window::CInventoryCtrl::UpdateProcess()
     }
 }
 
-namespace
-{
-// The stack count the original drew on an item (RenderNumberOfItem()), or 0 for none.
-int StackCount(const ITEM* pItem)
+int mu::ui::window::CInventoryCtrl::StackCount(const ITEM* pItem)
 {
     const int type = pItem->Type;
     const bool stack = (type >= ITEM_POTION && type <= ITEM_ANTIDOTE)
@@ -1066,6 +1063,8 @@ int StackCount(const ITEM* pItem)
     return 0;
 }
 
+namespace
+{
 const char* TintClass(BYTE colorState)
 {
     switch (colorState)

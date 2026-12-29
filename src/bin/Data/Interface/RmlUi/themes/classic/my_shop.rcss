@@ -132,4 +132,6 @@
 .shop-btn-exit:active { decorator: image(classic-shop-exit-pressed); }
 .shop-btn-open  { left: 48px; decorator: image(classic-shop-open); }
 .shop-btn-close { left: 76px; decorator: image(classic-shop-close); }
+.shop-btn-open .shop-btn-art { decorator: image(classic-shop-open); }
+.shop-btn-close .shop-btn-art { decorator: image(classic-shop-close); }
 #frame_corner_close { display: none; }

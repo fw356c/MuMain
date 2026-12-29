@@ -56,6 +56,9 @@ along as on a PC), so a finger beside the windows never walks the hero.
   left pane and the inventory shows only its bag on the right: the grid, the wallet and the buttons. Each is drawn as
   large as its half allows, the bag about 1.5 times its docked size. The equipment comes back when the other window
   closes.
+- **The personal shops** are drawn only as tall as their parts, so their cells are large. Your own shop's buttons are
+  two named plates, the one for its present state gold: Abrir loja and Fechar loja; while the shop is open the first is
+  Mudar nome (opening it again gives it the typed name) and the notice says Loja aberta. The notice is two sentences.
 - **The 8x15 grids** (the vault, its extension and the NPC shop) are as tall as the bag beside them, so their cells
   are exactly the bag's size: they show 8 rows at a time, in two pages, rows 1-8 and 8-15 (row 8 is on both, so no
   row is ever out of reach; the shop's items stay where the server put them). A strip down the grid's right side
@@ -94,6 +97,8 @@ shows over the item windows (the repair cost still does, in repair mode):
 | Vender | an inventory item while an NPC shop is open | sells it as the right click does; an expensive item asks first |
 | Depositar no banco | a jewel the open jewel bank keeps | deposits one of that kind (the bank takes it from the inventory) |
 | Para o inventário / Para o baú / Para a troca / Para a máquina | a vault item, your own trade offer or a chaos machine item (to the inventory); an inventory item while the vault, the trade or the chaos machine is open (to that window; not with an NPC shop open) | moves it in one tap to the first free place that fits it there, as the right click moves it between two open windows on a PC (the vault's password, the items the trade or the vault refuse, what the machine takes); with no room there the system messages say so |
+| Mudar preço | an item in your own shop | asks for its price as the right click does, with the present price and currency filled in; it closes the open shop first, which has to be opened again |
+| Tirar da loja | an item in your own shop | moves it in one tap to the first free place of the inventory; it closes the open shop first |
 | Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar (at the top, or in the popover's column beside the larger windows) says to tap where it goes and the free places light green in the grids it can go to; the next tap on a cell or a slot drops it there, as a click does, also when the finger rested on the cell a while (no hold shows or right-clicks anything while an item is moved) (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
 | Largar | an inventory item, with no shop, vault, trade or mix open | drops it at the hero's feet after asking; expensive items are refused as on a PC |
 

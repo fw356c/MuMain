@@ -29,6 +29,10 @@ A long menu takes two columns. Choosing a currency, or closing the menu, returns
 to the price dialog and keeps the typed amount. Zen prices below the item's value
 still ask for a confirmation; the other currencies don't.
 
+With the touch controls the dialog repeats the typed price with its thousands apart
+and its currency ("Price: 1,500,000 Zen"), and says for a stack that the price is for
+all its pieces: a shop sells a stack as one item.
+
 Which items can be prices is the server's choice: OpenMU offers the five jewels
 Bless, Soul, Chaos, Creation and Life by default, and its administrators can add
 any other item.

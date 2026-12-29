@@ -51,10 +51,16 @@
 		<div id="btn_exit" class="shop-btn shop-btn-exit" data-event-click="my_shop_exit_click" data-attr-data-hint="exit_tooltip"></div>
 
 		<div id="btn_open" class="shop-btn shop-btn-open" data-class-locked="open_locked"
-		     data-event-click="my_shop_open_click" data-attr-data-hint="open_tooltip"></div>
+		     data-class-lit="!show_still_opening" data-event-click="my_shop_open_click" data-attr-data-hint="open_tooltip">
+			<div class="shop-btn-art"></div>
+			<div class="shop-btn-label"><span class="sharp-text sharp-middle"><span class="native-fit">{{open_label}}</span></span></div>
+		</div>
 
 		<div id="btn_close" class="shop-btn shop-btn-close" data-class-locked="close_locked"
-		     data-event-click="my_shop_close_click" data-attr-data-hint="close_tooltip"></div>
+		     data-class-lit="show_still_opening" data-event-click="my_shop_close_click" data-attr-data-hint="close_tooltip">
+			<div class="shop-btn-art"></div>
+			<div class="shop-btn-label"><span class="sharp-text sharp-middle"><span class="native-fit">{{close_label}}</span></span></div>
+		</div>
 
 		<!-- Former RenderTextInfo(): native's rows, each a block that wraps, in its three
 		     groups inside one bounded pane (shop_notice.rcss). -->

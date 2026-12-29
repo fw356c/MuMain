@@ -10289,4 +10289,43 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TradeCoinsEnterAmount" xml:space="preserve">
     <value>Amount to offer (0 takes it back):</value>
   </data>
+  <data name="TouchItemChangePrice" xml:space="preserve">
+    <value>Change price</value>
+  </data>
+  <data name="TouchItemOutOfShop" xml:space="preserve">
+    <value>Take out of shop</value>
+  </data>
+  <data name="ShopPriceLs" xml:space="preserve">
+    <value>Price: %ls %ls</value>
+  </data>
+  <data name="ShopPriceWholeStackD" xml:space="preserve">
+    <value>For the whole stack of %d</value>
+  </data>
+  <data name="TouchShopOpen" xml:space="preserve">
+    <value>Open shop</value>
+  </data>
+  <data name="TouchShopClose" xml:space="preserve">
+    <value>Close shop</value>
+  </data>
+  <data name="TouchShopRename" xml:space="preserve">
+    <value>Change name</value>
+  </data>
+  <data name="TouchShopIsOpen" xml:space="preserve">
+    <value>Shop is open</value>
+  </data>
+  <data name="TouchShopCheckPrices" xml:space="preserve">
+    <value>Check the prices before opening.</value>
+  </data>
+  <data name="TouchShopSaleIsFinal" xml:space="preserve">
+    <value>A sold item can't be taken back.</value>
+  </data>
+  <data name="TouchShopCheckPriceToBuy" xml:space="preserve">
+    <value>Check the price before buying.</value>
+  </data>
+  <data name="TouchShopPurchaseIsFinal" xml:space="preserve">
+    <value>A purchase can't be undone.</value>
+  </data>
+  <data name="TouchShopZenOnly" xml:space="preserve">
+    <value>This shop only takes Zen.</value>
+  </data>
 </root>

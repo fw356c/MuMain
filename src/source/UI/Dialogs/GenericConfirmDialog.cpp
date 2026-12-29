@@ -550,6 +550,9 @@ void CGenericConfirmDialog::SyncRmlModel()
     for (const auto& line : m_Active.lines)
         newLines.push_back(
             {StringUtils::WideToNarrow(line.text.c_str()), line.bold, UI::RmlBridge::RgbaToCss(line.color)});
+    if (m_Active.input && m_Active.input->describe)
+        newLines.push_back({StringUtils::WideToNarrow(m_Active.input->describe(GetInputText()).c_str()), true,
+                            UI::RmlBridge::RgbaToCss(RGBA(255, 210, 60, 255))});
 
     bool linesChanged = newLines.size() != model.lines.size();
     for (size_t i = 0; i < newLines.size() && !linesChanged; ++i)

@@ -65,6 +65,8 @@
 .shop-btn-exit  { left: 13px; decorator: image(shop-btn-exit); }
 .shop-btn-open  { left: 53px; decorator: image(shop-btn-open); }
 .shop-btn-close { left: 93px; decorator: image(shop-btn-close); }
+.shop-btn-open .shop-btn-art { decorator: image(shop-btn-open); }
+.shop-btn-close .shop-btn-art { decorator: image(shop-btn-close); }
 
 /* Former RenderTextInfo()'s colours; shop_notice.rcss lays the notice out. */
 .myshop-line-still-opening { color: #d78a00; }

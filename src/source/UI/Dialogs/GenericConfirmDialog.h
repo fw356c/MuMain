@@ -87,6 +87,8 @@ namespace mu::ui::window
             // stay unset) that fills the field with this value, read on each click. Unset = no button.
             std::function<std::uint64_t()> maxValue;
             std::wstring initialText;
+            // Text mode only: a bold line under `lines` that follows the typed text. Unset = no line.
+            std::function<std::wstring(const std::wstring& text)> describe;
         };
         std::optional<InputField> input;
 
