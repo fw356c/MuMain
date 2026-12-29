@@ -45,7 +45,7 @@ Assert-File $OpenSsl 'O openssl (vem com o Git para Windows)'
 if (-not $NoUpload) { Assert-File $SshKey 'A chave SSH da VM' }
 
 Write-Host '1/2 Montando e assinando o pacote...'
-$pictures = @(Get-ChildItem -LiteralPath $SkinFolder -File | Where-Object { '.jpg', '.png' -contains $_.Extension } | Sort-Object Name)
+$pictures = @(Get-ChildItem -LiteralPath $SkinFolder -File | Where-Object { '.jpg', '.png', '.ico' -contains $_.Extension } | Sort-Object Name)
 $odd = @($pictures | Where-Object { $_.Name -notmatch '^[A-Za-z0-9._-]+$' })
 if ($odd.Count -gt 0) { throw "Use só letras sem acento, números, ponto, hífen e _ no nome: $($odd.Name -join ', ')" }
 

@@ -65,6 +65,8 @@ them it draws a plain header. After the client's update it downloads them from `
 | File | Size |
 |---|---|
 | `header.jpg` | 1370 x 528: the art (431 px) and the ornamented bar under it |
+| `logo.png` | about 960 x 520, transparent: the server's logo, shown instead of its written name |
+| `icon.ico` | the icon of the window and the taskbar (the file's own icon stays the game's) |
 
 The art is dark while the launcher looks for an update, lights up with the download and is fully lit when Jogar is
 unlocked. The scene (`Ui/Scene/`) stands still when animation effects are off in Windows or over a remote desktop.

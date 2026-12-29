@@ -17,7 +17,6 @@ internal sealed class MainForm : ThemeForm
     private const string TextPlay = "JOGAR";
     private const string TextWaiting = "AGUARDE";
     private const string TextRetry = "TENTAR DE NOVO";
-    private const string ServerName = "MU SEASON 2";
     private const int WindowWidth = 960;
     private const int WindowHeight = 510;
     private const int EdgeMargin = 32;
@@ -155,10 +154,10 @@ internal sealed class MainForm : ThemeForm
 
     private void BuildWindow()
     {
-        Text = "MU Online — Launcher";
+        Text = LauncherTheme.WindowTitle;
         ClientSize = new Size(WindowWidth, WindowHeight);
         StartPosition = FormStartPosition.CenterScreen;
-        Icon = LoadIcon(_environment.ExePath);
+        Icon = _skin.Icon ?? LoadIcon(_environment.ExePath);
 
         const int ActionLeft = WindowWidth - EdgeMargin - ActionWidth;
         const int TextWidth = ActionLeft - ColumnGap - EdgeMargin;
@@ -206,7 +205,7 @@ internal sealed class MainForm : ThemeForm
     private void BuildScene()
     {
         var previous = _scene;
-        _scene = new HeroScene(_skin.Header, ServerName, DeviceDpi / 96.0) { Light = previous?.Light ?? 0 };
+        _scene = new HeroScene(_skin.Header, _skin.Logo, LauncherTheme.ServerName.ToUpperInvariant(), DeviceDpi / 96.0) { Light = previous?.Light ?? 0 };
         previous?.Dispose();
         _scene.ShowStill();
     }
@@ -214,7 +213,7 @@ internal sealed class MainForm : ThemeForm
     private void StartScene()
     {
         _scene?.Dispose();
-        _scene = new HeroScene(_skin.Header, ServerName, DeviceDpi / 96.0);
+        _scene = new HeroScene(_skin.Header, _skin.Logo, LauncherTheme.ServerName.ToUpperInvariant(), DeviceDpi / 96.0);
         Invalidate(true);
         if (!_animated)
         {
@@ -412,8 +411,10 @@ internal sealed class MainForm : ThemeForm
             return;
         }
 
-        _skin.Dispose();
+        var previous = _skin;
         _skin = LauncherSkin.Load(_environment.ClientRoot);
+        Icon = _skin.Icon ?? LoadIcon(_environment.ExePath);
+        previous.Dispose();
         BuildScene();
         IgniteScene();
         Invalidate();

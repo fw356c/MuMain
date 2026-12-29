@@ -29,6 +29,8 @@ internal static class LauncherTheme
     public static readonly Color Error = Color.FromArgb(255, 132, 118);
     public static readonly Color Success = Color.FromArgb(74, 222, 128);
 
+    public const string ServerName = "Mu Skadi";
+    public const string WindowTitle = ServerName + " — Launcher";
     private const string TitleFontResource = "launcher-title.ttf";
     private const string FallbackTitleFontFamily = "Georgia";
     private const string BodyFontFamily = "Segoe UI";

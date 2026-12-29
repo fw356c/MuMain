@@ -15,7 +15,7 @@ picture changes:
 powershell -ExecutionPolicy Bypass -File publish-launcher-skin.ps1 -SshKey C:\path\to\vm.key -SkinFolder C:\path\to\launcher-skin
 ```
 
-The folder must hold `header.jpg` (see [the launcher's README](../launcher/README.md)). `-NoUpload` only builds the pack.
+The folder must hold `header.jpg` and may hold `logo.png` and `icon.ico` (see [the launcher's README](../launcher/README.md)). `-NoUpload` only builds the pack.
 
 The update server gets `launcher-skin/manifest.json` (the PC manifest's format), `manifest.json.sig` and
 `files/launcher-skin/<name>`; its nginx needs the `/launcher-skin/` location of the OpenMU repository's

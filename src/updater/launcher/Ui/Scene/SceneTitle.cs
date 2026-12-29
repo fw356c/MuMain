@@ -1,8 +1,9 @@
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
 namespace MuLauncher.Ui.Scene;
 
-/// <summary>The server's name over the art: it lights up, and a gleam can run along its letters.</summary>
+/// <summary>The server's name or logo over the art: it lights up, and a gleam can run along its letters.</summary>
 internal sealed class SceneTitle : IDisposable
 {
     private const double GleamWidth = 46;
@@ -24,6 +25,23 @@ internal sealed class SceneTitle : IDisposable
         }
 
         _letters = ReadLetters(text, size, area);
+    }
+
+    /// <summary>The logo, as large as fits into `bounds`.</summary>
+    public SceneTitle(Image logo, Rectangle bounds)
+    {
+        var fit = Math.Min(bounds.Width / (double)logo.Width, bounds.Height / (double)logo.Height);
+        var size = new Size(Math.Max(1, (int)(logo.Width * fit)), Math.Max(1, (int)(logo.Height * fit)));
+        _bounds = new Rectangle(bounds.X + (bounds.Width - size.Width) / 2, bounds.Y + (bounds.Height - size.Height) / 2, size.Width, size.Height);
+        _picture = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+        using (var graphics = Graphics.FromImage(_picture))
+        {
+            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            graphics.DrawImage(logo, new Rectangle(Point.Empty, size));
+        }
+
+        _letters = ReadBrightParts(_picture);
     }
 
     /// <summary>`gleam` runs from 0 (before the first letter) to 1 (past the last).</summary>
@@ -63,6 +81,28 @@ internal sealed class SceneTitle : IDisposable
                 row[_bounds.X + x] = LightCanvas.Add(row[_bounds.X + x], Gleam, (int)(strength * strength * _letters[y * _bounds.Width + x]));
             }
         }
+    }
+
+    // Where the logo shines: its bright faces take the gleam, its shadows and the transparent ground don't.
+    private static byte[] ReadBrightParts(Bitmap logo)
+    {
+        using var canvas = new LightCanvas(logo.Width, logo.Height);
+        using (var graphics = Graphics.FromImage(canvas.Picture))
+        {
+            graphics.DrawImage(logo, new Rectangle(0, 0, logo.Width, logo.Height));
+        }
+
+        var bright = new byte[logo.Width * logo.Height];
+        for (var y = 0; y < logo.Height; y++)
+        {
+            var row = canvas.Row(y);
+            for (var x = 0; x < logo.Width; x++)
+            {
+                bright[y * logo.Width + x] = (byte)Math.Max((row[x] >> 16) & 255, Math.Max((row[x] >> 8) & 255, row[x] & 255));
+            }
+        }
+
+        return bright;
     }
 
     private static byte[] ReadLetters(string text, int size, Rectangle area)

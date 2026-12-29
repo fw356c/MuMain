@@ -1,4 +1,5 @@
 using MuLauncher.Core;
+using MuLauncher.Ui;
 
 namespace MuLauncher;
 
@@ -34,7 +35,7 @@ internal static class Program
     {
         if (!RunningLauncher.BringToFront(environment.ExePath))
         {
-            MessageBox.Show("O launcher já está aberto.", "MU Online — Launcher", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("O launcher já está aberto.", LauncherTheme.WindowTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

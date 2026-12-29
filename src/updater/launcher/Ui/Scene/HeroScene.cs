@@ -16,6 +16,7 @@ internal sealed class HeroScene : IDisposable
     private const int TitleTop = 44;
     private const int TitleHeight = 76;
     private const int TitleSize = 46;
+    private static readonly Rectangle LogoArea = new(290, 24, 380, 212);
     private const int Overscan = 10;
 
     private const double MeetingTime = 0.75;
@@ -54,13 +55,15 @@ internal sealed class HeroScene : IDisposable
     private double _nextGleam = double.MaxValue;
     private double _leaving = -1;
 
-    public HeroScene(Image? art, string title, double scale)
+    public HeroScene(Image? art, Image? logo, string title, double scale)
     {
         _hasArt = art is not null;
         _scale = scale;
         _canvas = new LightCanvas(Scaled(Width), Scaled(Height));
         _backdrop = new Backdrop(art, _canvas.Width, _canvas.Height, Scaled(BarHeight), Scaled(Overscan), Scaled(FadeTop), Scaled(LivingHeight));
-        _title = new SceneTitle(title, Scaled(TitleSize), new Rectangle(0, Scaled(TitleTop), _canvas.Width, Scaled(TitleHeight)));
+        _title = logo is not null
+            ? new SceneTitle(logo, new Rectangle(Scaled(LogoArea.X), Scaled(LogoArea.Y), Scaled(LogoArea.Width), Scaled(LogoArea.Height)))
+            : new SceneTitle(title, Scaled(TitleSize), new Rectangle(0, Scaled(TitleTop), _canvas.Width, Scaled(TitleHeight)));
         // The window may paint before the first frame.
         Render();
     }

@@ -17,7 +17,7 @@
     <AssemblyName>MuLauncher</AssemblyName>
     <RootNamespace>MuLauncher</RootNamespace>
     <Product>MuLauncher</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>..\..\source\App\Platform\Windows\icon1.ico</ApplicationIcon>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>

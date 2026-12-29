@@ -11,6 +11,8 @@ internal sealed class LauncherSkin : IDisposable
 {
     public const string FolderName = "launcher-skin";
     private const string HeaderFile = "header.jpg";
+    private const string LogoFile = "logo.png";
+    private const string IconFile = "icon.ico";
 
     private readonly string _folder;
 
@@ -18,10 +20,18 @@ internal sealed class LauncherSkin : IDisposable
     {
         _folder = folder;
         Header = LoadPicture(HeaderFile);
+        Logo = LoadPicture(LogoFile);
+        Icon = LoadIcon();
     }
 
     /// <summary>The art with the ornamented bar under it, 1370 x 528.</summary>
     public Image? Header { get; }
+
+    /// <summary>The server's logo on a transparent ground, shown instead of its written name.</summary>
+    public Image? Logo { get; }
+
+    /// <summary>The icon of the window and the taskbar.</summary>
+    public Icon? Icon { get; }
 
     public static LauncherSkin Load(string clientRoot) => new(Path.Combine(clientRoot, FolderName));
 
@@ -40,5 +50,23 @@ internal sealed class LauncherSkin : IDisposable
         }
     }
 
-    public void Dispose() => Header?.Dispose();
+    public void Dispose()
+    {
+        Header?.Dispose();
+        Logo?.Dispose();
+        Icon?.Dispose();
+    }
+
+    private Icon? LoadIcon()
+    {
+        try
+        {
+            using var stream = new MemoryStream(File.ReadAllBytes(Path.Combine(_folder, IconFile)));
+            return new Icon(stream);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or ExternalException)
+        {
+            return null;
+        }
+    }
 }
