@@ -8,7 +8,9 @@
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Dialogs/GenericMenuDialog.h"
 #include "UI/Core/WindowCommon.h" // g_IsPurchaseShop
+#include "UI/Inventory/HeldItemPlacement.h"
 #include "UI/Inventory/ShopUpdates.h"
+#include "Core/Input/TouchInput.h"
 #include "GameLogic/Items/PersonalShopCurrency.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "I18N/All.h"
@@ -195,6 +197,37 @@ void ShowPriceTypeMenu(const GameLogic::PersonalShop::ItemPrice& current, const 
                       current, typedText);
 }
 
+// The touch controls' price dialog says that a stack is sold as one item, and repeats the typed
+// price with its thousands apart and its currency.
+void DescribePriceForTouch(GenericDialogConfig& cfg, const GameLogic::PersonalShop::ItemPrice& priceType)
+{
+    const ITEM* pricedItem = FindPricedItem();
+    if (const int count = pricedItem != nullptr ? CInventoryCtrl::StackCount(pricedItem) : 0; count > 1)
+    {
+        wchar_t stackLine[MAX_TEXT_LENGTH] = {};
+        mu_swprintf(stackLine, I18N::Game::ShopPriceWholeStackD, count);
+        cfg.lines.push_back({stackLine, false});
+    }
+
+    cfg.input->describe = [priceType](const std::wstring& text) -> std::wstring
+    {
+        const wchar_t* currency = GameLogic::PersonalShop::GetCurrencyName(priceType);
+        const int amount = _wtoi(text.c_str());
+        wchar_t line[MAX_TEXT_LENGTH] = {};
+        if (amount > 0)
+        {
+            wchar_t formatted[64] = {};
+            ::ConvertGold(amount, formatted);
+            mu_swprintf(line, I18N::Game::ShopPriceLs, formatted, currency);
+        }
+        else
+        {
+            mu_swprintf(line, I18N::Game::CurrencyLs, currency);
+        }
+        return line;
+    };
+}
+
 // The price dialog with the given currency. When the server allows other prices than zen, it
 // names the currency in its own line, and its secondary button opens the menu of the currencies.
 void ShowItemPriceDialog(const GameLogic::PersonalShop::ItemPrice& priceType, const std::wstring& initialText)
@@ -207,12 +240,19 @@ void ShowItemPriceDialog(const GameLogic::PersonalShop::ItemPrice& priceType, co
     cfg.input->maxLength = 8;
     cfg.input->numericOnly = true;
     cfg.input->initialText = initialText;
-
-    if (GameLogic::PersonalShop::AreOtherPricesThanZenAllowed())
+    if (Core::Input::Touch::IsEnabled())
+    {
+        DescribePriceForTouch(cfg, priceType);
+    }
+    else if (GameLogic::PersonalShop::AreOtherPricesThanZenAllowed())
     {
         wchar_t currencyLine[MAX_TEXT_LENGTH] = {};
         mu_swprintf(currencyLine, I18N::Game::CurrencyLs, GameLogic::PersonalShop::GetCurrencyName(priceType));
         cfg.lines.push_back({currencyLine, true, RGBA(255, 210, 60, 255)});
+    }
+
+    if (GameLogic::PersonalShop::AreOtherPricesThanZenAllowed())
+    {
         cfg.secondaryLabel = I18N::Game::Currency;
         cfg.onSecondary = [priceType] { ShowPriceTypeMenu(priceType, g_pGenericConfirmDialog->GetInputText()); };
     }
@@ -315,6 +355,8 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
 
     c.Bind("close_locked", &model.closeLocked);
     c.Bind("close_tooltip", &model.closeTooltip);
+    c.Bind("open_label", &model.openLabel);
+    c.Bind("close_label", &model.closeLabel);
 
     c.Bind("show_still_opening", &model.showStillOpening);
     c.Bind("still_opening_text", &model.stillOpeningText);
@@ -386,15 +428,8 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
                             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_INVENTORY_EXT);
                         });
 
-    // Former RenderTextInfo()'s static instructional lines -- set once here, not
-    // re-synced every frame. Only show_still_opening (SyncRmlModel()) reflects live state.
+    // The heading of former RenderTextInfo()'s lines; SyncRmlModel() sets the lines.
     model.warningText = StringUtils::WideToNarrow(I18N::Game::Warning);
-    model.sellingPriceText = StringUtils::WideToNarrow(I18N::Game::SellingPriceWhenOpeningTheStore);
-    model.pleaseVerifyText = StringUtils::WideToNarrow(I18N::Game::PleaseVerify);
-    model.alreadyInStoreText = StringUtils::WideToNarrow(I18N::Game::AlreadyInThePersonalStore);
-    model.cancelSoldText = StringUtils::WideToNarrow(I18N::Game::CancelSoldItem);
-    model.cantBeReturnedText = StringUtils::WideToNarrow(I18N::Game::CanTBeReturned);
-    model.stillOpeningText = StringUtils::WideToNarrow(I18N::Game::StillOpening);
 }
 
 void mu::ui::window::CMyShopInventory::BuildRmlUi()
@@ -656,6 +691,29 @@ bool mu::ui::window::CMyShopInventory::MyShopInventoryProcess()
     return false;
 }
 
+void mu::ui::window::CMyShopInventory::EditPriceOf(ITEM& item)
+{
+    const int index = m_pNewInventoryCtrl->GetIndexByItem(&item);
+    ChangeSourceIndex(index);
+    ChangeTargetIndex(-1);
+    GameLogic::PersonalShop::ItemPrice price;
+    if (GetPersonalItemPrice(index, price, PSHOPWNDTYPE_SALE) && price.Amount > 0)
+        ShowItemPriceDialog(price, std::to_wstring(price.Amount));
+    else
+        ShowPersonalShopItemValueDialog();
+    SetInputValueTextBox(true);
+}
+
+bool mu::ui::window::CMyShopInventory::TakeItemOutAtPointer()
+{
+    // The server moves nothing out of an open shop.
+    if (IsEnablePersonalShop())
+        SocketClient->ToGameServer()->SendPlayerShopClose();
+    return UI::Items::Placement::AutoMoveItemAtCursor(m_pNewInventoryCtrl, STORAGE_TYPE::MYSHOP,
+                                                      g_pMyInventory->GetInventoryCtrl(), STORAGE_TYPE::INVENTORY,
+                                                      [](ITEM*) { return true; });
+}
+
 bool mu::ui::window::CMyShopInventory::UpdateMouseEvent()
 {
     if (m_pNewInventoryCtrl && false == m_pNewInventoryCtrl->UpdateMouseEvent())
@@ -744,6 +802,7 @@ void mu::ui::window::CMyShopInventory::SyncRmlModel()
         if (model.*field != value) { model.*field = value; m_RmlView.MarkDirty(boundName); }
     };
 
+    const bool touch = Core::Input::Touch::IsEnabled();
     syncWide(&MyShopRmlModel::title, "title", I18N::Game::PersonalStore);
     syncWide(&MyShopRmlModel::exitTooltip, "exit_tooltip", I18N::Game::Close388);
 
@@ -753,12 +812,30 @@ void mu::ui::window::CMyShopInventory::SyncRmlModel()
     syncBool(&MyShopRmlModel::closeLocked, "close_locked", !m_EnablePersonalShop);
     syncWide(&MyShopRmlModel::closeTooltip, "close_tooltip", I18N::Game::Closed);
 
+    // Opening an open shop again only gives it the typed name.
+    syncWide(&MyShopRmlModel::openLabel, "open_label",
+             m_EnablePersonalShop ? I18N::Game::TouchShopRename : I18N::Game::TouchShopOpen);
+    syncWide(&MyShopRmlModel::closeLabel, "close_label", I18N::Game::TouchShopClose);
+
     syncBool(&MyShopRmlModel::showStillOpening, "show_still_opening", m_EnablePersonalShop);
+    syncWide(&MyShopRmlModel::stillOpeningText, "still_opening_text",
+             touch ? I18N::Game::TouchShopIsOpen : I18N::Game::StillOpening);
+
+    // The touch controls' notice says the same in two sentences.
+    syncWide(&MyShopRmlModel::sellingPriceText, "selling_price_text",
+             touch ? I18N::Game::TouchShopCheckPrices : I18N::Game::SellingPriceWhenOpeningTheStore);
+    syncWide(&MyShopRmlModel::pleaseVerifyText, "please_verify_text",
+             touch ? I18N::Game::TouchShopSaleIsFinal : I18N::Game::PleaseVerify);
+    syncWide(&MyShopRmlModel::alreadyInStoreText, "already_in_store_text",
+             touch ? L"" : I18N::Game::AlreadyInThePersonalStore);
+    syncWide(&MyShopRmlModel::cancelSoldText, "cancel_sold_text", touch ? L"" : I18N::Game::CancelSoldItem);
+    syncWide(&MyShopRmlModel::cantBeReturnedText, "cant_be_returned_text", touch ? L"" : I18N::Game::CanTBeReturned);
 
     const bool zenOnly = !GameLogic::PersonalShop::AreOtherPricesThanZenAllowed();
-    syncWide(&MyShopRmlModel::allItemTradingText, "all_item_trading_text", zenOnly ? I18N::Game::AllItemTrading : L"");
+    syncWide(&MyShopRmlModel::allItemTradingText, "all_item_trading_text",
+             zenOnly ? (touch ? I18N::Game::TouchShopZenOnly : I18N::Game::AllItemTrading) : L"");
     syncWide(&MyShopRmlModel::canOnlyBeDoneUsingZenText, "can_only_be_done_using_zen_text",
-             zenOnly ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
+             zenOnly && !touch ? I18N::Game::CanOnlyBeDoneUsingZen : L"");
 }
 
 bool mu::ui::window::CMyShopInventory::Render()

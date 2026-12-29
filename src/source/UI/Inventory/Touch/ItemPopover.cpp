@@ -13,6 +13,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/ItemBankWindow.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Inventory/MyShopInventory.h"
 #include "UI/Inventory/PurchaseShopInventory.h"
 #include "UI/NPCs/NPCShop.h"
 #include "UI/Inventory/Touch/ItemTransfer.h"
@@ -109,6 +110,8 @@ const wchar_t* LabelOf(ItemAction action)
         return I18N::Game::TouchItemMove;
     case ItemAction::Drop:
         return I18N::Game::TouchItemDrop;
+    case ItemAction::ChangePrice:
+        return I18N::Game::TouchItemChangePrice;
     case ItemAction::Transfer:
     case ItemAction::ShortcutSlot:
     case ItemAction::Count:
@@ -117,8 +120,10 @@ const wchar_t* LabelOf(ItemAction action)
     return L"";
 }
 
-const wchar_t* TransferLabelOf(TransferTarget to)
+const wchar_t* TransferLabelOf(ItemPlace from, TransferTarget to)
 {
+    if (from == ItemPlace::MyShop)
+        return I18N::Game::TouchItemOutOfShop;
     switch (to)
     {
     case TransferTarget::Inventory:
@@ -503,7 +508,7 @@ std::vector<ItemPopoverButton> ItemPopover::ActionButtons(const ITEM& item) cons
     for (const ItemAction action : ActionsFor(facts))
     {
         const wchar_t* label =
-            action == ItemAction::Transfer ? TransferLabelOf(TransferTargetFor(facts)) : LabelOf(action);
+            action == ItemAction::Transfer ? TransferLabelOf(facts.place, TransferTargetFor(facts)) : LabelOf(action);
         buttons.push_back(
             {.action = Rml::String(ActionName(action)), .label = Narrow(label), .danger = action == ItemAction::Drop});
     }
@@ -637,6 +642,9 @@ void ItemPopover::Perform(ItemAction action, int slot)
         break;
     case ItemAction::Transfer:
         TransferItem(target, *item, TransferTargetFor(FactsFor(target, *item)));
+        break;
+    case ItemAction::ChangePrice:
+        g_pMyShopInventory->EditPriceOf(*item);
         break;
     case ItemAction::Count:
         break;

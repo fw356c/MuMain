@@ -8,6 +8,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/MixInventory.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Inventory/MyShopInventory.h"
 #include "UI/Inventory/StorageInventory.h"
 #include "UI/Inventory/StorageInventoryExt.h"
 #include "UI/Inventory/Trade.h"
@@ -84,6 +85,8 @@ bool ToInventory(const ItemTarget& target)
         return g_pTrade->ProcessMyTradeItemAutoMoveToInventory();
     case ItemPlace::Mix:
         return g_pMixInventory->ProcessMixItemAutoMoveToInventory();
+    case ItemPlace::MyShop:
+        return g_pMyShopInventory->TakeItemOutAtPointer();
     default:
         return false;
     }

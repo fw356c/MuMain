@@ -32,6 +32,8 @@ enum class ItemAction : std::uint8_t
     Drop,
     // In one tap to the first free place of the window it is open with (ItemFacts::transferTo).
     Transfer,
+    // Asks for a new price of an item in the hero's own personal shop.
+    ChangePrice,
     Count,
 };
 
@@ -88,9 +90,9 @@ struct ItemFacts
     bool mixOpen = false;
 };
 
-// Where the item goes in one tap: from the vault, the own trade offer or the chaos machine to the inventory; from the
-// inventory to the vault, the trade or the chaos machine open with it. None for the shops (they buy and sell) and the
-// equipment (Unequip).
+// Where the item goes in one tap: from the vault, the own trade offer, the chaos machine or the own shop to the
+// inventory; from the inventory to the vault, the trade or the chaos machine open with it. None for the others' shops
+// (they buy and sell) and the equipment (Unequip).
 [[nodiscard]] TransferTarget TransferTargetFor(const ItemFacts& facts);
 
 // The actions for the item, in the order the popover lists them. ShortcutSlot and ShortcutBack are never among them:

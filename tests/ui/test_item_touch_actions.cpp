@@ -160,7 +160,7 @@ TEST_CASE("No one-tap move with a shop, for equipment, or with nothing to move t
     facts.inventoryOpen = true;
     CHECK(TransferTargetFor(facts) == TransferTarget::None);
     facts.place = ItemPlace::MyShop;
-    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);
     facts.place = ItemPlace::TradeOther;
     CHECK(TransferTargetFor(facts) == TransferTarget::None);
     facts.place = ItemPlace::Storage;
@@ -262,4 +262,14 @@ TEST_CASE("Items that don't fit packed are left alone")
     CHECK(SortedPlaces(4, 2, items));
     CHECK_FALSE(SortedPlaces(3, 3, items));
     CHECK_FALSE(PlanSort(3, 3, items));
+}
+
+TEST_CASE("The own shop's item offers a new price, the way out of the shop and a move")
+{
+    ItemFacts facts;
+    facts.place = ItemPlace::MyShop;
+    facts.inventoryOpen = true;
+    CHECK(ActionsFor(facts) == std::vector{ItemAction::ChangePrice, ItemAction::Transfer, ItemAction::Move});
+    facts.inventoryOpen = false;
+    CHECK(ActionsFor(facts) == std::vector{ItemAction::ChangePrice, ItemAction::Move});
 }

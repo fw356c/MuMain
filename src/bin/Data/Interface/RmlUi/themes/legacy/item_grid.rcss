@@ -69,6 +69,9 @@ body.touch .item-cell.drop-target .item-cell-drop { background-color: rgba(60, 1
 	color: #ffffff;
 	font-effect: outline(1px #000000);
 }
+/* As wide as its text box below: left to shrink to fit, it stops at the cell's own unscaled width, and the count runs
+   over into the next cell by the difference. */
+body.touch .item-count-text { width: calc((var(--item-cell) - 2px) * var(--root-scale, 1)); }
 
 /* The count's text box: its cell less 2 units, in the counter-scaled layer's physical px. A count
    wider than that shrinks to fit it (text-fit, RmlNativeTextFit.h), so neighbouring counts never run

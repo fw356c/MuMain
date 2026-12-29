@@ -358,6 +358,8 @@ namespace mu::ui::window
         static void SetTouchMoveTargets(std::vector<const CInventoryCtrl*> grids);
 
         //. PickedItem Control Functions
+        // The stack count the original drew on an item (RenderNumberOfItem()), or 0 for none.
+        static int StackCount(const ITEM* pItem);
         static CPickedItem* GetPickedItem();
         static bool CreatePickedItem(CInventoryCtrl* pSrc, ITEM* pItem, bool preservePickupAnchor = false);
         static void DeletePickedItem();

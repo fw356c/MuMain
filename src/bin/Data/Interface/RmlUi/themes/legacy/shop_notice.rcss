@@ -53,7 +53,63 @@ body.touch #panel.slot-contain #shop_owner_text { top: 34px; }
 body.touch #panel.slot-contain #item_grid,
 body.touch #panel.slot-contain #item_grid_counts { top: 56px; }
 body.touch #panel.slot-contain #item_view { height: 256px; }
-body.touch #panel.slot-contain .shop-notice { left: 18px; top: 140px; --flow-w: 154px; height: calc(42px * var(--root-scale)); }
+body.touch #panel.slot-contain .shop-notice { left: 18px; top: 139px; --flow-w: 154px; height: calc(43px * var(--root-scale)); line-height: 1.35; }
+body.touch #panel.slot-contain .notice-group + .notice-group { margin-top: 0; }
+body.touch #panel.slot-contain .notice-line { font-size: calc(7px * var(--root-scale)); }
 body.touch #panel.slot-contain .shop-btn,
 body.touch #panel.slot-contain .shop-btn-exit { top: 184px; }
-body.touch #panel.slot-contain .shop-still-opening { left: 104px; top: 186px; --flow-w: 76px; --flow-h: 22px; }
+body.touch #panel.slot-contain .shop-still-opening { left: 94px; top: 139px; --flow-w: 78px; --flow-h: 10px; text-align: right; color: #6fe06f; font-effect: outline(1px black); }
+
+/* There the own shop's Open and Close are named: two plates as wide as the grid (the helper's buttons, op1_b_all),
+   each with its chest and its name, the one for the shop's present state gold. The frame's corner closes the window,
+   so the icon that does it too hides. Elsewhere the buttons are their icons alone. */
+@spritesheet shop-plate-sheet
+{
+	src: "../../../op1_b_all.tga";
+	shop-plate: 0px 0px 108px 30px;
+	shop-plate-inner: 8px 7px 92px 16px;
+	shop-plate-active: 0px 60px 108px 30px;
+	shop-plate-active-inner: 8px 67px 92px 16px;
+	shop-plate-gold: 0px 90px 108px 30px;
+	shop-plate-gold-inner: 8px 97px 92px 16px;
+}
+.shop-btn-art, .shop-btn-label { display: none; pointer-events: none; }
+body.touch #panel.slot-contain .shop-btn.shop-btn-exit { display: none; }
+body.touch #panel.slot-contain .shop-btn-open,
+body.touch #panel.slot-contain .shop-btn-close {
+	top: 183px;
+	width: 78px;
+	height: 26px;
+	decorator: ninepatch(shop-plate, shop-plate-inner, 5px 6px 5px 6px);
+}
+body.touch #panel.slot-contain .shop-btn-open { left: 16px; }
+body.touch #panel.slot-contain .shop-btn-close { left: 97px; }
+body.touch #panel.slot-contain .shop-btn.lit { decorator: ninepatch(shop-plate-gold, shop-plate-gold-inner, 5px 6px 5px 6px); }
+body.touch #panel.slot-contain .shop-btn:active { decorator: ninepatch(shop-plate-active, shop-plate-active-inner, 5px 6px 5px 6px); }
+body.touch #panel.slot-contain .shop-btn-art {
+	display: block;
+	position: absolute;
+	left: 5px;
+	top: 4px;
+	width: 18px;
+	height: 18px;
+}
+body.touch #panel.slot-contain .shop-btn-label {
+	display: block;
+	position: absolute;
+	left: 25px;
+	top: 0;
+	width: 49px;
+	height: 26px;
+}
+body.touch #panel.slot-contain .shop-btn-label .sharp-text {
+	position: absolute;
+	left: 0;
+	width: calc(49px * var(--root-scale));
+	font-size: calc(7.4px * var(--root-scale));
+	font-weight: bold;
+	text-align: center;
+	color: #ffe6a0;
+	font-effect: outline(1px black);
+}
+body.touch #panel.slot-contain .shop-btn.lit .shop-btn-label .sharp-text { color: #ffffff; }
