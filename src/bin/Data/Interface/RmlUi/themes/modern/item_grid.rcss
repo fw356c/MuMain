@@ -48,6 +48,9 @@ body.touch .item-cell.drop-target .item-cell-drop { background-color: rgba(60, 1
 	position: absolute;
 	right: 0;
 	top: 1px;
+	/* As wide as its text box below: left to shrink to fit, it stops at the cell's own unscaled width, and the count runs
+	   over into the next cell by the difference. */
+	width: calc((var(--item-cell) - 2px) * var(--root-scale, 1));
 	transform-origin: right top;
 	white-space: nowrap;
 	font-weight: bold;

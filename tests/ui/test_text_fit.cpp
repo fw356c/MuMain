@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include <doctest.h>
 #include "RmlLayoutFixture.h"
+#include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlNativeTextFit.h"
 #include "UI/RmlBridge/RmlTheme.h"
 
@@ -183,4 +184,44 @@ TEST_CASE("text-fit fits an element created after the first pass [ui][text-fit]"
 
     CHECK(addedElement->GetComputedValues().font_size() < 40.f);
     CHECK(TextWidth(addedElement) <= addedElement->GetBox().GetSize(Rml::BoxArea::Content).x + 1.f);
+}
+
+TEST_CASE("an item's stack count stays inside its cell at any window scale [ui][text-fit]")
+{
+    TextFitFixture fixture;
+    for (const std::string theme : {"classic", "legacy", "modern"})
+    {
+        for (const std::string scale : {"1", "2.25", "3"})
+        {
+            CAPTURE(theme);
+            CAPTURE(scale);
+            UI::RmlBridge::SetActiveThemeName(theme);
+            const std::string sheets = std::string("Data/Interface/RmlUi/themes/") + theme;
+            auto* document = fixture.LoadMarkup(
+                "<rml><head><link type=\"text/rcss\" href=\"" + sheets +
+                "/base.rcss\"/><link type=\"text/rcss\" href=\"" + sheets +
+                "/item_grid.rcss\"/><style>body { margin: 0; font-family: 'Liberation Sans'; } #panel { position: "
+                "absolute; left: 0; top: 0; "
+                "width: 190px; height: 429px; transform-origin: left top; transform: scale(var(--root-scale, 1)); }"
+                "</style></head><body><div id=\"panel\" style=\"--root-scale: " +
+                scale +
+                ";\">"
+                "<div class=\"item-grid-counts\" style=\"left: 15px; top: 200px; width: 160px; height: 160px;\">"
+                "<div id=\"cell\" class=\"item-count\"><span class=\"item-count-text counter-scaled\" "
+                "style=\"font-size: 14px;\"><span id=\"fit\" class=\"item-count-fit text-fit\">255</span></span></div>"
+                "</div></div></body></rml>");
+            UI::RmlBridge::FitNativeTextToBoxes(fixture.context);
+            fixture.Refresh();
+
+            Rml::Vector2f cellOffset, cellSize, countOffset, countSize;
+            REQUIRE(UI::RmlBridge::DrawnContentBox(*document->GetElementById("cell"), cellOffset, cellSize));
+            REQUIRE(UI::RmlBridge::DrawnContentBox(*document->GetElementById("fit"), countOffset, countSize));
+            CHECK(cellSize.x == doctest::Approx(20.f * std::stof(scale)).epsilon(0.01));
+            CHECK(countOffset.x >= cellOffset.x);
+            CHECK(countOffset.x + countSize.x <= cellOffset.x + cellSize.x + 0.5f);
+            CHECK(TextWidth(document->GetElementById("fit")) <= countSize.x + 0.5f);
+            document->Close();
+            fixture.Refresh();
+        }
+    }
 }
