@@ -29,6 +29,9 @@
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Character/CriticalDamageRateLine.h"
+#include "UI/Character/HintLines.h"
+#include "UI/Character/StatLineFormats.h"
+#include "Core/Input/TouchInput.h"
 #include "GameLogic/Pets/PetStats.h"
 #include "GameLogic/Combat/CriticalDamageBonus.h"
 #include "GameLogic/Combat/CriticalDamageRate.h"
@@ -123,6 +126,15 @@ void mu::ui::window::CCharacterInfoWindow::BindRmlModel(Rml::DataModelConstructo
     model.textPx = UI::Scaling::NativeTextPixelSize(UI::Scaling::FontRole::Normal, static_cast<int>(WindowWidth),
                                                     static_cast<int>(WindowHeight));
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_class_line", &model.touchClassLine);
+    c.Bind("touch_points", &model.touchPoints);
+    c.Bind("touch_points_label", &model.touchPointsLabel);
+    c.Bind("touch_exp", &model.touchExp);
+    c.Bind("touch_fruits", &model.touchFruits);
+    c.Bind("touch_quests_label", &model.touchQuestsLabel);
+    c.Bind("window_title", &model.windowTitle);
 
     c.Bind("can_level_up", &model.canLevelUp);
     c.Bind("show_charisma", &model.showCharisma);
@@ -201,10 +213,15 @@ void mu::ui::window::CCharacterInfoWindow::BindRmlModel(Rml::DataModelConstructo
 
 void mu::ui::window::CCharacterInfoWindow::SetStaticTexts(CharacterInfoRmlModel& model)
 {
-    model.strLabel = StringUtils::WideToNarrow(I18N::Game::STR);
-    model.agiLabel = StringUtils::WideToNarrow(I18N::Game::AGI);
-    model.vitLabel = StringUtils::WideToNarrow(I18N::Game::STA);
-    model.eneLabel = StringUtils::WideToNarrow(I18N::Game::ENG);
+    // The touch layout has room for the attributes' whole names.
+    const bool touch = Core::Input::Touch::IsEnabled();
+    model.strLabel = StringUtils::WideToNarrow(touch ? I18N::Game::TouchStrength : I18N::Game::STR);
+    model.agiLabel = StringUtils::WideToNarrow(touch ? I18N::Game::TouchAgility : I18N::Game::AGI);
+    model.vitLabel = StringUtils::WideToNarrow(touch ? I18N::Game::TouchVitality : I18N::Game::STA);
+    model.eneLabel = StringUtils::WideToNarrow(touch ? I18N::Game::TouchEnergy : I18N::Game::ENG);
+    model.windowTitle = StringUtils::WideToNarrow(I18N::Game::Character);
+    model.touchPointsLabel = StringUtils::WideToNarrow(I18N::Game::TouchPointsToSpend);
+    model.touchQuestsLabel = StringUtils::WideToNarrow(I18N::Game::TouchQuests);
     model.cmdLabel = StringUtils::WideToNarrow(I18N::Game::Command);
 
     wchar_t strText[256];
@@ -225,8 +242,9 @@ void mu::ui::window::CCharacterInfoWindow::SyncChangedTexts()
     m_CriticalHitTexts.Invalidate();
     m_CommandHintTexts.Invalidate();
     SetStaticTexts(m_RmlView.GetModel());
-    for (const char* field : {"str_label", "agi_label", "vit_label", "ene_label", "cmd_label", "exit_tooltip",
-                              "quest_tooltip", "pet_tooltip", "masterlevel_tooltip"})
+    for (const char* field :
+         {"str_label", "agi_label", "vit_label", "ene_label", "cmd_label", "exit_tooltip", "quest_tooltip",
+          "pet_tooltip", "masterlevel_tooltip", "window_title", "touch_points_label", "touch_quests_label"})
     {
         m_RmlView.MarkDirty(field);
     }
@@ -454,15 +472,37 @@ void mu::ui::window::CCharacterInfoWindow::SyncRmlModel()
     ShowLineHint();
 }
 
+void mu::ui::window::CCharacterInfoWindow::BuildTouchTableTexts(int addChance, int removeChance)
+{
+    // As point_text, no fruit counts below level 10.
+    const bool fruits = CharacterAttribute->Level > 9;
+    wchar_t text[256];
+    mu_swprintf(text, I18N::Game::TouchFruits, fruits ? CharacterAttribute->AddPoint : 0,
+                fruits ? CharacterAttribute->MaxAddPoint : 0, fruits ? CharacterAttribute->wMinusPoint : 0,
+                fruits ? CharacterAttribute->wMaxMinusPoint : 0, addChance, removeChance);
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::touchFruits, "touch_fruits", StringUtils::WideToNarrow(text));
+    mu_swprintf(text, I18N::Game::TouchExperience, static_cast<unsigned long long>(CharacterAttribute->Experience),
+                static_cast<unsigned long long>(CharacterAttribute->NextExperience));
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::touchExp, "touch_exp", StringUtils::WideToNarrow(text));
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::touchPoints, "touch_points",
+              Rml::String(std::to_string(CharacterAttribute->LevelUpPoint)));
+}
+
 void mu::ui::window::CCharacterInfoWindow::BuildCriticalHits()
 {
     const UI::Character::CriticalHitTexts::Parts parts{GameLogic::Combat::GetHeroCriticalDamageRate(),
                                                        GameLogic::Combat::GetHeroCriticalDamageBonus(),
                                                        GameLogic::Combat::GetHeroExcellentDamageBonus(), m_DamageRange};
     m_CriticalHitTexts.Update(parts);
-    const UI::Character::CriticalDamageRateLine& line = m_CriticalHitTexts.RateLine();
-
     auto& model = m_RmlView.GetModel();
+    UI::Character::CriticalDamageRateLine line = m_CriticalHitTexts.RateLine();
+    if (model.touch)
+    {
+        line.text = parts.rate.Buff() > 0
+                        ? UI::Character::FormatHintText(I18N::Game::TouchStatCriticalPlus, parts.rate.Items(),
+                                                        parts.rate.Buff())
+                        : UI::Character::FormatHintText(I18N::Game::TouchStatCritical, parts.rate.Items());
+    }
     // A theme reload makes a new model, so the line is compared with the model's, not with what was built.
     if (model.criticalDamageRateLine.text != line.text || model.criticalDamageRateLine.source != line.source)
     {
@@ -544,6 +584,14 @@ void mu::ui::window::CCharacterInfoWindow::BuildSubjectTexts()
     mu_swprintf(strClassName, L"(%ls)", gCharacterManager.GetCharacterClassText(CharacterAttribute->Class));
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::classNameText, "classname_text",
               StringUtils::WideToNarrow(strClassName));
+    if (model.touch)
+    {
+        mu_swprintf(strClassName, I18N::Game::TouchCharacterLine,
+                    gCharacterManager.GetCharacterClassText(CharacterAttribute->Class), CharacterAttribute->Level,
+                    CharacterAttribute->Resets);
+        SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::touchClassLine, "touch_class_line",
+                  StringUtils::WideToNarrow(strClassName));
+    }
 
     // Every frame: the cached title, copied only when it changed.
     const std::string& serverTitle =
@@ -681,11 +729,14 @@ void mu::ui::window::CCharacterInfoWindow::BuildTableTexts()
               StringUtils::WideToNarrow(strPointProbability));
 
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::pointText, "point_text", StringUtils::WideToNarrow(strPoint));
+    if (model.touch)
+        BuildTouchTableTexts(iAddPoint, iMinusPoint);
 }
 
 void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 {
     auto& model = m_RmlView.GetModel();
+    const UI::Character::StatLineFormats formats = UI::Character::GetStatLineFormats(Core::Input::Touch::IsEnabled());
 
     WORD wStrength;
 
@@ -968,22 +1019,24 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     {
         if (iAttackDamageMin + iMinIndex >= iAttackDamageMax + iMaxIndex)
         {
-            mu_swprintf(strAttakMamage, I18N::Game::DmgRateDDD, iAttackDamageMax + iMaxIndex, iAttackDamageMax + iMaxIndex, iAttackRating);
+            mu_swprintf(strAttakMamage, formats.damageRate, iAttackDamageMax + iMaxIndex, iAttackDamageMax + iMaxIndex,
+                        iAttackRating);
         }
         else
         {
-            mu_swprintf(strAttakMamage, I18N::Game::DmgRateDDD, iAttackDamageMin + iMinIndex, iAttackDamageMax + iMaxIndex, iAttackRating);
+            mu_swprintf(strAttakMamage, formats.damageRate, iAttackDamageMin + iMinIndex, iAttackDamageMax + iMaxIndex,
+                        iAttackRating);
         }
     }
     else
     {
         if (iAttackDamageMin + iMinIndex >= iAttackDamageMax + iMaxIndex)
         {
-            mu_swprintf(strAttakMamage, I18N::Game::DmgDD, iAttackDamageMax + iMaxIndex, iAttackDamageMax + iMaxIndex);
+            mu_swprintf(strAttakMamage, formats.damage, iAttackDamageMax + iMaxIndex, iAttackDamageMax + iMaxIndex);
         }
         else
         {
-            mu_swprintf(strAttakMamage, I18N::Game::DmgDD, iAttackDamageMin + iMinIndex, iAttackDamageMax + iMaxIndex);
+            mu_swprintf(strAttakMamage, formats.damage, iAttackDamageMin + iMinIndex, iAttackDamageMax + iMaxIndex);
         }
     }
 
@@ -1012,11 +1065,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     {
         if (itemoption380Attack != 0 || iAttackPowerRate != 0)
         {
-            mu_swprintf(strAttakMamage, I18N::Game::AttackRateDD, iAttackRatingPK, itemoption380Attack + iAttackPowerRate);
+            mu_swprintf(strAttakMamage, formats.hitPlus, iAttackRatingPK, itemoption380Attack + iAttackPowerRate);
         }
         else
         {
-            mu_swprintf(strAttakMamage, I18N::Game::AttackRateD, iAttackRatingPK);
+            mu_swprintf(strAttakMamage, formats.hit, iAttackRatingPK);
         }
 
         model.strLines.push_back({ StringUtils::WideToNarrow(strAttakMamage), attackDamageSource });
@@ -1194,18 +1247,19 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         {
             if (nAdd_FulBlocking)
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense,
-                    defenseSuccessRate, (defenseSuccessRate) / 10 + nAdd_FulBlocking);
+                mu_swprintf(strBlocking, formats.defenseRatePlus, t_adjdef + maxdefense + iChangeRingAddDefense,
+                            defenseSuccessRate, (defenseSuccessRate) / 10 + nAdd_FulBlocking);
             }
             else
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense,
-                    defenseSuccessRate, (defenseSuccessRate) / 10);
+                mu_swprintf(strBlocking, formats.defenseRatePlus, t_adjdef + maxdefense + iChangeRingAddDefense,
+                            defenseSuccessRate, (defenseSuccessRate) / 10);
             }
         }
         else
         {
-            mu_swprintf(strBlocking, I18N::Game::DefenseDD, t_adjdef + maxdefense + iChangeRingAddDefense, (t_adjdef + iChangeRingAddDefense) / 10);
+            mu_swprintf(strBlocking, formats.defenseBonus, t_adjdef + maxdefense + iChangeRingAddDefense,
+                        (t_adjdef + iChangeRingAddDefense) / 10);
         }
     }
     else
@@ -1214,16 +1268,18 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         {
             if (nAdd_FulBlocking)
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense, defenseSuccessRate, nAdd_FulBlocking);
+                mu_swprintf(strBlocking, formats.defenseRatePlus, t_adjdef + maxdefense + iChangeRingAddDefense,
+                            defenseSuccessRate, nAdd_FulBlocking);
             }
             else
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDD, t_adjdef + maxdefense + iChangeRingAddDefense, defenseSuccessRate);
+                mu_swprintf(strBlocking, formats.defenseRate, t_adjdef + maxdefense + iChangeRingAddDefense,
+                            defenseSuccessRate);
             }
         }
         else
         {
-            mu_swprintf(strBlocking, I18N::Game::DefenseD, t_adjdef + maxdefense + iChangeRingAddDefense);
+            mu_swprintf(strBlocking, formats.defense, t_adjdef + maxdefense + iChangeRingAddDefense);
         }
     }
 
@@ -1247,7 +1303,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     WORD wAttackSpeed = CLASS_WIZARD == iBaseClass || CLASS_SUMMONER == iBaseClass
         ? CharacterAttribute->MagicSpeed : CharacterAttribute->AttackSpeed;
 
-    mu_swprintf(strBlocking, I18N::Game::AttackSpeedD, wAttackSpeed);
+    mu_swprintf(strBlocking, formats.attackSpeed, wAttackSpeed);
 
     const char* attackSpeedSource = "base";
     if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin1))
@@ -1275,11 +1331,14 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     if (itemoption380Defense != 0 || iDefenseRate != 0)
     {
-        mu_swprintf(strBlocking, I18N::Game::DefenseRateDD2110, CharacterAttribute->SuccessfulBlockingPK + add_defense_success_rate_pvp, itemoption380Defense + iDefenseRate);
+        mu_swprintf(strBlocking, formats.blockPlus,
+                    CharacterAttribute->SuccessfulBlockingPK + add_defense_success_rate_pvp,
+                    itemoption380Defense + iDefenseRate);
     }
     else
     {
-        mu_swprintf(strBlocking, I18N::Game::DefenseRateD, CharacterAttribute->SuccessfulBlockingPK + add_defense_success_rate_pvp);
+        mu_swprintf(strBlocking, formats.block,
+                    CharacterAttribute->SuccessfulBlockingPK + add_defense_success_rate_pvp);
     }
     model.agiLines.push_back({ StringUtils::WideToNarrow(strBlocking), "base" });
     m_RmlView.MarkDirty("agi_lines");
@@ -1313,11 +1372,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
     {
-        mu_swprintf(strVitality, I18N::Game::HPDD, CharacterAttribute->Life, Master_Level_Data.wMaxLife);
+        mu_swprintf(strVitality, formats.life, CharacterAttribute->Life, Master_Level_Data.wMaxLife);
     }
     else
     {
-        mu_swprintf(strVitality, I18N::Game::HPDD, CharacterAttribute->Life, CharacterAttribute->LifeMax);
+        mu_swprintf(strVitality, formats.life, CharacterAttribute->Life, CharacterAttribute->LifeMax);
     }
 
     const char* hpSource = "base";
@@ -1369,10 +1428,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
     {
-        mu_swprintf(strEnergy, I18N::Game::ManaDD, CharacterAttribute->Mana, Master_Level_Data.wMaxMana);
+        mu_swprintf(strEnergy, formats.mana, CharacterAttribute->Mana, Master_Level_Data.wMaxMana);
     }
     else
-        mu_swprintf(strEnergy, I18N::Game::ManaDD, CharacterAttribute->Mana, CharacterAttribute->ManaMax);
+        mu_swprintf(strEnergy, formats.mana, CharacterAttribute->Mana, CharacterAttribute->ManaMax);
 
     const char* manaSource = "base";
     if (g_isCharacterBuff((&Hero->Object), eBuff_Hellowin5))
@@ -1518,11 +1577,12 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             float   percent = CalcDurabilityPercent(pWeaponRight->Durability, p->MagicDur, pWeaponRight->Level, pWeaponRight->ExcellentFlags, pWeaponRight->AncientDiscriminator);
 
             magicPercent = magicPercent - magicPercent * percent;
-            mu_swprintf(strEnergy, I18N::Game::WizardryDmgDDD, iMagicDamageMin + maxMg, iMagicDamageMax + maxMg, (int)((iMagicDamageMaxInitial + maxMg) * magicPercent));
+            mu_swprintf(strEnergy, formats.wizardryPlus, iMagicDamageMin + maxMg, iMagicDamageMax + maxMg,
+                        (int)((iMagicDamageMaxInitial + maxMg) * magicPercent));
         }
         else
         {
-            mu_swprintf(strEnergy, I18N::Game::WizardryDmgDD216, iMagicDamageMin + maxMg, iMagicDamageMax + maxMg);
+            mu_swprintf(strEnergy, formats.wizardry, iMagicDamageMin + maxMg, iMagicDamageMax + maxMg);
         }
 
         const char* magicDamageSource = "base";
@@ -1637,18 +1697,18 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     if (iBaseClass == CLASS_KNIGHT)
     {
         // The Season 2 server (the MuAegis formulas): 200% + energy / 15, up to 500%.
-        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, (std::min)(200 + (wEnergy / 15), 500));
+        mu_swprintf(strEnergy, formats.skillDamage, (std::min)(200 + (wEnergy / 15), 500));
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
     }
     if (iBaseClass == CLASS_DARK)
     {
-        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, 200);
+        mu_swprintf(strEnergy, formats.skillDamage, 200);
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
     }
     if (iBaseClass == CLASS_DARK_LORD)
     {
         // The Season 2 server (the MuAegis formulas): 200% + energy / 20, up to 500%.
-        mu_swprintf(strEnergy, I18N::Game::SkillDamageD, (std::min)(200 + (wEnergy / 20), 500));
+        mu_swprintf(strEnergy, formats.skillDamage, (std::min)(200 + (wEnergy / 20), 500));
         model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
     }
 

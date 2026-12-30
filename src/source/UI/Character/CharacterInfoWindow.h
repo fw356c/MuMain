@@ -127,6 +127,8 @@ namespace mu::ui::window
         void BuildSubjectTexts();
         void BuildTableTexts();
         void BuildAttributeLines();
+        // The touch layout's experience, fruits and points to spend; the fruits' chances in percent.
+        void BuildTouchTableTexts(int addChance, int removeChance);
         // The critical damage rate's line under the strength's lines and the damage line's colour while the hero's
         // own Increase Critical Damage is on.
         void BuildCriticalHits();
@@ -175,6 +177,11 @@ namespace mu::ui::window
             StatLine criticalDamageRateLine;
 
             bool masterLevelEnabled = false;
+
+            // The touch layout (body.touch): a wide window with the attributes' rows, in dp.
+            bool touch = false;
+            Rml::String windowTitle, touchClassLine, touchPoints, touchPointsLabel, touchExp, touchFruits,
+                touchQuestsLabel;
 
             // Set when the model is bound and again after a language switch (SyncChangedTexts).
             Rml::String exitTooltip, questTooltip, petTooltip, masterLevelTooltip;

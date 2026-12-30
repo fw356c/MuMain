@@ -16,12 +16,14 @@
 	     so the glyphs are rasterised at that size instead of being enlarged. Positions and box
 	     widths stay in reference px; each leaf's transform-origin (character_info.rcss) keeps it
 	     anchored to the edge or centre its text is aligned to. -->
-	<div id="panel" data-model="character_info" data-class-vitality-two-lines="vit_lines.size > 1" data-style---text-px="text_px + 'px'">
+	<div class="t-dim" data-model="character_info" data-event-click="window_close"></div>
+	<div id="panel" data-model="character_info" data-class-t-win="touch" data-class-vitality-two-lines="vit_lines.size > 1" data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<!-- The header leaves centre in a box as wide as #panel: counter-scaled, it must be
 		     --root-scale times wider and shifted back by half the growth (character_info.rcss), or a
 		     long server name wraps instead of staying centred on one line. -->
@@ -108,6 +110,79 @@
 		<div id="btn_masterlevel" class="info-btn info-btn-masterlevel" data-class-locked="!master_level_enabled"
 		     data-event-click="chainfo_click_masterlevel" data-attr-data-hint="masterlevel_tooltip"></div>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
+		</div>
+
+		<!-- The touch layout (themes/legacy/base.rcss's .t-win): who, the points to spend, a row for each attribute with
+		     its derived values beside it and its + at the end, the experience and the fruits. -->
+		<div class="t-only" data-if="touch" data-class-dark-lord="show_charisma" id="ci_touch">
+			<div class="t-title">{{window_title}}</div>
+			<div class="t-close" data-event-click="window_close"><div class="t-close-mark"></div></div>
+			<div id="ci_who">
+				<div id="ci_name_line"><span id="ci_name" data-class-pk-0="pk_level == 0" data-class-pk-1="pk_level == 1" data-class-pk-2="pk_level == 2" data-class-pk-3="pk_level == 3" data-class-pk-4="pk_level == 4" data-class-pk-5="pk_level == 5" data-class-pk-6="pk_level >= 6">{{name_text}}</span><span id="ci_server">{{servername_text}}</span></div>
+				<div id="ci_class">{{touch_class_line}}</div>
+			</div>
+			<div id="ci_points" data-class-hidden="!can_level_up">
+				<div id="ci_points_value">{{touch_points}}</div>
+				<div id="ci_points_label">{{touch_points_label}}</div>
+			</div>
+			<div class="t-list" id="ci_stats">
+			<div class="ci-row">
+				<div class="ci-stat">
+					<div class="ci-stat-name">{{str_label}}</div>
+					<div class="ci-stat-value" data-class-attr-potion="str_value_source == 'potion'" data-class-attr-boosted="str_value_source == 'boosted'">{{str_value_text}}</div>
+				</div>
+				<div class="ci-lines">
+					<span data-for="line : str_lines" data-class-boosted="line.source == 'boosted'" data-class-buffed="line.source == 'buffed'" data-class-hinted="line.hint >= 0" data-event-mouseover="chainfo_line_hover(line.hint)" data-event-mouseout="chainfo_line_leave">{{line.text}}</span>
+					<span class="hinted" data-class-boosted="critical_damage_rate_line.source == 'boosted'" data-class-buffed="critical_damage_rate_line.source == 'buffed'" data-event-mouseover="chainfo_line_hover(critical_damage_rate_line.hint)" data-event-mouseout="chainfo_line_leave">{{critical_damage_rate_line.text}}</span>
+				</div>
+				<div class="t-btn t-cap t-square" data-class-hidden="!can_level_up" data-event-click="chainfo_increase_stat(0)"><div class="t-icon plus"></div></div>
+			</div>
+			<div class="ci-row">
+				<div class="ci-stat">
+					<div class="ci-stat-name">{{agi_label}}</div>
+					<div class="ci-stat-value" data-class-attr-potion="agi_value_source == 'potion'" data-class-attr-boosted="agi_value_source == 'boosted'">{{agi_value_text}}</div>
+				</div>
+				<div class="ci-lines">
+					<span data-for="line : agi_lines" data-class-boosted="line.source == 'boosted'" data-class-buffed="line.source == 'buffed'">{{line.text}}</span>
+				</div>
+				<div class="t-btn t-cap t-square" data-class-hidden="!can_level_up" data-event-click="chainfo_increase_stat(1)"><div class="t-icon plus"></div></div>
+			</div>
+			<div class="ci-row">
+				<div class="ci-stat">
+					<div class="ci-stat-name">{{vit_label}}</div>
+					<div class="ci-stat-value" data-class-attr-potion="vit_value_source == 'potion'" data-class-attr-boosted="vit_value_source == 'boosted'">{{vit_value_text}}</div>
+				</div>
+				<div class="ci-lines">
+					<span data-for="line : vit_lines" data-class-boosted="line.source == 'boosted'" data-class-buffed="line.source == 'buffed'">{{line.text}}</span>
+				</div>
+				<div class="t-btn t-cap t-square" data-class-hidden="!can_level_up" data-event-click="chainfo_increase_stat(2)"><div class="t-icon plus"></div></div>
+			</div>
+			<div class="ci-row">
+				<div class="ci-stat">
+					<div class="ci-stat-name">{{ene_label}}</div>
+					<div class="ci-stat-value" data-class-attr-potion="ene_value_source == 'potion'" data-class-attr-boosted="ene_value_source == 'boosted'">{{ene_value_text}}</div>
+				</div>
+				<div class="ci-lines">
+					<span data-for="line : ene_lines" data-class-boosted="line.source == 'boosted'" data-class-buffed="line.source == 'buffed'">{{line.text}}</span>
+				</div>
+				<div class="t-btn t-cap t-square" data-class-hidden="!can_level_up" data-event-click="chainfo_increase_stat(3)"><div class="t-icon plus"></div></div>
+			</div>
+			<div class="ci-row" data-if="show_charisma">
+				<div class="ci-stat hinted" data-event-mouseover="chainfo_line_hover(cmd_hint)" data-event-mouseout="chainfo_line_leave">
+					<div class="ci-stat-name">{{cmd_label}}</div>
+					<div class="ci-stat-value" data-class-attr-potion="cmd_value_source == 'potion'" data-class-attr-boosted="cmd_value_source == 'boosted'">{{cmd_value_text}}</div>
+				</div>
+				<div class="ci-lines">
+				</div>
+				<div class="t-btn t-cap t-square" data-class-hidden="!can_level_up" data-event-click="chainfo_increase_stat(4)"><div class="t-icon plus"></div></div>
+			</div>
+			</div>
+			<div id="ci_foot">
+				<div id="ci_foot_text"><div>{{touch_exp}}</div><div>{{touch_fruits}}</div></div>
+				<div class="t-btn t-cap" data-event-click="chainfo_click_quest"><div class="t-icon quest"></div><span>{{touch_quests_label}}</span></div>
+				<div class="t-btn t-cap" data-event-click="chainfo_click_pet"><div class="t-icon gem"></div><span>{{pet_tooltip}}</span></div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

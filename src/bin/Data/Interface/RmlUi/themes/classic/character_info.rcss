@@ -121,9 +121,6 @@
 .attr-label-vit, .attr-value-vit { top: 240px; }
 .attr-label-ene, .attr-value-ene { top: 300px; }
 .attr-label-cmd, .attr-value-cmd { top: 360px; }
-/* A phone's text is larger, and Command's name the longest: its box reaches as far as the + button's column. */
-body.touch .attr-textbox-cmd { width: 108px; }
-body.touch .attr-value-cmd { width: calc(102px * var(--root-scale)); }
 .attr-value.attr-boosted, .attr-label.attr-boosted { color: rgb(100, 150, 255); }
 .attr-value.attr-potion,  .attr-label.attr-potion  { color: rgb(255, 120, 0); }
 .levelup-point-text.hidden, .attr-label.hidden, .attr-value.hidden { display: none; }
@@ -205,5 +202,44 @@ body.touch .attr-value-cmd { width: calc(102px * var(--root-scale)); }
 }
 .info-btn-quest:active { decorator: image(chainfo-classic-quest-pressed); }
 .btn-exit-label { display: none; }
-/* With the touch controls: the points to spend in gold on dark, easier to read than black on blue. */
-body.touch .levelup-point-text { color: #ffd97a; background-color: rgba(18, 14, 9, 225); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* The touch layout (character_info.rml's #ci_touch; a PC never draws it): a wide window in the screen's centre. */
+#panel.t-win { width: 580dp; height: 412dp; }
+#ci_who { position: absolute; left: 20dp; top: 56dp; }
+#ci_name_line { display: flex; align-items: center; height: 20dp; line-height: 20dp; white-space: nowrap; }
+#ci_name { display: block; font-size: 15dp; font-weight: bold; }
+#ci_name.pk-0 { color: rgb(150, 255, 240); }
+#ci_name.pk-1 { color: rgb(100, 120, 255); }
+#ci_name.pk-2 { color: rgb(140, 180, 255); }
+#ci_name.pk-3 { color: rgb(200, 220, 255); }
+#ci_name.pk-4 { color: rgb(255, 150, 60); }
+#ci_name.pk-5 { color: rgb(255, 80, 30); }
+#ci_name.pk-6 { color: rgb(255, 0, 0); }
+#ci_server { display: block; margin-left: 10dp; font-size: 11.5dp; color: token(touch-text-muted); }
+#ci_class { display: block; height: 16dp; line-height: 16dp; font-size: 11.5dp; white-space: nowrap; color: token(touch-text-muted); }
+#ci_points { position: absolute; right: 20dp; top: 54dp; text-align: right; white-space: nowrap; }
+#ci_points.hidden { display: none; }
+#ci_points_value { display: block; height: 22dp; line-height: 22dp; font-size: 18dp; font-weight: bold; color: token(touch-rim-on); }
+#ci_points_label { display: block; height: 15dp; line-height: 15dp; font-size: 11.5dp; color: token(touch-text-muted); }
+#ci_stats { top: 104dp; padding: 0 12dp; }
+.ci-row { display: flex; align-items: center; box-sizing: border-box; height: 58dp; border-bottom: 1dp rgba(255, 255, 255, 20); }
+.ci-row:last-child { border-bottom-width: 0; }
+.ci-stat { display: block; flex: 0 0 112dp; }
+.ci-stat.hinted, .ci-lines .hinted { pointer-events: auto; }
+.ci-stat-name { display: block; height: 16dp; line-height: 16dp; font-size: 12dp; color: token(touch-text-muted); }
+.ci-stat-value { display: block; height: 21dp; line-height: 21dp; font-size: 17dp; font-weight: bold; color: token(touch-text); }
+.ci-stat-value.attr-boosted { color: rgb(100, 150, 255); }
+.ci-stat-value.attr-potion { color: rgb(255, 120, 0); }
+.ci-lines { display: flex; flex: 1 1 0; min-width: 0; flex-wrap: wrap; column-gap: 14dp; padding-right: 8dp; }
+.ci-lines span { display: block; height: 17dp; line-height: 17dp; font-size: 11.5dp; white-space: nowrap; color: token(touch-text-body); }
+.ci-lines span.boosted { color: rgb(120, 165, 255); }
+.ci-lines span.buffed { color: rgb(255, 90, 245); }
+.ci-row .t-btn.hidden { display: none; }
+#ci_foot { position: absolute; left: 18dp; right: 18dp; bottom: 12dp; height: 44dp; display: flex; align-items: center; column-gap: 6dp; }
+#ci_foot_text { display: block; flex: 1 1 0; min-width: 0; padding-left: 2dp; font-size: 11.5dp; line-height: 16dp; white-space: nowrap; color: token(touch-text-muted); }
+#ci_foot_text div { display: block; }
+#ci_foot .t-btn { flex: 0 0 auto; }
+/* A Dark Lord's fifth row, Command: five of 47dp in the room of four. */
+.dark-lord .ci-row { height: 47dp; }
+.dark-lord .ci-row .t-btn { height: 44dp; }
