@@ -205,3 +205,5 @@ body.touch .attr-value-cmd { width: calc(102px * var(--root-scale)); }
 }
 .info-btn-quest:active { decorator: image(chainfo-classic-quest-pressed); }
 .btn-exit-label { display: none; }
+/* With the touch controls: the points to spend in gold on dark, easier to read than black on blue. */
+body.touch .levelup-point-text { color: #ffd97a; background-color: rgba(18, 14, 9, 225); }

@@ -12,6 +12,7 @@
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "Engine/Object/ZzzInventory.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "UI/Scaling/UITransform.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -165,7 +166,8 @@ void mu::ui::window::CMyQuestInfoWindow::BindRmlModel(Rml::DataModelConstructor&
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickExit(); });
 
     model.tabQuestLabel = StringUtils::WideToNarrow(I18N::Game::Quest);
-    model.tabJobChangeLabel = StringUtils::WideToNarrow(I18N::Game::ChangeClass);
+    model.tabJobChangeLabel = StringUtils::WideToNarrow(Core::Input::Touch::IsEnabled() ? I18N::Game::TouchChangeClass
+                                                                                        : I18N::Game::ChangeClass);
     model.tabCastleTempleLabel = StringUtils::WideToNarrow(I18N::Game::CastleTemple);
 
     model.openTooltip = StringUtils::WideToNarrow(I18N::Game::StartQuest);

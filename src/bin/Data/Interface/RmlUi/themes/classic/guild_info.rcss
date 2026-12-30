@@ -388,3 +388,5 @@
    reference px times --root-scale). */
 body.touch .gi-member-row, body.touch .gi-union-row { height: calc(36px * var(--root-scale)); }
 body.touch .gi-member-row .gi-pane-cell, body.touch .gi-union-row .gi-pane-cell { top: calc(11px * var(--root-scale)); }
+/* The one line a player without a guild gets there, wrapped in the window. */
+body.touch #gi_hint_1 { left: 22px; width: calc(146px * var(--root-scale)); line-height: calc(15px * var(--root-scale)); white-space: normal; }

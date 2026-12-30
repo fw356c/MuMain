@@ -271,3 +271,8 @@
 .quest-btn-open { left: 55px; top: 395px; width: 24px; height: 24px; decorator: image(myquest-classic-open); }
 .quest-btn-open:active { decorator: image(myquest-classic-open-pressed); }
 .quest-btn-giveup { left: 85px; top: 393px; }
+
+/* With the touch controls: the short "Class" tab leaves the last one room for its whole text. */
+body.touch .tab-btn-quest { width: 42px; }
+body.touch .tab-btn-jobchange { left: 42px; width: 46px; }
+body.touch .tab-btn-castletemple { left: 88px; width: 78px; }

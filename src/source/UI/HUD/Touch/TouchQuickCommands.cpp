@@ -36,8 +36,9 @@ struct QuickCommand
 };
 
 // The server's commands (OpenMU: ResetChatCommandPlugIn, AutoResetChatCommandPlugIn, AutoStatChatCommandPlugIn,
-// AutoPickChatCommandPlugIn, OfflineStoreChatCommandPlugIn, RouletteChatCommandPlugIn, DailyRewardChatCommandPlugIn).
-// The labels are the I18N texts, read when shown so a language change applies.
+// AutoPickChatCommandPlugIn, OfflineStoreChatCommandPlugIn, OfflineLevelingChatCommandPlugIn,
+// RouletteChatCommandPlugIn, DailyRewardChatCommandPlugIn). The labels are the I18N texts, read when shown so a
+// language change applies.
 const QuickCommand Commands[] = {
     {"reset", L"/reset", &I18N::Game::TouchQuickReset, Kind::Confirm, &I18N::Game::TouchQuickResetConfirm},
     {"autoreset", L"/autoreset", &I18N::Game::TouchQuickAutoReset, Kind::Send, nullptr},
@@ -45,6 +46,8 @@ const QuickCommand Commands[] = {
     {"pick", L"/pick", &I18N::Game::TouchQuickPick, Kind::Send, nullptr},
     {"offstore", L"/offstore", &I18N::Game::TouchQuickOfflineStore, Kind::Confirm,
      &I18N::Game::TouchQuickOfflineStoreConfirm},
+    {"offlevel", L"/offlevel", &I18N::Game::TouchQuickOfflineLeveling, Kind::Confirm,
+     &I18N::Game::TouchQuickOfflineLevelingConfirm},
     {"roulette", L"/roleta", &I18N::Game::TouchQuickRoulette, Kind::Send, nullptr},
     {"daily", L"/recompensa", &I18N::Game::TouchQuickDailyReward, Kind::Send, nullptr},
 };

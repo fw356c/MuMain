@@ -11,6 +11,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/TextWrap.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
@@ -54,16 +55,27 @@ FriendShell::~FriendShell()
 
 void FriendShell::BindLabels(Rml::DataModelConstructor& c)
 {
+    // Shorter words for the finger-sized buttons.
+    const bool touch = Core::Input::Touch::IsEnabled();
     const std::pair<const char*, const wchar_t*> labels[] = {
-        {"friends_label", I18N::Game::FriendsList}, {"mail_label", I18N::Game::LetterBox},
-        {"windows_label", I18N::Game::WindowList}, {"reject_label", I18N::Game::RefuseChat},
-        {"name_label", I18N::Game::FriendSName}, {"server_label", I18N::Game::Server},
-        {"add_label", I18N::Game::AddFriend}, {"delete_friend_label", I18N::Game::DeleteFriend},
-        {"chat_label", I18N::Game::Chat}, {"write_label", I18N::Game::Write},
-        {"sender_label", I18N::Game::Sender}, {"date_label", I18N::Game::DateRcvd},
-        {"title_label", I18N::Game::Title1030}, {"read_label", I18N::Game::Read},
-        {"reply_label", I18N::Game::Reply}, {"delete_label", I18N::Game::Delete},
-        {"window_label", I18N::Game::WindowTitle}, {"hide_all_label", I18N::Game::HideAll},
+        {"friends_label", touch ? I18N::Game::TouchFriendsList : I18N::Game::FriendsList},
+        {"mail_label", touch ? I18N::Game::TouchLetterBox : I18N::Game::LetterBox},
+        {"windows_label", touch ? I18N::Game::TouchWindowList : I18N::Game::WindowList},
+        {"reject_label", I18N::Game::RefuseChat},
+        {"name_label", I18N::Game::FriendSName},
+        {"server_label", I18N::Game::Server},
+        {"add_label", touch ? I18N::Game::TouchAddFriend : I18N::Game::AddFriend},
+        {"delete_friend_label", touch ? I18N::Game::TouchDeleteFriend : I18N::Game::DeleteFriend},
+        {"chat_label", I18N::Game::Chat},
+        {"write_label", touch ? I18N::Game::TouchWriteLetter : I18N::Game::Write},
+        {"sender_label", I18N::Game::Sender},
+        {"date_label", I18N::Game::DateRcvd},
+        {"title_label", I18N::Game::Title1030},
+        {"read_label", I18N::Game::Read},
+        {"reply_label", I18N::Game::Reply},
+        {"delete_label", I18N::Game::Delete},
+        {"window_label", I18N::Game::WindowTitle},
+        {"hide_all_label", I18N::Game::HideAll},
         {"close_label", I18N::Game::Close388}};
     static_assert(std::size(labels) <= std::tuple_size_v<decltype(m_Labels)>);
     for (size_t i = 0; i < std::size(labels); ++i)

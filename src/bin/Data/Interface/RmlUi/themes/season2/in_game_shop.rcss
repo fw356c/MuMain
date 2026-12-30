@@ -210,7 +210,11 @@ body.touch .igs-category { height: 44px; margin-bottom: 4px; }
 body.touch .igs-buy { left: 0; top: 0; width: 104px; height: 104px; decorator: none; }
 body.touch .igs-buy:active { background-color: #ffd24a28; }
 body.touch .igs-buy .igs-btn-label { top: 92px; }
-body.touch .igs-package-price { top: 60px; }
+/* The item in the room between the name and the price, over Buy. */
+body.touch .igs-package-item { left: 12px; top: 19px; width: 80px; height: 48px; }
+body.touch .igs-package-price { top: 68px; }
+/* The versions of the shop's files say nothing to a player. */
+body.touch #igs_versions { display: none; }
 /* The window takes the whole panel stage (480 high), for the rows of finger-sized buttons. */
 body.touch #panel { height: 480px; }
 body.touch .wf-fill { height: 480px; }

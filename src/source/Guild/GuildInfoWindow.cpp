@@ -19,6 +19,7 @@
 
 #include "Character/CharacterManager.h"
 
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Guild/GuildMarkPalette.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -541,9 +542,17 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
     {
         // The original's RenderNoneGuild().
         hintTitle = line(I18N::Game::Guild, true, 190.f);
-        hintLine1 = line(I18N::Game::TypeGuildInFrontOf, false, 0.f);
-        hintLine2 = line(I18N::Game::TheGuildMasterYouWantToJoin, false, 0.f);
-        hintLine3 = line(I18N::Game::AndYouCanJoinTheGuild, false, 0.f);
+        if (Core::Input::Touch::IsEnabled())
+        {
+            // The theme wraps it.
+            hintLine1 = line(I18N::Game::TouchGuildHint, false, 0.f);
+        }
+        else
+        {
+            hintLine1 = line(I18N::Game::TypeGuildInFrontOf, false, 0.f);
+            hintLine2 = line(I18N::Game::TheGuildMasterYouWantToJoin, false, 0.f);
+            hintLine3 = line(I18N::Game::AndYouCanJoinTheGuild, false, 0.f);
+        }
     }
     else
     {

@@ -10069,6 +10069,42 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchQuickOfflineStore" xml:space="preserve">
     <value>Loja offline</value>
   </data>
+  <data name="TouchQuickOfflineLeveling" xml:space="preserve">
+    <value>Offlevel</value>
+  </data>
+  <data name="TouchQuickOfflineLevelingConfirm" xml:space="preserve">
+    <value>Continuar upando offline? Você sai do jogo e o personagem segue com o MU Helper, que precisa estar ligado.</value>
+  </data>
+  <data name="TouchPartyHint" xml:space="preserve">
+    <value>Segure o dedo em um jogador e toque em Grupo.</value>
+  </data>
+  <data name="TouchGuildHint" xml:space="preserve">
+    <value>Chegue perto do mestre da guilda, segure o dedo nele e toque em Guilda.</value>
+  </data>
+  <data name="TouchSelectServer" xml:space="preserve">
+    <value>Trocar servidor</value>
+  </data>
+  <data name="TouchFriendsList" xml:space="preserve">
+    <value>Amigos</value>
+  </data>
+  <data name="TouchLetterBox" xml:space="preserve">
+    <value>Correio</value>
+  </data>
+  <data name="TouchWindowList" xml:space="preserve">
+    <value>Conversas</value>
+  </data>
+  <data name="TouchAddFriend" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="TouchDeleteFriend" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="TouchWriteLetter" xml:space="preserve">
+    <value>Carta</value>
+  </data>
+  <data name="TouchChangeClass" xml:space="preserve">
+    <value>Classe</value>
+  </data>
   <data name="TouchQuickRoulette" xml:space="preserve">
     <value>Roleta</value>
   </data>

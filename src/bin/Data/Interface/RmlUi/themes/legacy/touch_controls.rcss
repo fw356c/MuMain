@@ -291,6 +291,7 @@
 	pointer-events: auto;
 }
 #invasions_title {
+	display: block;
 	position: relative;
 	margin: 14dp 16dp 4dp 16dp;
 	height: 18dp;
@@ -361,6 +362,7 @@
 	pointer-events: auto;
 }
 #quick_title {
+	display: block;
 	position: relative;
 	margin: 14dp 16dp 2dp 16dp;
 	height: 18dp;

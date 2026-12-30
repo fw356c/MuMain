@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Platform/Quit.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/Dialogs/CustomMessageBox.h"
@@ -378,7 +379,7 @@ void mu::ui::window::ShowSystemMenuDialog()
     cfg.buttons.push_back(std::move(btnGameOver));
 
     GenericMenuConfig::MenuButton btnChooseServer;
-    btnChooseServer.label = I18N::Game::SelectServer;
+    btnChooseServer.label = Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSelectServer : I18N::Game::SelectServer;
     btnChooseServer.onClick = []
     {
         View_End_Result = false;

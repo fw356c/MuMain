@@ -25,7 +25,7 @@ namespace UI::Touch::QuickCommands
 {
 // The quick commands the server offers, in the popover's order.
 [[nodiscard]] std::vector<QuickCommandRow> Available();
-// Runs a quick command: sends it, asks first (reset, the offline store), or opens the chat commands window on it
-// (the automatic points, which need a stat and a target).
+// Runs a quick command: sends it, asks first (reset, the offline store, the offline leveling), or opens the chat
+// commands window on it (the automatic points, which need a stat and a target).
 void Run(std::string_view id);
 } // namespace UI::Touch::QuickCommands

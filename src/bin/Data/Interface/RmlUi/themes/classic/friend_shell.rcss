@@ -263,6 +263,9 @@ body.touch .row { height: 40dp; line-height: 40dp; }
 body.touch .row .check { margin-top: 16dp; }
 body.touch .row .read_state { margin-top: 15dp; }
 body.touch .mail_columns .check_column { height: 40dp; }
-body.touch .actions { height: 44dp; padding-top: 4dp; }
+/* The buttons share the window's width. */
+body.touch .actions { height: 44dp; padding: 4dp 2dp 0 2dp; display: flex; }
+body.touch .actions .btn { flex: 1 1 0; width: auto; }
+body.touch .actions .btn.wide { flex: 0 0 160dp; }
 body.touch .scroll-pane scrollbarvertical { width: 20dp; }
 body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { height: 20dp; }

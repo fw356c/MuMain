@@ -316,8 +316,10 @@ each kill adds up on one line for as long as the kills keep coming.
 **While an item window is open** the messages keep off it: of the chat only the whispers that come meanwhile show, of
 the toasts only new ones without the experience. Everything is kept and shows again once the windows close, and all of
 it shows while the chat line is open (`CChatLogWindow::SetQuiet`, `CSystemLogWindow::SetQuiet`). The golden
-announcements (an invasion, a Game Master's notice) stand at the top of the screen, under the line of buffs, above the windows
-(`notices.rcss`, `body.touch`).
+announcements (an invasion, a Game Master's notice) stand in a strip at the top of the screen, between the status frame
+and the menu buttons, under the line of buffs and the target's life: the last two, each for six seconds, and one that
+repeats a line still shown only keeps it longer. They are under the windows and take no fingers (`UI/HUD/Notices.cpp`,
+`notices.rcss`, `TouchStackingDepth`).
 
 **The theme** is always Season 2 in the Android app: a theme saved in `config.ini` doesn't count, and the options leave
 its row out (`CfgRmlThemeFixed`). On a PC the choice stays.
@@ -433,7 +435,7 @@ starting view after a zoom or a twist; from the starting view, out to the widest
 commands a player uses often, so none needs typing: **Reset** (`/reset`, asks first), **Auto reset** (`/autoreset`;
 the server answers whether it is now on or off), **Auto pontos** (opens the chat commands window on `/auto`, to pick
 the stat and the target), **Pick** (`/pick`, the server lists its categories), **Loja offline** (`/offstore`, asks
-first), **Roleta** (`/roleta`) and **Recompensa diária** (`/recompensa`). Only the commands the server offers this
+first), **Offlevel** (`/offlevel`, asks first; the MU Helper must be running), **Roleta** (`/roleta`) and **Recompensa diária** (`/recompensa`). Only the commands the server offers this
 player show (its list of chat commands); with none, the popover says so. A tap on one of them, on another button or anywhere else closes it. These send the PC key,
 so they follow its rules: no inventory while a shop is selling, no chat line in Chaos Castle,
 nothing while a text field is being typed in.

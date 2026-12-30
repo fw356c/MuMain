@@ -10085,6 +10085,42 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchQuickOfflineStore" xml:space="preserve">
     <value>Offline store</value>
   </data>
+  <data name="TouchQuickOfflineLeveling" xml:space="preserve">
+    <value>Offline leveling</value>
+  </data>
+  <data name="TouchQuickOfflineLevelingConfirm" xml:space="preserve">
+    <value>Keep leveling offline? You leave the game and your character goes on with the MU Helper, which must be running.</value>
+  </data>
+  <data name="TouchPartyHint" xml:space="preserve">
+    <value>Hold a finger on a player and tap Party.</value>
+  </data>
+  <data name="TouchGuildHint" xml:space="preserve">
+    <value>Go to the master of the guild, hold a finger on them and tap Guild.</value>
+  </data>
+  <data name="TouchSelectServer" xml:space="preserve">
+    <value>Switch server</value>
+  </data>
+  <data name="TouchFriendsList" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="TouchLetterBox" xml:space="preserve">
+    <value>Mail</value>
+  </data>
+  <data name="TouchWindowList" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="TouchAddFriend" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="TouchDeleteFriend" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="TouchWriteLetter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="TouchChangeClass" xml:space="preserve">
+    <value>Class</value>
+  </data>
   <data name="TouchQuickRoulette" xml:space="preserve">
     <value>Roulette</value>
   </data>

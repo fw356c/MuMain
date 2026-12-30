@@ -11,6 +11,7 @@
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "Audio/DSPlaySound.h"
@@ -101,6 +102,9 @@ void CPartyInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyInfoRmlMo
         { StringUtils::WideToNarrow(I18N::Game::YouCanShareMoreExpWith) },
         { StringUtils::WideToNarrow(I18N::Game::YourPartyMembersBasedOnLevel) },
     };
+    // A finger has no cursor: a player's own menu makes the party.
+    if (Core::Input::Touch::IsEnabled())
+        model.emptyStateLines = {{StringUtils::WideToNarrow(I18N::Game::TouchPartyHint)}};
 }
 
 void CPartyInfoWindow::BuildRmlUi()
