@@ -61,12 +61,12 @@ void FriendShell::BindLabels(Rml::DataModelConstructor& c)
         {"friends_label", touch ? I18N::Game::TouchFriendsList : I18N::Game::FriendsList},
         {"mail_label", touch ? I18N::Game::TouchLetterBox : I18N::Game::LetterBox},
         {"windows_label", touch ? I18N::Game::TouchWindowList : I18N::Game::WindowList},
-        {"reject_label", I18N::Game::RefuseChat},
+        {"reject_label", touch ? I18N::Game::TouchRefuseChat : I18N::Game::RefuseChat},
         {"name_label", I18N::Game::FriendSName},
         {"server_label", I18N::Game::Server},
         {"add_label", touch ? I18N::Game::TouchAddFriend : I18N::Game::AddFriend},
         {"delete_friend_label", touch ? I18N::Game::TouchDeleteFriend : I18N::Game::DeleteFriend},
-        {"chat_label", I18N::Game::Chat},
+        {"chat_label", touch ? I18N::Game::TouchFriendChat : I18N::Game::Chat},
         {"write_label", touch ? I18N::Game::TouchWriteLetter : I18N::Game::Write},
         {"sender_label", I18N::Game::Sender},
         {"date_label", I18N::Game::DateRcvd},
@@ -87,6 +87,8 @@ void FriendShell::BindLabels(Rml::DataModelConstructor& c)
 
 void FriendShell::RegisterModel(Rml::DataModelConstructor& c, Model& m)
 {
+    m.touch = Core::Input::Touch::IsEnabled();
+    m.positioned = !m.touch;
     m.Bind(c);
     BindLabels(c);
     c.BindEventCallback("shell_action", [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
@@ -108,7 +110,8 @@ void FriendShell::OnBuilt()
     m_View.Document()->AddEventListener(Rml::EventId::Mousedown, this);
     m_View.Document()->AddEventListener(Rml::EventId::Keydown, this);
     m_View.Document()->AddEventListener(Rml::EventId::Handledrag, this);
-    if (auto* header = m_View.Document()->GetElementById("window_shell_header"))
+    auto* header = m_View.Document()->GetElementById("window_shell_header");
+    if (header && !m_View.GetModel().touch)
         UI::RmlBridge::MakeDraggable(header, m_View.Document(), nullptr, [this] { SyncDraggedPosition(); });
     SyncWorkspace();
     m_View.Document()->UpdateDocument();
@@ -297,7 +300,7 @@ void FriendShell::ApplyLayout()
     ClampToWorkspace();
     PublishPosition();
     // Size stays a direct property: it has no binding of its own.
-    if (m_CustomSize)
+    if (m_CustomSize && !m_View.GetModel().touch)
     {
         panel->SetProperty("width", Rml::ToString(m_Width) + "dp");
         panel->SetProperty("height", Rml::ToString(m_Height) + "dp");
@@ -357,7 +360,8 @@ void FriendShell::RefreshFriends()
     g_pFriendList->UpdateFriendList(entries, nullptr);
     m.friends.clear();
     for (auto it = entries.rbegin(); it != entries.rend(); ++it)
-        m.friends.push_back({Text(it->m_szID), ServerLabel(it->m_Server), it->m_Server});
+        m.friends.push_back(
+            {Text(it->m_szID), ServerLabel(it->m_Server), it->m_Server, it->m_Server < LastOnlineServer});
     // A selection that survives the refresh is kept by name; one that does not clears it, as
     // SLSetSelectLine(0) did, so the action buttons stay inert until a row is picked.
     if (std::none_of(m.friends.begin(), m.friends.end(), [&](const auto& row) { return row.name == m.selectedFriend; }))

@@ -8,6 +8,7 @@ void FriendShellModel::Bind(Rml::DataModelConstructor& c)
     auto friendRow = c.RegisterStruct<FriendRow>();
     friendRow.RegisterMember("name", &FriendRow::name);
     friendRow.RegisterMember("server_label", &FriendRow::serverLabel);
+    friendRow.RegisterMember("online", &FriendRow::online);
     auto letterRow = c.RegisterStruct<LetterRow>();
     letterRow.RegisterMember("id", &LetterRow::id);
     letterRow.RegisterMember("sender", &LetterRow::sender);
@@ -38,5 +39,6 @@ void FriendShellModel::Bind(Rml::DataModelConstructor& c)
     c.Bind("root_x", &rootX);
     c.Bind("root_y", &rootY);
     c.Bind("maximized", &maximized);
+    c.Bind("touch", &touch);
 }
 }

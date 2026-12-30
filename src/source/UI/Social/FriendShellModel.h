@@ -8,7 +8,12 @@ namespace UI::Social
 {
 struct FriendShellModel
 {
-    struct FriendRow { Rml::String name, serverLabel; int server = 0; };
+    struct FriendRow
+    {
+        Rml::String name, serverLabel;
+        int server = 0;
+        bool online = false;
+    };
     struct LetterRow { int id = 0; Rml::String sender, date, title; bool read = false, checked = false; };
     struct WindowRow { int id = 0; Rml::String title; };
     std::vector<FriendRow> friends;
@@ -21,6 +26,8 @@ struct FriendShellModel
     int friendSort = 0, letterSort = 0;
     bool rejectChat = false, checkAll = false;
     bool hasTitle = true, positioned = true, maximized = false;
+    // The touch controls' layout: centred, never moved or resized.
+    bool touch = false;
     void Bind(Rml::DataModelConstructor& constructor);
 };
 }

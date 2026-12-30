@@ -241,35 +241,84 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 #resize { display: block; position: absolute; right: -4dp; bottom: -4dp; width: 9dp; height: 9dp; z-index: 10; pointer-events: auto; decorator: image(fs-resize-grip); cursor: resize; }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
-   for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
-#panel.touch { width: 420dp; height: 330dp; min-width: 380dp; min-height: 260dp; }
-/* The title bar is tall enough for the buttons, so they and the title stand inside the frame, the close being the one
-   of every other window. Resizing is for a mouse. */
-body.touch .window-shell-header-title { left: 0; right: 0; top: 13dp; text-align: center; font-size: 12dp; font-weight: bold; color: #ffa538; }
-body.touch .window-shell-content, body.touch .window-shell-content.has-title { top: 38dp; }
-body.touch #window_controls { top: -32dp; right: 3dp; }
-body.touch #window_controls button { width: 28dp; height: 28dp; margin-left: 6dp; }
-body.touch #btn_close { decorator: image(tf-close fill); }
-body.touch #btn_close:active { filter: brightness(1.35); }
-body.touch #resize { display: none; }
-body.touch #btn_minimize, body.touch #btn_maximize { display: none; }
-body.touch .btn { height: 36dp; line-height: 36dp; }
-body.touch #tabs { height: 41dp; decorator: linear-gradient(to bottom, rgb(0, 0, 0) 40dp, rgb(106, 97, 88) 40dp); }
-body.touch #tabs .btn { width: 84dp; height: 38dp; line-height: 36dp; }
-body.touch #tabs .btn.selected { height: 39dp; line-height: 38dp; }
-body.touch #reject { height: 40dp; line-height: 40dp; }
-body.touch .page { top: 41dp; }
-body.touch .headers { height: 36dp; line-height: 35dp; }
-body.touch .headers button { height: 35dp; line-height: 35dp; }
-body.touch .scroll-pane { top: 36dp; bottom: 44dp; }
-body.touch .row { height: 40dp; line-height: 40dp; }
-body.touch .row .check { margin-top: 16dp; }
-body.touch .row .read_state { margin-top: 15dp; }
-body.touch .mail_columns .check_column { height: 40dp; }
-/* The buttons share the window's width. */
-body.touch .actions { height: 44dp; padding: 4dp 2dp 0 2dp; display: flex; }
-body.touch .actions .btn { flex: 1 1 0; width: auto; }
-body.touch .actions .btn.wide { flex: 0 0 160dp; }
-body.touch .scroll-pane scrollbarvertical { width: 20dp; }
-body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { height: 20dp; }
+/* With the touch controls on (body.touch, never on a PC): the window in the screen's centre (base.rcss's .t-win), its
+   three tabs, one list and the open tab's buttons; no moving, resizing, minimizing. */
+#panel.touch { width: 540dp; height: 372dp; min-width: 0; min-height: 0; }
+body.touch #reject, body.touch #resize { display: none; }
+body.touch #tabs { left: 18dp; right: 18dp; top: 56dp; height: 44dp; padding: 0; display: flex; column-gap: 6dp; decorator: none; }
+body.touch #tabs .btn, body.touch #tabs .btn.selected {
+	flex: 1 1 0;
+	width: auto;
+	height: 44dp;
+	margin: 0;
+	line-height: 42dp;
+	border: 1dp #5c5140;
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, #2b2a2a 0%, #151413 100%);
+	color: #cbbd9d;
+	font-size: 12.5dp;
+	font-weight: bold;
+}
+body.touch #tabs .btn.selected { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+body.touch #tabs .btn:active { padding: 0; }
+
+/* The list's box carries the page's frame: rows of 44dp, the picked one lit from edge to edge. */
+body.touch .page { left: 18dp; right: 18dp; top: 108dp; bottom: 14dp; }
+body.touch .page .t-actions { left: 0; right: 0; bottom: 0; }
+body.touch .scroll-pane {
+	top: 0;
+	bottom: 52dp;
+	box-sizing: border-box;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 115);
+	overflow: hidden auto;
+}
+body.touch .headers { display: none; }
+body.touch .row {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 44dp;
+	line-height: 18dp;
+	padding: 0 12dp;
+	border-bottom: 1dp rgba(255, 255, 255, 20);
+	color: token(touch-text-body);
+}
+body.touch .row:hover { background-color: transparent; }
+body.touch .row.selected { background-color: rgba(227, 194, 122, 36); color: token(touch-text-body); }
+body.touch .t-dot { flex: 0 0 9dp; width: 9dp; height: 9dp; margin-right: 10dp; border-radius: 4.5dp; background-color: #5d5a52; }
+body.touch .t-dot.on { background-color: #5fe35a; }
+body.touch .friend_columns .name { flex: 1 1 auto; width: auto; font-weight: bold; }
+body.touch .friend_columns .server { flex: 0 0 auto; width: auto; color: token(touch-text-muted); }
+body.touch .reject-row { margin-top: 8dp; border-bottom-width: 0; cursor: pointer; }
+
+/* The letters keep their column titles, which sort them and pick them all. */
+body.touch .headers.mail_columns {
+	display: flex;
+	align-items: center;
+	height: 44dp;
+	padding: 0 6dp 0 0;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 140);
+}
+body.touch .headers.mail_columns button { height: 42dp; line-height: 42dp; padding: 0 4dp; font-size: 11.5dp; color: token(touch-text-muted); }
+body.touch .headers.mail_columns .sorted { color: token(touch-title); }
+body.touch #mail_pane { top: 44dp; }
+body.touch .row.mail_columns { padding: 0 6dp 0 0; font-size: 12dp; }
+body.touch .mail_columns .check_column { flex: 0 0 44dp; width: 44dp; height: 42dp; padding: 0; }
+body.touch .mail_columns .check { display: block; width: 18dp; height: 18dp; margin: 12dp auto 0 auto; border: 1dp #786e5a; border-radius: 3dp; background-color: #28241e; }
+body.touch .mail_columns .checked .check { background-color: #c4941e; border-color: #ffe08a; }
+body.touch .mail_columns .sender { flex: 0 0 104dp; width: 104dp; padding: 0 4dp; box-sizing: border-box; }
+body.touch .mail_columns .date { flex: 0 0 128dp; width: 128dp; padding: 0 4dp; box-sizing: border-box; }
+body.touch .mail_columns .subject { flex: 1 1 0; width: auto; min-width: 0; padding: 0 4dp; box-sizing: border-box; }
+body.touch .mail_columns .read_state { flex: 0 0 44dp; width: 44dp; }
+body.touch .row .read_state { height: 18dp; margin: 0; decorator: image(fs-mail-unread scale-none center center); }
+body.touch .row .read_state.read { decorator: image(fs-mail-read scale-none center center); }
+
+body.touch .scroll-pane scrollbarvertical { width: 6dp; }
+body.touch .scroll-pane scrollbarvertical slidertrack { border-width: 0; }
+body.touch .scroll-pane scrollbarvertical sliderbar { width: 4dp; min-height: 24dp; margin: 0; decorator: none; background-color: token(touch-rim); border-radius: 2dp; }
+body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { width: 0; height: 0; }

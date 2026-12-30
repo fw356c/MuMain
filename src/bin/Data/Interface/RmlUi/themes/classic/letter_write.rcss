@@ -151,25 +151,61 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 /* --- Touch ------------------------------------------------------------------------------------ */
 /* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
    for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
-#panel.touch { width: 560dp; height: 330dp; min-width: 500dp; min-height: 280dp; }
+#panel.touch { width: 560dp; height: 372dp; min-width: 0; min-height: 0; }
 /* The title bar is tall enough for the buttons, so they and the title stand inside the frame, the close being the one
    of every other window. Resizing is for a mouse. */
-body.touch .window-shell-header-title { left: 0; right: 0; top: 13dp; text-align: center; font-size: 12dp; font-weight: bold; color: #ffa538; }
-body.touch .window-shell-content, body.touch .window-shell-content.has-title { top: 38dp; }
-body.touch #window_controls { top: -32dp; right: 3dp; }
-body.touch #window_controls button { width: 28dp; height: 28dp; margin-left: 6dp; }
 body.touch #btn_close_x { decorator: image(tf-close fill); }
 body.touch #btn_close_x:active { filter: brightness(1.35); }
 body.touch #resize { display: none; }
-body.touch #btn_minimize { decorator: image(lw-minimize contain center center); }
-body.touch .btn { height: 36dp; line-height: 36dp; }
-body.touch #rows { height: 80dp; decorator: none; }
-body.touch .row { height: 40dp; padding-top: 1dp; border-bottom: 1dp rgb(106, 97, 88); }
-body.touch .row .label { height: 38dp; line-height: 38dp; }
-body.touch .row .text-field { height: 38dp; line-height: 38dp; }
-body.touch #body_wrap { top: 83dp; bottom: 44dp; }
-body.touch #photo_slot { top: 80dp; bottom: 44dp; }
-body.touch #footer { height: 44dp; padding-top: 4dp; }
-body.touch #footer .btn.pose { top: 4dp; }
 body.touch #photo_help { width: 28dp; height: 28dp; decorator: image(photo-help contain); }
 body.touch #photo_help.active { width: 28dp; height: 28dp; left: 1dp; decorator: image(photo-help-pressed contain); }
+
+/* The kit of every touch window (themes/legacy/base.rcss): its title, stone buttons, dark lists and fields. */
+#panel.touch { font-size: 12.5dp; color: token(touch-text-body); }
+body.touch .window-shell-header-title { left: 92dp; right: 92dp; top: 11dp; text-align: center; font-weight: bold; height: 20dp; line-height: 20dp; font-size: 15dp; color: token(touch-title); font-effect: shadow(1dp 1dp black); }
+body.touch .window-shell-content, body.touch .window-shell-content.has-title { left: 14dp; right: 14dp; top: 44dp; bottom: 12dp; }
+body.touch #window_controls { top: -40dp; right: -8dp; }
+body.touch #window_controls button { width: 36dp; height: 36dp; margin-left: 8dp; }
+body.touch button { font-size: 13dp; }
+body.touch #btn_minimize {
+	box-sizing: border-box;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	line-height: 32dp;
+	text-align: center;
+	font-size: 18dp;
+	font-weight: bold;
+	color: token(touch-title);
+}
+body.touch .btn, body.touch .btn:active {
+	box-sizing: border-box;
+	height: 44dp;
+	line-height: 42dp;
+	padding: 0 6dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	font-size: 13dp;
+	font-weight: bold;
+	color: token(touch-text);
+}
+body.touch .btn:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+body.touch .btn.disabled { opacity: 0.45; }
+body.touch .btn.hidden { display: none; }
+body.touch #footer { display: flex; align-items: center; column-gap: 6dp; height: 52dp; padding: 8dp 0 0 0; border-width: 0; background-color: transparent; }
+body.touch #footer .btn { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
+body.touch .scroll-pane scrollbarvertical { width: 6dp; }
+body.touch .scroll-pane scrollbarvertical slidertrack { border-width: 0; decorator: none; }
+body.touch .scroll-pane scrollbarvertical sliderbar { width: 4dp; min-height: 24dp; margin: 0; decorator: none; background-color: token(touch-rim); border-radius: 2dp; }
+body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+body.touch #rows { height: 88dp; background-color: transparent; decorator: none; }
+body.touch .row { align-items: center; height: 44dp; padding: 0; border-width: 0; }
+body.touch .row .label { flex: 0 0 72dp; height: 18dp; line-height: 18dp; padding: 0 8dp 0 0; text-align: left; color: token(touch-text-muted); }
+body.touch .row .text-field { box-sizing: border-box; height: 38dp; line-height: 36dp; padding: 0 10dp; border: 1dp token(touch-rim); border-radius: 4dp; background-color: #0b0a09; color: token(touch-text); font-size: 13dp; }
+body.touch #body_wrap { left: 0; right: 132dp; top: 92dp; bottom: 56dp; }
+body.touch #body_field { box-sizing: border-box; border: 1dp #5b4f39; border-radius: 4dp; background-color: rgba(0, 0, 0, 115); padding: 8dp 10dp; font-size: 13dp; color: token(touch-text); }
+body.touch #photo_slot { box-sizing: border-box; border: 1dp #5b4f39; border-radius: 4dp; background-color: rgba(0, 0, 0, 115); width: 126dp; top: 92dp; bottom: 56dp; }
+body.touch #footer .btn.pose { position: static; margin: 0; }
