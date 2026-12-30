@@ -7,13 +7,15 @@
 </head>
 <body>
 	<!-- The workspace slot places #panel and sets its scale (CObject::GetPlacedDocument()). -->
-	<div id="panel" data-model="my_quest_info"
+	<div class="t-dim" data-model="my_quest_info" data-event-click="myquest_click_exit"></div>
+	<div id="panel" data-model="my_quest_info" data-class-t-win="touch"
 	     data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'">Quest</span>
 
 		<div class="tab-row">
@@ -59,7 +61,6 @@
 		<!-- Zero-size marker read live by MyQuestInfoWindow.cpp's Render() -- where the selected
 		     reward-item's native info-tooltip popup anchors, replacing a hardcoded m_Pos+95,+230
 		     offset (a theme can now move it by moving this element instead). -->
-		<div id="reward_popup_anchor" class="quest-popup-anchor" data-class-hidden="active_tab != 0"></div>
 		<div id="btn_quest_open" class="quest-btn quest-btn-open" data-class-hidden="active_tab != 0"
 		     data-class-locked="!open_enabled" data-event-click="myquest_click_open" data-attr-data-hint="open_tooltip"></div>
 		<div id="btn_quest_giveup" class="quest-btn quest-btn-giveup" data-class-hidden="active_tab != 0"
@@ -98,6 +99,51 @@
 			<span class="btn-exit-label">×</span>
 		</div>
 		<div id="frame_corner_close" data-event-click="myquest_click_exit"></div>
+		</div>
+		<div id="reward_popup_anchor" class="quest-popup-anchor" data-class-hidden="active_tab != 0"></div>
+
+		<!-- The touch layout (themes/legacy/base.rcss's .t-win): the quests at the left, the picked one's text at the right. -->
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{window_title}}</div>
+			<div class="t-close" data-event-click="myquest_click_exit"><div class="t-close-mark"></div></div>
+			<div class="t-bar qt-tabs">
+				<div class="t-tab" data-class-selected="active_tab == 0" data-event-click="myquest_select_tab(0)">{{tab_quest_label}}</div>
+				<div class="t-tab" data-class-selected="active_tab == 1" data-event-click="myquest_select_tab(1)">{{tab_jobchange_label}}</div>
+				<div class="t-tab" data-class-selected="active_tab == 2" data-event-click="myquest_select_tab(2)">{{tab_castletemple_label}}</div>
+			</div>
+
+			<div class="qt-page" data-class-hidden="active_tab != 0">
+				<div class="t-hint" data-class-hidden="!quest_list_empty"><span data-for="line : empty_quest_lines">{{line.text}}</span></div>
+				<div data-class-hidden="quest_list_empty">
+					<div class="t-list t-scroll qt-quests"><div class="t-row" data-for="q : quests" data-class-selected="q.selected" data-event-click="myquest_select_quest(q.index)">{{q.text}}</div></div>
+					<div class="t-list t-scroll qt-text"><div class="qt-line" data-for="c : contents"
+					     data-class-clickable="c.clickable"
+					     data-class-row-subject="c.style == 'subject'"
+					     data-class-row-heading="c.style == 'heading'"
+					     data-class-row-requirement-unmet="c.style == 'requirement-unmet'"
+					     data-class-row-reward="c.style == 'reward'"
+					     data-class-row-random-reward="c.style == 'random-reward'"
+					     data-event-click="myquest_select_content(c.index)">{{c.text}}</div></div>
+					<div class="t-bar qt-foot">
+						<div class="t-btn t-cap primary" data-class-disabled="!open_enabled" data-event-click="myquest_click_open"><div class="t-icon quest"></div><span>{{open_tooltip}}</span></div>
+						<div class="t-btn t-cap danger" data-class-disabled="!giveup_enabled" data-event-click="myquest_click_giveup"><div class="t-icon trash"></div><span>{{giveup_tooltip}}</span></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="qt-page" data-class-hidden="active_tab != 1">
+				<div class="t-list t-scroll qt-class">
+					<div class="qt-line row-subject">{{jobchange_title}}</div>
+					<div class="qt-line" data-for="line : jobchange_lines">{{line.text}}</div>
+				</div>
+				<div class="t-list qt-state"><div class="qt-line" data-for="line : jobchange_state_lines">{{line.text}}</div></div>
+			</div>
+
+			<div class="qt-page" data-class-hidden="active_tab != 2">
+				<div class="t-list qt-event qt-castle"><div class="qt-line row-subject">{{castle_title}}</div><div class="qt-line">{{castle_line0}}</div><div class="qt-line">{{castle_line1}}</div></div>
+				<div class="t-list qt-event qt-temple"><div class="qt-line row-subject">{{temple_title}}</div><div class="qt-line">{{temple_line0}}</div><div class="qt-line">{{temple_line1}}</div></div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

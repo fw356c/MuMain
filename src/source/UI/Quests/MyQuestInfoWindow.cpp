@@ -97,6 +97,9 @@ void mu::ui::window::CMyQuestInfoWindow::BindRmlModel(Rml::DataModelConstructor&
 {
     c.Bind("text_px", &model.textPx);
 
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("window_title", &model.windowTitle);
     c.Bind("active_tab", &model.activeTab);
     c.Bind("tab_quest_label", &model.tabQuestLabel);
     c.Bind("tab_jobchange_label", &model.tabJobChangeLabel);
@@ -165,6 +168,7 @@ void mu::ui::window::CMyQuestInfoWindow::BindRmlModel(Rml::DataModelConstructor&
     c.BindEventCallback("myquest_click_exit",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickExit(); });
 
+    model.windowTitle = StringUtils::WideToNarrow(model.touch ? I18N::Game::TouchQuests : I18N::Game::Quest);
     model.tabQuestLabel = StringUtils::WideToNarrow(I18N::Game::Quest);
     model.tabJobChangeLabel = StringUtils::WideToNarrow(Core::Input::Touch::IsEnabled() ? I18N::Game::TouchChangeClass
                                                                                         : I18N::Game::ChangeClass);
@@ -303,7 +307,9 @@ void mu::ui::window::CMyQuestInfoWindow::SetSelQuestSummary()
                              UI::Quests::RewardModel::RowStyle::Subject, 0, nullptr});
 
     wchar_t aszSummary[8][64];
-    const int nLine = ::DivideStringByPixel(&aszSummary[0][0], 8, 64, g_QuestMng.GetSummary(dwSelQuestIndex), 150);
+    // The touch layout's text column is wider.
+    const int width = m_RmlView.GetModel().touch ? 300 : 150;
+    const int nLine = ::DivideStringByPixel(&aszSummary[0][0], 8, 64, g_QuestMng.GetSummary(dwSelQuestIndex), width);
     for (int i = 0; i < nLine; ++i)
         m_ContentRows.push_back(
             {StringUtils::WideToNarrow(aszSummary[i]), UI::Quests::RewardModel::RowStyle::Summary, 0, nullptr});

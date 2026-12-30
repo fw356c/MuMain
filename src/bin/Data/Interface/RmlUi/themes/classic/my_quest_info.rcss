@@ -272,7 +272,27 @@
 .quest-btn-open:active { decorator: image(myquest-classic-open-pressed); }
 .quest-btn-giveup { left: 85px; top: 393px; }
 
-/* With the touch controls: the short "Class" tab leaves the last one room for its whole text. */
-body.touch .tab-btn-quest { width: 42px; }
-body.touch .tab-btn-jobchange { left: 42px; width: 46px; }
-body.touch .tab-btn-castletemple { left: 88px; width: 78px; }
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* The touch layout (my_quest_info.rml's .t-only part; a PC never draws it): a wide window in the screen's centre. */
+#panel.t-win { width: 580dp; height: 412dp; }
+body.touch .qt-tabs { top: 56dp; }
+body.touch .qt-page { display: block; }
+body.touch .qt-page.hidden, body.touch .qt-page .hidden { display: none; }
+body.touch .qt-quests { top: 110dp; bottom: 68dp; right: auto; width: 208dp; }
+body.touch .qt-quests .t-row { cursor: pointer; overflow: hidden; }
+body.touch .qt-text { left: 234dp; top: 110dp; bottom: 68dp; padding: 8dp 12dp; }
+body.touch .qt-foot { bottom: 14dp; }
+body.touch .qt-line { display: block; min-height: 18dp; line-height: 18dp; font-size: 12.5dp; color: token(touch-text-body); }
+body.touch .qt-line.row-subject { padding-bottom: 6dp; font-size: 14dp; font-weight: bold; color: token(touch-title); }
+body.touch .qt-line.row-heading { font-weight: bold; color: token(touch-text); }
+body.touch .qt-line.row-requirement-unmet { color: rgb(255, 90, 80); }
+body.touch .qt-line.row-reward { color: rgb(150, 230, 120); }
+body.touch .qt-line.row-random-reward { color: rgb(120, 165, 255); }
+/* An item, whose tap opens its card. */
+body.touch .qt-line.clickable { height: 32dp; line-height: 32dp; cursor: pointer; }
+body.touch .qt-class { top: 110dp; bottom: 68dp; padding: 10dp 12dp; }
+body.touch .qt-state { bottom: 14dp; height: 44dp; padding: 12dp; }
+body.touch .qt-event { height: 96dp; padding: 10dp 12dp; }
+body.touch .qt-castle { top: 110dp; }
+body.touch .qt-temple { top: 216dp; }
+body.touch #reward_popup_anchor { left: 240dp; top: 120dp; }

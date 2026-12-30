@@ -142,6 +142,9 @@ namespace mu::ui::window
             bool giveupEnabled = false;
 
             // Set once at Create(); legacy CButton had no tooltips here, RmlUi makes them cheap to add.
+            // The touch controls' layout: a wide window in the screen's centre.
+            bool touch = false;
+            Rml::String windowTitle;
             Rml::String openTooltip, giveupTooltip, exitTooltip;
 
             Rml::String jobChangeTitle;
