@@ -178,12 +178,17 @@ button { font-family: "token(font-body)"; font-size: 1rem; color: rgb(230, 220, 
 /* With the touch controls on (body.touch, never on a PC): the window's controls, tabs, buttons, fields and rows sized
    for a finger (about 36 to 40dp instead of 9 to 15), the window's parts moved to make room for them. */
 #panel.touch { width: 420dp; height: 300dp; min-width: 380dp; min-height: 240dp; }
-body.touch #window_controls { top: -30dp; right: 0; }
-body.touch #window_controls button { width: 36dp; height: 28dp; margin-left: 4dp; }
+/* The title bar is tall enough for the buttons, so they and the title stand inside the frame, the close being the one
+   of every other window. Resizing is for a mouse. */
+body.touch .window-shell-header-title { left: 0; right: 0; top: 13dp; text-align: center; font-size: 12dp; font-weight: bold; color: #ffa538; }
+body.touch .window-shell-content, body.touch .window-shell-content.has-title { top: 38dp; }
+body.touch #window_controls { top: -32dp; right: 3dp; }
+body.touch #window_controls button { width: 28dp; height: 28dp; margin-left: 6dp; }
+body.touch #btn_close { decorator: image(tf-close fill); }
+body.touch #btn_close:active { filter: brightness(1.35); }
+body.touch #resize { display: none; }
+body.touch #btn_maximize { display: none; }
 body.touch #btn_minimize { decorator: image(cr-minimize contain center center); }
-body.touch #btn_maximize { decorator: image(cr-maximize contain center center); }
-body.touch #btn_maximize.restore { decorator: image(cr-restore contain center center); }
-body.touch #btn_close { decorator: image(cr-close contain center center); }
 body.touch .btn { height: 36dp; line-height: 36dp; }
 body.touch .scroll-pane { bottom: 44dp; }
 body.touch .pal { height: 40dp; line-height: 40dp; }
