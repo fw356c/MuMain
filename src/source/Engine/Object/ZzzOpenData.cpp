@@ -971,6 +971,9 @@ void OpenSkills()
     gLoadData.OpenTexture(MODEL_GOLEM_STONE, L"Monster\\");
     gLoadData.OpenTexture(MODEL_FISSURE, L"Skill\\");
     gLoadData.OpenTexture(MODEL_FISSURE_LIGHT, L"Skill\\");
+    // The glow of the rocks. Not loaded with the Land of Trials, because a server can place Erohim on any map,
+    // where the rocks of its attack were plain white without it.
+    LoadBitmap(L"Skill\\bossrock1_R.JPG", BITMAP_FISSURE_FIRE, GL_LINEAR, GL_CLAMP_TO_EDGE);
     gLoadData.OpenTexture(MODEL_SKIN_SHELL, L"Effect\\");
     gLoadData.OpenTexture(MODEL_PROTECTGUILD, L"Item\\");
 
