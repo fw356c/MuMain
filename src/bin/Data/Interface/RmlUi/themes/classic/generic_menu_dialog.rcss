@@ -882,9 +882,9 @@
 #panel.touch.system-menu {
 	top: 50%;
 	width: 260dp;
-	height: 306dp;
+	height: 316dp;
 	margin-left: -130dp;
-	margin-top: -153dp;
+	margin-top: -158dp;
 }
 #panel.touch.system-menu .window-shell-sprite-back { display: block; }
 #panel.touch.system-menu .window-shell-header-title {
@@ -916,6 +916,10 @@
 #panel.touch.system-menu .gmd-button-cell { width: 220dp; margin: 0 0 8dp 0; }
 #panel.touch.system-menu .gmd-btn {
 	position: relative;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
 	box-sizing: border-box;
 	width: 220dp;
 	height: 46dp;
@@ -931,23 +935,19 @@
 }
 #panel.touch.system-menu .gmd-btn-label {
 	display: block;
-	box-sizing: border-box;
-	width: 218dp;
+	width: auto;
+	margin-left: 12dp;
 	height: 44dp;
-	padding-left: 58dp;
 	line-height: 44dp;
-	text-align: left;
+	white-space: nowrap;
 	font-size: 14dp;
 	font-weight: bold;
 	color: token(touch-text);
 }
 #panel.touch.system-menu .gmd-btn-icon {
 	display: block;
-	position: absolute;
-	left: 18dp;
-	top: 9dp;
-	width: 26dp;
-	height: 26dp;
+	width: 22dp;
+	height: 22dp;
 	image-color: token(touch-title);
 	pointer-events: none;
 }
@@ -977,6 +977,7 @@
 }
 #panel.touch.system-menu .gmd-button-cell:nth-child(5) .gmd-btn-label { display: none; }
 #panel.touch.system-menu .gmd-button-cell:nth-child(5) .gmd-btn-icon {
+	position: absolute;
 	left: 9dp;
 	top: 5dp;
 	width: 30dp;

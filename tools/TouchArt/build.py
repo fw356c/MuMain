@@ -105,7 +105,7 @@ def plate(size, unit, radius, top, bottom, rim, rim_width=1.5, glow=None, radial
     shine = np.exp(-((depth - 0.7 * u) / (0.6 * u)) ** 2) * np.clip(-y / half - 0.1, 0, 1)
     face = face + (np.asarray((255, 236, 190), np.float32) - face) * (0.34 * shine)[..., None]
     if glow is not None:
-        face = face + (np.asarray(glow, np.float32) - face) * (0.55 * np.exp(-depth / (4.5 * u)))[..., None]
+        face = face + (np.asarray(glow, np.float32) - face) * (0.5 * np.exp(-depth / (4 * u)))[..., None]
     mask = cover(inner)
     paint(face, mask)
     a = a * (1 - mask * (1 - alpha))
@@ -116,8 +116,8 @@ def plate(size, unit, radius, top, bottom, rim, rim_width=1.5, glow=None, radial
 
 
 STONE = dict(top=(62, 58, 56), bottom=(15, 15, 18), rim=(125, 106, 66))
-LIT = dict(top=(92, 72, 36), bottom=(30, 23, 14), rim=(255, 217, 122), glow=(200, 146, 50))
-AUTO_RIM = (201, 162, 84)
+LIT = dict(top=(70, 62, 50), bottom=(20, 18, 16), rim=(255, 217, 122), glow=(214, 166, 72))
+COMBO_RIM = (201, 162, 84)
 ATTACK = dict(top=(222, 58, 52), bottom=(70, 8, 14), rim=(214, 172, 90), rim_width=3, radial=True, grain=0.09, alpha=1)
 TALK = dict(top=(56, 112, 126), bottom=(9, 24, 29), rim=(214, 172, 90), rim_width=3, radial=True, grain=0.09, alpha=1)
 
@@ -139,11 +139,11 @@ def build_buttons():
         ("tb-round", dict(STONE, radius=None)),
         ("tb-round-on", dict(LIT, radius=None)),
         ("tb-round-free", dict(STONE, radius=None, alpha=0.5, rim=(104, 88, 56))),
-        ("tb-auto", dict(radius=None, top=(52, 68, 42), bottom=(12, 18, 10), rim=AUTO_RIM, rim_width=2)),
+        ("tb-auto", dict(radius=None, top=(62, 58, 56), bottom=(15, 15, 18), rim=(125, 106, 66), rim_width=1.5)),
         ("tb-auto-on", dict(radius=None, top=(64, 128, 44), bottom=(14, 40, 10), rim=(150, 255, 116), rim_width=2,
                             glow=(110, 220, 70))),
         ("tb-pvp-on", dict(radius=None, top=(178, 40, 26), bottom=(70, 8, 6), rim=(255, 122, 92), glow=(230, 70, 44))),
-        ("tb-combo", dict(radius=None, top=(112, 44, 26), bottom=(34, 11, 7), rim=AUTO_RIM, rim_width=2)),
+        ("tb-combo", dict(radius=None, top=(112, 44, 26), bottom=(34, 11, 7), rim=COMBO_RIM, rim_width=2)),
     ]
     for index, (name, style) in enumerate(large):
         x = index * 226

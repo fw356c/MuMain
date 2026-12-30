@@ -66,7 +66,15 @@ MAXIMUM_TYPOGRAPHY_SCALE = 2.25
 NORMAL_FONT_POINT_RANGE = (11, 16)
 # RmlNativeTextFit.cpp's pass: a "text-fit" element's one-line text shrinks to its content box, down
 # to 1px; a "native-fit" one by one proportional step, not below the normal font's minimum share.
-TEXT_FIT_SCRIPT = """<script>
+# image-color multiplies an element's decorator; the script draws it as a blend with the colour, cut out by the image.
+TEXT_FIT_SCRIPT = """<style>@property --image-color { syntax: "*"; inherits: false; }</style><script>
+for (const element of document.querySelectorAll('*')) {
+  const style = getComputedStyle(element), color = style.getPropertyValue('--image-color').trim();
+  if (!color || /^#f{6}$/i.test(color) || !style.backgroundImage.includes('url(')) continue;
+  const image = style.backgroundImage, size = style.backgroundSize, position = style.backgroundPosition;
+  Object.assign(element.style, {backgroundColor: color, backgroundBlendMode: 'multiply', maskImage: image,
+    maskSize: size, maskPosition: position, maskRepeat: style.backgroundRepeat});
+}
 document.fonts.ready.then(() => {
 for (const element of document.querySelectorAll('.text-fit, .native-fit')) {
   const nativePx = parseFloat(getComputedStyle(element.parentElement).fontSize);
@@ -354,6 +362,7 @@ class StylesheetConverter:
 
     def convert_values(self, text):
         """Units, colors and borders of declarations, e.g. of an inline style attribute."""
+        text = re.sub(r"(?<![\w-])image-color\s*:", "--image-color:", text)
         text = TOKEN_RE.sub(lambda m: self.token(m.group(1)), text)
         text = DP_RE.sub(lambda m: self.length(float(m.group(1))), text)
         # rem as px: RmlUi's root size may be far below a browser's minimum font size.

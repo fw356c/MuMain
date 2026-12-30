@@ -55,12 +55,6 @@
 	touch-emblem-rider: 3px 66px 37px 58px;
 	touch-emblem-phoenix: 45px 66px 37px 58px;
 }
-/* The window frame of the client's message boxes (window_shell.rcss), for the popover, stretched
-   to its size: the middle strip is the same all the way down. */
-@spritesheet touch-panel-top-sheet { src: "../../../newui_msgbox_top.tga"; touch-panel-top: 0px 0px 230px 67px; }
-@spritesheet touch-panel-middle-sheet { src: "../../../newui_msgbox_middle.tga"; touch-panel-middle: 0px 0px 230px 15px; }
-@spritesheet touch-panel-bottom-sheet { src: "../../../newui_msgbox_bottom.tga"; touch-panel-bottom: 0px 0px 230px 50px; }
-@spritesheet touch-panel-back-sheet { src: "../../../newui_msgbox_back.jpg"; touch-panel-back: 0px 0px 222px 200px; }
 
 /* ---- What every button is ---- */
 
@@ -141,26 +135,26 @@
 
 /* ---- The More popover: under the row, flush with its right end ---- */
 
-/* Beside a docked window it may lie over the status frame, but every column stays on the screen (528dp: its width and
+/* Beside a docked window it may lie over the status frame, but every column stays on the screen (532dp: its width and
    a gap). */
 #more_panel {
-	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 528dp));
+	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 532dp));
 	top: 60dp;
-	width: 524dp;
+	width: 528dp;
 	height: 288dp;
 	pointer-events: auto;
 }
 .panel-art { position: absolute; left: 0; right: 0; pointer-events: none; }
-.panel-back   { left: 4dp; right: 4dp; top: 5dp; bottom: 5dp; decorator: image(touch-panel-back); opacity: 0.92; }
-.panel-top    { top: 0; height: 67dp; decorator: image(touch-panel-top); }
-.panel-middle { top: 67dp; bottom: 50dp; decorator: image(touch-panel-middle); }
-.panel-bottom { bottom: 0; height: 50dp; decorator: image(touch-panel-bottom); }
+/* The frame every touch window wears (base.rcss, "Touch: one frame for every window"): its corners keep their size. */
+.panel-back { left: 4dp; right: 4dp; top: 4dp; bottom: 4dp; decorator: image(tf-back cover); opacity: 0.94; }
+.panel-top { top: 0; bottom: 0; decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp); }
+.panel-middle, .panel-bottom { display: none; }
 
 /* The popovers' titles and their close mark. */
 #more_title, #invasions_title, #quick_title, #combo_title, #skills_title {
 	display: block;
 	position: relative;
-	margin: 14dp 50dp 6dp 50dp;
+	margin: 15dp 50dp 6dp 50dp;
 	height: 20dp;
 	line-height: 20dp;
 	text-align: center;
@@ -173,19 +167,19 @@
 #more_rows {
 	position: absolute;
 	left: 18dp;
-	top: 48dp;
-	width: 488dp;
+	top: 50dp;
+	width: 498dp;
 	display: flex;
 }
 /* A column: its title, then its rows. */
-.more-group { display: flex; flex-direction: column; width: 122dp; }
+.more-group { display: flex; flex-direction: column; width: 124.5dp; }
 .more-title {
 	display: block;
 	width: 110dp;
-	height: 22dp;
-	line-height: 20dp;
-	margin-left: 6dp;
-	font-size: 13dp;
+	height: 18dp;
+	line-height: 18dp;
+	margin-left: 4dp;
+	font-size: 12.5dp;
 	font-weight: bold;
 	color: token(touch-title);
 	white-space: nowrap;
@@ -204,10 +198,10 @@
 }
 .row-icon {
 	position: absolute;
-	left: 6dp;
-	top: 12dp;
-	width: 24dp;
-	height: 24dp;
+	left: 4dp;
+	top: 13dp;
+	width: 22dp;
+	height: 22dp;
 	image-color: token(touch-title);
 	pointer-events: none;
 }
@@ -218,13 +212,13 @@
 	width: 82dp;
 	height: 48dp;
 	line-height: 48dp;
-	font-size: 12.5dp;
+	font-size: 12dp;
 	color: token(touch-text-body);
 	white-space: nowrap;
 	pointer-events: none;
 }
 /* A long name breaks onto a second line instead of shrinking. */
-.row-label.two { display: flex; align-items: center; line-height: 15dp; white-space: normal; }
+.row-label.two { display: flex; align-items: center; line-height: 14dp; white-space: normal; }
 #touch_map .row-icon { decorator: image(ti-map); }
 #touch_move .row-icon { decorator: image(ti-move); }
 #touch_party .row-icon { decorator: image(ti-party); }
@@ -466,6 +460,7 @@
 	decorator: image(tb-round);
 }
 .skill-btn.pressed, .skill-btn.selected { decorator: image(tb-round-on); }
+.skill-btn.selected .skill-key { color: token(touch-title); }
 .skill-btn.arc0 { right: 8dp;   bottom: 158dp; }
 .skill-btn.arc1 { right: 67dp;  bottom: 165dp; }
 .skill-btn.arc2 { right: 121dp; bottom: 136dp; }
@@ -502,7 +497,7 @@
 	font-size: 10dp;
 	font-weight: bold;
 	line-height: 11dp;
-	color: #ffe9a8;
+	color: #b9c6d0;
 	pointer-events: none;
 }
 
