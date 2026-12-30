@@ -7,6 +7,7 @@
 #include "UI/Combat/SiegeWarCommander.h"
 #include "UI/Combat/SiegeWarSoldier.h"
 #include "UI/Combat/SiegeWarObserver.h"
+#include "Core/Input/TouchInput.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Guild/GuildTypes.h"
 #include "World/MapInfra/MapManager.h"
@@ -341,7 +342,9 @@ bool mu::ui::window::CSiegeWarfare::CreateMiniMapUI()
     }
 
     m_pSiegeWarUI->Create();
-    Show(true);
+    // It is created again with each guild update. With fingers it stays as the player left it (see UI::Siege).
+    if (!Core::Input::Touch::IsEnabled())
+        Show(true);
 
     return true;
 }

@@ -424,7 +424,7 @@ written stays open), **Item names** (the eye: which names of the items on the gr
 below), **Invasions** (crossed swords, lit while an invasion runs; see below) and **More** (its
 lamp blinks for a new letter or chat), which opens a window under the row, its entries in four columns (**Mundo**,
 **Social**, **Conta**, **Ajustes**): **Map** (Tab; the full-screen map covers the buttons, and a tap anywhere on it or
-Back closes it), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
+Back closes it; in Valley of Loren it opens and closes the siege's small map, which opens by itself only while a siege runs), **Move** (M), **Party** (P), **Guild** (G), **Friends** (F), **Quests** (T),
 **Helper setup** (Z), **Comandos de chat** (O: the chat commands window, its commands and their values),
 **Roulette**, **Bank** (J), **Loja** (X: the cash shop, which opens only while the hero stands still in a safe zone;
 otherwise the game says why), **Camera** (back to the

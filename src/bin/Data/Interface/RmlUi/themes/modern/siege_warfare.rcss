@@ -110,3 +110,9 @@ body { pointer-events: none; }
    button is the frame art's own, so it draws nothing of its own. */
 .team, .order-button, .scroll, #alpha_button, #scale_button { pointer-events: auto; cursor: pointer; }
 #scale_button { position: absolute; left: 134px; top: 7px; width: 13px; height: 12px; }
+
+/* Touch: the right side is the attack buttons', so the map stands under the status frame, right of PvP and above the
+   joystick, and the battle skill at its right. The board goes to the window's left edge with it. */
+body.touch #screen { left: 0; margin-left: 0; transform-origin: left bottom; }
+body.touch #siege_hud { left: 118px; top: 88px; }
+body.touch #skill { left: 158px; top: 0; }

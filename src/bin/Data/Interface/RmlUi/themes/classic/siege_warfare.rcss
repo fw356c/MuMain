@@ -193,3 +193,11 @@ body { pointer-events: none; }
 .order-icon.wait { left: 10px; top: 3px; }
 .command-icon { left: -8px; top: -8px; }
 #skill { top: -70px; }
+
+/* Touch: the right side is the attack buttons', so the map stands under the status frame, right of PvP and above the
+   joystick; the time under it, the battle skill at its right. The board goes to the window's left edge with it. */
+body.touch #screen { left: 0; margin-left: 0; transform-origin: left bottom; }
+body.touch #siege_hud { left: 122px; top: 103px; }
+body.touch #time_frame { left: 0; top: 152px; }
+body.touch #time { left: 0; top: 159px; }
+body.touch #skill { left: 156px; top: -17px; }

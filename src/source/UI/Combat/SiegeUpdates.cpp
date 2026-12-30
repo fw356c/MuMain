@@ -2,6 +2,7 @@
 
 #include "UI/Combat/SiegeUpdates.h"
 
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/UIManager.h"
@@ -9,6 +10,7 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/NPCs/UIGateKeeper.h"
 #include "I18N/All.h"
+#include "World/GameMaps/GMBattleCastle.h"
 
 namespace UI::Siege
 {
@@ -20,8 +22,13 @@ void ResetMiniMap()
 
 void ShowMiniMap()
 {
-    if (g_pSiegeWarfare)
-        g_pSiegeWarfare->CreateMiniMapUI();
+    if (!g_pSiegeWarfare)
+        return;
+
+    g_pSiegeWarfare->CreateMiniMapUI();
+    // On a phone it takes the room of the fight: it opens by itself for a siege only, else with More -> Map.
+    if (Core::Input::Touch::IsEnabled())
+        g_pSiegeWarfare->Show(battleCastle::IsBattleCastleStart());
 }
 
 void EnsureLocalPlayerMiniMap()
@@ -32,6 +39,12 @@ void EnsureLocalPlayerMiniMap()
     g_pSiegeWarfare->InitMiniMapUI();
     g_pSiegeWarfare->SetGuildData(Hero);
     g_pSiegeWarfare->CreateMiniMapUI();
+}
+
+void ShowMiniMapForSiegeStart()
+{
+    if (g_pSiegeWarfare && Core::Input::Touch::IsEnabled())
+        g_pSiegeWarfare->Show(true);
 }
 
 void SetBattleSkillsActive(bool active)

@@ -69,6 +69,8 @@ enum class CrownNotice
 void ResetMiniMap();
 void ShowMiniMap();
 void EnsureLocalPlayerMiniMap();
+// The siege begins while the player is on its map: the touch HUD opens the mini map, which it keeps closed before.
+void ShowMiniMapForSiegeStart();
 void SetBattleSkillsActive(bool active);
 void SetCommanderMapInfo(std::uint8_t team, std::uint8_t x, std::uint8_t y, std::uint8_t command);
 void ReplaceMemberLocations(std::span<const MapLocation> locations);

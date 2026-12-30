@@ -11873,6 +11873,9 @@ void ReceiveBattleCastleStart(const BYTE* ReceiveBuffer)
 
     auto bStartBattleCastle = (bool)(pData->m_byCrownState);
 
+    if (bStartBattleCastle && !battleCastle::IsBattleCastleStart())
+        UI::Siege::ShowMiniMapForSiegeStart();
+
     battleCastle::SetBattleCastleStart(bStartBattleCastle);
 
     UI::Siege::SetBattleSkillsActive(bStartBattleCastle);
