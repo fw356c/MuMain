@@ -207,6 +207,8 @@
 		<div class="panel-art panel-top"></div>
 		<div class="panel-art panel-middle"></div>
 		<div class="panel-art panel-bottom"></div>
+		<div id="more_title">{{label_more}}</div>
+		<div class="t-close" data-touch="dismiss" data-event-click="touch_click('dismiss')"><div class="t-close-mark"></div></div>
 		<div id="more_rows">
 			<div class="more-group">
 				<span class="more-title text-fit">{{label_group_world}}</span>
@@ -279,6 +281,7 @@
 		<div class="panel-art panel-middle"></div>
 		<div class="panel-art panel-bottom"></div>
 		<div id="invasions_title">{{label_invasions_title}}</div>
+		<div class="t-close" data-touch="dismiss" data-event-click="touch_click('dismiss')"><div class="t-close-mark"></div></div>
 		<div id="invasion_rows" class="scroll-pane">
 			<div class="invasion-row" data-for="row : invasion_rows" data-class-header="row.header" data-class-expanded="row.expanded" data-class-dead="row.dead" data-event-click="touch_invasion_pick(row.group, row.header)">
 				<span class="invasion-name">{{row.name}}</span>
@@ -297,8 +300,9 @@
 		<div class="panel-art panel-middle"></div>
 		<div class="panel-art panel-bottom"></div>
 		<div id="quick_title">{{label_quick}}</div>
+		<div class="t-close" data-touch="dismiss" data-event-click="touch_click('dismiss')"><div class="t-close-mark"></div></div>
 		<div id="quick_rows">
-			<div class="quick-row" data-for="q : quick_rows" data-event-click="touch_quick_pick(q.id)">
+			<div class="quick-row t-btn" data-for="q : quick_rows" data-event-click="touch_quick_pick(q.id)">
 				<span class="quick-label text-fit">{{q.label}}</span>
 			</div>
 			<div class="quick-empty" data-if="quick_rows.size == 0">{{label_quick_none}}</div>
@@ -313,6 +317,7 @@
 		<div class="panel-art panel-middle"></div>
 		<div class="panel-art panel-bottom"></div>
 		<div id="combo_title">{{label_combo_title}}</div>
+		<div class="t-close" data-touch="dismiss" data-event-click="touch_click('dismiss')"><div class="t-close-mark"></div></div>
 		<div id="combo_rows">
 			<div class="combo-label text-fit">{{label_combo_step_1}}</div>
 			<div class="combo-skills">
@@ -322,9 +327,9 @@
 			</div>
 			<div class="combo-wait">
 				<span class="combo-wait-label text-fit">{{label_combo_delay_1}}</span>
-				<div class="combo-step-btn" data-event-click="touch_combo_delay(0, -1)">-</div>
+				<div class="combo-step-btn t-btn" data-event-click="touch_combo_delay(0, -1)">-</div>
 				<span class="combo-wait-value text-fit">{{combo_delay_1}}</span>
-				<div class="combo-step-btn" data-event-click="touch_combo_delay(0, 1)">+</div>
+				<div class="combo-step-btn t-btn" data-event-click="touch_combo_delay(0, 1)">+</div>
 			</div>
 			<div class="combo-label text-fit">{{label_combo_step_2}}</div>
 			<div class="combo-skills">
@@ -334,9 +339,9 @@
 			</div>
 			<div class="combo-wait">
 				<span class="combo-wait-label text-fit">{{label_combo_delay_2}}</span>
-				<div class="combo-step-btn" data-event-click="touch_combo_delay(1, -1)">-</div>
+				<div class="combo-step-btn t-btn" data-event-click="touch_combo_delay(1, -1)">-</div>
 				<span class="combo-wait-value text-fit">{{combo_delay_2}}</span>
-				<div class="combo-step-btn" data-event-click="touch_combo_delay(1, 1)">+</div>
+				<div class="combo-step-btn t-btn" data-event-click="touch_combo_delay(1, 1)">+</div>
 			</div>
 			<div class="combo-label text-fit">{{label_combo_step_3}}</div>
 			<div class="combo-skills">
@@ -375,7 +380,8 @@
 				</div>
 			</div>
 		</div>
-		<div id="skill_cells">
+		<div class="t-close" data-touch="dismiss" data-event-click="touch_click('dismiss')"><div class="t-close-mark"></div></div>
+		<div id="skill_cells" class="scroll-pane">
 			<div class="skill-cell" data-for="cell : skill_cells" data-class-selected="cell.is_current" data-event-click="touch_skill_pick(cell.skill_index)">
 				<div class="skill-face" data-style-decorator="cell.icon"></div>
 				<span class="skill-key">{{cell.hotkey}}</span>

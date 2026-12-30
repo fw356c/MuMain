@@ -681,3 +681,96 @@ body.touch .gcd-sprite-back {
 	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
 }
 body.touch .gcd-sprite-top, body.touch .gcd-sprite-middle, body.touch .gcd-sprite-bottom, body.touch .gcd-header-rail { display: none; }
+
+/* ---- Touch: the shared pieces ----
+   The touch HUD's own art, drawn by tools/TouchArt/build.py: white line icons (image-color gives them their colour)
+   and the buttons' stone plates, each with its rim, bevel and shadow. */
+@spritesheet touch-icons
+{
+	src: "touch_icons.tga";
+	ti-back: 0px 0px 96px 96px;
+	ti-bag: 96px 0px 96px 96px;
+	ti-bolt: 192px 0px 96px 96px;
+	ti-cam: 288px 0px 96px 96px;
+	ti-chat: 384px 0px 96px 96px;
+	ti-cmd: 480px 0px 96px 96px;
+	ti-combo: 576px 0px 96px 96px;
+	ti-eye: 672px 0px 96px 96px;
+	ti-friends: 768px 0px 96px 96px;
+	ti-gear: 864px 0px 96px 96px;
+	ti-gem: 0px 96px 96px 96px;
+	ti-grid: 96px 96px 96px 96px;
+	ti-guild: 192px 96px 96px 96px;
+	ti-help: 288px 96px 96px 96px;
+	ti-hero: 384px 96px 96px 96px;
+	ti-mail: 480px 96px 96px 96px;
+	ti-map: 576px 96px 96px 96px;
+	ti-more: 672px 96px 96px 96px;
+	ti-move: 768px 96px 96px 96px;
+	ti-out: 864px 96px 96px 96px;
+	ti-party: 0px 192px 96px 96px;
+	ti-play: 96px 192px 96px 96px;
+	ti-plus: 192px 192px 96px 96px;
+	ti-power: 288px 192px 96px 96px;
+	ti-quest: 384px 192px 96px 96px;
+	ti-shop: 480px 192px 96px 96px;
+	ti-srv: 576px 192px 96px 96px;
+	ti-stop: 672px 192px 96px 96px;
+	ti-sw: 768px 192px 96px 96px;
+	ti-talk: 864px 192px 96px 96px;
+	ti-trash: 0px 288px 96px 96px;
+	ti-wheel: 96px 288px 96px 96px;
+}
+@spritesheet touch-buttons
+{
+	src: "touch_buttons.tga";
+	tb-attack: 0px 0px 224px 224px;
+	tb-attack-down: 226px 0px 224px 224px;
+	tb-talk: 452px 0px 224px 224px;
+	tb-talk-down: 678px 0px 224px 224px;
+	tb-square: 0px 226px 142px 142px;
+	tb-square-on: 143px 226px 142px 142px;
+	tb-square-green: 286px 226px 142px 142px;
+	tb-round: 429px 226px 142px 142px;
+	tb-round-on: 572px 226px 142px 142px;
+	tb-round-free: 715px 226px 142px 142px;
+	tb-auto: 858px 226px 142px 142px;
+	tb-auto-on: 0px 369px 142px 142px;
+	tb-pvp-on: 143px 369px 142px 142px;
+	tb-combo: 286px 369px 142px 142px;
+}
+
+/* A button of a touch window: bronze, 44dp for a thumb. */
+body.touch .t-btn {
+	box-sizing: border-box;
+	height: 44dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	color: token(touch-text);
+	pointer-events: auto;
+}
+body.touch .t-btn:active {
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%);
+}
+/* The gold close mark in a corner: 30dp of art in a 44dp target. */
+body.touch .t-close {
+	display: block;
+	position: absolute;
+	right: 6dp;
+	top: 6dp;
+	width: 44dp;
+	height: 44dp;
+	pointer-events: auto;
+}
+body.touch .t-close-mark {
+	position: absolute;
+	left: 9dp;
+	top: 5dp;
+	width: 30dp;
+	height: 30dp;
+	decorator: image(tf-close fill);
+	pointer-events: none;
+}

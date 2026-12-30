@@ -854,6 +854,9 @@
 #panel[data-kind="elpis"] .gmd-btn-label, #panel[data-kind="elpis-about"] .gmd-btn-label { color: rgb(230, 220, 200); }
 #panel[data-kind="elpis"] .gmd-button-cell.compact, #panel[data-kind="elpis-about"] .gmd-button-cell.compact { display: none; }
 
+/* Only the phone's Esc menu shows it (below). */
+.gmd-btn-icon { display: none; }
+
 /* --- Touch ------------------------------------------------------------------------------------ */
 /* With the touch controls on (body.touch, never on a PC) every window wears the touch frame on its back layer
    (base.rcss), and the stone layers above hide; the boxes laid out like a native one put decorator: none on that
@@ -872,3 +875,112 @@
    of the screen: the menu stands in the column the item stage leaves free on the right (the item popover's,
    workspace.rcss), not over the two windows. */
 #panel.touch[data-kind="chaos-mix"] { left: auto; right: 40dp; margin-left: 0; top: 50dp; }
+
+/* The Esc menu on a phone: the window title, a column of 44dp buttons with their icons, leaving the game last, apart
+   and in red, and Cancel as the corner's close mark. The game gives the buttons as Exit, Select server, Switch
+   character, Options, Cancel (ShowSystemMenuDialog), so the column runs from the bottom up. */
+#panel.touch.system-menu {
+	top: 50%;
+	width: 260dp;
+	height: 306dp;
+	margin-left: -130dp;
+	margin-top: -153dp;
+}
+#panel.touch.system-menu .window-shell-sprite-back { display: block; }
+#panel.touch.system-menu .window-shell-header-title {
+	display: block;
+	left: 0;
+	right: 0;
+	top: 15dp;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 15dp;
+	font-weight: bold;
+	color: token(touch-title);
+}
+#panel.touch.system-menu.native-frame .window-shell-content { top: 0; bottom: 0; left: 0; right: 0; }
+#panel.touch.system-menu .gmd-lines, #panel.touch.system-menu .gmd-divider { display: none; }
+#panel.touch.system-menu .gmd-button-row {
+	position: absolute;
+	left: 20dp;
+	top: 56dp;
+	width: 220dp;
+	height: 230dp;
+	flex-direction: column-reverse;
+	flex-wrap: nowrap;
+	justify-content: flex-end;
+	align-items: stretch;
+	overflow: visible;
+}
+#panel.touch.system-menu .gmd-button-cell { width: 220dp; margin: 0 0 8dp 0; }
+#panel.touch.system-menu .gmd-btn {
+	position: relative;
+	box-sizing: border-box;
+	width: 220dp;
+	height: 46dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	image-color: #ffffff;
+	filter: none;
+}
+#panel.touch.system-menu .gmd-btn:active {
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%);
+}
+#panel.touch.system-menu .gmd-btn-label {
+	display: block;
+	box-sizing: border-box;
+	width: 218dp;
+	height: 44dp;
+	padding-left: 58dp;
+	line-height: 44dp;
+	text-align: left;
+	font-size: 14dp;
+	font-weight: bold;
+	color: token(touch-text);
+}
+#panel.touch.system-menu .gmd-btn-icon {
+	display: block;
+	position: absolute;
+	left: 18dp;
+	top: 9dp;
+	width: 26dp;
+	height: 26dp;
+	image-color: token(touch-title);
+	pointer-events: none;
+}
+#panel.touch.system-menu .gmd-button-cell:nth-child(4) .gmd-btn-icon { decorator: image(ti-gear); }
+#panel.touch.system-menu .gmd-button-cell:nth-child(3) .gmd-btn-icon { decorator: image(ti-hero); }
+#panel.touch.system-menu .gmd-button-cell:nth-child(2) .gmd-btn-icon { decorator: image(ti-srv); }
+#panel.touch.system-menu .gmd-button-cell:nth-child(1) .gmd-btn-icon { decorator: image(ti-out); image-color: token(touch-danger-text); }
+/* Leaving the game */
+#panel.touch.system-menu .gmd-button-cell:nth-child(1) { margin: 14dp 0 0 0; }
+#panel.touch.system-menu .gmd-button-cell:nth-child(1) .gmd-btn { border-color: token(touch-danger-rim); }
+#panel.touch.system-menu .gmd-button-cell:nth-child(1) .gmd-btn-label { color: token(touch-danger-text); }
+/* Cancel: the corner's close mark */
+#panel.touch.system-menu .gmd-button-cell:nth-child(5) {
+	position: absolute;
+	right: -14dp;
+	top: -50dp;
+	width: 44dp;
+	height: 44dp;
+	margin: 0;
+}
+#panel.touch.system-menu .gmd-button-cell:nth-child(5) .gmd-btn {
+	width: 44dp;
+	height: 44dp;
+	padding: 0;
+	border-width: 0;
+	decorator: none;
+}
+#panel.touch.system-menu .gmd-button-cell:nth-child(5) .gmd-btn-label { display: none; }
+#panel.touch.system-menu .gmd-button-cell:nth-child(5) .gmd-btn-icon {
+	left: 9dp;
+	top: 5dp;
+	width: 30dp;
+	height: 30dp;
+	image-color: #ffffff;
+	decorator: image(tf-close fill);
+}

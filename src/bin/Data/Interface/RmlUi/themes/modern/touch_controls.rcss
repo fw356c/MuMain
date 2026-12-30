@@ -1155,3 +1155,6 @@
 		0 0 8dp rgba(120, 255, 80, 170);
 	opacity: 1;
 }
+
+/* The popovers' title bar pieces belong to the legacy family's look: here a tap outside closes them. */
+#more_title, .t-close { display: none; }

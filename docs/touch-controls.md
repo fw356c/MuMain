@@ -400,7 +400,7 @@ phone's Back key below).
   and the number do on a PC, and holding a shortcut for a second empties it. The list stays open for the next one,
   until a tap elsewhere or Back. The hotkeys' numbers show on their skills.
 - **Potions** (a strip of four beside it, 1 to 4 from the left; the PC's Q, W, E and R): the PC bar's item slots, with the item's
-  picture and its count; a tap uses it, as its key does. A hold of one second makes a potion drink by itself (the
+  picture and its count; an empty slot hides and keeps its place; a tap uses it, as its key does. A hold of one second makes a potion drink by itself (the
   button lights green), another stops it: while the gauge it fills is not full, one potion about every half second,
   the server's limit for all potions together, so several take turns (`GameLogic/Automation/AutoPotion.h`). On a PC F7
   does the same for the Q slot. **Pôr no atalho** in an inventory item's popover puts a potion (or a scroll, an ale...)

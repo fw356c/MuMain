@@ -4,7 +4,7 @@
    Layout intent (a new component, no original to trace): landscape phones, about 480dp tall and
    1040dp wide on 19.5:9 (a dp is about 0.14 mm there). The HUD replaces the PC bar, which hides;
    the middle of the screen stays free for the hero. The sides keep 10dp clear for rounded corners.
-   - Top left, the hero's status frame (228x78dp; the workspace's touch_status slot places it and
+   - Top left, the hero's status frame (228x82dp; the workspace's touch_status slot places it and
      moves the messages under it): the class emblem in a round gold rim over the frame's left end,
      the name and level, life (red) and mana (blue), then AG (gold) and SD (purple) side by side,
      each with "current / max" shrunk to its bar, and the map and the hero's tile under them.
@@ -38,41 +38,13 @@
 
 /* ---- Art ---- */
 
-/* The PC bar's own buttons (newui_menu_Bt01-05, 30x41 frames: normal, lit, pushed), the chat
-   window's (newui_Bt_Chat_*, 27x26: lit, dim), the character window's (36x29: lit, dim), the
-   helper bar's (18x13: normal, lit), and the game's cursors (32x32). The crops keep each icon's
-   own stone square and drop the frame round it; the button draws its own. */
-@spritesheet touch-bt01-sheet { src: "../../../partCharge1/newui_menu_Bt01.jpg"; touch-icon-character: 5px 53px 20px 20px; }
-@spritesheet touch-bt02-sheet { src: "../../../partCharge1/newui_menu_Bt02.jpg"; touch-icon-inventory: 5px 53px 20px 20px; }
-@spritesheet touch-bt03-sheet { src: "../../../partCharge1/newui_menu_Bt03.jpg"; touch-icon-friends: 5px 53px 20px 20px; }
-@spritesheet touch-bt04-sheet { src: "../../../partCharge1/newui_menu_Bt04.jpg"; touch-icon-menu: 5px 53px 20px 20px; }
-@spritesheet touch-bt05-sheet { src: "../../../partCharge1/newui_menu_Bt05.jpg"; touch-icon-roulette: 5px 53px 20px 20px; }
-@spritesheet touch-cashshop-sheet { src: "../../../partCharge1/menu_cashshop.jpg"; touch-icon-shop: 0px 0px 24px 24px; }
-@spritesheet touch-system-sheet { src: "../../../newui_Bt_Chat_system.jpg"; touch-icon-command: 4px 3px 19px 19px; }
-@spritesheet touch-reset-sheet { src: "../../../InGameShop/ingame_Bt_Reset.tga"; touch-icon-quick: 3px 3px 19px 19px; }
-@spritesheet touch-chat-sheet { src: "../../../newui_Bt_Chat_normal.jpg"; touch-icon-chat: 4px 3px 19px 19px; }
-@spritesheet touch-party-sheet { src: "../../../newui_Bt_Chat_party.jpg"; touch-icon-party: 4px 3px 19px 19px; }
-@spritesheet touch-guild-sheet { src: "../../../newui_Bt_Chat_guild.jpg"; touch-icon-guild: 4px 3px 19px 19px; }
-@spritesheet touch-more-sheet { src: "../../../newui_chat_btn_size.jpg"; touch-icon-more: 4px 3px 19px 19px; }
-@spritesheet touch-quest-sheet { src: "../../../newui_chainfo_btn_quest.tga"; touch-icon-quests: 7px 3px 22px 22px; }
-@spritesheet touch-pet-sheet { src: "../../../newui_chainfo_btn_pet.tga"; touch-icon-move: 7px 3px 22px 22px; }
-@spritesheet touch-start-sheet { src: "../../../MacroUI/MacroUI_Start.tga"; touch-icon-helper-start: 0px 13px 18px 13px; }
-@spritesheet touch-stop-sheet { src: "../../../MacroUI/MacroUI_Stop.tga"; touch-icon-helper-stop: 0px 13px 18px 13px; }
-@spritesheet touch-setup-sheet { src: "../../../MacroUI/MacroUI_Setup.tga"; touch-icon-helper-setup: 0px 13px 18px 13px; }
-@spritesheet touch-map-sheet { src: "../../../mini_map_ui_cha.tga"; touch-icon-map: 0px 0px 18px 18px; }
-@spritesheet touch-zoom-sheet { src: "../../../b_zoomout01.jpg"; touch-icon-camera: 0px 0px 24px 22px; }
-@spritesheet touch-eye-sheet { src: "../../../CursorEye.tga"; touch-icon-names: 0px 0px 32px 32px; }
+/* The buttons' plates (tb-*) and the line icons (ti-*) are the touch HUD's own art: base.rcss, "Touch: the shared
+   pieces". Picking up keeps the game's glove cursor (32x32). */
 @spritesheet touch-get-sheet { src: "../../../CursorGet.tga"; touch-icon-pick: 0px 0px 32px 32px; }
-@spritesheet touch-sword-sheet { src: "../../../CursorAttack.tga"; touch-icon-attack: 0px 0px 32px 32px; }
-@spritesheet touch-talk-sheet { src: "../../../CursorTalk.tga"; touch-icon-talk: 0px 0px 32px 32px; }
-/* The back arrow: the quest window's gold page arrow (17x18: normal, lit). The skill list button:
-   the first four icons of the skill sheet. The status frame: the stone panel with silver scrolls
+/* The status frame: the stone panel with silver scrolls
    the client frames its notices in (m_main, 209x80), stretched to the frame. The class emblems:
    the five cards of the original login screen (Logo/card, 128x128: lion, shark, scrolls, rider,
    phoenix), a card per base class. */
-@spritesheet touch-invasion-sheet { src: "../../../i_attack.tga"; touch-icon-invasions: 0px 0px 13px 13px; }
-@spritesheet touch-back-sheet { src: "../../../Quest_bt_L.tga"; touch-icon-back: 0px 0px 17px 18px; touch-icon-back-lit: 0px 18px 17px 18px; }
-@spritesheet touch-skills-sheet { src: "../../../Skill.jpg"; touch-icon-skills: 0px 0px 64px 72px; }
 @spritesheet touch-status-sheet { src: "../../../m_main.tga"; touch-status-back: 0px 0px 209px 80px; }
 @spritesheet touch-card-sheet
 {
@@ -92,30 +64,15 @@
 
 /* ---- What every button is ---- */
 
-/* Dark bronze in a thin gold rim, dark enough to stand out against the skills' flashes; a pressed button lights up
-   and gives a little. */
+/* A stone plate in a thin bronze rim, one textured quad with its shadow in it; a pressed button lights up and gives
+   a little. */
 .touch-btn {
 	pointer-events: auto;
 	box-sizing: border-box;
-	background-color: rgba(22, 17, 11, 232);
-	border: 1dp #9c7a36;
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 8dp rgba(255, 200, 90, 30),
-		0 1dp 4dp rgba(0, 0, 0, 160);
-	color: #f0d48a;
+	color: token(touch-text);
 	font-effect: shadow(1dp 1dp black);
-	transition: background-color 0.08s quadratic-out;
 }
-.touch-btn.pressed {
-	background-color: rgba(78, 58, 24, 225);
-	border-color: #ffd86a;
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 12dp rgba(255, 210, 60, 100),
-		0 0 8dp rgba(255, 200, 60, 150);
-	transform: scale(0.92);
-}
+.touch-btn.pressed { transform: scale(0.94); }
 
 /* ---- The menu row: top right ---- */
 
@@ -132,38 +89,32 @@
 	width: 48dp;
 	height: 48dp;
 	margin-left: 4dp;
-	border-radius: 4dp;
+	decorator: image(tb-square);
 }
+.menu-btn.pressed, .menu-btn.on, #touch_invasions.open { decorator: image(tb-square-on); }
 .menu-icon {
 	position: absolute;
 	left: 9dp;
 	top: 9dp;
-	width: 28dp;
-	height: 28dp;
+	width: 30dp;
+	height: 30dp;
+	image-color: token(touch-icon);
 	pointer-events: none;
 }
-#touch_inventory .menu-icon { decorator: image(touch-icon-inventory); }
-#touch_character .menu-icon { decorator: image(touch-icon-character); }
-#touch_chat .menu-icon { decorator: image(touch-icon-chat); }
-#touch_more .menu-icon { decorator: image(touch-icon-more); }
-#touch_names .menu-icon { left: 8dp; top: 8dp; width: 30dp; height: 30dp; decorator: image(touch-icon-names); image-color: #8c8c8c; }
-#touch_names.on .menu-icon { image-color: #ffffff; }
+.menu-btn.pressed .menu-icon, .menu-btn.on .menu-icon, #touch_invasions.open .menu-icon { image-color: token(touch-icon-on); }
+#touch_inventory .menu-icon { decorator: image(ti-bag); }
+#touch_character .menu-icon { decorator: image(ti-hero); }
+#touch_chat .menu-icon { decorator: image(ti-chat); }
+#touch_more .menu-icon { decorator: image(ti-more); }
+#touch_names .menu-icon { decorator: image(ti-eye); }
 /* Invasions: crossed swords, lit while one runs. */
-#touch_invasions .menu-icon { left: 12dp; top: 12dp; width: 22dp; height: 22dp; decorator: image(touch-icon-invasions); image-color: #9c9c9c; }
-#touch_invasions.on .menu-icon { image-color: #ffffff; }
-.menu-btn.on, #touch_invasions.open {
-	border-color: #ffd23c;
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 10dp rgba(255, 210, 60, 80),
-		0 0 6dp rgba(255, 200, 60, 120);
-}
+#touch_invasions .menu-icon { decorator: image(ti-sw); }
 
 /* The lamp of a toggle, in its top-right corner: dim red off, lit green on. */
 .toggle-lamp {
 	position: absolute;
-	right: 3dp;
-	top: 3dp;
+	right: 6dp;
+	top: 6dp;
 	width: 5dp;
 	height: 5dp;
 	border-radius: 3dp;
@@ -178,8 +129,8 @@
 /* An alert (a quest to take, a letter or a chat), as the PC bar's buttons blink: an orange lamp. */
 .alert-lamp {
 	position: absolute;
-	right: 3dp;
-	top: 3dp;
+	right: 6dp;
+	top: 6dp;
 	width: 6dp;
 	height: 6dp;
 	border-radius: 3dp;
@@ -196,7 +147,7 @@
 	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 528dp));
 	top: 60dp;
 	width: 524dp;
-	height: 268dp;
+	height: 288dp;
 	pointer-events: auto;
 }
 .panel-art { position: absolute; left: 0; right: 0; pointer-events: none; }
@@ -205,10 +156,24 @@
 .panel-middle { top: 67dp; bottom: 50dp; decorator: image(touch-panel-middle); }
 .panel-bottom { bottom: 0; height: 50dp; decorator: image(touch-panel-bottom); }
 
+/* The popovers' titles and their close mark. */
+#more_title, #invasions_title, #quick_title, #combo_title, #skills_title {
+	display: block;
+	position: relative;
+	margin: 14dp 50dp 6dp 50dp;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 15dp;
+	font-weight: bold;
+	color: token(touch-title);
+	white-space: nowrap;
+	pointer-events: none;
+}
 #more_rows {
 	position: absolute;
 	left: 18dp;
-	top: 20dp;
+	top: 48dp;
 	width: 488dp;
 	display: flex;
 }
@@ -220,9 +185,9 @@
 	height: 22dp;
 	line-height: 20dp;
 	margin-left: 6dp;
-	font-size: 12dp;
+	font-size: 13dp;
 	font-weight: bold;
-	color: #ffa538;
+	color: token(touch-title);
 	white-space: nowrap;
 	pointer-events: none;
 }
@@ -231,14 +196,10 @@
 	position: relative;
 	width: 118dp;
 	height: 48dp;
-	background-color: transparent;
-	border-width: 0;
-	border-radius: 3dp;
-	box-shadow: none;
+	border-radius: 4dp;
 }
 .more-row.pressed {
 	background-color: rgba(120, 90, 30, 170);
-	box-shadow: inset 0 0 0 1dp #ffd86a;
 	transform: none;
 }
 .row-icon {
@@ -247,6 +208,7 @@
 	top: 12dp;
 	width: 24dp;
 	height: 24dp;
+	image-color: token(touch-title);
 	pointer-events: none;
 }
 .row-label {
@@ -256,27 +218,27 @@
 	width: 82dp;
 	height: 48dp;
 	line-height: 48dp;
-	font-size: 12dp;
-	color: #e8d29a;
+	font-size: 12.5dp;
+	color: token(touch-text-body);
 	white-space: nowrap;
 	pointer-events: none;
 }
 /* A long name breaks onto a second line instead of shrinking. */
 .row-label.two { display: flex; align-items: center; line-height: 15dp; white-space: normal; }
-#touch_map .row-icon { left: 9dp; top: 15dp; width: 18dp; height: 18dp; decorator: image(touch-icon-map); }
-#touch_move .row-icon { decorator: image(touch-icon-move); }
-#touch_party .row-icon { decorator: image(touch-icon-party); }
-#touch_guild .row-icon { decorator: image(touch-icon-guild); }
-#touch_friends .row-icon { decorator: image(touch-icon-friends); }
-#touch_quests .row-icon { decorator: image(touch-icon-quests); }
-#touch_helper_config .row-icon { top: 15dp; height: 18dp; decorator: image(touch-icon-helper-setup); }
-#touch_camera .row-icon { top: 13dp; height: 22dp; decorator: image(touch-icon-camera); }
-#touch_menu .row-icon { decorator: image(touch-icon-menu); }
-#touch_chat_commands .row-icon { decorator: image(touch-icon-command); }
-#touch_roulette .row-icon { decorator: image(touch-icon-roulette); }
-#touch_jewel_bank .row-icon { decorator: image(touch-icon-inventory); }
-#touch_shop .row-icon { decorator: image(touch-icon-shop); }
-#touch_quick .row-icon { decorator: image(touch-icon-quick); }
+#touch_map .row-icon { decorator: image(ti-map); }
+#touch_move .row-icon { decorator: image(ti-move); }
+#touch_party .row-icon { decorator: image(ti-party); }
+#touch_guild .row-icon { decorator: image(ti-guild); }
+#touch_friends .row-icon { decorator: image(ti-friends); }
+#touch_quests .row-icon { decorator: image(ti-quest); }
+#touch_helper_config .row-icon { decorator: image(ti-help); }
+#touch_camera .row-icon { decorator: image(ti-cam); }
+#touch_menu .row-icon { decorator: image(ti-power); }
+#touch_chat_commands .row-icon { decorator: image(ti-cmd); }
+#touch_roulette .row-icon { decorator: image(ti-wheel); }
+#touch_jewel_bank .row-icon { decorator: image(ti-gem); }
+#touch_shop .row-icon { decorator: image(ti-shop); }
+#touch_quick .row-icon { decorator: image(ti-bolt); }
 /* On the icon, clear of the name. */
 .more-row .alert-lamp { left: 24dp; right: auto; top: 9dp; }
 
@@ -290,18 +252,7 @@
 	min-height: 120dp;
 	pointer-events: auto;
 }
-#invasions_title {
-	display: block;
-	position: relative;
-	margin: 14dp 16dp 4dp 16dp;
-	height: 18dp;
-	line-height: 18dp;
-	text-align: center;
-	font-size: 11dp;
-	font-weight: bold;
-	color: #ffa538;
-	pointer-events: none;
-}
+
 #invasion_rows {
 	position: relative;
 	margin: 0 12dp 18dp 16dp;
@@ -357,22 +308,11 @@
 #quick_panel {
 	right: calc(100% - var(--world-right, 100%) + 86dp);
 	top: 60dp;
-	width: 250dp;
+	width: 290dp;
 	min-height: 110dp;
 	pointer-events: auto;
 }
-#quick_title {
-	display: block;
-	position: relative;
-	margin: 14dp 16dp 2dp 16dp;
-	height: 18dp;
-	line-height: 18dp;
-	text-align: center;
-	font-size: 11dp;
-	font-weight: bold;
-	color: #ffa538;
-	pointer-events: none;
-}
+
 #quick_rows {
 	position: relative;
 	margin: 0 14dp 18dp 14dp;
@@ -382,16 +322,9 @@
 }
 .quick-row {
 	position: relative;
-	box-sizing: border-box;
-	width: 108dp;
-	height: 44dp;
+	width: 127dp;
 	margin-top: 6dp;
-	border: 1dp #9c7a36;
-	border-radius: 4dp;
-	background-color: rgba(24, 18, 10, 215);
-	pointer-events: auto;
 }
-.quick-row:active { background-color: rgba(120, 90, 30, 200); border-color: #ffd86a; }
 .quick-label {
 	display: block;
 	width: 100%;
@@ -399,7 +332,7 @@
 	line-height: 42dp;
 	font-size: 11dp;
 	font-weight: bold;
-	color: #f0d48a;
+	color: token(touch-text);
 	text-align: center;
 	white-space: nowrap;
 	pointer-events: none;
@@ -443,20 +376,15 @@
 	bottom: 36dp;
 	width: 88dp;
 	height: 88dp;
-	border-radius: 44dp;
-	border: 2dp #b8913f;
-	background-color: rgba(58, 20, 10, 236);
-	box-shadow:
-		inset 0 0 0 2dp rgba(0, 0, 0, 220),
-		inset 0 0 18dp rgba(255, 120, 40, 70),
-		0 2dp 8dp rgba(0, 0, 0, 170);
+	decorator: image(tb-attack);
 }
+#touch_attack.pressed { decorator: image(tb-attack-down); transform: translateY(2dp); }
 #attack_face {
 	position: absolute;
-	left: 22dp;
+	left: 25dp;
 	top: 15dp;
-	width: 40dp;
-	height: 54dp;
+	width: 38dp;
+	height: 52dp;
 	pointer-events: none;
 }
 #attack_cooldown {
@@ -466,48 +394,45 @@
 	width: 100%;
 	background-color: rgba(0, 0, 0, 170);
 }
-/* No skill learned yet: a plain attack, drawn as the game's sword cursor. */
+/* No skill learned yet: a plain attack, drawn as crossed swords. */
 #attack_plain { display: none; }
 #touch_attack.empty #attack_plain {
 	display: block;
 	position: absolute;
-	left: 18dp;
+	left: 21dp;
 	top: 18dp;
-	width: 48dp;
-	height: 48dp;
+	width: 46dp;
+	height: 46dp;
 	pointer-events: none;
-	decorator: image(touch-icon-attack);
+	image-color: token(touch-text);
+	decorator: image(ti-sw);
 }
 
-/* Near an NPC in a safe zone, the talk button: the game's talk cursor (its first frame), Falar under
+/* Near an NPC in a safe zone, the talk button: a speech balloon, Falar under
    it and the NPC's name on a plate under the button, in place of the skill. */
 #attack_talk,
 #attack_talk_label,
 #attack_talk_name { display: none; }
-#touch_attack.talk {
-	background-color: rgba(14, 34, 40, 240);
-	box-shadow:
-		inset 0 0 0 2dp rgba(0, 0, 0, 220),
-		inset 0 0 18dp rgba(110, 210, 255, 80),
-		0 2dp 8dp rgba(0, 0, 0, 170);
-}
+#touch_attack.talk { decorator: image(tb-talk); }
+#touch_attack.talk.pressed { decorator: image(tb-talk-down); }
 #touch_attack.talk #attack_face,
 #touch_attack.talk #attack_plain { display: none; }
 #touch_attack.talk #attack_talk {
 	display: block;
 	position: absolute;
-	left: 22dp;
-	top: 10dp;
-	width: 44dp;
-	height: 44dp;
+	left: 25dp;
+	top: 14dp;
+	width: 38dp;
+	height: 38dp;
 	pointer-events: none;
-	decorator: image(touch-icon-talk);
+	image-color: token(touch-text);
+	decorator: image(ti-talk);
 }
 #touch_attack.talk #attack_talk_label {
 	display: block;
 	position: absolute;
 	left: 10dp;
-	top: 56dp;
+	top: 54dp;
 	width: 68dp;
 	height: 16dp;
 	line-height: 16dp;
@@ -521,7 +446,7 @@
 	display: block;
 	position: absolute;
 	left: -18dp;
-	top: 92dp;
+	top: 90dp;
 	width: 124dp;
 	height: 18dp;
 	line-height: 18dp;
@@ -538,52 +463,47 @@
 .skill-btn {
 	width: 52dp;
 	height: 52dp;
-	border-radius: 26dp;
+	decorator: image(tb-round);
 }
+.skill-btn.pressed, .skill-btn.selected { decorator: image(tb-round-on); }
 .skill-btn.arc0 { right: 8dp;   bottom: 158dp; }
 .skill-btn.arc1 { right: 67dp;  bottom: 165dp; }
 .skill-btn.arc2 { right: 121dp; bottom: 136dp; }
 .skill-btn.arc3 { right: 154dp; bottom: 85dp; }
 .skill-btn.arc4 { right: 154dp; bottom: 23dp; }
 /* The place of the next shortcut, quieter than a skill. */
-#skill_free { border-color: #7a6538; background-color: rgba(18, 14, 9, 150); }
+#skill_free { decorator: image(tb-round-free); }
 .free-mark {
 	position: absolute;
-	left: 0;
-	top: 0;
-	width: 50dp;
-	height: 50dp;
-	line-height: 48dp;
-	text-align: center;
-	font-size: 24dp;
-	color: #d8bd7c;
+	left: 15dp;
+	top: 15dp;
+	width: 22dp;
+	height: 22dp;
+	image-color: token(touch-title);
+	decorator: image(ti-plus);
+	color: transparent; /* the drawn plus stands in for the letter */
+	font-effect: none;
 	pointer-events: none;
 }
 .skill-face {
 	position: absolute;
-	left: 14dp;
-	top: 6dp;
+	left: 15dp;
+	top: 7dp;
 	width: 22dp;
-	height: 31dp;
+	height: 30dp;
 	pointer-events: none;
 }
 .skill-key {
 	position: absolute;
 	left: 0;
-	bottom: 1dp;
+	bottom: 3dp;
 	width: 100%;
 	text-align: center;
 	font-size: 10dp;
+	font-weight: bold;
 	line-height: 11dp;
 	color: #ffe9a8;
 	pointer-events: none;
-}
-.skill-btn.selected {
-	border-color: #ffd23c;
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 10dp rgba(255, 210, 60, 80),
-		0 0 7dp rgba(255, 200, 60, 160);
 }
 
 /* Picking up, over Auto; the skill list, over the arc at the right edge. */
@@ -592,12 +512,13 @@
 	bottom: 94dp;
 	width: 52dp;
 	height: 52dp;
-	border-radius: 26dp;
+	decorator: image(tb-round);
 }
+#touch_pick.pressed { decorator: image(tb-round-on); }
 .pick-icon {
 	position: absolute;
-	left: 10dp;
-	top: 10dp;
+	left: 11dp;
+	top: 11dp;
 	width: 30dp;
 	height: 30dp;
 	pointer-events: none;
@@ -608,19 +529,21 @@
 	bottom: 228dp;
 	width: 48dp;
 	height: 48dp;
-	border-radius: 6dp;
+	decorator: image(tb-square);
 }
-#touch_skills.on { border-color: #ffd23c; }
-/* Four small skill icons in a square, for "every skill". */
+#touch_skills.on, #touch_skills.pressed { decorator: image(tb-square-on); }
+/* Four squares, for "every skill". */
 .skills-icon {
 	position: absolute;
-	left: 11dp;
+	left: 9dp;
 	top: 9dp;
-	width: 24dp;
-	height: 28dp;
+	width: 30dp;
+	height: 30dp;
+	image-color: token(touch-icon);
+	decorator: image(ti-grid);
 	pointer-events: none;
-	decorator: image(touch-icon-skills);
 }
+#touch_skills.on .skills-icon { image-color: token(touch-icon-on); }
 
 /* ---- Auto: the MU Helper, left of the arc ---- */
 
@@ -630,36 +553,24 @@
 	bottom: 14dp;
 	width: 64dp;
 	height: 64dp;
-	border-radius: 32dp;
-	border: 2dp #b8913f;
-	background-color: rgba(24, 36, 17, 236);
-	box-shadow:
-		inset 0 0 0 2dp rgba(0, 0, 0, 220),
-		inset 0 0 14dp rgba(140, 220, 90, 50),
-		0 2dp 8dp rgba(0, 0, 0, 170);
+	decorator: image(tb-auto);
 }
-#touch_auto.on {
-	border-color: #8cff6a;
-	background-color: rgba(30, 70, 20, 240);
-	box-shadow:
-		inset 0 0 0 2dp rgba(0, 0, 0, 220),
-		inset 0 0 18dp rgba(140, 255, 90, 120),
-		0 0 12dp rgba(120, 255, 80, 170);
-}
+#touch_auto.on, #touch_auto.pressed { decorator: image(tb-auto-on); }
 .auto-icon {
 	position: absolute;
 	left: 20dp;
-	top: 11dp;
-	width: 20dp;
-	height: 15dp;
+	top: 9dp;
+	width: 24dp;
+	height: 24dp;
+	image-color: token(touch-icon);
+	decorator: image(ti-play);
 	pointer-events: none;
-	decorator: image(touch-icon-helper-start);
 }
-#touch_auto.on .auto-icon { decorator: image(touch-icon-helper-stop); }
+#touch_auto.on .auto-icon { image-color: #ffffff; decorator: image(ti-stop); }
 .auto-label {
 	position: absolute;
-	left: 6dp;
-	top: 30dp;
+	left: 8dp;
+	top: 33dp;
 	width: 48dp;
 	height: 16dp;
 	line-height: 16dp;
@@ -681,41 +592,33 @@
 	bottom: 226dp;
 	width: 48dp;
 	height: 48dp;
-	border-radius: 24dp;
 	font-family: "token(font-body)";
+	decorator: image(tb-round);
 }
-#touch_pvp.on {
-	border-color: #ff6a50;
-	background-color: rgba(140, 18, 8, 240);
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 12dp rgba(255, 90, 60, 130),
-		0 0 10dp rgba(255, 70, 40, 180);
-}
+#touch_pvp.on, #touch_pvp.pressed { decorator: image(tb-pvp-on); }
 #touch_pvp.on .fight-label { color: #ffe0d0; }
 #touch_combo {
 	right: 180dp;
 	bottom: 154dp;
 	width: 56dp;
 	height: 56dp;
-	border-radius: 28dp;
-	border: 2dp #b8913f;
-	background-color: rgba(58, 20, 10, 236);
+	decorator: image(tb-combo);
 }
+#touch_combo.pressed { decorator: image(tb-pvp-on); }
 .fight-label {
 	position: absolute;
-	left: 3dp;
+	left: 4dp;
 	top: 0;
 	width: 40dp;
-	height: 46dp;
-	line-height: 46dp;
+	height: 48dp;
+	line-height: 48dp;
 	text-align: center;
 	font-size: 13dp;
 	font-weight: bold;
 	color: #f6dc8c;
 	pointer-events: none;
 }
-#touch_combo .fight-label { width: 46dp; height: 52dp; line-height: 52dp; }
+#touch_combo .fight-label { left: 7dp; width: 42dp; font-size: 11dp; height: 56dp; line-height: 56dp; }
 
 /* The combo popover: under the row, flush with its right end, in More's frame. */
 #combo_panel {
@@ -727,42 +630,23 @@
 	min-height: 120dp;
 	pointer-events: auto;
 }
-#combo_title {
-	display: block;
-	position: relative;
-	margin: 14dp 16dp 2dp 16dp;
-	height: 18dp;
-	line-height: 18dp;
-	text-align: center;
-	font-size: 11dp;
-	font-weight: bold;
-	color: #ffa538;
-	pointer-events: none;
-}
+
 #combo_rows { display: block; position: relative; margin: 0 14dp 18dp 18dp; }
 .combo-label { display: block; height: 16dp; line-height: 16dp; font-size: 10.5dp; font-weight: bold; color: #e8d29a; pointer-events: none; }
 .combo-skills { display: flex; min-height: 46dp; }
-/* The waits: the label, then - value +, each button a 36dp target. */
-.combo-wait { display: flex; align-items: center; height: 40dp; }
-.combo-wait-label { display: block; width: 76dp; line-height: 36dp; font-size: 10dp; color: #e8d29a; white-space: nowrap; pointer-events: none; }
+/* The waits: the label, then - value +, each button a 44dp target. */
+.combo-wait { display: flex; align-items: center; height: 48dp; }
+.combo-wait-label { display: block; width: 62dp; line-height: 36dp; font-size: 10dp; color: #e8d29a; white-space: nowrap; pointer-events: none; }
 .combo-wait-value { display: block; width: 66dp; line-height: 36dp; font-size: 11dp; font-weight: bold; text-align: center; color: #ffc832; white-space: nowrap; pointer-events: none; }
 .combo-step-btn {
 	display: block;
-	box-sizing: border-box;
-	width: 36dp;
-	height: 34dp;
-	line-height: 32dp;
-	font-size: 16dp;
+	width: 44dp;
+	line-height: 42dp;
+	font-size: 18dp;
 	font-weight: bold;
 	text-align: center;
-	color: #f0d48a;
-	border: 1dp #9c7a36;
-	border-radius: 4dp;
-	background-color: rgba(24, 18, 10, 215);
-	pointer-events: auto;
 }
-.combo-step-btn:active { background-color: rgba(120, 90, 30, 200); border-color: #ffd86a; }
-#touch_combo_config .row-icon { decorator: image(touch-icon-skills); left: 7dp; top: 11dp; width: 21dp; height: 25dp; }
+#touch_combo_config .row-icon { decorator: image(ti-combo); }
 
 /* ---- The potion strip: the PC's Q/W/E/R slots, over the arc, left of the skill list ---- */
 
@@ -780,31 +664,28 @@
 	width: 48dp;
 	height: 48dp;
 	margin-left: 5dp;
-	border-radius: 4dp;
+	decorator: image(tb-square);
 }
-.potion-btn.empty { opacity: 0.6; }
+.potion-btn.pressed { decorator: image(tb-square-on); }
+/* An empty slot has nothing to tap (a potion gets its slot in the bag, "Pôr no atalho"): it hides and keeps its place,
+   so the others never move. */
+.potion-btn.empty { visibility: hidden; pointer-events: none; }
 /* A potion that drinks by itself (held for a second): lit green, as Auto. */
-.potion-btn.auto {
-	border-color: #8cff6a;
-	box-shadow:
-		inset 0 0 0 1dp rgba(0, 0, 0, 220),
-		inset 0 0 10dp rgba(140, 255, 90, 110),
-		0 0 8dp rgba(120, 255, 80, 170);
-}
+.potion-btn.auto { decorator: image(tb-square-green); }
 /* The item's own picture (a live render the PC bar's item slots draw into it). */
 .potion-icon {
 	position: absolute;
-	left: 7dp;
-	top: 3dp;
+	left: 8dp;
+	top: 5dp;
 	width: 32dp;
 	height: 34dp;
 	pointer-events: none;
 }
 .potion-count {
 	position: absolute;
-	right: 2dp;
-	bottom: 1dp;
-	width: 42dp;
+	right: 5dp;
+	bottom: 4dp;
+	width: 38dp;
 	height: 13dp;
 	line-height: 13dp;
 	text-align: right;
@@ -817,46 +698,46 @@
 
 /* ---- The skill list: under the menu row, where More opens ---- */
 
-/* As tall as its rows; eight skills to a row, so the longest lists still fit the screen. */
+/* As wide as the five shortcuts, six skills to a row; as tall as its rows, and a long list scrolls. */
 #skills_panel {
-	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 480dp));
+	right: calc(min(100% - var(--world-right, 100%) + 86dp, 100% - 374dp));
 	top: 60dp;
-	width: 476dp;
+	width: 370dp;
 	min-height: 120dp;
 	pointer-events: auto;
 }
 /* The five shortcuts, as round as on the arc; lit while a tapped skill waits for one. */
-#skill_shortcuts { display: block; position: relative; margin: 16dp 12dp 0 24dp; }
+#skill_shortcuts { display: block; position: relative; margin: 16dp 12dp 0 22dp; }
 #skill_shortcuts_title {
 	display: block;
-	width: 420dp;
-	height: 18dp;
-	line-height: 18dp;
-	font-size: 12dp;
+	margin: 0 28dp 0 18dp;
+	width: 280dp;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 13dp;
 	font-weight: bold;
-	color: #ffa538;
+	color: token(touch-title);
 	white-space: nowrap;
 	pointer-events: none;
 }
-#shortcut_row { display: flex; margin-top: 4dp; }
+#shortcut_row { display: flex; margin-top: 14dp; }
 .shortcut {
 	position: relative;
 	box-sizing: border-box;
 	width: 54dp;
 	height: 54dp;
 	margin-right: 12dp;
-	border-radius: 27dp;
-	border: 1dp #9c7a36;
-	background-color: rgba(18, 14, 9, 225);
+	decorator: image(tb-round);
 	pointer-events: auto;
 }
-.shortcut .skill-face { left: 15dp; }
-.shortcut.empty { border-color: #5a4a2a; }
-.shortcut.lit { border-color: #ffd23c; box-shadow: 0 0 9dp rgba(255, 200, 60, 200); }
-.shortcut:active { background-color: rgba(120, 90, 30, 200); }
+.shortcut .skill-face { left: 16dp; top: 8dp; }
+.shortcut.empty { decorator: image(tb-round-free); }
+.shortcut.lit, .shortcut:active { decorator: image(tb-round-on); }
 #skill_cells {
 	position: relative;
-	margin: 12dp 12dp 14dp 24dp;
+	margin: 12dp 12dp 14dp 22dp;
+	max-height: 280dp;
 	display: flex;
 	flex-wrap: wrap;
 }
@@ -894,7 +775,7 @@
 	left: 10dp;
 	top: 6dp;
 	width: 228dp;
-	height: 78dp;
+	height: 82dp;
 	font-family: "token(font-body)";
 }
 #status_frame.workspace-placed { transform-origin: left top; }
@@ -1046,10 +927,10 @@
 	pointer-events: none;
 }
 /* Life is the tallest: it is what a glance looks for. */
-#status_hp { left: 64dp; top: 21dp; width: 156dp; height: 17dp; }
-#status_mp { left: 64dp; top: 39dp; width: 156dp; height: 12dp; }
-#status_ag { left: 64dp; top: 52dp; width: 77dp; height: 11dp; }
-#status_sd { left: 143dp; top: 52dp; width: 77dp; height: 11dp; }
+#status_hp { left: 64dp; top: 20dp; width: 156dp; height: 19dp; }
+#status_mp { left: 64dp; top: 40dp; width: 156dp; height: 14dp; }
+#status_ag { left: 64dp; top: 55dp; width: 77dp; height: 11dp; }
+#status_sd { left: 143dp; top: 55dp; width: 77dp; height: 11dp; }
 .bar-fill {
 	position: absolute;
 	left: 0;
@@ -1074,13 +955,14 @@
 	white-space: nowrap;
 	font-effect: outline(1dp #000000);
 }
-#status_hp .bar-text { font-size: 12dp; line-height: 15dp; font-weight: bold; }
+#status_hp .bar-text { font-size: 13dp; line-height: 17dp; font-weight: bold; }
+#status_mp .bar-text { font-size: 10.5dp; line-height: 12dp; }
 #status_ag .bar-text, #status_sd .bar-text { font-size: 9dp; line-height: 9dp; }
 /* The pets' lives: a line of green bars as low as AG and SD, sharing the gauges' width; the frame grows by it. */
 #status_pets {
 	position: absolute;
 	left: 64dp;
-	top: 64dp;
+	top: 67dp;
 	width: 156dp;
 	height: 11dp;
 	display: flex;
@@ -1100,13 +982,13 @@
 }
 .pet-bar .bar-fill { decorator: linear-gradient(to bottom, #7ae05a 0%, #259a2c 55%, #0c4a14 100%); }
 .pet-bar .bar-text { font-size: 9dp; line-height: 9dp; }
-#status_frame.with-pets { height: 90dp; }
-#status_frame.with-pets #status_place { top: 75dp; }
+#status_frame.with-pets { height: 94dp; }
+#status_frame.with-pets #status_place { top: 79dp; }
 /* The map and the hero's tile, a small line under the gauges. */
 #status_place {
 	position: absolute;
 	left: 66dp;
-	top: 63dp;
+	top: 67dp;
 	width: 152dp;
 	height: 12dp;
 	line-height: 12dp;
@@ -1154,10 +1036,7 @@
 	width: 44dp;
 	height: 44dp;
 	box-sizing: border-box;
-	border-radius: 22dp;
-	border: 2dp #d8b25a;
-	decorator: linear-gradient(to bottom, #6a4c22 0%, #3a2810 100%);
-	box-shadow: 0 2dp 6dp rgba(0, 0, 0, 200), inset 0 1dp 0 rgba(255, 230, 160, 90);
+	decorator: image(tb-round);
 	pointer-events: none;
 }
 #stick_rest .stick-knob { left: 28dp; top: 28dp; }
@@ -1183,18 +1062,20 @@
 	bottom: 8dp;
 	width: 48dp;
 	height: 48dp;
-	border-radius: 24dp;
+	decorator: image(tb-round);
 }
+#touch_back.pressed { decorator: image(tb-round-on); }
 .back-icon {
 	position: absolute;
-	left: 14dp;
-	top: 14dp;
-	width: 17dp;
-	height: 18dp;
+	left: 10dp;
+	top: 10dp;
+	width: 28dp;
+	height: 28dp;
+	image-color: token(touch-icon);
+	decorator: image(ti-back);
 	pointer-events: none;
-	decorator: image(touch-icon-back);
 }
-#touch_back.pressed .back-icon { decorator: image(touch-icon-back-lit); }
+#touch_back.pressed .back-icon { image-color: token(touch-icon-on); }
 
 /* ---- The experience bar: the bottom edge ---- */
 

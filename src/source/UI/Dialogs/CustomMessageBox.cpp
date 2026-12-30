@@ -350,6 +350,10 @@ void mu::ui::window::ShowSystemMenuDialog()
     cfg.id = "system-menu";
     cfg.kind = "system-menu";
     cfg.systemMenu = true;
+    if (Core::Input::Touch::IsEnabled())
+    {
+        cfg.title = I18N::Game::TouchMenu;
+    }
 
     GenericMenuConfig::MenuButton btnGameOver;
     btnGameOver.label = I18N::Game::ExitGame;
