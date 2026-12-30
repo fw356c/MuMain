@@ -30,6 +30,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Theme/ThemeSelection.h"
 #include "UI/RmlBridge/RmlTooltip.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Core/Utilities/Log/ReadingLanguageLog.h"
 #include "Scenes/SceneManager.h"
@@ -471,6 +472,8 @@ void mu::ui::window::COptionWindow::BindRenderOptionModel(Rml::DataModelConstruc
 void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, OptionRmlModel& model)
 {
     c.Bind("positioned", &model.positioned);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
     c.Bind("root_x", &model.rootX);
     c.Bind("root_y", &model.rootY);
 
@@ -751,7 +754,7 @@ void mu::ui::window::COptionWindow::OnRmlBuilt()
     RefreshThemeChoices();
     Rml::ElementDocument* document = m_RmlView.Document();
     m_pPanelEl = document->GetElementById("panel");
-    if (m_pPanelEl && m_pPanelEl->IsClassSet("fullscreen"))
+    if (m_RmlView.GetModel().touch || (m_pPanelEl && m_pPanelEl->IsClassSet("fullscreen")))
         return;
     UI::RmlBridge::MakeDraggable(document, document, nullptr,
                                  [document] { UI::RmlBridge::KeepInsideWindow(document); });

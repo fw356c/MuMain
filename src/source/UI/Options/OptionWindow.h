@@ -280,6 +280,8 @@ namespace mu::ui::window
             // references these three fields.
             bool positioned = false;
             float rootX = 0.f, rootY = 0.f;
+            // The touch controls' layout: centred, never moved.
+            bool touch = false;
 
             bool hasTitle = true;
             Rml::String title;

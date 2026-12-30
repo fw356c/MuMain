@@ -41,7 +41,10 @@
      .option-tab-scroll, the settings area below the tab row, which scrolls when the window is
      capped to a short screen. The close cross is declared here, in #content, and placed in the
      frame's top-right corner by option_window.rcss. -->
-<body template="window_shell" data-model="option_window">
+<body template="window_shell" data-model="option_window" data-class-t-win="touch">
+	<!-- With the touch controls on (touch): .t-only is drawn (base.rcss). -->
+	<div class="t-dim" data-event-click="option_click_close"></div>
+	<div class="t-close" data-if="touch" data-event-click="option_click_close"><div class="t-close-mark"></div></div>
 	<div class="option-tab-row">
 		<div class="option-tab-btn" data-class-active-tab="active_tab == 0" data-event-click="option_select_tab(0)">{{tab_display_label}}</div>
 		<div class="option-tab-btn" data-class-active-tab="active_tab == 1" data-event-click="option_select_tab(1)">{{tab_graphics_label}}</div>
@@ -72,7 +75,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-if="render_resolution_shown" data-attr-data-hint="render_resolution_tooltip">
 			<span class="option-row-label">{{resolution_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(17)">{{render_resolution_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(17)">{{render_resolution_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 17">
 					<div class="option-dropdown-option" data-for="label : render_resolution_labels"
 					     data-class-selected="it_index == render_resolution_index"
@@ -88,7 +91,7 @@
 		<div class="option-row option-select-row" data-if="!render_resolution_shown" data-class-locked="resolution_locked">
 			<span class="option-row-label">{{resolution_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(0)">{{resolution_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(0)">{{resolution_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 0">
 					<div class="option-dropdown-option" data-for="label : resolution_labels"
 					     data-class-selected="it_index == resolution_index"
@@ -99,7 +102,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-if="!render_resolution_shown" data-attr-data-hint="window_mode_tooltip">
 			<span class="option-row-label">{{window_mode_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(11)">{{window_mode_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(11)">{{window_mode_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 11">
 					<div class="option-dropdown-option" data-for="label : window_mode_labels"
 					     data-class-selected="it_index == window_mode_index"
@@ -116,7 +119,7 @@
 		<div class="option-row option-select-row">
 			<span class="option-row-label">{{fps_cap_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(1)">{{fps_cap_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(1)">{{fps_cap_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 1">
 					<div class="option-dropdown-option" data-for="label : fps_cap_labels"
 					     data-class-selected="it_index == fps_cap_index"
@@ -129,7 +132,7 @@
 		<div class="option-row option-select-row option-row-tipped option-opens-up" data-attr-data-hint="ui_scale_tooltip">
 			<span class="option-row-label">{{ui_scale_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(5)">{{ui_scale_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(5)">{{ui_scale_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 5">
 					<div class="option-dropdown-option" data-for="label : ui_scale_labels"
 					     data-class-selected="it_index == ui_scale_index"
@@ -426,7 +429,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="style_brightness_tooltip">
 			<span class="option-row-label">{{style_brightness_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(13)">{{style_brightness_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(13)">{{style_brightness_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 13">
 					<div class="option-dropdown-option" data-for="label : style_labels"
 					     data-class-selected="it_index == style_brightness_index"
@@ -437,7 +440,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="style_warmth_tooltip">
 			<span class="option-row-label">{{style_warmth_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(14)">{{style_warmth_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(14)">{{style_warmth_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 14">
 					<div class="option-dropdown-option" data-for="label : style_labels"
 					     data-class-selected="it_index == style_warmth_index"
@@ -448,7 +451,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="style_contrast_tooltip">
 			<span class="option-row-label">{{style_contrast_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(15)">{{style_contrast_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(15)">{{style_contrast_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 15">
 					<div class="option-dropdown-option" data-for="label : style_labels"
 					     data-class-selected="it_index == style_contrast_index"
@@ -459,7 +462,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="graphics_quality_tooltip">
 			<span class="option-row-label">{{graphics_quality_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(12)">{{graphics_quality_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(12)">{{graphics_quality_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 12">
 					<div class="option-dropdown-option" data-for="label : graphics_quality_labels"
 					     data-class-selected="it_index == graphics_quality_index"
@@ -470,7 +473,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="antialiasing_tooltip">
 			<span class="option-row-label">{{antialiasing_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(6)">{{antialiasing_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(6)">{{antialiasing_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 6">
 					<div class="option-dropdown-option" data-for="label : antialiasing_labels"
 					     data-class-selected="it_index == antialiasing_index"
@@ -499,7 +502,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="render_scale_tooltip">
 			<span class="option-row-label">{{render_scale_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(9)">{{render_scale_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(9)">{{render_scale_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 9">
 					<div class="option-dropdown-option" data-for="label : render_scale_labels"
 					     data-class-selected="it_index == render_scale_index"
@@ -510,7 +513,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="sharpness_tooltip">
 			<span class="option-row-label">{{sharpness_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(10)">{{sharpness_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(10)">{{sharpness_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 10">
 					<div class="option-dropdown-option" data-for="label : sharpness_labels"
 					     data-class-selected="it_index == sharpness_index"
@@ -521,7 +524,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="anisotropy_tooltip">
 			<span class="option-row-label">{{anisotropy_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(7)">{{anisotropy_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(7)">{{anisotropy_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 7">
 					<div class="option-dropdown-option" data-for="label : anisotropy_labels"
 					     data-class-selected="it_index == anisotropy_index"
@@ -627,7 +630,7 @@
 		<div class="option-row option-select-row">
 			<span class="option-row-label">{{language_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(3)">{{language_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(3)">{{language_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 3">
 					<div class="option-dropdown-option" data-for="label : language_labels"
 					     data-class-selected="it_index == language_index"
@@ -644,7 +647,7 @@
 		<div class="option-row option-select-row">
 			<span class="option-row-label">{{font_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(4)">{{font_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(4)">{{font_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 4">
 					<div class="option-dropdown-option" data-for="label : font_labels"
 					     data-class-selected="it_index == font_index"
@@ -655,7 +658,7 @@
 		<div class="option-row option-select-row" data-if="theme_labels.size > 1">
 			<span class="option-row-label">{{theme_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(2)">{{theme_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(2)">{{theme_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 2">
 					<div class="option-dropdown-option" data-for="label : theme_labels"
 					     data-class-selected="it_index == theme_index"
@@ -667,7 +670,7 @@
 		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="texture_pack_tooltip">
 			<span class="option-row-label">{{texture_pack_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(8)">{{texture_pack_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(8)">{{texture_pack_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 8">
 					<div class="option-dropdown-option" data-for="label : texture_pack_labels"
 					     data-class-selected="it_index == texture_pack_index"
@@ -679,7 +682,7 @@
 		<div class="option-row option-select-row">
 			<span class="option-row-label">{{buff_countdown_row_label}}</span>
 			<div class="option-dropdown">
-				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(16)">{{buff_countdown_value_label}}</div>
+				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(16)">{{buff_countdown_value_label}}<div class="t-only t-arrow"></div></div>
 				<div class="option-dropdown-list" data-class-hidden="open_dropdown != 16">
 					<div class="option-dropdown-option" data-for="label : buff_countdown_labels"
 					     data-class-selected="it_index == buff_countdown_index"

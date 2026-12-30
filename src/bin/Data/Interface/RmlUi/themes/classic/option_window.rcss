@@ -635,22 +635,100 @@
 .option-close-btn { top: -26dp; right: -10dp; }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): every control at least about 36dp tall and the rows 40dp,
-   in a larger window, so a finger hits the setting it means. */
-body.touch #panel { width: 560dp; height: 440dp; }
-body.touch .option-tab-row { height: 40dp; }
-body.touch .option-tab-btn { height: 40dp; line-height: 40dp; padding: 0 8dp; }
-body.touch .option-tab-scroll { top: 48dp; }
-body.touch .option-row { min-height: 40dp; margin-bottom: 4dp; }
-body.touch .option-dropdown { height: 36dp; max-width: 240dp; }
-body.touch .option-dropdown-value { line-height: 34dp; padding: 0 8dp; }
-body.touch .option-dropdown-list { max-height: 200dp; }
-body.touch .option-dropdown-option { padding: 10dp 8dp; }
-body.touch .option-gauge-hit { top: -13dp; bottom: -13dp; }
-body.touch .option-tuning-hit { top: -14dp; bottom: -14dp; }
-body.touch .option-tuning-reset { height: 34dp; line-height: 34dp; padding: 0 10dp; }
-body.touch .option-tuning-head { min-height: 36dp; }
-body.touch .option-tuning-track { min-height: 32dp; }
-body.touch .option-tuning-more-head { padding: 12dp 0; margin: 0 0 2dp; }
-body.touch .option-tuning-group-label { padding: 12dp 0; }
-body.touch .option-close-btn { width: 30dp; height: 30dp; right: -14dp; top: -30dp; }
+/* With the touch controls on (body.touch, never on a PC): the window in the screen's centre (base.rcss's .t-win), its
+   five tabs, and the settings as rows of 46dp in one list: the name at the left, the control at the right end. */
+#panel.t-win { width: 580dp; height: 412dp; max-height: 100%; }
+body.touch .option-close-btn { display: none; }
+body.touch .option-tab-row { left: 18dp; right: 18dp; top: 56dp; height: 44dp; column-gap: 6dp; }
+body.touch .option-tab-btn, body.touch .option-tab-btn.active-tab {
+	flex: 1 1 0;
+	box-sizing: border-box;
+	height: 44dp;
+	margin: 0;
+	padding: 0;
+	line-height: 42dp;
+	border: 1dp #5c5140;
+	border-radius: 4dp;
+	decorator: linear-gradient(to bottom, #2b2a2a 0%, #151413 100%);
+	image-color: #ffffff;
+	filter: none;
+	color: #cbbd9d;
+	font-size: 12.5dp;
+	font-weight: bold;
+}
+body.touch .option-tab-btn.active-tab { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+body.touch .option-tab-scroll {
+	left: 18dp;
+	right: 18dp;
+	top: 110dp;
+	bottom: 16dp;
+	box-sizing: border-box;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 115);
+	overflow: hidden auto;
+}
+body.touch .option-tab-panel { padding: 0 12dp; }
+body.touch .option-tab-panel.hidden { display: none; }
+body.touch .option-row { min-height: 46dp; margin-bottom: 0; border-bottom: 1dp rgba(255, 255, 255, 20); }
+body.touch .option-row-label { flex: 1 1 0; width: auto; padding-right: 12dp; line-height: 16dp; font-size: 12.5dp; color: token(touch-text-body); }
+body.touch .option-checkbox-row:hover .option-row-label { color: token(touch-text-body); }
+body.touch .option-sub-row .option-row-label { margin-right: 0; padding-left: 14dp; }
+body.touch .option-section { margin: 0; padding: 14dp 0 6dp 0; border-bottom: 1dp rgba(255, 255, 255, 20); font-size: 12.5dp; font-weight: bold; color: token(touch-title); }
+
+/* The check boxes as switches: 44 x 24, the tick its knob. */
+body.touch .option-checkbox-row .checkbox-box, body.touch .option-checkbox-row .checkbox-box.checked {
+	position: relative;
+	flex: 0 0 44dp;
+	width: 44dp;
+	height: 24dp;
+	border: 1dp #786e5a;
+	border-radius: 12dp;
+	background-color: #28241e;
+	decorator: none;
+}
+body.touch .option-checkbox-row .checkbox-box.checked { border-color: #ffe08a; background-color: #c4941e; }
+body.touch .checkbox-tick { display: block; position: absolute; left: 3dp; top: 3dp; width: 16dp; height: 16dp; border-radius: 8dp; background-color: #968c78; pointer-events: none; }
+body.touch .checkbox-box.checked .checkbox-tick { left: 23dp; background-color: #ffffff; }
+
+/* The lists: 200 x 38 with an arrow at the end. */
+body.touch .option-dropdown { flex: 0 0 200dp; width: 200dp; max-width: 200dp; height: 38dp; }
+body.touch .option-dropdown-value { position: relative; padding: 0 30dp 0 12dp; line-height: 36dp; font-size: 12.5dp; border-color: token(touch-rim); border-radius: 4dp; background-color: #0b0a09; color: token(touch-text); }
+body.touch .t-arrow { position: absolute; right: 13dp; top: 11dp; width: 7dp; height: 7dp; border-right: 1.5dp token(touch-text-muted); border-bottom: 1.5dp token(touch-text-muted); transform: rotate(45deg); pointer-events: none; }
+body.touch .option-dropdown-list { max-height: 176dp; border-color: token(touch-rim); border-radius: 4dp; background-color: #0b0a09; }
+body.touch .option-dropdown-option { box-sizing: border-box; height: 44dp; line-height: 44dp; padding: 0 12dp; font-size: 12.5dp; color: token(touch-text-body); }
+body.touch .option-dropdown-option:hover { background-color: transparent; }
+body.touch .option-dropdown-option.selected { background-color: rgba(227, 194, 122, 60); color: token(touch-text); }
+
+body.touch .option-gauge-hit { top: -15dp; bottom: -15dp; }
+body.touch .option-tuning-hit { top: -15dp; bottom: -15dp; }
+body.touch .option-tuning-group { margin: 0 0 0 12dp; padding-left: 10dp; border-left-color: #5b4f39; }
+body.touch .option-tuning-head { min-height: 44dp; }
+body.touch .option-tuning-track { min-height: 38dp; }
+body.touch .option-tuning-bound { width: 60dp; }
+body.touch .option-tuning-more-head { padding: 14dp 0; margin: 0; }
+body.touch .option-tuning-group-label { padding: 15dp 0; }
+body.touch .option-tuning-actions { margin: 4dp 0; }
+/* Send and Reset: the kit's stone button. */
+body.touch .option-tuning-reset, body.touch .option-tuning-reset:hover {
+	box-sizing: border-box;
+	min-width: 88dp;
+	height: 38dp;
+	line-height: 36dp;
+	padding: 0 14dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	image-color: #ffffff;
+	filter: none;
+	font-size: 13dp;
+	font-weight: bold;
+	text-align: center;
+	color: token(touch-text);
+}
+body.touch .option-tuning-reset:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+
+body.touch .scroll-pane scrollbarvertical { width: 6dp; }
+body.touch .scroll-pane scrollbarvertical slidertrack { border-width: 0; }
+body.touch .scroll-pane scrollbarvertical sliderbar { width: 4dp; min-height: 24dp; margin: 0; decorator: none; background-color: token(touch-rim); border-radius: 2dp; }
+body.touch .scroll-pane scrollbarvertical sliderarrowdec, body.touch .scroll-pane scrollbarvertical sliderarrowinc { width: 0; height: 0; }
