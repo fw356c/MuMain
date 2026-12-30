@@ -198,7 +198,12 @@ namespace CfgDefaults
 
     // Opt-in until real effects have been visually checked on target hardware.
     inline constexpr bool CfgDefaultSortParticleDraws = false;
+#if defined(__ANDROID__)
+    // As android/stage.sh sets them in the shipped defaults: VSync held a phone to 30 or 20 frames per second.
+    inline constexpr bool CfgDefaultVSync = false;
+#else
     inline constexpr bool CfgDefaultVSync = true;
+#endif
 
     // The look a missing or invalid [Render] Look stands for.
     inline constexpr wchar_t CfgDefaultLook[] = L"Classic";
@@ -229,7 +234,11 @@ namespace CfgDefaults
     inline constexpr bool CfgDefaultDisableBoids = false;
     inline constexpr bool CfgDefaultDisableWingShadow = false;
     inline constexpr bool CfgDefaultDisableBodyShadows = false;
+#if defined(__ANDROID__)
+    inline constexpr int CfgDefaultFpsCap = 60; // Keeps the phone cool.
+#else
     inline constexpr int CfgDefaultFpsCap = -1;  // Uncapped
+#endif
     inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
     inline constexpr bool CfgDefaultUseS6PlayerModels = true;
 

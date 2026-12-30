@@ -9,6 +9,8 @@
 #include "UI/Windows/ServerSelWin.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "UI/Windows/LoginWin.h"
+#include "UI/Windows/RememberPasswordPrompt.h"
+#include "Core/Input/TouchInput.h"
 #include "Character/CharSelMainWin.h"
 #include "Character/CharMakeWin.h"
 #include "Character/CharInfoBalloonMng.h"
@@ -209,6 +211,11 @@ void CSceneUICoordinator::Update(double dDeltaTick)
             {
                 g_SysMenuWin.Show(false);
                 m_bSysMenuToggledByEscThisFrame = true;
+            }
+            // The phone's Back key only closes the question about the password, which reads the key itself.
+            else if (Core::Input::Touch::IsEnabled() &&
+                     UI::Login::RememberPasswordChoiceState() == UI::Login::RememberPasswordChoice::Pending)
+            {
             }
             else if (!g_MsgWin.IsVisible() && !g_CreditWin.IsVisible() && !g_CharMakeWin.IsVisible())
             {

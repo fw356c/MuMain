@@ -153,8 +153,12 @@ body.touch-hud .chat-stack {
 body.touch-hud .chat-stack .slot { position: static; margin: 0; }
 body.touch-hud .system-log-stack {
 	left: 12dp;
-	top: calc(var(--workspace-top, 25dp) + 4dp);
+	/* The status frame's foot, also before the first layout knows it: the welcome messages stood on the name. */
+	top: calc(max(var(--workspace-top, 25dp), 88dp) + 4dp);
 }
+/* The FPS counter: over the experience's line, between the back button and the joystick's ring. The top-left corner
+   is the status frame's, and the messages stand under it. */
+body.touch-hud .diagnostics-corner { left: 60dp; top: auto; bottom: 20dp; }
 /* The touch HUD's item windows (the item-stage region, only in body.touch-hud): over the content area under the
    status frame, a little in from the left, leaving a column on the right for the item popover (its 280dp and its
    gap), which so never covers them. The open windows share the room equally (the inventory alone takes it all);

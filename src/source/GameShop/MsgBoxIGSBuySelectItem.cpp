@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "Core/Input/TouchInput.h"
+#include "GameShop/IgsDialogItem.h"
 #include "I18N/All.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -91,6 +92,9 @@ void CMsgBoxIGSBuySelectItem::Initialize(CShopPackage* pPackage)
     {
         AddData(pPackage->PackageProductSeq, pPackage->ProductDisplaySeq, iPriceSeq, iProductSeq, pPackage->PricUnitName, pPackage->CashType);
     }
+    // The last price is the dearest and can lie below the rows a phone shows: there the first one is picked.
+    if (Core::Input::Touch::IsEnabled())
+        m_BuyOptions.SelectRow(0);
 }
 
 void CMsgBoxIGSBuySelectItem::Release()
@@ -152,7 +156,7 @@ void CMsgBoxIGSBuySelectItem::BindRmlModel(Rml::DataModelConstructor& c, BuySele
 
 void CMsgBoxIGSBuySelectItem::SyncRmlModel()
 {
-    m_ItemTarget.Sync(m_RmlView.Document() ? m_RmlView.Document()->GetElementById("igs_item") : nullptr, true);
+    GameShop::SyncDialogItem(m_ItemTarget, m_RmlView.Document(), m_wItemCode);
     if (!m_RmlView.Document())
         return;
     auto& binder = m_RmlView.Binder();
@@ -195,14 +199,7 @@ bool CMsgBoxIGSBuySelectItem::Render()
 // Into #igs_item, in window pixels: at the theme's #igs_item_box.
 void CMsgBoxIGSBuySelectItem::RenderItem()
 {
-    if (m_wItemCode == 65535)
-        return;
-
-    Rml::Element* itemBox = m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("igs_item_box") : nullptr;
-    Rml::Vector2f offset;
-    Rml::Vector2f size;
-    if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
-        RenderItem3D(offset.x, offset.y, size.x, size.y, m_wItemCode, m_iItemLevel, 0, 0, true);
+    GameShop::RenderDialogItem(m_RmlView.Document(), m_wItemCode, m_iItemLevel);
 }
 
 void CMsgBoxIGSBuySelectItem::SetAddCallbackFunc()

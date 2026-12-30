@@ -21,6 +21,7 @@
 #include "Render/PostProcessing/PlayerStyle.h"
 #include "Render/PostProcessing/PostProcessingSetting.h"
 #include "GameLogic/Buffs/BuffStripTime.h"
+#include "UI/Options/DropdownPlacement.h"
 #include "UI/Options/RenderResolutionRow.h"
 #include "UI/Options/TuningRows.h"
 #include "Audio/AudioPlayer.h"
@@ -864,6 +865,33 @@ bool mu::ui::window::COptionWindow::Update()
     return true;
 }
 
+namespace
+{
+// On a phone the rows' area is only a few options tall: opens `list` on the side of its control with room for it.
+void PlaceTouchDropdown(Rml::ElementDocument& document, Rml::Element& list)
+{
+    list.RemoveProperty("max-height");
+    document.UpdateDocument();
+    Rml::ElementList areas;
+    document.GetElementsByClassName(areas, "option-tab-scroll");
+    Rml::Element* control = list.GetParentNode();
+    if (areas.empty() || control == nullptr)
+        return;
+
+    Rml::Element& area = *areas.front();
+    const float areaTop = area.GetAbsoluteOffset(Rml::BoxArea::Padding).y;
+    const float controlTop = control->GetAbsoluteOffset(Rml::BoxArea::Border).y;
+    const UI::Options::DropdownPlacement place =
+        UI::Options::PlaceDropdown({areaTop, areaTop + area.GetClientHeight()},
+                                   {controlTop, controlTop + control->GetOffsetHeight()}, list.GetOffsetHeight());
+    list.SetProperty("top", place.upwards ? "auto" : "100%");
+    list.SetProperty("bottom", place.upwards ? "100%" : "auto");
+    list.SetProperty("max-height", Rml::ToString(place.height) + "px");
+    list.SetProperty("visibility", "visible");
+    document.UpdateDocument();
+}
+} // namespace
+
 void mu::ui::window::COptionWindow::ScrollOpenDropdownToSelection()
 {
     if (!m_bScrollDropdownPending || !m_RmlView.Document())
@@ -882,8 +910,14 @@ void mu::ui::window::COptionWindow::ScrollOpenDropdownToSelection()
     for (Rml::Element* list : lists)
     {
         if (list->IsClassSet("hidden"))
+        {
+            // Opened again, it shows only once it has its new place (option_window.rcss).
+            list->RemoveProperty("visibility");
             continue;
+        }
         m_bScrollDropdownPending = false;
+        if (Core::Input::Touch::IsEnabled())
+            PlaceTouchDropdown(*m_RmlView.Document(), *list);
         Rml::ElementList selected;
         list->GetElementsByClassName(selected, "selected");
         if (!selected.empty())

@@ -75,10 +75,8 @@ body.touch .cb-plate {
 	white-space: nowrap;
 }
 body.touch .cb-spot.selected .cb-plate { border: 1.5dp token(touch-rim-on); }
-body.touch .cb-spot.name-only .cb-plate { left: -56dp; width: 112dp; padding: 4dp 4dp 5dp 4dp; }
 body.touch .cb-name { display: block; font-size: 14dp; line-height: 19dp; font-weight: bold; color: token(touch-text); }
 body.touch .cb-line { display: block; font-size: 11.5dp; line-height: 16dp; color: token(touch-text-body); }
-body.touch .cb-spot.name-only .cb-name { font-size: 11.5dp; line-height: 16dp; }
 body.touch .cb-name.name-blocked-character { color: #00ffff; }
 body.touch .cb-name.name-blocked-items     { color: #ffd927; }
 body.touch .cb-name.name-operator          { color: #ff0000; }

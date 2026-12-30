@@ -397,7 +397,12 @@ bool CanDrinkNow()
 
 bool mu::ui::window::CItemHotKey::NeedsPotion(int iSlotIndex)
 {
-    const ITEM* pItem = m_AutoPotion.IsOn(iSlotIndex) ? GetSlotItem(iSlotIndex) : nullptr;
+    return m_AutoPotion.IsOn(iSlotIndex) && WouldPotionHelp(iSlotIndex);
+}
+
+bool mu::ui::window::CItemHotKey::WouldPotionHelp(int iSlotIndex)
+{
+    const ITEM* pItem = GetSlotItem(iSlotIndex);
     if (pItem == nullptr)
         return false;
     const int type = pItem->Type;

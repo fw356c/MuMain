@@ -6090,20 +6090,22 @@ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     killedObject->Dead = 1;
     killedObject->Movement = false;
 
+    // The phone's are in the player's language.
+    const bool touch = Core::Input::Touch::IsEnabled();
     switch (experienceType)
     {
     case eExperienceType_MaxLevelReached:
-        // TODO: show message "You already reached maximum Level."
-        UI::Chat::PostSystem(L"You already reached maximum Level.", mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(touch ? I18N::Game::MaxLevelReached : L"You already reached maximum Level.",
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return TRUE;
     case eExperienceType_MaxMasterLevelReached:
-        // TODO: show message "You already reached maximum master Level."
-        UI::Chat::PostSystem(L"You already reached maximum master Level.", mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(touch ? I18N::Game::MaxMasterLevelReached : L"You already reached maximum master Level.",
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return TRUE;
     case eExperienceType_MonsterLevelTooLowForMasterExperience:
-        // TODO: You need to kill stronger monsters to gain master experience.
-        UI::Chat::PostSystem(L"You need to kill stronger monsters to gain master experience.",
-                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        UI::Chat::PostSystem(touch ? I18N::Game::MasterExperienceNeedsStrongerMonsters
+                                   : L"You need to kill stronger monsters to gain master experience.",
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return TRUE;
     }
 

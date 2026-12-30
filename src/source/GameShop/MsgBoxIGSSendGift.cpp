@@ -197,11 +197,16 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
     const auto narrow = [](const wchar_t* text) { return StringUtils::WideToNarrow(text); };
     SyncField(binder, &SendGiftRmlModel::title, "title", narrow(I18N::Game::SendGiftItems));
     SyncField(binder, &SendGiftRmlModel::recipientLabel, "recipient_label", narrow(I18N::Game::RecipientSCharacterName));
-    SyncField(binder, &SendGiftRmlModel::messageLabel, "message_label", narrow(I18N::Game::MessageToTheRecipient));
+    const bool touch = Core::Input::Touch::IsEnabled();
+    SyncField(binder, &SendGiftRmlModel::messageLabel, "message_label",
+              narrow(touch ? I18N::Game::TouchGiftMessage : I18N::Game::MessageToTheRecipient));
     SyncField(binder, &SendGiftRmlModel::itemLines, "item_lines",
               std::vector<Rml::String>{narrow(m_szName), narrow(m_szPrice), narrow(m_szPeriod)});
     std::vector<Rml::String> notice;
-    for (int i = 0; i < m_iNumNoticeLine && i < NUM_LINE_CMB; i++)
+    // The phone's window wraps the text by itself; the lines are cut for the PC's.
+    if (touch)
+        notice.push_back(narrow(I18N::Game::GiftedItemsCannotBeReturnedDeliverTheGiftS));
+    for (int i = 0; !touch && i < m_iNumNoticeLine && i < NUM_LINE_CMB; i++)
         notice.push_back(narrow(m_szNotice[i]));
     SyncField(binder, &SendGiftRmlModel::noticeLines, "notice_lines", std::move(notice));
     SyncField(binder, &SendGiftRmlModel::buttons, "buttons",

@@ -10486,4 +10486,37 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchWhisperHint" xml:space="preserve">
     <value>Nome</value>
   </data>
+  <data name="TouchGiftMessage" xml:space="preserve">
+    <value>Mensagem ao destinatário:</value>
+  </data>
+  <data name="MaxLevelReached" xml:space="preserve">
+    <value>Você já está no nível máximo.</value>
+  </data>
+  <data name="MaxMasterLevelReached" xml:space="preserve">
+    <value>Você já está no master level máximo.</value>
+  </data>
+  <data name="MasterExperienceNeedsStrongerMonsters" xml:space="preserve">
+    <value>Mate monstros mais fortes para ganhar experiência de master level.</value>
+  </data>
+  <data name="ClassQuestTitle0" xml:space="preserve">
+    <value>Encontre o 'Scroll of Emperor'!</value>
+  </data>
+  <data name="ClassQuestTitle1" xml:space="preserve">
+    <value>Os três tesouros de Mu</value>
+  </data>
+  <data name="ClassQuestTitle2" xml:space="preserve">
+    <value>Conquiste o 'Status de herói'!</value>
+  </data>
+  <data name="ClassQuestTitle3" xml:space="preserve">
+    <value>O segredo da 'Dark Stone'</value>
+  </data>
+  <data name="ClassQuestTitle4" xml:space="preserve">
+    <value>Prova de força</value>
+  </data>
+  <data name="ClassQuestTitle5" xml:space="preserve">
+    <value>Infiltre-se no Balgass Barrack</value>
+  </data>
+  <data name="ClassQuestTitle6" xml:space="preserve">
+    <value>Entre na zona da 'Escuridão'</value>
+  </data>
 </root>

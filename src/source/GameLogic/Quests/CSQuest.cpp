@@ -1,6 +1,7 @@
 //////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -204,19 +205,27 @@ const wchar_t* CSQuest::GetNPCName(BYTE byQuestIndex)
     return getMonsterName(int(m_Quest[byQuestIndex].wNpcType));
 }
 
-wchar_t* CSQuest::getQuestTitle()
+const wchar_t* CSQuest::getQuestTitle()
 {
-    return m_Quest[m_byCurrQuestIndex].strQuestName;
+    return getQuestTitle(m_byCurrQuestIndex);
 }
 
-wchar_t* CSQuest::getQuestTitle(BYTE byQuestIndex)
+const wchar_t* CSQuest::getQuestTitle(BYTE byQuestIndex)
 {
+    // On a phone the game's own quests have their names in the player's language; Quest.bmd has them in English.
+    static constexpr const wchar_t* const* Titles[] = {
+        &I18N::Game::ClassQuestTitle0, &I18N::Game::ClassQuestTitle1, &I18N::Game::ClassQuestTitle2,
+        &I18N::Game::ClassQuestTitle3, &I18N::Game::ClassQuestTitle4, &I18N::Game::ClassQuestTitle5,
+        &I18N::Game::ClassQuestTitle6,
+    };
+    if (Core::Input::Touch::IsEnabled() && byQuestIndex < std::size(Titles))
+        return *Titles[byQuestIndex];
     return m_Quest[byQuestIndex].strQuestName;
 }
 
-wchar_t* CSQuest::getQuestTitleWindow()
+const wchar_t* CSQuest::getQuestTitleWindow()
 {
-    return m_Quest[m_byCurrQuestIndexWnd].strQuestName;
+    return getQuestTitle(m_byCurrQuestIndexWnd);
 }
 
 void CSQuest::SetEventCount(std::uint8_t type, std::uint8_t count)

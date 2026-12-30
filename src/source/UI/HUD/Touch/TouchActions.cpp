@@ -77,6 +77,8 @@ struct HeldPotion
 {
     std::optional<TouchControl> control;
     Clock::time_point pressedAt{};
+    // The press drank one already.
+    bool drunk = false;
 };
 
 HeldPotion g_heldPotion;
@@ -266,13 +268,15 @@ void SetPvp(bool on)
                                  mu::ui::window::TYPE_SYSTEM_MESSAGE);
 }
 
-// A tap on a potion drinks one; a hold makes it drink by itself, or stops it. The first drink comes with the press,
-// so a tap in a fight waits for nothing; with the automatic on it comes with a short tap's lift, as the hold that
-// turns it off is no wish to drink.
+// A tap on a potion drinks one; a hold makes it drink by itself, or stops it. A potion that helps now is drunk with the
+// press, so a tap in a fight waits for nothing. Otherwise, and with the automatic on, it is drunk with a short tap's
+// lift: the hold may only be to turn the automatic on or off, which is no wish to drink.
 void PressPotion(TouchControl control)
 {
-    g_heldPotion = {control, Clock::now()};
-    if (!g_pMainFrame->IsItemHotKeyAutoUseOn(PotionSlotOf(control)))
+    const int slot = PotionSlotOf(control);
+    const bool drinks = !g_pMainFrame->IsItemHotKeyAutoUseOn(slot) && g_pMainFrame->WouldItemHotKeyPotionHelp(slot);
+    g_heldPotion = {control, Clock::now(), drinks};
+    if (drinks)
         Core::Input::Touch::PressKey(KeyOf(control));
 }
 
@@ -280,8 +284,9 @@ void ReleasePotion(TouchControl control)
 {
     if (g_heldPotion.control != control)
         return;
+    const bool drinks = !g_heldPotion.drunk;
     g_heldPotion = {};
-    if (InWorld() && g_pMainFrame->IsItemHotKeyAutoUseOn(PotionSlotOf(control)))
+    if (drinks && InWorld())
         Core::Input::Touch::PressKey(KeyOf(control));
 }
 

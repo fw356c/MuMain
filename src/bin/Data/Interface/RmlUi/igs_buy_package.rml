@@ -5,7 +5,7 @@
 	<link type="text/rcss" href="igs_common.rcss"/>
 	<link type="text/rcss" href="igs_buy_package.rcss"/>
 </head>
-<body data-model="igs_buy_package">
+<body class="igs-dialog" data-model="igs_buy_package">
 	<!-- CMsgBoxIGSBuyPackageItem: a package of one price. The title, the package's live 3D item C++
 	     draws into #igs_item, its name, description and price, and Buy, Gift and Cancel. -->
 	<div class="igs-dim"></div>

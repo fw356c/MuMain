@@ -305,6 +305,9 @@ private:
     void SeedFromExecutableFolder(const std::filesystem::path& legacyConfig) const;
 
     void LoadRenderSettings();
+#if defined(__ANDROID__)
+    void RepairLostPhoneSettings();
+#endif
     void SaveRenderSettings();
 
     std::filesystem::path m_configPath;

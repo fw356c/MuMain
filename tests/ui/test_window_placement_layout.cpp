@@ -2,6 +2,7 @@
 
 #include <RmlUi/Core.h>
 
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -288,7 +289,19 @@ TEST_CASE(
 
         Rml::Element* messages = Slot(document, "system_log");
         CHECK(messages->GetAbsoluteOffset().x == doctest::Approx(12.f * Scale).epsilon(0.01));
-        CHECK(messages->GetAbsoluteOffset().y == doctest::Approx(header + 4.f * Scale).epsilon(0.01));
+        // Never over the status frame, 82dp tall from 6dp down.
+        const float statusFoot = 88.f * Scale;
+        CHECK(messages->GetAbsoluteOffset().y ==
+              doctest::Approx(std::max(header, statusFoot) + 4.f * Scale).epsilon(0.01));
+
+        // The FPS counter: right of the back button (56dp), over the experience's line (18dp), under the joystick's
+        // ring, left of the chat.
+        openSized("diagnostics", 75.f, 74.f);
+        document->UpdateDocument();
+        Rml::Element* counter = Slot(document, "diagnostics");
+        CHECK(counter->GetAbsoluteOffset().x >= 56.f * Scale);
+        CHECK(counter->GetAbsoluteOffset().x + 75.f * Scale < chatLeft);
+        CHECK(counter->GetAbsoluteOffset().y + 74.f * Scale == doctest::Approx(Height - 20.f * Scale).epsilon(0.01));
 
         context->UnloadDocument(document);
         context->Update();

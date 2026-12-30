@@ -67,6 +67,8 @@ namespace mu::ui::window
         // The hotkeys that drink their potion by themselves (CItemHotKey::ToggleAutoUse).
         void ToggleItemHotKeyAutoUse(int iHotKey);
         bool IsItemHotKeyAutoUseOn(int iHotKey) const;
+        // Whether the hotkey's potion would fill something now (CItemHotKey::WouldPotionHelp).
+        bool WouldItemHotKeyPotionHelp(int iHotKey);
         // The blinking alerts of the Character button (a quest to take) and the Friend button (a
         // letter or chat), as the bar shows them.
         bool HasCharacterAlert() const;

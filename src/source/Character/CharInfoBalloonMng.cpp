@@ -14,8 +14,6 @@
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
 
-#include <algorithm>
-#include <cstdlib>
 
 // Replaces CUIMng's old `CCharInfoBalloonMng m_CharInfoBalloonMng;` member, same convention as
 // g_CreditWin.
@@ -43,9 +41,6 @@ const char* NameStatusKey(BalloonNameStatus status)
 // Where the balloon's sprite is anchored (CCharInfoBalloon::Create): its foot's middle.
 constexpr int AnchorX = 59;
 constexpr int AnchorY = 54;
-// The room a touch plate with both lines takes, in dp (char_info_balloon.rcss).
-constexpr float TouchPlateWidthDp = 184.0f;
-constexpr float TouchPlateHeightDp = 62.0f;
 }
 
 CCharInfoBalloonMng::~CCharInfoBalloonMng()
@@ -102,7 +97,6 @@ void CCharInfoBalloonMng::BindRmlModel(Rml::DataModelConstructor& c, BalloonList
     entry.RegisterMember("foot_x", &BalloonEntry::footX);
     entry.RegisterMember("foot_y", &BalloonEntry::footY);
     entry.RegisterMember("selected", &BalloonEntry::selected);
-    entry.RegisterMember("name_only", &BalloonEntry::nameOnly);
     entry.RegisterMember("rank", &BalloonEntry::rank);
     entry.RegisterMember("touch_line", &BalloonEntry::touchLine);
     c.RegisterArray<std::vector<BalloonEntry>>();
@@ -182,8 +176,7 @@ void CCharInfoBalloonMng::SyncRmlModel()
     m_RmlView.MarkDirty("balloons");
 }
 
-// The phone's plates are larger than the original's: where two would meet, the characters not chosen show their
-// name alone.
+// The phone's plate stands over the chosen character alone; the others show nothing until they are picked.
 void CCharInfoBalloonMng::SyncTouchPlates()
 {
     auto& balloons = m_RmlView.GetModel().balloons;
@@ -195,18 +188,5 @@ void CCharInfoBalloonMng::SyncTouchPlates()
         entry.selected = SelectedHero == static_cast<int>(i);
         entry.rank = m_charInfoBalloons[i].HasGuildRank() ? entry.guild : Rml::String();
         entry.touchLine = StringUtils::WideToNarrow(m_charInfoBalloons[i].GetTouchLine().c_str());
-    }
-
-    const float dpRatio = m_RmlView.Document()->GetContext()->GetDensityIndependentPixelRatio();
-    const auto meet = [dpRatio](const BalloonEntry& left, const BalloonEntry& right)
-    {
-        return !left.hidden && !right.hidden &&
-               std::abs(left.footX - right.footX) < static_cast<int>(TouchPlateWidthDp * dpRatio) &&
-               std::abs(left.footY - right.footY) < static_cast<int>(TouchPlateHeightDp * dpRatio);
-    };
-    for (BalloonEntry& entry : balloons)
-    {
-        entry.nameOnly = !entry.selected && std::any_of(balloons.begin(), balloons.end(), [&](const BalloonEntry& other)
-                                                        { return &other != &entry && meet(entry, other); });
     }
 }

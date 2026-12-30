@@ -16,4 +16,17 @@ constexpr float ReferenceScreenHeight = 480.f;
 // The camera's vertical field of view, in degrees, that draws items `modelScale` times larger than
 // `fieldOfView` does (the same point of the screen stays under each item's anchor).
 [[nodiscard]] float FieldOfViewForModelScale(float fieldOfView, float modelScale);
+
+// Where an item of `columns` x `rows` cells is drawn to stand in the middle of a box, in the box's units, and the
+// pitch of its cells there: as large as fits, but no more than `largestPitch`. An item's anchor is made for a slot of
+// its own cells; in a larger one it lies near the foot.
+struct ItemSlot
+{
+    float left = 0.f;
+    float top = 0.f;
+    float width = 0.f;
+    float height = 0.f;
+    float pitch = 0.f;
+};
+[[nodiscard]] ItemSlot CentreItemInBox(float boxWidth, float boxHeight, int columns, int rows, float largestPitch);
 } // namespace UI::Items

@@ -10,7 +10,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
+#include <cerrno>
+#include <filesystem>
+#include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 namespace
@@ -59,18 +63,28 @@ namespace
     struct Entry   { std::string key, value; };
     struct Section { std::string name; std::vector<Entry> entries; };
 
-    std::vector<Section> Load(const std::string& path)
+    // The file's sections, none when there is no file; no value when the file is there but can't be read.
+    std::optional<std::vector<Section>> Load(const std::string& path)
     {
         std::vector<Section> sections;
-        FILE* fp = std::fopen(MuResolvePath(path.c_str()).c_str(), "rb");
-        if (!fp) return sections;
+        const std::string resolved = MuResolvePath(path.c_str());
+        FILE* fp = std::fopen(resolved.c_str(), "rb");
+        if (!fp)
+        {
+            if (errno != ENOENT)
+                return std::nullopt;
+            return sections;
+        }
 
         std::string content;
         char buf[4096];
         size_t r;
         while ((r = std::fread(buf, 1, sizeof(buf), fp)) > 0)
             content.append(buf, r);
+        const bool failed = std::ferror(fp) != 0;
         std::fclose(fp);
+        if (failed)
+            return std::nullopt;
 
         Section* current = nullptr;
         size_t pos = 0;
@@ -100,10 +114,8 @@ namespace
         return sections;
     }
 
-    bool Store(const std::string& path, const std::vector<Section>& sections)
+    bool WriteSections(FILE* fp, const std::vector<Section>& sections)
     {
-        FILE* fp = std::fopen(MuResolvePath(path.c_str()).c_str(), "wb");
-        if (!fp) return false;
         for (const Section& s : sections)
         {
             std::fprintf(fp, "[%s]\n", s.name.c_str());
@@ -111,8 +123,33 @@ namespace
                 std::fprintf(fp, "%s=%s\n", e.key.c_str(), e.value.c_str());
             std::fputc('\n', fp);
         }
-        std::fclose(fp);
-        return true;
+        const bool written = std::ferror(fp) == 0;
+        return std::fclose(fp) == 0 && written;
+    }
+
+    // Writes a new file and puts it in the old one's place in one step. A phone ends the game without a warning, and
+    // written in place the file was left empty or cut there: the next start then took the built-in defaults for the
+    // player's settings and stored them.
+    bool Store(const std::string& path, const std::vector<Section>& sections)
+    {
+        std::error_code error;
+        std::filesystem::path target = MuResolvePath(path.c_str());
+        // A link to the file stays a link.
+        if (const std::filesystem::path linked = std::filesystem::canonical(target, error); !error)
+            target = linked;
+        std::filesystem::path temporary = target;
+        temporary += ".new";
+        FILE* fp = std::fopen(temporary.string().c_str(), "wb");
+        if (!fp)
+            return false;
+        if (WriteSections(fp, sections))
+        {
+            std::filesystem::rename(temporary, target, error);
+            if (!error)
+                return true;
+        }
+        std::filesystem::remove(temporary, error);
+        return false;
     }
 
     // Returns the value for app/key, or nullptr if absent.
@@ -133,7 +170,7 @@ DWORD GetPrivateProfileStringW(LPCWSTR lpAppName, LPCWSTR lpKeyName, LPCWSTR lpD
 {
     if (!lpReturnedString || nSize == 0) return 0;
 
-    const std::vector<Section> sections = Load(Narrow(lpFileName));
+    const std::vector<Section> sections = Load(Narrow(lpFileName)).value_or(std::vector<Section>{});
     const std::string* found = (lpAppName && lpKeyName)
         ? Find(sections, Narrow(lpAppName), Narrow(lpKeyName)) : nullptr;
 
@@ -148,7 +185,7 @@ DWORD GetPrivateProfileStringW(LPCWSTR lpAppName, LPCWSTR lpKeyName, LPCWSTR lpD
 
 UINT GetPrivateProfileIntW(LPCWSTR lpAppName, LPCWSTR lpKeyName, INT nDefault, LPCWSTR lpFileName)
 {
-    const std::vector<Section> sections = Load(Narrow(lpFileName));
+    const std::vector<Section> sections = Load(Narrow(lpFileName)).value_or(std::vector<Section>{});
     const std::string* found = (lpAppName && lpKeyName)
         ? Find(sections, Narrow(lpAppName), Narrow(lpKeyName)) : nullptr;
     if (!found) return static_cast<UINT>(nDefault);
@@ -160,7 +197,11 @@ BOOL WritePrivateProfileStringW(LPCWSTR lpAppName, LPCWSTR lpKeyName, LPCWSTR lp
     if (!lpAppName) return FALSE;
     const std::string path = Narrow(lpFileName);
     const std::string app = Narrow(lpAppName);
-    std::vector<Section> sections = Load(path);
+    std::optional<std::vector<Section>> loaded = Load(path);
+    // Without its other keys the file would be stored with this one alone.
+    if (!loaded)
+        return FALSE;
+    std::vector<Section>& sections = *loaded;
 
     // Null key: delete the whole section. As on Windows, a section that is not there leaves the file as
     // it is: GameConfig::Load removes its obsolete keys at every start, and rewriting the file for them
@@ -206,7 +247,15 @@ BOOL WritePrivateProfileStringW(LPCWSTR lpAppName, LPCWSTR lpKeyName, LPCWSTR lp
 
     const std::string value = Narrow(lpString);
     for (Entry& e : sec->entries)
-        if (IEquals(e.key, key)) { e.value = value; return Store(path, sections) ? TRUE : FALSE; }
+    {
+        if (!IEquals(e.key, key))
+            continue;
+        // GameConfig::Save writes every key at each change; only one that changed is worth the write.
+        if (e.value == value)
+            return TRUE;
+        e.value = value;
+        return Store(path, sections) ? TRUE : FALSE;
+    }
 
     sec->entries.push_back(Entry{ key, value });
     return Store(path, sections) ? TRUE : FALSE;

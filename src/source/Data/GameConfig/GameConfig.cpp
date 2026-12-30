@@ -252,7 +252,31 @@ void GameConfig::LoadRenderSettings()
     m_fpsCap = ReadInt(CfgSectionRender, CfgKeyFpsCap, CfgDefaultFpsCap);
     m_texturePack = ReadString(CfgSectionRender, CfgKeyTexturePack, CfgDefaultTexturePack);
     m_useS6PlayerModels = ReadBool(CfgSectionRender, CfgKeyUseS6PlayerModels, CfgDefaultUseS6PlayerModels);
+#if defined(__ANDROID__)
+    RepairLostPhoneSettings();
+#endif
 }
+
+#if defined(__ANDROID__)
+// Android could end an earlier version in the middle of a save, which left config.ini empty (WinIni.cpp's Store), and
+// the next start stored the PC's defaults: VSync on and no frame limit, about half a phone's frames. The shipped
+// defaults have a Backend line, which no save writes, so a file without it is such a file; the line marks it repaired.
+void GameConfig::RepairLostPhoneSettings()
+{
+    using namespace CfgSections;
+    using namespace CfgKeys;
+    using namespace CfgDefaults;
+
+    if (ReadOptionalString(CfgSectionRender, CfgKeyRenderBackend))
+        return;
+    mu::log::Get("core")->warn("config.ini: [Render] was lost in an earlier version; back to the phone's defaults");
+    m_vsyncEnabled = CfgDefaultVSync;
+    m_fpsCap = CfgDefaultFpsCap;
+    WriteBool(CfgSectionRender, CfgKeyVSync, m_vsyncEnabled);
+    WriteInt(CfgSectionRender, CfgKeyFpsCap, m_fpsCap);
+    WriteString(CfgSectionRender, CfgKeyRenderBackend, m_renderBackend);
+}
+#endif
 
 void GameConfig::SaveRenderSettings()
 {

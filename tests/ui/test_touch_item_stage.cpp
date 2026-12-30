@@ -9,6 +9,7 @@
 
 #include "UI/Inventory/ItemModelScale.h"
 #include "UI/Inventory/Touch/PopoverPlacement.h"
+#include "UI/Options/DropdownPlacement.h"
 #include "UI/Placement/ContainFit.h"
 
 #include <cmath>
@@ -72,4 +73,38 @@ TEST_CASE("The popover stands beside the windows, on the preferred side when it 
     // No room on either side: the preferred one, which the caller keeps on the screen.
     CHECK(PopoverLeftBeside(Span{100.f, 1350.f}, 390.f, false, room) == doctest::Approx(1358.f));
     CHECK(PopoverLeftBeside(Span{100.f, 1350.f}, 390.f, true, room) == doctest::Approx(-298.f));
+}
+
+TEST_CASE("an item stands in the middle of a box larger than its cells [ui][touch]")
+{
+    // One cell in a shop box: no larger than asked.
+    const UI::Items::ItemSlot seal = UI::Items::CentreItemInBox(234.f, 189.f, 1, 1, 90.f);
+    CHECK(seal.pitch == doctest::Approx(90.f));
+    CHECK(seal.left == doctest::Approx(72.f));
+    CHECK(seal.top == doctest::Approx(49.5f));
+    // Two by three: the height decides.
+    const UI::Items::ItemSlot tall = UI::Items::CentreItemInBox(234.f, 189.f, 2, 3, 90.f);
+    CHECK(tall.pitch == doctest::Approx(63.f));
+    CHECK(tall.height == doctest::Approx(189.f));
+    CHECK(tall.left == doctest::Approx(54.f));
+}
+
+TEST_CASE("an options list opens where it fits, and never past the rows' area [ui][touch]")
+{
+    using UI::Options::PlaceDropdown;
+    const UI::Options::VerticalSpan area{110.f, 396.f};
+    // The first row: under it.
+    const auto first = PlaceDropdown(area, {114.f, 152.f}, 176.f);
+    CHECK_FALSE(first.upwards);
+    CHECK(first.height == doctest::Approx(176.f));
+    // The frame limit's row, the fourth: no room under it.
+    const auto fourth = PlaceDropdown(area, {252.f, 290.f}, 176.f);
+    CHECK(fourth.upwards);
+    CHECK(fourth.height == doctest::Approx(142.f));
+    // A row in the middle: neither side is tall enough; the taller one, cut to its room.
+    const auto middle = PlaceDropdown(area, {230.f, 268.f}, 176.f);
+    CHECK_FALSE(middle.upwards);
+    CHECK(middle.height == doctest::Approx(128.f));
+    // A short list stays under its row.
+    CHECK_FALSE(PlaceDropdown(area, {252.f, 290.f}, 90.f).upwards);
 }

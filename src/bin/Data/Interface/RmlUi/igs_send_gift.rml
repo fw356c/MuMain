@@ -5,7 +5,7 @@
 	<link type="text/rcss" href="igs_common.rcss"/>
 	<link type="text/rcss" href="igs_send_gift.rcss"/>
 </head>
-<body data-model="igs_send_gift">
+<body class="igs-dialog" data-model="igs_send_gift">
 	<!-- CMsgBoxIGSSendGift: the title, the item, price and duration being gifted, the recipient and
 	     message fields with their labels, the notice, and OK and Cancel. The fields counter-scale
 	     out of the dialog's root transform so their text stays at the native renderer's size. -->
@@ -50,7 +50,7 @@
 				<div class="igs-t-gift"><div class="igs-t-line" data-for="d : item_lines">{{d}}</div></div>
 				<div class="igs-t-label igs-t-to">{{recipient_label}}</div>
 				<div class="igs-t-label igs-t-message">{{message_label}}</div>
-				<div class="igs-t-notice"><span data-for="d : notice_lines">{{d}} </span></div>
+				<div class="igs-t-notice"><span data-for="d : notice_lines">{{d}}</span></div>
 				<div class="t-bar igs-t-foot">
 					<div class="t-btn t-cap primary" data-class-disabled="!buttons[0].enabled" data-event-click="igs_dialog_button(0)"><span>{{buttons[0].label}}</span></div>
 					<div class="t-btn t-cap " data-class-disabled="!buttons[1].enabled" data-event-click="igs_dialog_button(1)"><span>{{buttons[1].label}}</span></div>

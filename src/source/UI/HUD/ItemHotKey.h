@@ -82,6 +82,8 @@ namespace mu::ui::window
         // keyboard for the Q slot, a hold on the touch controls' potion button for any.
         void ToggleAutoUse(int iSlotIndex);
         bool IsAutoUseOn(int iSlotIndex) const { return m_AutoPotion.IsOn(iSlotIndex); }
+        // Whether the slot's potion would fill something now.
+        bool WouldPotionHelp(int iSlotIndex);
         // Once a frame: drinks from the slots that do so by themselves, one potion at a time, while the gauge the
         // potion fills is not full.
         void UpdateAutoUse();

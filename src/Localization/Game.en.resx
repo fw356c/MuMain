@@ -10502,4 +10502,37 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchWhisperHint" xml:space="preserve">
     <value>Name</value>
   </data>
+  <data name="TouchGiftMessage" xml:space="preserve">
+    <value>Message to the recipient:</value>
+  </data>
+  <data name="MaxLevelReached" xml:space="preserve">
+    <value>You already reached the maximum level.</value>
+  </data>
+  <data name="MaxMasterLevelReached" xml:space="preserve">
+    <value>You already reached the maximum master level.</value>
+  </data>
+  <data name="MasterExperienceNeedsStrongerMonsters" xml:space="preserve">
+    <value>You need to kill stronger monsters to gain master experience.</value>
+  </data>
+  <data name="ClassQuestTitle0" xml:space="preserve">
+    <value>Find the 'Scroll of Emperor'!</value>
+  </data>
+  <data name="ClassQuestTitle1" xml:space="preserve">
+    <value>Three Treasures of Mu</value>
+  </data>
+  <data name="ClassQuestTitle2" xml:space="preserve">
+    <value>Gain 'Hero status'!</value>
+  </data>
+  <data name="ClassQuestTitle3" xml:space="preserve">
+    <value>Secret of 'Dark Stone'</value>
+  </data>
+  <data name="ClassQuestTitle4" xml:space="preserve">
+    <value>Evidence of Strength</value>
+  </data>
+  <data name="ClassQuestTitle5" xml:space="preserve">
+    <value>Infiltrate into Balgass Barrack</value>
+  </data>
+  <data name="ClassQuestTitle6" xml:space="preserve">
+    <value>Into the 'Darkness' zone</value>
+  </data>
 </root>

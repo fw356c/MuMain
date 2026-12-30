@@ -371,6 +371,11 @@ bool mu::ui::window::CMainFrameWindow::IsItemHotKeyAutoUseOn(int iHotKey) const
     return m_ItemHotKey.IsAutoUseOn(iHotKey);
 }
 
+bool mu::ui::window::CMainFrameWindow::WouldItemHotKeyPotionHelp(int iHotKey)
+{
+    return m_ItemHotKey.WouldPotionHelp(iHotKey);
+}
+
 bool mu::ui::window::CMainFrameWindow::HasCharacterAlert() const
 {
     return m_RmlView.GetModel().chaInfoAlert;

@@ -696,6 +696,9 @@ body.touch .option-dropdown { flex: 0 0 200dp; width: 200dp; max-width: 200dp; h
 body.touch .option-dropdown-value { position: relative; padding: 0 30dp 0 12dp; line-height: 36dp; font-size: 12.5dp; border-color: token(touch-rim); border-radius: 4dp; background-color: #0b0a09; color: token(touch-text); }
 body.touch .t-arrow { position: absolute; right: 13dp; top: 11dp; width: 7dp; height: 7dp; border-right: 1.5dp token(touch-text-muted); border-bottom: 1.5dp token(touch-text-muted); transform: rotate(45deg); pointer-events: none; }
 body.touch .option-dropdown-list { max-height: 176dp; border-color: token(touch-rim); border-radius: 4dp; background-color: #0b0a09; }
+/* Opened, a list stands on the side of its row with room for it and shows once it has its place there
+   (COptionWindow::ScrollOpenDropdownToSelection). */
+body.touch .option-dropdown-list { visibility: hidden; }
 body.touch .option-dropdown-option { box-sizing: border-box; height: 44dp; line-height: 44dp; padding: 0 12dp; font-size: 12.5dp; color: token(touch-text-body); }
 body.touch .option-dropdown-option:hover { background-color: transparent; }
 body.touch .option-dropdown-option.selected { background-color: rgba(227, 194, 122, 60); color: token(touch-text); }

@@ -36,10 +36,11 @@
 /* --- Touch ------------------------------------------------------------------------------------ */
 /* With the touch controls on (body.touch, never on a PC): the dialogs are the phone's windows, laid out in dp. The stage
    covers the screen without its scale, so the panel is in the middle at its own size; the PC's parts are gone but the
-   item's picture (#igs_item over the panel, drawn where #igs_item_box is). Each dialog gives its height. */
-body.touch .igs-dim { display: none; }
-body.touch #stage { left: 0; top: 0; width: 100%; height: 100%; margin: 0; transform: none; --root-scale: 1; }
-body.touch #panel {
+   item's picture (#igs_item over the panel, drawn where #igs_item_box is). Each dialog gives its height. Only on the
+   dialogs' body (.igs-dialog): the shop itself reads this file too, and has a #panel of its own. */
+body.touch.igs-dialog .igs-dim { display: none; }
+body.touch.igs-dialog #stage { left: 0; top: 0; width: 100%; height: 100%; margin: 0; transform: none; --root-scale: 1; }
+body.touch.igs-dialog #panel {
 	left: 50%;
 	top: 50%;
 	width: 440dp;

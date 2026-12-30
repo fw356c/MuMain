@@ -70,3 +70,34 @@ TEST_CASE("removing a key that is there keeps the other keys [platform][ini]")
     CHECK(GetPrivateProfileIntW(L"Render", L"Obsolete", 7, path.c_str()) == 7);
     CHECK(GetPrivateProfileIntW(L"Render", L"VSync", 0, path.c_str()) == 1);
 }
+
+#ifndef _WIN32
+TEST_CASE("writing a key's own value leaves the .ini file as it is [platform][ini]")
+{
+    const TempIniFile file("mu_win_ini_same.ini");
+    const std::string text = "; a player's note\r\n[Render]\r\nVSync=1\r\n";
+    file.Write(text);
+
+    CHECK(WritePrivateProfileStringW(L"Render", L"VSync", L"1", file.Path().c_str()));
+    CHECK(file.Read() == text);
+}
+
+TEST_CASE("a write that can't be finished keeps the .ini file whole [platform][ini]")
+{
+    const TempIniFile file("mu_win_ini_whole.ini");
+    const std::string text = "[Render]\nVSync=0\nBackend=default\n";
+    file.Write(text);
+    // A folder in the place of the new file: it can't be written.
+    std::filesystem::path blocked = file.Path();
+    blocked += ".new";
+    std::filesystem::create_directory(blocked);
+
+    CHECK_FALSE(WritePrivateProfileStringW(L"Render", L"VSync", L"1", file.Path().c_str()));
+    CHECK(file.Read() == text);
+
+    std::filesystem::remove(blocked);
+    CHECK(WritePrivateProfileStringW(L"Render", L"VSync", L"1", file.Path().c_str()));
+    CHECK(file.Read() == "[Render]\nVSync=1\nBackend=default\n\n");
+    CHECK_FALSE(std::filesystem::exists(blocked));
+}
+#endif
