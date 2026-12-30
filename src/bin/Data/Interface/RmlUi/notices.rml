@@ -16,5 +16,10 @@
 			     data-attr-class="'notice-text notice-text--' + line.kind">{{line.text}}</span></div>
 		</div>
 	</div>
+	<!-- With the touch controls (docs/touch-controls.md): the last notices instead, wrapped in the strip the theme
+	     leaves them. -->
+	<div id="touch_notices" data-if="touch_lines.size &gt; 0">
+		<div class="touch-notice" data-for="line : touch_lines" data-class-green="line.kind == 'green'">{{line.text}}</div>
+	</div>
 </body>
 </rml>

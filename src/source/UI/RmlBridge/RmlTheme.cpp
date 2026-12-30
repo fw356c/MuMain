@@ -338,6 +338,8 @@ namespace
 {
 std::optional<float> ActiveThemeStackingDepth(const std::string& documentName)
 {
+    if (const std::optional<float> depth = TouchStackingDepth(documentName); depth && Core::Input::Touch::IsEnabled())
+        return depth;
     return ThemedStackingDepth(ActiveThemeInheritance(), documentName);
 }
 } // namespace

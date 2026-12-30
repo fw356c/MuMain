@@ -14,9 +14,6 @@ body { pointer-events: none; }
 	--flow-w: 640px;
 	text-align: center;
 }
-/* With the touch controls the original's place is over the item windows: the rows stand at the top instead, between
-   the status frame and the menu buttons, under the line of buffs (buff_strip.rcss). */
-body.touch #notice_lines { top: 40px; }
 .notice-row {
 	display: block;
 	height: calc(13px * var(--root-scale));
@@ -35,3 +32,30 @@ body.touch #notice_lines { top: 40px; }
 .notice-text--gold { color: rgb(255, 200, 80); }
 .notice-text--gold-dim { color: rgba(255, 200, 80, 128); }
 .notice-text--green { color: rgb(100, 255, 200); }
+
+/* With the touch controls: a strip under the line of buffs and the target's life, from the status frame (its right end
+   238dp) to the menu row (its left 398dp from the world's right), under the windows (RmlStackingOrder.cpp). */
+#touch_notices { display: none; }
+body.touch #touch_notices {
+	display: block;
+	position: absolute;
+	left: 246dp;
+	top: 42dp;
+	width: calc(max(var(--world-right, 100%) - 654dp, 200dp));
+	font-family: "token(font-body)";
+	font-size: 11.5dp;
+	font-weight: bold;
+	line-height: 15dp;
+	pointer-events: none;
+}
+.touch-notice {
+	display: block;
+	box-sizing: border-box;
+	margin-bottom: 3dp;
+	padding: 3dp 8dp;
+	border-left: 2dp #d8a441;
+	background-color: rgba(7, 10, 16, 219);
+	color: #ffd97a;
+	white-space: normal;
+}
+.touch-notice.green { border-left-color: #64ffc8; color: #64ffc8; }

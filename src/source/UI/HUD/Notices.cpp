@@ -3,12 +3,14 @@
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/HUD/Notices.h"
+#include "UI/HUD/MessageToasts.h"
 
 #include "App/Platform/Windows/Winmain.h"    // g_hFontBold
 #include "Render/Textures/ZzzOpenglUtil.h" // EnableAlphaTest
 #include "UI/Core/WindowSystem.h"        // g_pNewUISystem
 #include "Engine/AI/ZzzAI.h"             // FPS_ANIMATION_FACTOR
 #include "Engine/Object/ZzzInterface.h"  // CutText
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/HUD/NoticesRmlModel.h"
@@ -41,6 +43,12 @@ namespace
     float  s_blinkPhase = 0.f;
     Notice s_notices[MAX_NOTICE];
 
+    // With the touch controls: only the last notices, each for a few seconds, and one that repeats a notice still
+    // shown only keeps it longer.
+    constexpr int TouchNoticeCount = 2;
+    constexpr auto TouchNoticeLifetime = std::chrono::seconds(6);
+    UI::Hud::MessageToasts s_touchNotices{TouchNoticeCount, TouchNoticeLifetime};
+
     void BindModel(Rml::DataModelConstructor& c, UI::Notices::NoticesRmlModel& model)
     {
         c.Bind("text_px", &model.textPx);
@@ -50,6 +58,7 @@ namespace
         line.RegisterMember("kind", &UI::Notices::NoticeLineEntry::kind);
         c.RegisterArray<std::vector<UI::Notices::NoticeLineEntry>>();
         c.Bind("lines", &model.lines);
+        c.Bind("touch_lines", &model.touchLines);
     }
 
     // The notices in RmlUi (notices.rml): one main-context document above every other document but
@@ -84,10 +93,17 @@ namespace UI::Notices
     void Clear()
     {
         memset(s_notices, 0, sizeof(s_notices));
+        s_touchNotices.Clear();
     }
 
     void Create(const wchar_t* text, int color)
     {
+        if (Core::Input::Touch::IsEnabled())
+        {
+            s_touchNotices.Add(text, color, UI::Hud::MessageToasts::Clock::now());
+            return;
+        }
+
         g_pRenderText->SetFont(g_hFontBold);
         const SIZE size = g_pRenderText->MeasureText(text, lstrlen(text));
 
@@ -115,6 +131,7 @@ namespace UI::Notices
         if (!s_renderedThisFrame)
             UI::RmlBridge::SyncDocumentVisibility(s_view.Document(), false);
         s_renderedThisFrame = false;
+        s_touchNotices.Expire(UI::Hud::MessageToasts::Clock::now());
 
         s_time -= FPS_ANIMATION_FACTOR;
         if (s_time <= 0)
@@ -163,6 +180,11 @@ namespace UI::Notices
             lines.push_back(std::move(line));
         }
         SyncField(s_view.Binder(), &NoticesRmlModel::lines, "lines", std::move(lines));
+
+        std::vector<NoticeLineEntry> touchLines;
+        for (const UI::Hud::ToastLine& line : s_touchNotices.Lines())
+            touchLines.push_back({StringUtils::WideToNarrow(line.text.c_str()), line.kind == 0 ? "gold" : "green"});
+        SyncField(s_view.Binder(), &NoticesRmlModel::touchLines, "touch_lines", std::move(touchLines));
     }
 
     void RenderNative()

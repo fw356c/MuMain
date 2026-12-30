@@ -125,6 +125,12 @@ TEST_CASE("documents stack as the original's windows did [ui][stacking]")
     CHECK(Depth("notices.rml") > Depth("message_box_view.rml"));
     CHECK(Depth("notices.rml") > Depth("generic_confirm_dialog.rml"));
     CHECK(Depth("loading.rml") > Depth("notices.rml"));
+    // With the touch controls the notices stand under every window and the HUD's buttons.
+    const std::optional<float> touchNotices = UI::RmlBridge::TouchStackingDepth("notices.rml");
+    REQUIRE(touchNotices.has_value());
+    CHECK(*touchNotices < Depth("touch_controls.rml"));
+    CHECK(*touchNotices < Depth("my_inventory.rml"));
+    CHECK_FALSE(UI::RmlBridge::TouchStackingDepth("my_inventory.rml").has_value());
     CHECK(Depth("sys_menu.rml") > Depth("notices.rml"));
     CHECK(Depth("reconnect_dialog.rml") > Depth("loading.rml"));
     // The master skill tree's band shares its depth.

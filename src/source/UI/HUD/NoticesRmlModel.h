@@ -21,5 +21,7 @@ struct NoticesRmlModel
     float textPx = 0.f;
     float lineHeightPx = 0.f;
     std::vector<NoticeLineEntry> lines;
+    // The touch controls' notices: the last ones, the newest last; `lines` is then empty.
+    std::vector<NoticeLineEntry> touchLines;
 };
 } // namespace UI::Notices
