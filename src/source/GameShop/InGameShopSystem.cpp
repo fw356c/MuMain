@@ -2,7 +2,6 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "InGameShopSystem.h"
@@ -600,10 +599,10 @@ bool CInGameShopSystem::GetProductInfoFromProductSeq(int iProductSeq, int iAttrT
 
 namespace
 {
-// The day unit for a count of days; the PC keeps its one word for any count.
+// The day unit for a count of days.
 const wchar_t* DayUnit(int days)
 {
-    return days != 1 && Core::Input::Touch::IsEnabled() ? I18N::Game::TouchShopDays : I18N::Game::Day;
+    return days != 1 ? I18N::Game::ShopDays : I18N::Game::Day;
 }
 } // namespace
 

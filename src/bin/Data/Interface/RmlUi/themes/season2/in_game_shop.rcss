@@ -195,9 +195,6 @@
 /* The frame's close: a hit box over the X its top piece draws at the top right (base.rcss's #frame_corner_close). */
 #igs_close { position: absolute; top: 1px; right: 3px; width: 24px; height: 22px; pointer-events: auto; cursor: pointer; z-index: 1; }
 
-#igs_versions { position: absolute; left: 28px; top: 418px; color: rgb(210, 180, 230); }
-#igs_versions .igs-version-banner { top: 12px; }
-
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #igs_storage_list { width: calc(146px * var(--root-scale)); height: calc(126px * var(--root-scale)); }
 .igs-row { width: calc(131px * var(--root-scale)); height: calc(14px * var(--root-scale)); }
@@ -209,8 +206,6 @@ body.touch .igs-category { height: 44px; margin-bottom: 4px; }
 /* The item in the room between the name and the price, over Buy. */
 body.touch .igs-package-item { left: 12px; top: 18px; width: 80px; height: 42px; }
 body.touch .igs-package-price { top: 60px; }
-/* The versions of the shop's files say nothing to a player. */
-body.touch #igs_versions { display: none; }
 /* The window takes the whole panel stage (480 high), for the rows of finger-sized buttons. */
 body.touch #panel { height: 480px; }
 body.touch .wf-fill { height: 480px; }

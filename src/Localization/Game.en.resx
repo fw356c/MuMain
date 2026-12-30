@@ -10493,7 +10493,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchSavePasswordAccept" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="TouchShopDays" xml:space="preserve">
+  <data name="ShopDays" xml:space="preserve">
     <value>Days</value>
   </data>
   <data name="TouchChatHint" xml:space="preserve">

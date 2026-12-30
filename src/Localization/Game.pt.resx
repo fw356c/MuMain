@@ -10477,7 +10477,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchSavePasswordAccept" xml:space="preserve">
     <value>Salvar</value>
   </data>
-  <data name="TouchShopDays" xml:space="preserve">
+  <data name="ShopDays" xml:space="preserve">
     <value>Dias</value>
   </data>
   <data name="TouchChatHint" xml:space="preserve">

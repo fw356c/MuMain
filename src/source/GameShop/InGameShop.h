@@ -185,7 +185,6 @@ private:
         Rml::String giftHint, chargeHint, refreshHint, closeHint;
         Rml::String bannerSrc;
         bool bannerLinked = false;
-        Rml::String scriptVersion, bannerVersion;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel& model);
     UI::RmlBridge::ThemedView<InGameShopRmlModel> m_RmlView{"in_game_shop",

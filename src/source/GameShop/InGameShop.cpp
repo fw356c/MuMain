@@ -163,8 +163,6 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.Bind("duration_label", &model.durationLabel);
     c.Bind("banner_src", &model.bannerSrc);
     c.Bind("banner_linked", &model.bannerLinked);
-    c.Bind("script_version", &model.scriptVersion);
-    c.Bind("banner_version", &model.bannerVersion);
 
     const auto queue = [this](std::function<void()> action) { m_PendingActions.push_back(std::move(action)); };
     const auto indexed = [queue](void (CInGameShop::*method)(int), CInGameShop* self)
@@ -310,16 +308,6 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::durationLabel, "duration_label", Narrow(I18N::Game::Duration));
     SyncField(binder, &InGameShopRmlModel::bannerSrc, "banner_src", Rml::String(m_BannerSource));
     SyncField(binder, &InGameShopRmlModel::bannerLinked, "banner_linked", m_bBannerLink);
-
-#ifdef FOR_WORK
-    wchar_t text[MAX_TEXT_LENGTH] = {};
-    CListVersionInfo version = g_InGameShopSystem->GetCurrentScriptVer();
-    mu_swprintf(text, L"Script Ver. %d.%d.%d", version.Zone, version.year, version.yearId);
-    SyncField(binder, &InGameShopRmlModel::scriptVersion, "script_version", Narrow(text));
-    version = g_InGameShopSystem->GetCurrentBannerVer();
-    mu_swprintf(text, L"Banner Ver. %d.%d.%d", version.Zone, version.year, version.yearId);
-    SyncField(binder, &InGameShopRmlModel::bannerVersion, "banner_version", Narrow(text));
-#endif // FOR_WORK
 }
 
 void CInGameShop::SyncStorageRows()

@@ -158,9 +158,6 @@
 #igs_close { position: absolute; left: 484px; top: 392px; width: 36px; height: 29px; decorator: image(igs-exit-up); pointer-events: auto; }
 #igs_close:active { decorator: image(igs-exit-down); }
 
-#igs_versions { position: absolute; left: 12px; top: 396px; color: rgb(210, 180, 230); }
-#igs_versions .igs-version-banner { top: 12px; }
-
 /* ---- the flat surfaces ---------------------------------------------------------------------- */
 
 .bg-back { decorator: none; background-color: token(surface-panel); border: 1px token(border-frame); border-radius: token(radius-md)px; }
@@ -189,8 +186,6 @@
 #igs_storage_list { background-color: token(surface-recessed); }
 .igs-row.selected .igs-row-back { background-color: token(surface-raised); }
 #igs_storage_page_back { decorator: none; background-color: token(surface-recessed); border: 1px token(border-inner); border-radius: token(radius-sm)px; }
-
-#igs_versions { color: token(text-muted); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #igs_storage_list { width: calc(146px * var(--root-scale)); height: calc(117px * var(--root-scale)); }

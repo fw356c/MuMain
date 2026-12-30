@@ -124,11 +124,6 @@
 		<!-- The frame's corner close, over the X its top piece draws. -->
 		<div id="igs_close" data-event-click="igs_close" data-attr-data-hint="close_hint"></div>
 
-		<!-- The loaded script and banner versions (developer builds, FOR_WORK). -->
-		<div id="igs_versions" data-if="script_version != ''">
-			<span class="sharp-text" data-style-font-size="text_px + 'px'">{{script_version}}</span>
-			<span class="sharp-text igs-version-banner" data-style-font-size="text_px + 'px'">{{banner_version}}</span>
-		</div>
 	</div>
 </body>
 </rml>
