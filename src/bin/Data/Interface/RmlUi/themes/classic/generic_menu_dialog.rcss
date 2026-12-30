@@ -887,6 +887,8 @@
 	margin-top: -158dp;
 }
 #panel.touch.system-menu .window-shell-sprite-back { display: block; }
+/* No layer of its own, so the dark (.t-dim) is under the whole window, its title too. */
+#panel.touch.system-menu .window-shell-content { z-index: auto; }
 #panel.touch.system-menu .window-shell-header-title {
 	display: block;
 	left: 0;
