@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Content/ContentStore.h"
 #include "Core/Input/TouchPointer.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -372,7 +373,8 @@ void mu::ui::window::CMiniMap::SyncClips()
     const float width = static_cast<float>(WindowWidth);
     const float height = static_cast<float>(WindowHeight);
     UI::Placement::PlacementParticipant::Box strip;
-    const bool hasStrip = UI::Placement::SlotBox("main_hud", strip);
+    // The touch controls have no strip: the map takes the whole screen (mini_map.rcss).
+    const bool hasStrip = !Core::Input::Touch::IsEnabled() && UI::Placement::SlotBox("main_hud", strip);
     const float bandTop = hasStrip ? std::clamp(strip.top, 0.f, height) : height;
     const float bandBottom = hasStrip ? std::clamp(strip.top + strip.height, bandTop, height) : height;
     const float bandLeft = std::clamp(strip.left, 0.f, width);

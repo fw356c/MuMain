@@ -131,6 +131,15 @@ TEST_CASE("documents stack as the original's windows did [ui][stacking]")
     CHECK(*touchNotices < Depth("touch_controls.rml"));
     CHECK(*touchNotices < Depth("my_inventory.rml"));
     CHECK_FALSE(UI::RmlBridge::TouchStackingDepth("my_inventory.rml").has_value());
+    // So does the chat, over the HUD's buttons.
+    for (const char* log : {"chat_log.rml", "system_log.rml"})
+    {
+        const std::optional<float> touchLog = UI::RmlBridge::TouchStackingDepth(log);
+        REQUIRE(touchLog.has_value());
+        CHECK(*touchLog > Depth("touch_controls.rml"));
+        for (const char* window : {"my_quest_info.rml", "friend_shell.rml", "character_info.rml", "my_inventory.rml"})
+            CHECK(*touchLog < Depth(window));
+    }
     CHECK(Depth("sys_menu.rml") > Depth("notices.rml"));
     CHECK(Depth("reconnect_dialog.rml") > Depth("loading.rml"));
     // The master skill tree's band shares its depth.

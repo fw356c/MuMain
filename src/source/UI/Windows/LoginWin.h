@@ -18,6 +18,8 @@ class CLoginWin : public mu::ui::window::CObject
 protected:
     bool m_bRememberMeChecked = false;
     bool m_bSavePasswordChecked = false;
+    // The save-password question switched "remember me" on: a phone switches it off again on No.
+    bool m_bRememberMeForSaving = false;
 
     // Snapshot used to detect that the player edited the username/password, so stored
     // credentials can be dropped.

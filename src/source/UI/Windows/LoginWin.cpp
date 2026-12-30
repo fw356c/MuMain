@@ -394,8 +394,9 @@ void CLoginWin::ApplySavePasswordChange()
 	m_bSavePasswordChecked = false;
 
 	// Storing the password implies remembering the account.
-	if (!m_RememberMe)
-	{
+    m_bRememberMeForSaving = !m_RememberMe;
+    if (!m_RememberMe)
+    {
 		m_RememberMe = 1;
 		m_bRememberMeChecked = true;
 		config.SetRememberMe(true);
@@ -445,6 +446,12 @@ void CLoginWin::ApplyRememberPasswordChoice()
     const bool bAccepted = (choice == UI::Login::RememberPasswordChoice::Ok);
     GameConfig::GetInstance().SetSavePassword(bAccepted);
     m_bSavePasswordChecked = bAccepted;
+    if (!bAccepted && m_bRememberMeForSaving && Core::Input::Touch::IsEnabled())
+    {
+        m_bRememberMeChecked = false;
+        ApplyRememberMeChange();
+    }
+    m_bRememberMeForSaving = false;
 }
 
 void CLoginWin::RevokeSavedCredentialsIfEdited()

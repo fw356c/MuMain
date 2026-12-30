@@ -68,6 +68,7 @@ private:
         float textPx = 0.f;
         Rml::String title, name, price;
         std::vector<DescriptionLine> descriptionLines;
+        std::vector<Rml::String> descriptionParagraphs; // the touch layout's
         std::vector<GameShop::DialogButton> buttons;
         std::vector<Rml::String> debugLines;
     };

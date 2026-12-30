@@ -29,6 +29,9 @@ body.touch #panel.inventory-panel.slot-contain #btn_myshop,
 body.touch #panel.inventory-panel.slot-contain #btn_sort { margin-left: 190px; margin-top: -180px; }
 body.touch #panel.inventory-panel.slot-contain .wallet-box,
 body.touch #panel.inventory-panel.slot-contain #gold_text { margin-top: -156px; }
+/* The title in the middle of both panes, in the phone windows' gold. */
+body.touch #panel.inventory-panel .title-text { color: token(touch-title); }
+body.touch #panel.inventory-panel.slot-contain:not(.slot-shared) #title { left: 95px; }
 /* The amount is placed from the panel's right edge: from the left pane's, as it was. */
 body.touch #panel.inventory-panel.slot-contain #gold_text { right: 288px; }
 body.touch #panel.inventory-panel.slot-contain #item_view { width: 420px; height: 290px; }

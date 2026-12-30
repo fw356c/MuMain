@@ -78,3 +78,11 @@
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #igs_option_list { width: calc(180px * var(--root-scale)); height: calc(99px * var(--root-scale)); }
 .igs-option { width: calc(165px * var(--root-scale)); height: calc(33px * var(--root-scale)); }
+
+/* Touch (igs_common.rcss): the prices as rows of 44dp, the picked one's mark filled. */
+body.touch #panel { height: 368dp; margin-top: -184dp; }
+body.touch .igs-t-options { top: 146dp; height: 146dp; }
+body.touch .igs-t-radio { flex: 0 0 18dp; width: 18dp; height: 18dp; margin-right: 10dp; box-sizing: border-box; border: 2dp token(touch-rim); border-radius: 9dp; background-color: #14110c; }
+body.touch .t-row.selected .igs-t-radio { border-color: token(touch-rim-on); background-color: #c4941e; }
+body.touch .igs-t-options .t-row { font-size: 13dp; cursor: pointer; }
+body.touch .igs-t-options .t-row.selected { font-weight: bold; color: token(touch-text); }

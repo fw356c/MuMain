@@ -3,6 +3,7 @@
 //*****************************************************************************
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Platform/Quit.h"
 #include "UI/Windows/MsgWin.h"
 #include "Core/Input/Input.h"
@@ -48,8 +49,16 @@ namespace
         return msgCode == MESSAGE_SERVER_LOST_RECONNECT;
     }
 
+    // Whether OK deletes a character: the phone's button says so, in red.
+    bool IsDeletion(int msgCode)
+    {
+        return msgCode == MESSAGE_DELETE_CHARACTER_CONFIRM || msgCode == MESSAGE_DELETE_CHARACTER_RESIDENT;
+    }
+
     const wchar_t* OkLabelFor(int msgCode)
     {
+        if (IsDeletion(msgCode) && Core::Input::Touch::IsEnabled())
+            return I18N::Game::Delete;
         return HasOwnCaptions(msgCode) ? I18N::Game::Reconnect : I18N::Game::OK;
     }
 
@@ -103,6 +112,7 @@ void CMsgWin::BindRmlModel(Rml::DataModelConstructor& c, MsgWinRmlModel& model)
     c.Bind("ok_label", &model.okLabel);
     c.Bind("cancel_label", &model.cancelLabel);
     c.Bind("own_captions", &model.ownCaptions);
+    c.Bind("deletion", &model.deletion);
     c.Bind("password_input", &model.residentPassword);
 
     c.BindEventCallback("msgwin_ok_click",
@@ -254,6 +264,7 @@ void CMsgWin::SyncRmlModel()
     syncBool(&MsgWinRmlModel::modeBoth, "mode_both", m_eType == MWT_BTN_BOTH);
     syncBool(&MsgWinRmlModel::modeInput, "mode_input", m_eType == MWT_STR_INPUT);
     syncBool(&MsgWinRmlModel::ownCaptions, "own_captions", HasOwnCaptions(m_nMsgCode));
+    syncBool(&MsgWinRmlModel::deletion, "deletion", IsDeletion(m_nMsgCode));
     syncLabel(&MsgWinRmlModel::okLabel, "ok_label", OkLabelFor(m_nMsgCode));
     syncLabel(&MsgWinRmlModel::cancelLabel, "cancel_label", CancelLabelFor(m_nMsgCode));
 }

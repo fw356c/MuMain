@@ -2,6 +2,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "InGameShopSystem.h"
@@ -597,6 +598,15 @@ bool CInGameShopSystem::GetProductInfoFromProductSeq(int iProductSeq, int iAttrT
     return false;
 }
 
+namespace
+{
+// The day unit for a count of days; the PC keeps its one word for any count.
+const wchar_t* DayUnit(int days)
+{
+    return days != 1 && Core::Input::Touch::IsEnabled() ? I18N::Game::TouchShopDays : I18N::Game::Day;
+}
+} // namespace
+
 bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OUT int& iValue, OUT wchar_t* pszUnitName)
 {
     switch (iAttrType)
@@ -614,7 +624,7 @@ bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OU
                 if (iValue >= 86400)
                 {
                     iValue /= 86400;
-                    wcscpy(pszUnitName, I18N::Game::Day);
+                    wcscpy(pszUnitName, DayUnit(iValue));
                 }
                 else if (iValue >= 3600)
                 {
@@ -636,7 +646,7 @@ bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OU
                 if (iValue >= 1440)
                 {
                     iValue /= 1440;
-                    wcscpy(pszUnitName, I18N::Game::Day);
+                    wcscpy(pszUnitName, DayUnit(iValue));
                 }
                 else if (iValue >= 60)
                 {
@@ -653,7 +663,7 @@ bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OU
                 if (iValue >= 24)
                 {
                     iValue /= 24;
-                    wcscpy(pszUnitName, I18N::Game::Day);
+                    wcscpy(pszUnitName, DayUnit(iValue));
                 }
                 else
                 {

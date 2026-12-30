@@ -9,6 +9,7 @@
 	<!-- CMsgBoxIGSBuyPackageItem: a package of one price. The title, the package's live 3D item C++
 	     draws into #igs_item, its name, description and price, and Buy, Gift and Cancel. -->
 	<div class="igs-dim"></div>
+	<div class="t-dim" data-event-click="igs_dialog_button(2)"></div>
 	<div id="stage" class="stage">
 		<div id="panel">
 			<div class="igs-dialog-frame"></div>
@@ -29,6 +30,19 @@
 			<div class="igs-dialog-buttons">
 				<div class="igs-btn" data-for="b, i : buttons" data-class-disabled="!b.enabled" data-event-click="igs_dialog_button(i)">
 					<span class="sharp-text sharp-middle sharp-centre igs-btn-label" data-style-font-size="text_px + 'px'">{{b.label}}</span>
+				</div>
+			</div>
+			<!-- The phone's: the item beside its words, and the buttons. -->
+			<div class="t-only igs-touch" data-if="touch && buttons.size > 2">
+				<div class="t-title">{{title}}</div>
+				<div class="t-close" data-event-click="igs_dialog_button(2)"><div class="t-close-mark"></div></div>
+				<div class="igs-t-name">{{name}}</div>
+				<div class="igs-t-text t-scroll"><div class="igs-t-line" data-for="d : description_paragraphs">{{d}}</div></div>
+				<div class="igs-t-price">{{price}}</div>
+				<div class="t-bar igs-t-foot">
+					<div class="t-btn t-cap primary" data-class-disabled="!buttons[0].enabled" data-event-click="igs_dialog_button(0)"><span>{{buttons[0].label}}</span></div>
+					<div class="t-btn t-cap " data-class-disabled="!buttons[1].enabled" data-event-click="igs_dialog_button(1)"><span>{{buttons[1].label}}</span></div>
+					<div class="t-btn t-cap " data-class-disabled="!buttons[2].enabled" data-event-click="igs_dialog_button(2)"><span>{{buttons[2].label}}</span></div>
 				</div>
 			</div>
 			<div class="igs-debug">

@@ -32,3 +32,37 @@
 .igs-btn:hover { decorator: image(igs-classic-btn-over fill); }
 .igs-btn:active { decorator: image(igs-classic-btn-down fill); }
 .igs-btn.disabled, .igs-btn.disabled:hover { decorator: image(igs-classic-btn-up fill); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the dialogs are the phone's windows, laid out in dp. The stage
+   covers the screen without its scale, so the panel is in the middle at its own size; the PC's parts are gone but the
+   item's picture (#igs_item over the panel, drawn where #igs_item_box is). Each dialog gives its height. */
+body.touch .igs-dim { display: none; }
+body.touch #stage { left: 0; top: 0; width: 100%; height: 100%; margin: 0; transform: none; --root-scale: 1; }
+body.touch #panel {
+	left: 50%;
+	top: 50%;
+	width: 440dp;
+	margin-left: -220dp;
+	pointer-events: auto;
+	font-size: 12.5dp;
+	color: token(touch-text-body);
+}
+body.touch .igs-dialog-frame {
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch .igs-dialog-line, body.touch #igs_description, body.touch #igs_package_info, body.touch #igs_option_list,
+body.touch #igs_price, body.touch .igs-dialog-buttons, body.touch .igs-debug, body.touch #igs_item_info,
+body.touch #igs_recipient_label, body.touch #igs_notice, body.touch .igs-gift-icon, body.touch .igs-gift-namebox { display: none; }
+body.touch .igs-touch { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+body.touch #igs_item { left: 0; top: 0; width: 100%; height: 100%; }
+body.touch #igs_item_box { position: absolute; left: 18dp; top: 52dp; width: 104dp; height: 84dp; box-sizing: border-box; border: 1dp #5b4f39; border-radius: 4dp; }
+body.touch .igs-t-name { position: absolute; left: 136dp; right: 18dp; top: 52dp; height: 20dp; line-height: 20dp; font-size: 14dp; font-weight: bold; white-space: nowrap; overflow: hidden; color: token(touch-title); }
+body.touch .igs-t-text { position: absolute; left: 136dp; right: 18dp; top: 74dp; height: 64dp; pointer-events: auto; }
+body.touch .igs-t-line { display: block; font-size: 12dp; line-height: 16dp; color: token(touch-text-body); }
+body.touch .igs-t-foot { bottom: 18dp; }
+body.touch .igs-t-foot .t-btn.primary { font-size: 14dp; }

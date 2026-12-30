@@ -58,3 +58,9 @@
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #igs_package_info { width: calc(175px * var(--root-scale)); height: calc(91px * var(--root-scale)); }
 .igs-line { width: calc(160px * var(--root-scale)); height: calc(13px * var(--root-scale)); }
+
+/* Touch (igs_common.rcss): the price in gold over the buttons. */
+body.touch #panel { height: 256dp; margin-top: -128dp; }
+body.touch .igs-t-text { height: 80dp; }
+body.touch #igs_item_box { height: 102dp; }
+body.touch .igs-t-price { position: absolute; right: 18dp; bottom: 72dp; height: 22dp; line-height: 22dp; font-size: 15dp; font-weight: bold; color: token(touch-title); }

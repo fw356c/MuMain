@@ -73,6 +73,7 @@ private:
         Rml::String title, name, price;
         std::vector<Rml::String> descriptionLines;
         std::vector<OptionRow> options;
+        std::vector<Rml::String> descriptionParagraphs; // the touch layout's
         std::vector<GameShop::DialogButton> buttons;
         std::vector<Rml::String> debugLines;
     };

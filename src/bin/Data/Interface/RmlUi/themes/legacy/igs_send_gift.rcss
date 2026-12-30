@@ -70,3 +70,23 @@
 /* Inside the 76 x 17 name box at (118, 82): the original's 200-unit edit buffer showed only there. */
 #igs_gift_id { width: calc(72px * var(--root-scale)); height: calc(13px * var(--root-scale)); }
 #igs_gift_message { width: calc(170px * var(--root-scale)); height: calc(65px * var(--root-scale)); }
+
+/* Touch (igs_common.rcss): the fields at 44dp and more, each under its name. */
+body.touch #panel { height: 380dp; margin-top: -190dp; }
+body.touch .igs-t-gift { position: absolute; left: 20dp; right: 20dp; top: 48dp; }
+body.touch .igs-t-gift .igs-t-line { color: token(touch-title); }
+body.touch .igs-t-label { position: absolute; left: 20dp; height: 18dp; line-height: 18dp; font-size: 12dp; white-space: nowrap; color: token(touch-text-muted); }
+body.touch .igs-t-to { top: 104dp; }
+body.touch .igs-t-message { top: 174dp; }
+body.touch #igs_gift_id, body.touch #igs_gift_message {
+	left: 18dp;
+	width: 404dp;
+	transform: none;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: rgba(8, 8, 8, 230);
+	color: token(touch-text);
+}
+body.touch #igs_gift_id { top: 124dp; height: 44dp; padding: 12dp 12dp 0 12dp; }
+body.touch #igs_gift_message { top: 194dp; height: 74dp; padding: 8dp 12dp; }
+body.touch .igs-t-notice { position: absolute; left: 20dp; right: 20dp; top: 276dp; height: 50dp; overflow: hidden; font-size: 12dp; line-height: 16dp; color: token(touch-text-muted); }

@@ -7,6 +7,7 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "CharacterManager.h"
+#include "Guild/GuildTypes.h"
 #include "I18N/All.h"
 
 #include <algorithm>

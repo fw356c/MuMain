@@ -546,6 +546,13 @@ void mu::ui::window::CChatInputBox::BindRmlModel(Rml::DataModelConstructor& c, C
     c.Bind("show_chat_log", &model.showChatLog);
     c.Bind("show_frame", &model.showFrame);
     c.Bind("text_px", &model.textPx);
+    if (Core::Input::Touch::IsEnabled())
+    {
+        model.chatHint = StringUtils::WideToNarrow(I18N::Game::TouchChatHint);
+        model.whisperHint = StringUtils::WideToNarrow(I18N::Game::TouchWhisperHint);
+    }
+    c.Bind("chat_hint", &model.chatHint);
+    c.Bind("whisper_hint", &model.whisperHint);
     c.Bind("whisper_send", &model.whisperSend);
     for (size_t i = 0; i < model.buttonHints.size(); ++i)
         c.Bind("hint_" + std::to_string(i), &model.buttonHints[i]);

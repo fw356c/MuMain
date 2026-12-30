@@ -10,6 +10,7 @@
 	     message fields with their labels, the notice, and OK and Cancel. The fields counter-scale
 	     out of the dialog's root transform so their text stays at the native renderer's size. -->
 	<div class="igs-dim"></div>
+	<div class="t-dim" data-event-click="igs_dialog_button(1)"></div>
 	<div id="stage" class="stage">
 		<div id="panel">
 			<div class="igs-dialog-frame"></div>
@@ -26,12 +27,12 @@
 			<span id="igs_recipient_label" class="sharp-text" data-style-font-size="text_px + 'px'">{{recipient_label}}</span>
 			<input id="igs_gift_id" data-enter-next="igs_gift_message" type="text" class="text-field igs-field counter-scaled" data-value="recipient"
 			       maxlength="10"
-			       data-style-font-size="text_px + 'px'"/>
+			       data-style-font-size="touch ? '15dp' : text_px + 'px'"/>
 			<div id="igs_message_label" class="igs-dialog-line">
 				<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{message_label}}</span>
 			</div>
 			<textarea id="igs_gift_message" class="text-field igs-field igs-field-multiline counter-scaled" data-value="message"
-			          data-style-font-size="text_px + 'px'"></textarea>
+			          data-style-font-size="touch ? '13dp' : text_px + 'px'"></textarea>
 			<div id="igs_notice">
 				<div class="igs-notice-line" data-for="d : notice_lines">
 					<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{d}}</span>
@@ -40,6 +41,19 @@
 			<div class="igs-dialog-buttons">
 				<div class="igs-btn" data-for="b, i : buttons" data-class-disabled="!b.enabled" data-event-click="igs_dialog_button(i)">
 					<span class="sharp-text sharp-middle sharp-centre igs-btn-label" data-style-font-size="text_px + 'px'">{{b.label}}</span>
+				</div>
+			</div>
+			<!-- The phone's: what is given, the fields' names, the notice and the buttons; the fields are the same. -->
+			<div class="t-only igs-touch" data-if="touch && buttons.size > 1">
+				<div class="t-title">{{title}}</div>
+				<div class="t-close" data-event-click="igs_dialog_button(1)"><div class="t-close-mark"></div></div>
+				<div class="igs-t-gift"><div class="igs-t-line" data-for="d : item_lines">{{d}}</div></div>
+				<div class="igs-t-label igs-t-to">{{recipient_label}}</div>
+				<div class="igs-t-label igs-t-message">{{message_label}}</div>
+				<div class="igs-t-notice"><span data-for="d : notice_lines">{{d}} </span></div>
+				<div class="t-bar igs-t-foot">
+					<div class="t-btn t-cap primary" data-class-disabled="!buttons[0].enabled" data-event-click="igs_dialog_button(0)"><span>{{buttons[0].label}}</span></div>
+					<div class="t-btn t-cap " data-class-disabled="!buttons[1].enabled" data-event-click="igs_dialog_button(1)"><span>{{buttons[1].label}}</span></div>
 				</div>
 			</div>
 			<div class="igs-debug">

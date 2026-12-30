@@ -10485,6 +10485,21 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Only save the password on a phone of yours.</value>
   </data>
   <data name="TouchSavePasswordWarningBody" xml:space="preserve">
-    <value>Saving the password lets anyone who uses this phone into your account. Only do it on a phone of yours. Save the password?</value>
+    <value>Anyone who uses this phone will be able to enter your account. Only save it on a phone of your own.</value>
+  </data>
+  <data name="TouchSavePasswordTitle" xml:space="preserve">
+    <value>Save the password?</value>
+  </data>
+  <data name="TouchSavePasswordAccept" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TouchShopDays" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="TouchChatHint" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="TouchWhisperHint" xml:space="preserve">
+    <value>Name</value>
   </data>
 </root>

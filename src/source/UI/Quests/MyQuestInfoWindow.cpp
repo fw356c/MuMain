@@ -51,6 +51,34 @@ mu::ui::window::CMyQuestInfoWindow::BuildTextLines(const wchar_t* text, int nPix
 
 namespace
 {
+// The lines cut for the PC's narrow window put back together, one per paragraph (an empty line parts them): the touch
+// window is wide and wraps by itself.
+std::vector<Rml::String> JoinLines(const wchar_t (*lines)[MAX_LENGTH_CMB], int count)
+{
+    std::vector<Rml::String> paragraphs;
+    std::wstring paragraph;
+    const auto finish = [&]
+    {
+        if (!paragraph.empty())
+            paragraphs.push_back(StringUtils::WideToNarrow(paragraph.c_str()));
+        paragraph.clear();
+    };
+    for (int i = 0; i < count; ++i)
+    {
+        const std::wstring_view line = lines[i];
+        if (line.find_first_not_of(L' ') == std::wstring_view::npos)
+        {
+            finish();
+            continue;
+        }
+        if (!paragraph.empty() && paragraph.back() != L' ' && line.front() != L' ')
+            paragraph += L' ';
+        paragraph += line;
+    }
+    finish();
+    return paragraphs;
+}
+
 // The job change tab's quest state line, by CSQuest::getCurrQuestState().
 const wchar_t* GetJobChangeStateText(BYTE byState)
 {
@@ -528,8 +556,16 @@ void mu::ui::window::CMyQuestInfoWindow::SyncRmlModel()
     m_RmlView.MarkDirty("contents");
 
     model.jobChangeLines.clear();
-    for (int j = 0; j < g_iNumLineMessageBoxCustom; ++j)
-        model.jobChangeLines.push_back({ StringUtils::WideToNarrow(g_lpszMessageBoxCustom[j]) });
+    if (Core::Input::Touch::IsEnabled())
+    {
+        for (Rml::String& paragraph : JoinLines(g_lpszMessageBoxCustom, g_iNumLineMessageBoxCustom))
+            model.jobChangeLines.push_back({std::move(paragraph)});
+    }
+    else
+    {
+        for (int j = 0; j < g_iNumLineMessageBoxCustom; ++j)
+            model.jobChangeLines.push_back({StringUtils::WideToNarrow(g_lpszMessageBoxCustom[j])});
+    }
     m_RmlView.MarkDirty("jobchange_lines");
 
     if (model.jobChangeTitle.empty())

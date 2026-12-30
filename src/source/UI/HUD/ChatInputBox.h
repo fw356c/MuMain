@@ -38,6 +38,9 @@ namespace mu::ui::window
         bool whisperSend = true;
         // The native text size, the chat log's too (text_px): a theme may size the fields from it.
         float textPx = 0.f;
+        // What each empty field is for; only with the touch controls, whose fields stand alone.
+        Rml::String chatHint;
+        Rml::String whisperHint;
 
         // The buttons' hints, in the button row's order.
         std::array<Rml::String, 10> buttonHints;

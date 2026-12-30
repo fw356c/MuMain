@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -74,6 +75,9 @@ void CMsgBoxIGSBuySelectItem::Initialize(CShopPackage* pPackage)
 
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 
+    m_RmlView.GetModel().descriptionParagraphs = GameShop::DescriptionParagraphs(pPackage->Description);
+    m_RmlView.MarkDirty("description_paragraphs");
+
     g_pRenderText->SetFont(g_hFont);
     m_iDescriptionLine = ::DivideStringByPixel(&m_szDescription[0][0], UIMAX_TEXT_LINE, MAX_TEXT_LENGTH, pPackage->Description, IGS_TEXT_DISCRIPTION_WIDTH, false, '#');
 
@@ -136,6 +140,7 @@ void CMsgBoxIGSBuySelectItem::BindRmlModel(Rml::DataModelConstructor& c, BuySele
     c.Bind("name", &model.name);
     c.Bind("price", &model.price);
     GameShop::BindDialogCommon(c, model, m_PressedButton);
+    c.Bind("description_paragraphs", &model.descriptionParagraphs);
     c.Bind("description_lines", &model.descriptionLines);
     c.BindEventCallback("igs_select_option",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
@@ -225,6 +230,9 @@ void CMsgBoxIGSBuySelectItem::SetAddCallbackFunc()
     AddCallbackFunc(CMsgBoxIGSBuySelectItem::BuyBtnDown, MSGBOX_EVENT_USER_COMMON_OK);
     AddCallbackFunc(CMsgBoxIGSBuySelectItem::PresentBtnDown, MSGBOX_EVENT_USER_CUSTOM_INGAMESHOP_PRESENT);
     AddCallbackFunc(CMsgBoxIGSBuySelectItem::CancelBtnDown, MSGBOX_EVENT_USER_COMMON_CANCEL);
+    // The phone's Back key.
+    if (Core::Input::Touch::IsEnabled())
+        AddCallbackFunc(CMsgBoxIGSBuySelectItem::CancelBtnDown, MSGBOX_EVENT_PRESSKEY_ESC);
 }
 
 CALLBACK_RESULT CMsgBoxIGSBuySelectItem::BuyBtnDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam)

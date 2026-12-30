@@ -473,7 +473,7 @@ void GameConfig::SetLastCharacter(const std::wstring& name)
     if (m_lastCharacter == name)
         return;
     m_lastCharacter = name;
-    WriteString(CfgSectionLogin, CfgKeyLastCharacter, m_lastCharacter);
+    WriteString(CfgSections::CfgSectionLogin, CfgKeys::CfgKeyLastCharacter, m_lastCharacter);
 }
 
 void GameConfig::SetUILocale(const std::wstring& locale)

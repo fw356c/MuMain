@@ -67,11 +67,14 @@ namespace
                 g_View.MarkDirty(boundName);
             }
         };
-        syncLabel(&PromptModel::titleText, "title_text", I18N::Game::LoginSavePasswordWarningTitle);
+        syncLabel(&PromptModel::titleText, "title_text",
+                  Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSavePasswordTitle
+                                                  : I18N::Game::LoginSavePasswordWarningTitle);
         syncLabel(&PromptModel::bodyText, "body_text",
                   Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSavePasswordWarningBody
                                                   : I18N::Game::LoginSavePasswordWarningBody);
-        syncLabel(&PromptModel::okLabel, "ok_label", I18N::Game::OK);
+        syncLabel(&PromptModel::okLabel, "ok_label",
+                  Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSavePasswordAccept : I18N::Game::OK);
         syncLabel(&PromptModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
     }
 } // namespace

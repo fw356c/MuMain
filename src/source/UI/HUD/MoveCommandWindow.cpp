@@ -325,7 +325,8 @@ void mu::ui::window::CMoveCommandWindow::BindRmlModel(Rml::DataModelConstructor&
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MOVEMAP);
         });
 
-    model.titleText = StringUtils::WideToNarrow(I18N::Game::WarpCommandWindow);
+    model.titleText = StringUtils::WideToNarrow(Core::Input::Touch::IsEnabled() ? I18N::Game::TouchMove
+                                                                                : I18N::Game::WarpCommandWindow);
     model.headStrife = StringUtils::WideToNarrow(I18N::Game::BattleZone);
     model.headMap = StringUtils::WideToNarrow(I18N::Game::Map);
     model.headLevel = StringUtils::WideToNarrow(I18N::Game::MinLevel);

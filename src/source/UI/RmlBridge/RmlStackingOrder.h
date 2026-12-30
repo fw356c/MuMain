@@ -42,8 +42,8 @@ struct DocumentPlacement
 // up among the registered UI extensions' placements.
 std::optional<float> StackingDepthForDocument(std::string_view documentName);
 
-// Depth with the touch controls on, where it differs: the notices stand on the HUD, under every window, as their strip
-// is only a glance away there. None for every other document.
+// Depth with the touch controls on, where it differs: the notices and the chat stand on the HUD, under every window, as
+// they would cover a window's buttons there. None for every other document.
 std::optional<float> TouchStackingDepth(std::string_view documentName);
 
 // Scene for a document file name, from the same table; none for a name the table does not know

@@ -20,6 +20,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
 #include "Render/Text/CUIRenderText.h"
+#include "Scenes/SceneCommon.h"
 
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -230,6 +231,13 @@ namespace UI::Notices
             return;
         }
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
+
+        // A phone's login and selection have no room for the notices beside their windows.
+        if (Core::Input::Touch::IsEnabled() && SceneFlag != MAIN_SCENE)
+        {
+            UI::RmlBridge::SyncDocumentVisibility(s_view.Document(), false);
+            return;
+        }
 
         s_view.Ensure();
         if (s_view.Document() != nullptr)

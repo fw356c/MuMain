@@ -151,3 +151,5 @@ body.touch .mode-input #btn_ok { left: 216dp; width: 88dp; }
 body.touch .mode-input #btn_cancel { left: 310dp; width: 88dp; }
 body.touch #input_frame { left: 22dp; top: 86dp; width: 188dp; height: 44dp; box-sizing: border-box; border: 1dp token(touch-rim); border-radius: 4dp; background-color: rgba(8, 8, 8, 230); }
 body.touch .msgwin-input-field { left: 32dp; top: 98dp; width: 168dp; height: 24dp; font-size: 15dp; color: token(touch-text); }
+
+body.touch .deletion #btn_ok, body.touch .deletion #btn_ok:active { border-color: token(touch-danger-rim); decorator: linear-gradient(to bottom, #7a231c 0%, #3d0f0b 100%); color: #ffffff; }

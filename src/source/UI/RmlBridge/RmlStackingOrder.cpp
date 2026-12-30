@@ -13,6 +13,7 @@ constexpr float TooltipDepth = 10.69f;     // just under the message boxes, see 
 constexpr float MessageBoxDepth = 10.7f;   // CNewUIMessageBoxMng
 constexpr float NoticesDepth = 20.0f;      // UI::Notices::Render(), after every window
 constexpr float TouchNoticesDepth = 1.05f; // under the touch controls' buttons (touch_controls.rml)
+constexpr float TouchChatLogDepth = 1.07f; // over the touch controls, under every window
 constexpr float SceneBalloonDepth = 29.0f; // CUIMng::Render(): balloons, then its windows
 constexpr float SceneWindowDepth = 30.0f;
 constexpr float OverSceneWindowsDepth = 30.5f; // a main-scene window opened over CUIMng's windows
@@ -190,6 +191,8 @@ std::optional<float> TouchStackingDepth(std::string_view documentName)
 {
     if (documentName == "notices.rml")
         return TouchNoticesDepth;
+    if (documentName == "chat_log.rml" || documentName == "system_log.rml")
+        return TouchChatLogDepth;
     return std::nullopt;
 }
 

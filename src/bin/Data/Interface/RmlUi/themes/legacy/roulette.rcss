@@ -139,3 +139,7 @@ body.touch .rl-btn { box-sizing: border-box; top: 206px; height: 44px; border: 1
 body.touch .rl-btn:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
 body.touch .rl-btn.disabled { opacity: 0.45; color: token(touch-text); }
 body.touch #rl_spin { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+
+/* The caption of one spin names its price: its button is the wider one. */
+body.touch #rl_spin { left: 40px; width: 150px; }
+body.touch #rl_spin_many { left: 200px; }

@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -59,7 +60,8 @@ bool CMsgBoxIGSSendGift::Create(float fPriority)
 void CMsgBoxIGSSendGift::InitInputBox()
 {
     m_RmlView.Ensure();
-    if (m_RmlView.Document())
+    // On a phone the keyboard waits for a tap on a field.
+    if (m_RmlView.Document() && !Core::Input::Touch::IsEnabled())
     {
         if (auto* field = m_RmlView.Document()->GetElementById("igs_gift_id"))
             field->Focus();
@@ -122,6 +124,9 @@ void CMsgBoxIGSSendGift::SetAddCallbackFunc()
 {
     AddCallbackFunc(CMsgBoxIGSSendGift::OKButtonDown, MSGBOX_EVENT_USER_COMMON_OK);
     AddCallbackFunc(CMsgBoxIGSSendGift::CancelButtonDown, MSGBOX_EVENT_USER_COMMON_CANCEL);
+    // The phone's Back key.
+    if (Core::Input::Touch::IsEnabled())
+        AddCallbackFunc(CMsgBoxIGSSendGift::CancelButtonDown, MSGBOX_EVENT_PRESSKEY_ESC);
 }
 
 CALLBACK_RESULT CMsgBoxIGSSendGift::OKButtonDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam)

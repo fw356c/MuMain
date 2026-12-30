@@ -2,6 +2,7 @@
 // File: GenericConfirmDialog.cpp
 //*****************************************************************************
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
 #include "Audio/DSPlaySound.h"
@@ -602,7 +603,11 @@ void CGenericConfirmDialog::SyncRmlModel()
         model.showCancel = m_Active.showCancel;
         m_RmlView.MarkDirty("show_cancel");
     }
-    const std::string cancelLabel = StringUtils::WideToNarrow(m_Active.cancelLabel.c_str());
+    // The PC draws the unnamed cancel as a picture; the phone's button needs the word.
+    const bool nameCancel =
+        Core::Input::Touch::IsEnabled() && m_Active.cancelLabel == GenericDialogConfig{}.cancelLabel;
+    const std::string cancelLabel =
+        StringUtils::WideToNarrow(nameCancel ? I18N::Game::Cancel : m_Active.cancelLabel.c_str());
     if (model.cancelLabel != cancelLabel)
     {
         model.cancelLabel = cancelLabel;
