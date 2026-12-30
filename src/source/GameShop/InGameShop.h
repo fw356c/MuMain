@@ -180,6 +180,7 @@ private:
         std::vector<RadioEntry> storageTabs;
         std::vector<StorageRow> storageRows;
         Rml::String storagePage, storageTotalPages;
+        Rml::String shopTitle; // the touch layout's
         Rml::String buyLabel, useLabel, itemNameLabel, durationLabel;
         Rml::String giftHint, chargeHint, refreshHint, closeHint;
         Rml::String bannerSrc;

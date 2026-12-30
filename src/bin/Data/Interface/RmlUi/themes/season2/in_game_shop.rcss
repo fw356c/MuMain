@@ -206,13 +206,9 @@
 
 /* The categories 44 high, 4 apart: seven fit down the left. */
 body.touch .igs-category { height: 44px; margin-bottom: 4px; }
-/* A tap anywhere on a package buys it: Buy covers the box, its label in a band along the bottom. */
-body.touch .igs-buy { left: 0; top: 0; width: 104px; height: 104px; decorator: none; }
-body.touch .igs-buy:active { background-color: #ffd24a28; }
-body.touch .igs-buy .igs-btn-label { top: 92px; }
 /* The item in the room between the name and the price, over Buy. */
-body.touch .igs-package-item { left: 12px; top: 19px; width: 80px; height: 48px; }
-body.touch .igs-package-price { top: 68px; }
+body.touch .igs-package-item { left: 12px; top: 18px; width: 80px; height: 42px; }
+body.touch .igs-package-price { top: 60px; }
 /* The versions of the shop's files say nothing to a player. */
 body.touch #igs_versions { display: none; }
 /* The window takes the whole panel stage (480 high), for the rows of finger-sized buttons. */
@@ -256,3 +252,36 @@ body.touch #igs_close { top: 0; right: 0; width: 44px; height: 44px; }
 /* Touch: the close is drawn, as base.rcss's corner close, now that the one frame for every window has no X of its own. */
 body.touch #igs_close { box-sizing: border-box; padding: 9px; decorator: image(tf-close fill) content-box; }
 body.touch #igs_close:active { filter: brightness(1.35); }
+
+/* The phone's own look (themes/legacy/base.rcss's kit, in this panel's reference px): the title, the categories as its
+   tabs, the empty boxes without a frame, Buy as a button at the bottom of its package. */
+body.touch .igs-title { position: absolute; left: 170px; top: 14px; width: 300px; height: 20px; color: token(touch-title); font-weight: bold; pointer-events: none; }
+body.touch #igs_zones { left: 26px; top: 8px; width: 210px; height: 44px; justify-content: flex-start; }
+body.touch #igs_zones.single { display: none; }
+body.touch .igs-zone { flex: 0 0 100px; width: 100px; height: 44px; }
+body.touch .igs-category, body.touch .igs-storage-tab {
+	box-sizing: border-box;
+	border: 1px #5c5140;
+	border-radius: 4px;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, #2b2a2a 0%, #151413 100%);
+}
+body.touch .igs-category.selected, body.touch .igs-storage-tab.selected { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); }
+body.touch .igs-category-label, body.touch .igs-storage-tab-label { color: #cbbd9d; }
+body.touch .igs-category.selected .igs-category-label, body.touch .igs-storage-tab.selected .igs-storage-tab-label { color: #ffffff; }
+body.touch .igs-package-card, body.touch #igs_storage_back { border: 1px #5b4f39; border-radius: 4px; background-color: rgba(0, 0, 0, 115); }
+body.touch .igs-package.empty .igs-package-card, body.touch .igs-package.empty .igs-package-logo { display: none; }
+body.touch .igs-package-price { color: token(touch-rim-on); font-weight: bold; }
+body.touch .igs-storage-header { color: token(touch-text-muted); }
+body.touch .igs-btn {
+	box-sizing: border-box;
+	border: 1px token(touch-rim);
+	border-radius: 4px;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+}
+body.touch .igs-btn-label { color: token(touch-text); font-weight: bold; }
+body.touch .igs-btn:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+/* A tap anywhere on a package buys it: Buy covers the box, and its frame draws the button along the bottom. */
+body.touch .igs-buy, body.touch .igs-buy:active { left: 0; top: 0; width: 104px; height: 104px; padding: 76px 6px 6px 6px; border-width: 0; decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%) content-box; }
+body.touch .igs-buy:active { decorator: linear-gradient(to bottom, #c98a34 0%, #8a5614 100%) content-box; }
+body.touch .igs-buy .igs-btn-label { top: 87px; color: #ffffff; }

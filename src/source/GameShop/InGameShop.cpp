@@ -152,6 +152,7 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.Bind("storage_rows", &model.storageRows);
     c.Bind("storage_page", &model.storagePage);
     c.Bind("storage_total_pages", &model.storageTotalPages);
+    c.Bind("shop_title", &model.shopTitle);
     c.Bind("buy_label", &model.buyLabel);
     c.Bind("gift_hint", &model.giftHint);
     c.Bind("charge_hint", &model.chargeHint);
@@ -298,6 +299,7 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::storagePage, "storage_page", std::to_string(m_iStorageCurrentPage));
     SyncField(binder, &InGameShopRmlModel::storageTotalPages, "storage_total_pages", std::to_string(m_iStorageTotalPage));
 
+    SyncField(binder, &InGameShopRmlModel::shopTitle, "shop_title", Narrow(I18N::Game::TouchShop));
     SyncField(binder, &InGameShopRmlModel::buyLabel, "buy_label", Narrow(I18N::Game::Buy1124));
     SyncField(binder, &InGameShopRmlModel::giftHint, "gift_hint", Narrow(I18N::Game::SendWCoin));
     SyncField(binder, &InGameShopRmlModel::chargeHint, "charge_hint", Narrow(I18N::Game::RechargeWCoin));

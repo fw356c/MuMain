@@ -13,6 +13,7 @@
 	     request; this draws it, and its clicks come back through the igs_* events. The packages' items are live 3D,
 	     drawn by C++ into #igs_items at each .igs-package-item box. With the touch controls on, the buttons are finger
 	     sized and a tap anywhere on a package buys it (in_game_shop.rcss, body.touch). -->
+	<div class="t-dim" data-event-click="igs_close"></div>
 	<div id="panel">
 		<div class="bg-back"></div>
 		<div class="wf-piece wf-fill"></div>
@@ -22,7 +23,8 @@
 		<div class="wf-piece wf-bottom"></div>
 
 		<!-- The sales zones (one per coin) as the window's title; the categories of the selected zone down the left. -->
-		<div id="igs_zones">
+		<div class="t-only igs-title"><span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px * 1.2 + 'px'">{{shop_title}}</span></div>
+		<div id="igs_zones" data-class-single="zones.size < 2">
 			<div class="igs-zone" data-for="z, i : zones" data-class-selected="z.selected" data-event-click="igs_zone(i)">
 				<span class="sharp-text sharp-middle sharp-centre igs-zone-label" data-style-font-size="text_px + 'px'">{{z.name}}</span>
 			</div>
