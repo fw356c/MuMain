@@ -207,22 +207,6 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
     SyncField(binder, &SendGiftRmlModel::buttons, "buttons",
               std::vector<GameShop::DialogButton>{{narrow(I18N::Game::OK), true}, {narrow(I18N::Game::Cancel), true}});
 
-    std::vector<Rml::String> debugLines;
-#ifdef FOR_WORK
-    wchar_t szText[256] = { 0, };
-    mu_swprintf(szText, L"Package Seq : %d", m_iPackageSeq);
-    debugLines.push_back(narrow(szText));
-    mu_swprintf(szText, L"Display Seq : %d", m_iDisplaySeq);
-    debugLines.push_back(narrow(szText));
-    mu_swprintf(szText, L"Price Seq : %d", m_iPriceSeq);
-    debugLines.push_back(narrow(szText));
-    mu_swprintf(szText, L"ItemCode : %d", m_wItemCode);
-    debugLines.push_back(narrow(szText));
-    mu_swprintf(szText, L"CashType : %d", m_iCashType);
-    debugLines.push_back(narrow(szText));
-#endif // FOR_WORK
-    SyncField(binder, &SendGiftRmlModel::debugLines, "debug_lines", std::move(debugLines));
-
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);
 }
 

@@ -11,8 +11,7 @@
 
 // What the cash shop's dialogs (CMsgBoxIGSBuyPackageItem, CMsgBoxIGSBuySelectItem,
 // CMsgBoxIGSSendGift) share in their documents: the row of buttons, whose clicks a dialog takes in
-// its Update() and sends as its own message box event, and the developer lines (FOR_WORK) right of
-// the dialog.
+// its Update() and sends as its own message box event.
 namespace GameShop
 {
 struct DialogButton
@@ -40,9 +39,9 @@ inline std::vector<Rml::String> DescriptionParagraphs(std::wstring_view descript
     return paragraphs;
 }
 
-// Binds `buttons`, `debug_lines` and igs_dialog_button(i) on a dialog's model, and registers the
-// string list type the dialog's own lists use too. `Model` has std::vector<DialogButton> buttons and
-// std::vector<Rml::String> debugLines; a click sets `pressed` to the button's index.
+// Binds `buttons` and igs_dialog_button(i) on a dialog's model, and registers the
+// string list type the dialog's own lists use too. `Model` has std::vector<DialogButton> buttons; a
+// click sets `pressed` to the button's index.
 template <typename Model> void BindDialogCommon(Rml::DataModelConstructor& c, Model& model, int& pressed)
 {
     auto button = c.RegisterStruct<DialogButton>();
@@ -51,7 +50,6 @@ template <typename Model> void BindDialogCommon(Rml::DataModelConstructor& c, Mo
     c.RegisterArray<std::vector<DialogButton>>();
     c.RegisterArray<std::vector<Rml::String>>();
     c.Bind("buttons", &model.buttons);
-    c.Bind("debug_lines", &model.debugLines);
     c.BindFunc("touch", [](Rml::Variant& value) { value = Core::Input::Touch::IsEnabled(); });
     c.BindEventCallback("igs_dialog_button",
                         [&pressed](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)

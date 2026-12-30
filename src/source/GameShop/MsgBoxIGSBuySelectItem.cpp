@@ -184,26 +184,6 @@ void CMsgBoxIGSBuySelectItem::SyncRmlModel()
                                                   {StringUtils::WideToNarrow(I18N::Game::Gift), m_bGiftEnabled},
                                                   {StringUtils::WideToNarrow(I18N::Game::Cancel), true}});
 
-    std::vector<Rml::String> debugLines;
-#ifdef FOR_WORK
-    wchar_t szText[256] = { 0, };
-    if (m_wItemCode == 65535)
-        mu_swprintf(szText, L"Bad item index.");
-    else
-        mu_swprintf(szText, L"ItemCode : %d (%d, %d)", m_wItemCode, m_wItemCode / MAX_ITEM_INDEX, m_wItemCode % MAX_ITEM_INDEX);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    mu_swprintf(szText, L"Package Seq : %d", m_iPackageSeq);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    mu_swprintf(szText, L"Display Seq : %d", m_iDisplaySeq);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    const GameShop::BuyOption* pDebugItem = m_BuyOptions.Selected();
-    mu_swprintf(szText, L"Price Seq : %d", pDebugItem ? pDebugItem->m_iPriceSeq : -1);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    mu_swprintf(szText, L"Cash Type : %d", pDebugItem ? pDebugItem->m_iCashType : -1);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-#endif // FOR_WORK
-    SyncField(binder, &BuySelectRmlModel::debugLines, "debug_lines", std::move(debugLines));
-
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);
 }
 

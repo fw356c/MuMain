@@ -67,7 +67,6 @@ private:
         std::vector<Rml::String> itemLines;
         std::vector<Rml::String> noticeLines;
         std::vector<GameShop::DialogButton> buttons;
-        std::vector<Rml::String> debugLines;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, SendGiftRmlModel& model);
     UI::RmlBridge::ThemedView<SendGiftRmlModel> m_RmlView{"igs_send_gift",

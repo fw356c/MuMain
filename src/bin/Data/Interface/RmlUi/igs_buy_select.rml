@@ -61,11 +61,6 @@
 					<div class="t-btn t-cap " data-class-disabled="!buttons[2].enabled" data-event-click="igs_dialog_button(2)"><span>{{buttons[2].label}}</span></div>
 				</div>
 			</div>
-			<div class="igs-debug">
-				<div class="igs-debug-line" data-for="d : debug_lines">
-					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{d}}</span>
-				</div>
-			</div>
 		</div>
 	</div>
 </body>

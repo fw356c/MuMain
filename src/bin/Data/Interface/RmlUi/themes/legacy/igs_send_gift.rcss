@@ -62,9 +62,6 @@
 .igs-dialog-buttons { position: absolute; left: 35px; top: 230px; display: flex; pointer-events: none; }
 .igs-dialog-buttons .igs-btn { position: relative; flex: 0 0 52px; margin-right: 35px; }
 
-/* Developer builds (FOR_WORK): the gift's sequence numbers in red right of the dialog. */
-.igs-debug { position: absolute; left: 210px; top: 10px; color: rgb(255, 0, 0); }
-.igs-debug-line { position: relative; display: block; height: 10px; }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 /* Inside the 76 x 17 name box at (118, 82): the original's 200-unit edit buffer showed only there. */

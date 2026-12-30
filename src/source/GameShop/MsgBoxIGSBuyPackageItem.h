@@ -70,7 +70,6 @@ private:
         std::vector<DescriptionLine> descriptionLines;
         std::vector<Rml::String> descriptionParagraphs; // the touch layout's
         std::vector<GameShop::DialogButton> buttons;
-        std::vector<Rml::String> debugLines;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BuyPackageRmlModel& model);
     UI::RmlBridge::ThemedView<BuyPackageRmlModel> m_RmlView{"igs_buy_package",

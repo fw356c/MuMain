@@ -75,7 +75,6 @@ private:
         std::vector<OptionRow> options;
         std::vector<Rml::String> descriptionParagraphs; // the touch layout's
         std::vector<GameShop::DialogButton> buttons;
-        std::vector<Rml::String> debugLines;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BuySelectRmlModel& model);
     UI::RmlBridge::ThemedView<BuySelectRmlModel> m_RmlView{"igs_buy_select",

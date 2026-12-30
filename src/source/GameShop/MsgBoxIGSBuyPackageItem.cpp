@@ -225,24 +225,6 @@ void CMsgBoxIGSBuyPackageItem::SyncRmlModel()
                                                   {StringUtils::WideToNarrow(I18N::Game::Gift), m_bGiftEnabled},
                                                   {StringUtils::WideToNarrow(I18N::Game::Cancel), true}});
 
-    std::vector<Rml::String> debugLines;
-#ifdef FOR_WORK
-    wchar_t szText[256] = { '\0', };
-    if (m_wItemCode == 65535)
-        mu_swprintf(szText, L"Package item information is not available.");
-    else
-        mu_swprintf(szText, L"ItemCode : %d (%d, %d)", m_wItemCode, m_wItemCode / MAX_ITEM_INDEX, m_wItemCode % MAX_ITEM_INDEX);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    mu_swprintf(szText, L"Package Seq : %d", m_iPackageSeq);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    mu_swprintf(szText, L"Display Seq : %d", m_iDisplaySeq);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-    debugLines.push_back("Price Seq : 0");
-    mu_swprintf(szText, L"CashType : %d", m_iCashType);
-    debugLines.push_back(StringUtils::WideToNarrow(szText));
-#endif // FOR_WORK
-    SyncField(binder, &BuyPackageRmlModel::debugLines, "debug_lines", std::move(debugLines));
-
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);
 }
 

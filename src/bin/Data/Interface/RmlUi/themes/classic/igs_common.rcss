@@ -56,7 +56,7 @@ body.touch .igs-dialog-frame {
 	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
 }
 body.touch .igs-dialog-line, body.touch #igs_description, body.touch #igs_package_info, body.touch #igs_option_list,
-body.touch #igs_price, body.touch .igs-dialog-buttons, body.touch .igs-debug, body.touch #igs_item_info,
+body.touch #igs_price, body.touch .igs-dialog-buttons, body.touch #igs_item_info,
 body.touch #igs_recipient_label, body.touch #igs_notice, body.touch .igs-gift-icon, body.touch .igs-gift-namebox { display: none; }
 body.touch .igs-touch { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 body.touch #igs_item { left: 0; top: 0; width: 100%; height: 100%; }
