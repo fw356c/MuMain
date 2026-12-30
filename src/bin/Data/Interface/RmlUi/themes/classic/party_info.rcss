@@ -109,3 +109,21 @@
 /* The native text size, counter-scaled out of the panel's scale. (Legacy's rule, which this copy
    predated.) */
 #panel { font-size: calc(var(--text-px) / var(--root-scale)); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* The touch layout (party_info.rml's .t-only part; a PC never draws it): a window in the screen's centre with a row for
+   each of the up to five members. */
+#panel.t-win { width: 560dp; height: 344dp; }
+body.touch .pt-list { top: 56dp; }
+body.touch .pt-list.hidden { display: none; }
+body.touch .pt-row { height: 54dp; }
+body.touch .pt-row:last-child { border-bottom-width: 0; }
+body.touch .pt-who { display: block; flex: 1 1 0; min-width: 0; }
+body.touch .pt-name { display: block; height: 20dp; line-height: 20dp; font-size: 14dp; font-weight: bold; color: token(touch-text); }
+body.touch .pt-name.leader { color: token(touch-rim-on); }
+body.touch .pt-place { display: block; height: 16dp; line-height: 16dp; font-size: 11.5dp; color: token(touch-text-muted); }
+body.touch .pt-life { display: block; flex: 0 0 220dp; }
+body.touch .pt-life-text { display: block; height: 18dp; line-height: 18dp; font-size: 11.5dp; text-align: right; }
+body.touch .pt-bar { display: block; box-sizing: border-box; height: 12dp; border: 1dp #5b4f39; border-radius: 3dp; background-color: #1a0c0a; }
+body.touch .pt-fill { display: block; height: 10dp; border-radius: 2dp; background-color: transparent; decorator: linear-gradient(to bottom, #d2412f 0%, #8e1d12 100%); }
+body.touch .pt-out { display: block; flex: 0 0 44dp; height: 44dp; margin-left: 14dp; }

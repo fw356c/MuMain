@@ -61,6 +61,8 @@ void CPartyInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyInfoRmlMo
 {
     c.Bind("text_px", &model.textPx);
 
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
     c.Bind("has_party", &model.hasParty);
     c.Bind("window_title", &model.windowTitle);
     c.Bind("exit_tooltip", &model.exitTooltip);

@@ -8,12 +8,14 @@
 </head>
 <body>
 	<!-- The workspace slot places #panel and sets its scale (CObject::GetPlacedDocument()). -->
-	<div id="panel" data-model="party_info" data-style---text-px="text_px + 'px'">
+	<div class="t-dim" data-model="party_info" data-event-click="window_close"></div>
+	<div id="panel" data-model="party_info" data-class-t-win="touch" data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'">{{window_title}}</span>
 
 		<div class="sharp-text party-empty-msg" data-class-hidden="has_party" data-style-font-size="text_px + 'px'">
@@ -52,6 +54,21 @@
 
 		<div id="btn_exit" data-event-click="window_close" data-attr-data-hint="exit_tooltip"></div>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
+		</div>
+
+		<!-- The touch layout (themes/legacy/base.rcss's .t-win): a row for each of the up to five members. -->
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{window_title}}</div>
+			<div class="t-close" data-event-click="window_close"><div class="t-close-mark"></div></div>
+			<div class="t-hint" data-class-hidden="has_party"><span data-for="line : empty_state_lines">{{line.text}}</span></div>
+			<div class="t-list pt-list" data-class-hidden="!has_party">
+				<div class="t-row pt-row" data-for="m : members">
+					<div class="pt-who"><div class="pt-name" data-class-leader="m.is_leader">{{m.name}}</div><div class="pt-place">{{m.map_text}} {{m.coord_text}}</div></div>
+					<div class="pt-life"><div class="pt-life-text">{{m.hp_text}}</div><div class="pt-bar"><div class="pt-fill" data-style-width="m.hp_percent + '%'"></div></div></div>
+					<div class="pt-out"><div class="t-btn t-cap t-square danger" data-if="m.show_kick" data-event-click="party_kick_member(m.index)"><div class="t-icon out"></div></div></div>
+				</div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

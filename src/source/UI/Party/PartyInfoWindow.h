@@ -120,6 +120,8 @@ namespace mu::ui::window
             // Set once at Create(); static I18N labels, never re-synced (this window has no
             // language switcher of its own).
             Rml::String windowTitle;
+            // The touch controls' layout: a wide window in the screen's centre.
+            bool touch = false;
             Rml::String exitTooltip;
         };
 
