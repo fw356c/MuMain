@@ -60,7 +60,7 @@ internal abstract class InteractiveControl : Button
             return;
         }
 
-        using var pen = new Pen(LauncherTheme.GoldLight, LogicalToDeviceUnits(2));
+        using var pen = new Pen(LauncherTheme.Ice, LogicalToDeviceUnits(2));
         var inset = LogicalToDeviceUnits(3);
         graphics.DrawRectangle(pen, Rectangle.Inflate(new Rectangle(0, 0, Width - 1, Height - 1), -inset, -inset));
     }

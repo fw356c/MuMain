@@ -41,7 +41,7 @@ internal sealed class GroupTab : InteractiveControl
 
         var left = LogicalToDeviceUnits(TextLeft);
         TextRenderer.DrawText(graphics, Text, Font, new Rectangle(left, 0, Width - left, Height),
-            Selected ? LauncherTheme.GoldLight : LauncherTheme.TextDim, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+            Selected ? LauncherTheme.Gold : LauncherTheme.TextDim, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         PaintFocus(graphics);
     }
 }

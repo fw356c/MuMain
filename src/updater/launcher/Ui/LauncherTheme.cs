@@ -5,34 +5,37 @@ using System.Runtime.InteropServices;
 namespace MuLauncher.Ui;
 
 /// <summary>
-/// The launcher's look, the same as the server's site: night blue, crimson for the main action, gold for titles.
+/// The launcher's look, the same as the server's site: cold neutral night, crimson only for the main action, ice for
+/// what is on or under way, gold for the chosen place.
 /// Everything here is drawn in code; the site's pictures are optional and come from <see cref="LauncherSkin"/>.
 /// </summary>
 internal static class LauncherTheme
 {
-    public static readonly Color Night = Color.FromArgb(5, 10, 20);
-    public static readonly Color Panel = Color.FromArgb(6, 11, 22);
-    public static readonly Color PanelRaised = Color.FromArgb(16, 24, 40);
-    public static readonly Color Line = Color.FromArgb(38, 52, 74);
-    public static readonly Color ControlLine = Color.FromArgb(92, 112, 142);
-    public static readonly Color Crimson = Color.FromArgb(190, 24, 40);
-    public static readonly Color CrimsonDark = Color.FromArgb(104, 8, 20);
-    public static readonly Color CrimsonLight = Color.FromArgb(226, 58, 70);
-    public static readonly Color EmberLight = Color.FromArgb(255, 120, 72);
-    public static readonly Color Gold = Color.FromArgb(233, 199, 122);
+    public static readonly Color Night = Color.FromArgb(7, 10, 16);
+    public static readonly Color Panel = Night;
+    public static readonly Color PanelRaised = Color.FromArgb(21, 28, 39);
+    public static readonly Color Line = Color.FromArgb(38, 45, 56);
+    public static readonly Color ControlLine = Color.FromArgb(84, 97, 115);
+    public static readonly Color Crimson = Color.FromArgb(184, 31, 41);
+    public static readonly Color CrimsonDark = Color.FromArgb(142, 22, 31);
+    public static readonly Color CrimsonSide = Color.FromArgb(84, 12, 19);
+    public static readonly Color CrimsonLight = Color.FromArgb(207, 43, 53);
+    public static readonly Color Gold = Color.FromArgb(227, 194, 122);
     public static readonly Color GoldLight = Color.FromArgb(255, 238, 216);
     public static readonly Color GoldDark = Color.FromArgb(154, 106, 34);
-    public static readonly Color Ice = Color.FromArgb(198, 228, 245);
-    public static readonly Color Text = Color.FromArgb(226, 232, 240);
-    public static readonly Color TextDim = Color.FromArgb(139, 154, 178);
+    public static readonly Color Ice = Color.FromArgb(165, 216, 234);
+    public static readonly Color IceDark = Color.FromArgb(62, 122, 150);
+    public static readonly Color Text = Color.FromArgb(232, 238, 245);
+    public static readonly Color TextDim = Color.FromArgb(148, 160, 177);
     public static readonly Color Warning = Color.FromArgb(255, 204, 102);
     public static readonly Color Error = Color.FromArgb(255, 132, 118);
-    public static readonly Color Success = Color.FromArgb(74, 222, 128);
+    public static readonly Color Success = Color.FromArgb(76, 195, 138);
 
     public const string ServerName = "Mu Skadi";
     public const string WindowTitle = ServerName + " — Launcher";
     private const string TitleFontResource = "launcher-title.ttf";
     private const string FallbackTitleFontFamily = "Georgia";
+    private const string ActionFontFamily = "Bahnschrift";
     private const string BodyFontFamily = "Segoe UI";
     private static readonly PrivateFontCollection EmbeddedFonts = LoadEmbeddedFonts();
 
@@ -42,11 +45,28 @@ internal static class LauncherTheme
 
     public static Font BodyFont(float size, FontStyle style = FontStyle.Regular) => new(BodyFontFamily, size, style, GraphicsUnit.Point);
 
-    /// <summary>One line in the title font, centred in `bounds`. TextRenderer (GDI) can't use an embedded font.</summary>
-    public static void DrawTitleText(Graphics graphics, string text, Font font, Rectangle bounds, Color color)
+    /// <summary>The same red under a light. Stays saturated, where ControlPaint.Light goes pink.</summary>
+    public static Color Lit(Color color) => Color.FromArgb(Math.Min(255, color.R * 6 / 5), Math.Min(255, color.G * 6 / 5), Math.Min(255, color.B * 6 / 5));
+
+    /// <summary>For the word on the main button: Bahnschrift, plain and strong; Windows before 1709 has only the body font.</summary>
+    public static Font ActionFont(float size)
+    {
+        var font = new Font(ActionFontFamily, size, FontStyle.Bold, GraphicsUnit.Point);
+        if (font.Name == ActionFontFamily)
+        {
+            return font;
+        }
+
+        font.Dispose();
+        return BodyFont(size, FontStyle.Bold);
+    }
+
+    /// <summary>One line in an embedded or any other font, in the middle of `bounds` unless `alignment` says otherwise. TextRenderer (GDI) can't use an embedded font.</summary>
+    public static void DrawTitleText(Graphics graphics, string text, Font font, Rectangle bounds, Color color, StringAlignment alignment = StringAlignment.Center)
     {
         using var brush = new SolidBrush(color);
         using var format = CenteredLine();
+        format.Alignment = alignment;
         graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         graphics.DrawString(text, font, brush, bounds, format);
     }
@@ -103,6 +123,14 @@ internal static class LauncherTheme
         graphics.FillRectangle(fill, bar);
         using var line = new Pen(ControlLine);
         graphics.DrawLine(line, bar.Left, bar.Top, bar.Right, bar.Top);
+    }
+
+    /// <summary>The site's blade: a shape whose right edge is cut slantwise, `cut` narrower at the bottom.</summary>
+    public static GraphicsPath BladePath(RectangleF bounds, float cut)
+    {
+        var path = new GraphicsPath();
+        path.AddPolygon([new PointF(bounds.Left, bounds.Top), new PointF(bounds.Right, bounds.Top), new PointF(bounds.Right - cut, bounds.Bottom), new PointF(bounds.Left, bounds.Bottom)]);
+        return path;
     }
 
     /// <summary>The crimson light at the foot of a box, as the site's boxes have it.</summary>
