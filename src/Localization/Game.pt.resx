@@ -10357,4 +10357,82 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchShopZenOnly" xml:space="preserve">
     <value>Vendas só em Zen.</value>
   </data>
+  <data name="TouchStatDamageRate" xml:space="preserve">
+    <value>Dano %d a %d (%d)</value>
+  </data>
+  <data name="TouchStatDamage" xml:space="preserve">
+    <value>Dano %d a %d</value>
+  </data>
+  <data name="TouchStatHit" xml:space="preserve">
+    <value>Acerto %d</value>
+  </data>
+  <data name="TouchStatHitPlus" xml:space="preserve">
+    <value>Acerto %d (+%d)</value>
+  </data>
+  <data name="TouchStatDefenseRatePlus" xml:space="preserve">
+    <value>Defesa %d (%d +%d)</value>
+  </data>
+  <data name="TouchStatDefenseRate" xml:space="preserve">
+    <value>Defesa %d (%d)</value>
+  </data>
+  <data name="TouchStatDefense" xml:space="preserve">
+    <value>Defesa %d</value>
+  </data>
+  <data name="TouchStatSpeed" xml:space="preserve">
+    <value>Velocidade %d</value>
+  </data>
+  <data name="TouchStatBlock" xml:space="preserve">
+    <value>Taxa %d</value>
+  </data>
+  <data name="TouchStatBlockPlus" xml:space="preserve">
+    <value>Taxa %d (+%d)</value>
+  </data>
+  <data name="TouchStatLife" xml:space="preserve">
+    <value>Vida %d / %d</value>
+  </data>
+  <data name="TouchStatMana" xml:space="preserve">
+    <value>Mana %d / %d</value>
+  </data>
+  <data name="TouchStatWizardryPlus" xml:space="preserve">
+    <value>Magia %d a %d (+%d)</value>
+  </data>
+  <data name="TouchStatWizardry" xml:space="preserve">
+    <value>Magia %d a %d</value>
+  </data>
+  <data name="TouchStatSkillDamage" xml:space="preserve">
+    <value>Dano da skill %d%%</value>
+  </data>
+  <data name="TouchStatCritical" xml:space="preserve">
+    <value>Crítico %d%%</value>
+  </data>
+  <data name="TouchStatCriticalPlus" xml:space="preserve">
+    <value>Crítico %d%% (+%d%%)</value>
+  </data>
+  <data name="TouchStrength" xml:space="preserve">
+    <value>Força</value>
+  </data>
+  <data name="TouchAgility" xml:space="preserve">
+    <value>Agilidade</value>
+  </data>
+  <data name="TouchVitality" xml:space="preserve">
+    <value>Vitalidade</value>
+  </data>
+  <data name="TouchEnergy" xml:space="preserve">
+    <value>Energia</value>
+  </data>
+  <data name="TouchCharacterLine" xml:space="preserve">
+    <value>%ls, nível %u, %u resets</value>
+  </data>
+  <data name="TouchPointsToSpend" xml:space="preserve">
+    <value>pontos para gastar</value>
+  </data>
+  <data name="TouchFruits" xml:space="preserve">
+    <value>Frutas: +%d de %d, -%d de %d, chance %d%% e %d%%</value>
+  </data>
+  <data name="TouchRefuseChat" xml:space="preserve">
+    <value>Recusar conversas</value>
+  </data>
+  <data name="TouchFriendChat" xml:space="preserve">
+    <value>Conversar</value>
+  </data>
 </root>

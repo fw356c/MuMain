@@ -1173,3 +1173,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	pointer-events: auto;
 	z-index: 1;
 }
+
+/* The touch layouts' own markup (themes/legacy/base.rcss) has no look in this theme: its windows keep the PC's. */
+.t-only, .t-dim { display: none; }
+.pc-only { display: block; }

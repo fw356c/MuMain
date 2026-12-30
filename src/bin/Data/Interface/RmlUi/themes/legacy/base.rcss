@@ -740,7 +740,65 @@ body.touch .gcd-sprite-top, body.touch .gcd-sprite-middle, body.touch .gcd-sprit
 	tb-combo: 286px 369px 142px 142px;
 }
 
-/* A button of a touch window: bronze, 44dp for a thumb. */
+/* What only the touch layout of a window draws (.t-only), what it leaves out (.pc-only), and the dark behind it. */
+.t-only, .t-dim { display: none; }
+.pc-only { display: block; }
+body.touch .t-only { display: block; }
+body.touch .pc-only { display: none; }
+/* Under the window, over the whole screen however the window is placed; a tap on it closes the window. */
+body.touch .t-dim {
+	display: block;
+	position: absolute;
+	left: -2000dp;
+	top: -2000dp;
+	width: 5000dp;
+	height: 5000dp;
+	z-index: -1;
+	background-color: rgba(4, 6, 10, 153);
+	pointer-events: auto;
+	drag: block;
+}
+/* A window laid out for touch (class t-win on its #panel, which its model sets with the touch controls on): in the
+   screen's centre, in dp, whatever slot it has; each window gives its size. */
+#panel.t-win {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	max-width: 100%;
+	max-height: 100%;
+	font-size: 12.5dp;
+	color: token(touch-text-body);
+	pointer-events: auto;
+}
+#panel.t-win .frame-piece.frame-top {
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+#panel.t-win .window-shell-content, #panel.t-win .window-shell-content.has-title {
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	padding: 0;
+	display: block;
+}
+body.touch .t-title, #panel.t-win .window-shell-header-title {
+	position: absolute;
+	left: 50dp;
+	right: 50dp;
+	top: 15dp;
+	height: 20dp;
+	line-height: 20dp;
+	font-size: 15dp;
+	font-weight: bold;
+	text-align: center;
+	white-space: nowrap;
+	color: token(touch-title);
+	font-effect: shadow(1dp 1dp black);
+	pointer-events: none;
+}
+/* A button of a touch window: bronze, 44dp for a thumb. .primary the window's main one, .danger what deletes or
+   leaves, .disabled one which does nothing now. */
 body.touch .t-btn {
 	box-sizing: border-box;
 	height: 44dp;
@@ -751,10 +809,124 @@ body.touch .t-btn {
 	color: token(touch-text);
 	pointer-events: auto;
 }
+body.touch .t-btn.primary {
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%);
+	color: #ffffff;
+	font-effect: shadow(1dp 1dp #5a3200);
+}
+body.touch .t-btn.danger { border-color: token(touch-danger-rim); color: token(touch-danger-text); }
 body.touch .t-btn:active {
 	border-color: token(touch-rim-on);
 	decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%);
 }
+body.touch .t-btn.disabled { opacity: 0.45; pointer-events: none; }
+/* A button's icon and caption, side by side in its middle. */
+body.touch .t-btn.t-cap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 10dp;
+	font-size: 13dp;
+	font-weight: bold;
+	white-space: nowrap;
+}
+body.touch .t-cap span { display: block; line-height: 18dp; }
+body.touch .t-icon {
+	display: block;
+	flex: 0 0 22dp;
+	width: 22dp;
+	height: 22dp;
+	margin-right: 8dp;
+	image-color: token(touch-title);
+	pointer-events: none;
+}
+body.touch .t-btn.danger .t-icon { image-color: #ff8a80; }
+body.touch .t-btn.t-square { width: 44dp; padding: 0; flex: 0 0 44dp; }
+body.touch .t-btn.t-square .t-icon { margin-right: 0; }
+body.touch .t-icon.chat { decorator: image(ti-chat); }
+body.touch .t-icon.mail { decorator: image(ti-mail); }
+body.touch .t-icon.plus { decorator: image(ti-plus); }
+body.touch .t-icon.trash { decorator: image(ti-trash); }
+body.touch .t-icon.quest { decorator: image(ti-quest); }
+body.touch .t-icon.gem { decorator: image(ti-gem); }
+body.touch .t-icon.out { decorator: image(ti-out); }
+body.touch .t-icon.guild { decorator: image(ti-guild); }
+/* A row of buttons or tabs, 6dp apart, sharing the width. */
+body.touch .t-bar { position: absolute; left: 18dp; right: 18dp; display: flex; column-gap: 6dp; pointer-events: none; }
+body.touch .t-bar > * { flex: 1 1 0; min-width: 0; }
+body.touch .t-tab {
+	box-sizing: border-box;
+	height: 44dp;
+	line-height: 42dp;
+	border: 1dp #5c5140;
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, #2b2a2a 0%, #151413 100%);
+	color: #cbbd9d;
+	font-size: 12.5dp;
+	font-weight: bold;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+	pointer-events: auto;
+}
+body.touch .t-tab.selected {
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%);
+	color: #ffffff;
+}
+/* A group of rows on darker ground; a row is 44dp, a thin line under it. */
+body.touch .t-list {
+	position: absolute;
+	left: 18dp;
+	right: 18dp;
+	box-sizing: border-box;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 115);
+	pointer-events: auto;
+}
+body.touch .t-row {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 44dp;
+	padding: 0 12dp;
+	border-bottom: 1dp rgba(255, 255, 255, 20);
+	font-size: 12.5dp;
+	white-space: nowrap;
+	color: token(touch-text-body);
+}
+body.touch .t-row.selected { background-color: rgba(227, 194, 122, 36); }
+body.touch .t-muted { color: token(touch-text-muted); }
+/* On or off: 44 x 24. */
+body.touch .t-switch {
+	display: block;
+	position: relative;
+	flex: 0 0 44dp;
+	box-sizing: border-box;
+	width: 44dp;
+	height: 24dp;
+	margin-left: auto;
+	border: 1dp #786e5a;
+	border-radius: 12dp;
+	background-color: #28241e;
+	pointer-events: none;
+}
+body.touch .t-switch.on { background-color: #c4941e; border-color: #ffe08a; }
+body.touch .t-knob { display: block; position: absolute; left: 3dp; top: 3dp; width: 16dp; height: 16dp; border-radius: 8dp; background-color: #968c78; }
+body.touch .t-switch.on .t-knob { left: 23dp; background-color: #ffffff; }
+/* What an empty window says, in its middle. */
+body.touch .t-hint { position: absolute; left: 60dp; right: 60dp; top: 150dp; font-size: 13dp; line-height: 20dp; text-align: center; color: token(touch-text-muted); }
+body.touch .t-hint.hidden { display: none; }
+/* A list's scrollbar on touch: a thin gold thumb, as a finger drags the list itself. */
+body.touch .t-scroll { overflow: hidden auto; }
+body.touch .t-scroll scrollbarvertical { width: 6dp; margin: 0; }
+body.touch .t-scroll scrollbarvertical slidertrack { decorator: none; border-width: 0; }
+body.touch .t-scroll scrollbarvertical sliderbar { width: 4dp; height: auto; min-height: 24dp; margin: 0; decorator: none; background-color: token(touch-rim); border-radius: 2dp; }
+body.touch .t-scroll scrollbarvertical sliderarrowdec, body.touch .t-scroll scrollbarvertical sliderarrowinc { width: 0; height: 0; }
 /* The gold close mark in a corner: 30dp of art in a 44dp target. */
 body.touch .t-close {
 	display: block;

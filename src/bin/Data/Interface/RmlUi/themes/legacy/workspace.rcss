@@ -189,3 +189,7 @@ body.touch-hud .event-hud .slot[data-window="doppelganger_frame"] { left: calc(2
 body.touch-hud .event-hud .slot[data-window="battle_soccer"] { left: calc(254.5px * var(--hud-scale)); top: 4dp; }
 body.touch-hud .event-hud .slot[data-window="duel"] { left: calc(254.5px * var(--hud-scale)); top: 4dp; }
 body.touch-hud .event-hud .slot[data-window="duel_watch_users"] { top: auto; bottom: 0; }
+
+/* The touch HUD's centred windows (the touch-windows region): only their slots' data-closes count; the windows place
+   themselves. */
+.touch-windows { left: 0; top: 0; }

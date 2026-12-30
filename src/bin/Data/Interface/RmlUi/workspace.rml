@@ -44,12 +44,12 @@
 			<div id="safe_area">
 				<!-- Fills from the right edge in document order. -->
 				<div class="region dock-right" data-ref-height="432" data-covers-world>
-					<div class="slot" data-window="character" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
+					<div class="slot" data-window="character" data-not-mode="touch-hud" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
 					<div class="slot" data-window="gens_ranking"></div>
 					<div class="slot" data-window="mu_helper"></div>
 					<div class="slot" data-window="mu_helper_detail"></div>
-					<div class="slot" data-window="party"></div>
-					<div class="slot" data-window="guild_info"></div>
+					<div class="slot" data-window="party" data-not-mode="touch-hud"></div>
+					<div class="slot" data-window="guild_info" data-not-mode="touch-hud"></div>
 					<div class="slot" data-window="command"></div>
 					<div class="slot" data-window="command_list"></div>
 					<div class="slot" data-window="gold_bowman"></div>
@@ -70,8 +70,9 @@
 					<div class="slot" data-window="doppelganger_entry"></div>
 					<div class="slot" data-window="empire_guardian_entry"></div>
 					<div class="slot" data-window="united_marketplace"></div>
-					<div class="slot" data-window="my_quest" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list inventory pet"></div>
-					<div class="slot" data-window="pet" data-closes="inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
+					<div class="slot" data-window="my_quest" data-not-mode="touch-hud" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list inventory pet"></div>
+					<div class="slot" data-window="pet" data-not-mode="touch-hud" data-closes="inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
+					<div class="slot" data-window="pet" data-mode="touch-hud" data-closes="character inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
 					<div class="slot" data-window="quest_progress_etc" data-closes="inventory my_quest"></div>
 					<div class="slot" data-window="inventory" data-not-mode="touch-hud"
 					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest"></div>
@@ -106,6 +107,14 @@
 					<div class="slot" data-window="inventory_extension" data-fit="contain" data-closes="storage_extension my_quest character"></div>
 					<div class="slot" data-window="inventory" data-fit="contain"
 					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest character pet"></div>
+				</div>
+				<!-- The touch controls' HUD: these windows stand in the screen's centre, wherever their slot is (base.rcss's
+				     .t-win), over the darkened game, so one closes the others. -->
+				<div class="region touch-windows" data-mode="touch-hud">
+					<div class="slot" data-window="character" data-closes="party guild_info my_quest pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
+					<div class="slot" data-window="party" data-closes="character guild_info my_quest pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
+					<div class="slot" data-window="guild_info" data-closes="character party my_quest pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
+					<div class="slot" data-window="my_quest" data-closes="character party guild_info pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
 				</div>
 				<!-- Fills from the left edge. Not data-covers-world: the original centred nothing around
 				     the warp list. -->
