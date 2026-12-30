@@ -383,10 +383,30 @@
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): the member and alliance rows 36 units tall, nearly three times the
-   original's, so a finger picks the member it means; the lists scroll by dragging (the counter-scaled panes' lengths are
-   reference px times --root-scale). */
-body.touch .gi-member-row, body.touch .gi-union-row { height: calc(36px * var(--root-scale)); }
-body.touch .gi-member-row .gi-pane-cell, body.touch .gi-union-row .gi-pane-cell { top: calc(11px * var(--root-scale)); }
-/* The one line a player without a guild gets there, wrapped in the window. */
-body.touch #gi_hint_1 { left: 22px; width: calc(146px * var(--root-scale)); line-height: calc(15px * var(--root-scale)); white-space: normal; }
+/* The touch layout (guild_info.rml's .t-only part; a PC never draws it): a wide window in the screen's centre. */
+#panel.t-win { width: 580dp; height: 412dp; }
+body.touch .gt-tabs { top: 56dp; }
+body.touch .gt-head { top: 110dp; height: 84dp; }
+body.touch .gt-mark { display: block; position: absolute; left: 10dp; top: 9dp; width: 64dp; height: 64dp; }
+body.touch .gt-mark-cell { display: block; float: left; width: 8dp; height: 8dp; }
+body.touch .gt-figures { display: block; position: absolute; left: 88dp; right: 12dp; top: 10dp; white-space: nowrap; }
+body.touch .gt-name { display: block; height: 22dp; line-height: 22dp; font-size: 15dp; font-weight: bold; color: token(touch-text); }
+body.touch .gt-line { display: flex; column-gap: 18dp; height: 19dp; line-height: 19dp; font-size: 12.5dp; }
+body.touch .gt-line span { display: block; }
+body.touch .gt-label { display: block; position: absolute; left: 20dp; top: 202dp; height: 18dp; line-height: 18dp; font-size: 12dp; color: token(touch-text-muted); }
+body.touch .gt-notices { top: 224dp; bottom: 68dp; padding: 6dp 12dp; }
+body.touch .gt-notice { display: block; padding: 3dp 0; line-height: 17dp; font-size: 12.5dp; color: token(touch-text-body); }
+body.touch .gt-foot { bottom: 14dp; justify-content: flex-end; }
+body.touch .gt-columns { position: absolute; left: 31dp; right: 31dp; top: 104dp; height: 22dp; display: flex; align-items: center; font-size: 11.5dp; white-space: nowrap; color: token(touch-text-muted); }
+body.touch .gt-members { top: 128dp; bottom: 68dp; }
+body.touch .gt-members.no-foot { bottom: 14dp; }
+body.touch .gt-members .t-row { cursor: pointer; }
+body.touch .gt-member { display: block; flex: 1 1 0; }
+body.touch .gt-role { display: block; flex: 0 0 170dp; }
+body.touch .gt-server { display: block; flex: 0 0 60dp; text-align: right; }
+.t-row .gt-member { font-weight: bold; }
+.t-row .gt-role, .t-row .gt-server { color: token(touch-text-muted); }
+/* An allied guild's mark, 8 x 8 cells in the row. */
+body.touch .gt-mark.small { position: static; flex: 0 0 32dp; width: 32dp; height: 32dp; margin-right: 12dp; }
+body.touch .gt-mark.small .gt-mark-cell { width: 4dp; height: 4dp; }
+body.touch .gt-alliance { top: 110dp; bottom: 14dp; padding: 8dp 12dp; }

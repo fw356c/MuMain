@@ -64,6 +64,8 @@ struct GuildInfoRmlModel
 {
     float textPx = 0.f; // native normal text size in physical px (RmlNativeTextSize.h)
 
+    // The touch controls' layout: a wide window in the screen's centre.
+    bool touch = false;
     bool noGuild = true;
     int tab = 1; // GuildConstants::GuildTab
     bool unionShown = false;

@@ -392,6 +392,8 @@ bool mu::ui::window::CGuildInfoWindow::Render()
 void mu::ui::window::CGuildInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildInfoRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
     c.Bind("no_guild", &model.noGuild);
     c.Bind("tab", &model.tab);
     c.Bind("union_shown", &model.unionShown);
@@ -780,6 +782,13 @@ std::vector<mu::ui::window::GuildUnionRow> mu::ui::window::CGuildInfoWindow::Bui
 void mu::ui::window::CGuildInfoWindow::AddGuildNotice(wchar_t* szText)
 {
     m_ListsDirty = true;
+    // The touch layout wraps the announcement to its own width.
+    if (Core::Input::Touch::IsEnabled())
+    {
+        m_NoticeLines.emplace_back(szText);
+        m_Tot_Notice++;
+        return;
+    }
     wchar_t szTemp[GuildConstants::UILayout::TEXT_MAX_LINES][MAX_TEXT_LENGTH + 1] = { {0}, {0}, {0}, {0}, {0} };
     CutText3(szText, szTemp[0], GuildConstants::UILayout::TEXT_SPLIT_WIDTH, GuildConstants::UILayout::TEXT_MAX_LINES, MAX_TEXT_LENGTH + 1);
 
