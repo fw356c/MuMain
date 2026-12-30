@@ -2,7 +2,7 @@ using System.Drawing.Drawing2D;
 
 namespace MuLauncher.Ui;
 
-/// <summary>A progress bar with a gold fill on a dark groove; <see cref="Fraction"/> runs from 0 to 1.</summary>
+/// <summary>A progress bar: a blade of ice on a dark groove; <see cref="Fraction"/> runs from 0 to 1.</summary>
 internal sealed class ThemeProgressBar : Control
 {
     private const int GleamLength = 120;
@@ -49,13 +49,12 @@ internal sealed class ThemeProgressBar : Control
         var fillWidth = (int)Math.Round(Width * _fraction);
         if (fillWidth > 0)
         {
-            using var gold = new LinearGradientBrush(ClientRectangle, LauncherTheme.GoldDark, LauncherTheme.Gold, LinearGradientMode.Horizontal);
-            graphics.FillRectangle(gold, 0, 0, fillWidth, Height);
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var ice = new LinearGradientBrush(ClientRectangle, LauncherTheme.IceDark, LauncherTheme.Ice, LinearGradientMode.Horizontal);
+            using var blade = LauncherTheme.BladePath(new RectangleF(0, 0, fillWidth, Height), Math.Min(fillWidth, Height));
+            graphics.FillPath(ice, blade);
             PaintGleam(graphics, fillWidth);
         }
-
-        using var border = new Pen(LauncherTheme.Line);
-        graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
     }
 
     private void PaintGleam(Graphics graphics, int fillWidth)
@@ -67,8 +66,8 @@ internal sealed class ThemeProgressBar : Control
 
         var length = LogicalToDeviceUnits(GleamLength);
         var band = new Rectangle((int)(Gleam * (fillWidth + length)) - length, 0, length, Height);
-        graphics.SetClip(new Rectangle(0, 0, fillWidth, Height));
-        using var light = new LinearGradientBrush(band, Color.FromArgb(0, Color.White), Color.FromArgb(190, LauncherTheme.GoldLight), LinearGradientMode.Horizontal);
+        graphics.SetClip(new Rectangle(0, 0, fillWidth - Height, Height));
+        using var light = new LinearGradientBrush(band, Color.FromArgb(0, Color.White), Color.FromArgb(190, Color.White), LinearGradientMode.Horizontal);
         graphics.FillRectangle(light, Rectangle.Inflate(band, -1, 0));
         graphics.ResetClip();
     }

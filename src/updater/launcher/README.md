@@ -3,7 +3,8 @@
 `MuLauncher.exe` sits in the client folder, next to `Main.exe`, and is what players start. It brings the client up
 to date from the game VM's update channel (`http://<game host>:8082/pc/`) and only then lets the player in: the
 update is mandatory. It also edits the game's own options and opens the server's site. Texts are in Portuguese; the
-look follows the server's site (night blue, crimson, gold) and is drawn in code.
+look follows the server's site (cold night, crimson for the main action, ice for progress, gold) and is drawn in
+code.
 
 The whole pipeline (CI, releases, the VM): [`docs/auto-update.md`](../../../docs/auto-update.md); the update key:
 [`../README.md`](../README.md).
@@ -69,8 +70,9 @@ them it draws a plain header. After the client's update it downloads them from `
 | `icon.ico` | the icon of the window and the taskbar (the file's own icon stays the game's) |
 
 The art is dark while the launcher looks for an update, lights up with the download and is fully lit when Jogar is
-unlocked. The scene (`Ui/Scene/`) stands still when animation effects are off in Windows or over a remote desktop.
-The places of the art's own lights are in `HeroScene`: another picture needs them moved.
+unlocked; the eyes of the logo's skull then light up. The scene (`Ui/Scene/`) stands still when animation effects are off in Windows or over a remote desktop.
+The places of the art's own lights are in `HeroScene`, those of the skull's eyes in `SceneTitle`: another picture
+needs them moved.
 
 ## launcher.ini
 

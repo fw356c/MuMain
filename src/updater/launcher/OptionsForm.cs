@@ -45,9 +45,13 @@ internal sealed class OptionsForm : ThemeForm
     protected override void OnPaint(PaintEventArgs e)
     {
         var header = Scaled(0, 0, WindowWidth, HeaderHeight);
-        LauncherTheme.PaintPlainHeader(e.Graphics, header, 0);
+        using (var plate = new SolidBrush(LauncherTheme.PanelRaised))
+        {
+            e.Graphics.FillRectangle(plate, header);
+        }
+
         using var titleFont = LauncherTheme.TitleFont(LogicalToDeviceUnits(TitleSize), GraphicsUnit.Pixel);
-        LauncherTheme.DrawTitleText(e.Graphics, "OPÇÕES DO JOGO", titleFont, header, Color.White);
+        LauncherTheme.DrawTitleText(e.Graphics, "OPÇÕES DO JOGO", titleFont, Scaled(EdgePadding, 0, WindowWidth - 2 * EdgePadding, HeaderHeight), Color.White, StringAlignment.Near);
         LauncherTheme.PaintFootGlow(e.Graphics, ClientRectangle, LogicalToDeviceUnits(18));
         using var line = new Pen(LauncherTheme.Line);
         e.Graphics.DrawLine(line, 0, header.Bottom, Width, header.Bottom);

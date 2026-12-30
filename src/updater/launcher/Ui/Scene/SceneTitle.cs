@@ -8,11 +8,16 @@ internal sealed class SceneTitle : IDisposable
 {
     private const double GleamWidth = 46;
     private const double Slant = 0.6;
-    private static readonly Color Gleam = Color.FromArgb(255, 250, 230);
+    private static readonly Color Gleam = Color.FromArgb(225, 244, 255);
+    private static readonly Color EyeHalo = Color.FromArgb(40, 150, 230);
+    private static readonly Color EyeLight = Color.FromArgb(120, 215, 255);
+    // Where the eyes of the logo's skull are, as parts of the picture; another logo needs others.
+    private static readonly PointF[] Eyes = [new(0.446f, 0.677f), new(0.558f, 0.673f)];
 
     private readonly Bitmap _picture;
     private readonly byte[] _letters;
     private readonly Rectangle _bounds;
+    private readonly bool _isLogo;
 
     public SceneTitle(string text, int size, Rectangle bounds)
     {
@@ -42,6 +47,7 @@ internal sealed class SceneTitle : IDisposable
         }
 
         _letters = ReadBrightParts(_picture);
+        _isLogo = true;
     }
 
     /// <summary>`gleam` runs from 0 (before the first letter) to 1 (past the last).</summary>
@@ -62,6 +68,24 @@ internal sealed class SceneTitle : IDisposable
         if (gleam is > 0 and < 1)
         {
             DrawGleam(canvas, gleam, scale);
+        }
+    }
+
+    /// <summary>The light in the eyes of the logo's skull; the written name has none.</summary>
+    public void DrawEyes(LightCanvas canvas, double strength, double scale)
+    {
+        if (!_isLogo)
+        {
+            return;
+        }
+
+        foreach (var eye in Eyes)
+        {
+            var x = _bounds.X + eye.X * _bounds.Width;
+            var y = _bounds.Y + eye.Y * _bounds.Height;
+            canvas.AddGlow(x, y, 20 * scale, EyeHalo, strength * 0.8);
+            canvas.AddGlow(x, y, 9 * scale, EyeLight, strength * 0.9);
+            canvas.AddGlow(x, y, 4 * scale, Color.White, strength);
         }
     }
 

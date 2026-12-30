@@ -22,10 +22,12 @@ internal sealed class MainForm : ThemeForm
     private const int EdgeMargin = 32;
     private const int ActionWidth = 240;
     private const int ColumnGap = 40;
+    // Windows draws a label's text this far inside it; the texts line up with the bar and the buttons.
+    private const int LabelInset = 3;
     private const int StatusTop = 344;
     private const int TransferTop = 390;
-    private const int ProgressTop = 416;
-    private const int ProgressHeight = 10;
+    private const int ProgressTop = 418;
+    private const int ProgressHeight = 6;
     private const int PlayHeight = 64;
     private const int SecondaryTop = 420;
     private const int SecondaryHeight = 36;
@@ -40,7 +42,6 @@ internal sealed class MainForm : ThemeForm
     // The art while the launcher looks for an update; a download takes it from here to fully lit.
     private const double CheckingLight = 0.25;
     private const double BarGleamTime = 1.6;
-    private const double PlayGleamTime = 3.4;
     private const int WindowButtonSize = 32;
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(200);
     private const double SpeedSmoothing = 0.3;
@@ -51,7 +52,6 @@ internal sealed class MainForm : ThemeForm
     private readonly Stopwatch _animationClock = new();
     private readonly bool _animated = MotionPreference.Allowed;
     private HeroScene? _scene;
-    private double _playTime;
     private bool _leaving;
     private readonly string[] _args;
     private readonly Label _status = NewLabel(LauncherTheme.BodyFont(11f, FontStyle.Bold), LauncherTheme.Text);
@@ -59,7 +59,7 @@ internal sealed class MainForm : ThemeForm
     private readonly Label _transfer = NewLabel(LauncherTheme.BodyFont(9f), LauncherTheme.TextDim, ContentAlignment.MiddleRight);
     private readonly Label _footer = NewLabel(LauncherTheme.BodyFont(9f), LauncherTheme.TextDim);
     private readonly ThemeProgressBar _progressBar = new();
-    private readonly ThemeButton _play = new() { Primary = true, Enabled = false, Font = LauncherTheme.TitleFont(PlayFontSize) };
+    private readonly ThemeButton _play = new() { Primary = true, Enabled = false, Font = LauncherTheme.ActionFont(PlayFontSize) };
     private readonly ThemeButton _options = new() { Text = "Opções" };
     private readonly ThemeButton _site = new() { Text = "Site" };
     private readonly WindowButton _minimize = new(closes: false);
@@ -166,11 +166,11 @@ internal sealed class MainForm : ThemeForm
         Place(_minimize, WindowWidth - 2 * WindowButtonSize - 12, 12, WindowButtonSize, WindowButtonSize);
         Place(_close, WindowWidth - WindowButtonSize - 12, 12, WindowButtonSize, WindowButtonSize);
         // Two lines: the longest messages are cut off in one.
-        Place(_status, EdgeMargin, StatusTop, TextWidth, 42);
-        Place(_file, EdgeMargin, TransferTop, TextWidth / 2, 22);
-        Place(_transfer, EdgeMargin + TextWidth / 2, TransferTop, TextWidth / 2, 22);
+        Place(_status, EdgeMargin - LabelInset, StatusTop, TextWidth, 42);
+        Place(_file, EdgeMargin - LabelInset, TransferTop, TextWidth / 2, 22);
+        Place(_transfer, EdgeMargin + LabelInset + TextWidth / 2, TransferTop, TextWidth / 2, 22);
         Place(_progressBar, EdgeMargin, ProgressTop, TextWidth, ProgressHeight);
-        Place(_footer, EdgeMargin, FooterTop, WindowWidth - 2 * EdgeMargin, 20);
+        Place(_footer, EdgeMargin - LabelInset, FooterTop, WindowWidth - 2 * EdgeMargin, 20);
         AcceptButton = _play;
         ShowFooter(null);
     }
@@ -289,9 +289,7 @@ internal sealed class MainForm : ThemeForm
             return;
         }
 
-        _playTime += seconds;
-        _play.Glow = 0.5 - 0.5 * Math.Cos(_playTime * Math.PI * 2 / PlayGleamTime);
-        _play.Gleam = _playTime / PlayGleamTime * 2 % 2;
+        _play.Life += seconds;
         _play.Invalidate();
     }
 
@@ -512,13 +510,13 @@ internal sealed class MainForm : ThemeForm
         }
 
         var previous = _play.Font;
-        _play.Font = LauncherTheme.TitleFont(size);
+        _play.Font = LauncherTheme.ActionFont(size);
         previous.Dispose();
     }
 
     private void UnlockPlay()
     {
-        _playTime = 0;
+        _play.Life = 0;
         IgniteScene();
         SetPlayFontSize(PlayFontSize);
         _play.Text = TextPlay;

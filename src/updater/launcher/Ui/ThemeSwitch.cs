@@ -30,8 +30,8 @@ internal sealed class ThemeSwitch : CheckBox
             shape.AddArc(track.Left, track.Top, track.Height, track.Height, 90, 180);
             shape.AddArc(track.Right - track.Height, track.Top, track.Height, track.Height, 270, 180);
             shape.CloseFigure();
-            using var fill = new SolidBrush(Checked ? LauncherTheme.Crimson : LauncherTheme.PanelRaised);
-            using var edge = new Pen(Focused ? LauncherTheme.GoldLight : Checked ? LauncherTheme.CrimsonLight : LauncherTheme.ControlLine, LogicalToDeviceUnits(Focused ? 2 : 1));
+            using var fill = new SolidBrush(Checked ? LauncherTheme.IceDark : LauncherTheme.PanelRaised);
+            using var edge = new Pen(Focused ? LauncherTheme.Gold : Checked ? LauncherTheme.IceDark : LauncherTheme.ControlLine, LogicalToDeviceUnits(Focused ? 2 : 1));
             graphics.FillPath(fill, shape);
             graphics.DrawPath(edge, shape);
         }

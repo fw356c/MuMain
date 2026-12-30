@@ -1,13 +1,15 @@
 namespace MuLauncher.Ui.Scene;
 
-/// <summary>Embers rising over the art: cold sparks on the mage's side, hot ones on the red knight's.</summary>
+/// <summary>The air over the art, as on the site: flakes of ice come down on the mage's side, embers rise on the red knight's.</summary>
 internal sealed class EmberField
 {
     private const int Capacity = 260;
     private const double PerSecond = 26;
+    private const double ColdSide = 0.45;
+    private const double FlakeStrength = 0.7;
     private const double Drag = 1.6;
     private const double BurstSpeed = 330;
-    private static readonly Color Cold = Color.FromArgb(110, 180, 255);
+    private static readonly Color Cold = Color.FromArgb(130, 190, 240);
     private static readonly Color Hot = Color.FromArgb(255, 96, 48);
     private static readonly Color Golden = Color.FromArgb(255, 196, 110);
 
@@ -15,13 +17,13 @@ internal sealed class EmberField
     private readonly List<Ember> _embers = new(Capacity);
     private double _pending;
 
-    /// <summary>`energy` 0 lets no new ember rise. The scene is `width` x `height` at 100% scale.</summary>
+    /// <summary>`energy` 0 lets nothing new appear. The scene is `width` x `height` at 100% scale.</summary>
     public void Advance(double seconds, double energy, int width, int height)
     {
         _pending += seconds * PerSecond * energy;
         for (; _pending >= 1; _pending--)
         {
-            Rise(width, height);
+            Appear(width, height);
         }
 
         for (var index = _embers.Count - 1; index >= 0; index--)
@@ -60,8 +62,8 @@ internal sealed class EmberField
         foreach (var ember in _embers)
         {
             var progress = ember.Age / ember.Life;
-            var flicker = 0.75 + 0.25 * Math.Sin(ember.Age * 17 + ember.Phase);
-            var strength = Math.Min(1, progress * 8) * (1 - progress) * flicker;
+            var flicker = ember.Lift < 0 ? 1 : 0.75 + 0.25 * Math.Sin(ember.Age * 17 + ember.Phase);
+            var strength = Math.Min(1, progress * 8) * (1 - progress) * flicker * (ember.Lift < 0 ? FlakeStrength : 1);
             var x = ember.X * scale + shift * ember.Size;
             var y = ember.Y * scale;
             canvas.AddGlow(x, y, ember.Size * 6 * scale, ember.Color, strength * 0.45);
@@ -69,14 +71,20 @@ internal sealed class EmberField
         }
     }
 
-    private void Rise(int width, int height)
+    private void Appear(int width, int height)
     {
         var x = _random.NextDouble() * width;
-        var color = x < width * 0.45 ? Cold : _random.Next(4) == 0 ? Golden : Hot;
+        if (x < width * ColdSide)
+        {
+            Add(x, height * (_random.NextDouble() * 0.8 - 0.05), 0, 0, 4 + _random.NextDouble() * 4, Cold, falls: true);
+            return;
+        }
+
+        var color = _random.Next(4) == 0 ? Golden : Hot;
         Add(x, height * (0.62 + _random.NextDouble() * 0.38), 0, 0, 2.5 + _random.NextDouble() * 3.5, color);
     }
 
-    private void Add(double x, double y, double speedX, double speedY, double life, Color color)
+    private void Add(double x, double y, double speedX, double speedY, double life, Color color, bool falls = false)
     {
         if (_embers.Count >= Capacity)
         {
@@ -92,7 +100,7 @@ internal sealed class EmberField
             Life = life,
             Color = color,
             Size = 0.6 + _random.NextDouble() * 1.1,
-            Lift = 18 + _random.NextDouble() * 34,
+            Lift = falls ? -(12 + _random.NextDouble() * 20) : 18 + _random.NextDouble() * 34,
             Phase = _random.NextDouble() * Math.PI * 2,
         });
     }

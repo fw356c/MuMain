@@ -2,7 +2,8 @@ namespace MuLauncher.Ui.Scene;
 
 /// <summary>
 /// The launcher's living header. It opens with a cold and a hot light meeting in the middle; the art then lights up as
-/// far as the update has come (<see cref="Light"/>), and a finished update sets it ablaze (<see cref="Ignite"/>).
+/// far as the update has come (<see cref="Light"/>), and a finished update sets it ablaze (<see cref="Ignite"/>). Fully
+/// lit, the skull of the logo opens its eyes.
 /// </summary>
 internal sealed class HeroScene : IDisposable
 {
@@ -26,7 +27,8 @@ internal sealed class HeroScene : IDisposable
     private const double PointerSpeed = 3;
     private const double FlashTime = 0.7;
     private const double GleamTime = 1.3;
-    private const double GleamPause = 9;
+    // The eyes flare, falter and stay lit: each moment in seconds and how bright they are then.
+    private static readonly (double Time, double Strength)[] EyesOpening = [(0, 0), (0.45, 1), (0.65, 0.35), (0.95, 1), (1.5, 0.7)];
     private const double LeaveTime = 0.45;
 
     // Where the art's own lights are, at 100% scale.
@@ -54,6 +56,7 @@ internal sealed class HeroScene : IDisposable
     private double _gleam = 1;
     private double _nextGleam = double.MaxValue;
     private double _leaving = -1;
+    private double _eyesTime;
 
     public HeroScene(Image? art, Image? logo, string title, double scale)
     {
@@ -95,7 +98,6 @@ internal sealed class HeroScene : IDisposable
 
         _flash = 1;
         _gleam = 0;
-        _nextGleam = _time + GleamPause;
         _embers.Burst(Clash.X, Clash.Y, 90);
     }
 
@@ -111,6 +113,7 @@ internal sealed class HeroScene : IDisposable
     {
         _time = IntroEnd;
         _light = Light;
+        _eyesTime = Light >= 1 ? EyesOpening[^1].Time : 0;
         Render();
     }
 
@@ -129,6 +132,7 @@ internal sealed class HeroScene : IDisposable
         _pointer += (Pointer - _pointer) * Math.Min(1, PointerSpeed * seconds);
         _flash = Math.Max(0, _flash - seconds / FlashTime);
         AdvanceGleam(seconds);
+        _eyesTime = Light >= 1 && _time >= IntroEnd ? _eyesTime + seconds : 0;
         if (_leaving >= 0)
         {
             _leaving += seconds;
@@ -150,7 +154,7 @@ internal sealed class HeroScene : IDisposable
         if (_time >= _nextGleam)
         {
             _gleam = 0;
-            _nextGleam = _time + GleamPause;
+            _nextGleam = double.MaxValue;
         }
 
         _gleam = Math.Min(1, _gleam + seconds / GleamTime);
@@ -170,6 +174,7 @@ internal sealed class HeroScene : IDisposable
         _lightning.Draw(_canvas, _scale);
         DrawMeetingLights();
         _title.Draw(_canvas, (_time - MeetingTime) / TitleFadeTime, _gleam, _scale);
+        _title.DrawEyes(_canvas, EyesStrength(), _scale);
         Glow(Clash, 330, GoldLight, _flash * _flash * 0.75);
         Glow(Clash, 110, Color.White, _flash * _flash);
         if (_leaving >= 0)
@@ -179,6 +184,21 @@ internal sealed class HeroScene : IDisposable
         }
 
         _backdrop.Quench(_canvas, _light, shift, Scaled(ArtHeight + 2), Scaled(LivingHeight));
+    }
+
+    private double EyesStrength()
+    {
+        for (var index = 1; index < EyesOpening.Length; index++)
+        {
+            var (start, from) = EyesOpening[index - 1];
+            var (end, to) = EyesOpening[index];
+            if (_eyesTime < end)
+            {
+                return from + (to - from) * (_eyesTime - start) / (end - start);
+            }
+        }
+
+        return EyesOpening[^1].Strength;
     }
 
     // The lights already painted in the art breathe, each at its own pace.

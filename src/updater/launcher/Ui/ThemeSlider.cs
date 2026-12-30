@@ -52,12 +52,12 @@ internal sealed class ThemeSlider : Control
         var height = LogicalToDeviceUnits(TrackHeight);
         var travel = Width - knob - 1;
         var x = (int)((long)travel * (_value - _min) / Math.Max(1, _max - _min));
-        using (var track = new SolidBrush(LauncherTheme.ControlLine))
+        using (var track = new SolidBrush(LauncherTheme.Line))
         {
             graphics.FillRectangle(track, knob / 2, (Height - height) / 2, travel, height);
         }
 
-        using (var filled = new SolidBrush(LauncherTheme.CrimsonLight))
+        using (var filled = new SolidBrush(LauncherTheme.Ice))
         {
             graphics.FillRectangle(filled, knob / 2, (Height - height) / 2, x, height);
         }

@@ -30,7 +30,7 @@ internal sealed class ThemeComboBox : ComboBox
         }
 
         var highlighted = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
-        using (var fill = new SolidBrush(highlighted ? LauncherTheme.CrimsonDark : LauncherTheme.PanelRaised))
+        using (var fill = new SolidBrush(highlighted ? LauncherTheme.IceDark : LauncherTheme.PanelRaised))
         {
             e.Graphics.FillRectangle(fill, e.Bounds);
         }
@@ -76,7 +76,7 @@ internal sealed class ThemeComboBox : ComboBox
         }
 
         graphics.SmoothingMode = SmoothingMode.Default;
-        using var border = new Pen(Focused ? LauncherTheme.GoldLight : LauncherTheme.ControlLine);
+        using var border = new Pen(Focused ? LauncherTheme.Ice : LauncherTheme.ControlLine);
         graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
     }
 
