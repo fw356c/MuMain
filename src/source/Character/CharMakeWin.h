@@ -145,6 +145,9 @@ private:
         // Same I18N::Game::OK/Cancel + {{ok_label}}/{{cancel_label}} pattern as LoginWin.cpp.
         Rml::String okLabel, cancelLabel;
         Rml::String nameLabel, classLabel, attributesLabel;
+        // The touch layout's: its title, the class's description whole (it wraps by itself), the empty name field's
+        // hint and the button that creates.
+        Rml::String touchTitle, touchDescription, touchTypeName, touchCreate;
 
         // The typed character name, two-way bound to char_make.rml's <input data-value="char_name">.
         // RmlUi owns the edit buffer/caret/selection/IME; this is only the committed value, copied

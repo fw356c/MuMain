@@ -30,5 +30,8 @@
 		<span class="line-text" data-style-font-size="text_px + 'px'"
 		      data-style-line-height="line_height_px + 'px'">{{version}}</span>
 	</div>
+	<!-- The phone's: the version in the left corner, the rights in the right one, clear of the edges. -->
+	<div class="ls-foot ls-version t-only">{{version}}</div>
+	<div class="ls-foot ls-rights t-only">{{copyright}} {{rights}}</div>
 </body>
 </rml>

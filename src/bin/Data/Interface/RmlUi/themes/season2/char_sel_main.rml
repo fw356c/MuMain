@@ -32,6 +32,17 @@
 			<span class="btn-icon-caption text-fit" data-class-disabled="delete_disabled">{{delete_label}}</span>
 		</div>
 	</div>
+	<!-- The phone's: Menu, Create and Delete on the left, Enter alone on the right. -->
+	<div class="cs-fade t-only"></div>
+	<div class="cs-left t-only">
+		<div class="t-btn t-cap cs-btn cs-menu" data-event-click="charsel_menu_click"><div class="t-icon power"></div><span>{{menu_label}}</span></div>
+		<div class="t-btn t-cap cs-btn cs-menu" data-class-disabled="create_disabled" data-event-click="charsel_create_click"><div class="t-icon plus"></div><span>{{create_label}}</span></div>
+		<div class="t-btn t-cap cs-btn cs-menu danger" data-class-disabled="delete_disabled" data-event-click="charsel_delete_click"><div class="t-icon trash"></div><span>{{delete_label}}</span></div>
+	</div>
+	<div class="cs-pick t-only" data-class-hidden="!nothing_selected">{{pick_hint}}</div>
+	<div class="t-only cs-right">
+		<div class="t-btn t-cap primary cs-play" data-class-disabled="connect_disabled" data-event-click="charsel_connect_click"><div class="t-icon play"></div><span>{{connect_label}}</span></div>
+	</div>
 	<!-- Rarely shown (account has an item-blocked character); fixed, centered, independent of #panel. -->
 	<div id="account_block_message" class="native-text" data-class-hidden="account_block_hidden">
 		<div class="line-row"><span class="line">{{account_block_line1}}</span></div>

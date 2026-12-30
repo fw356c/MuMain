@@ -199,8 +199,105 @@
 .stat-row-4 { top: 78px; }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): the name field takes a finger over its whole frame right of
-   the label (its keyboard pans the screen so the field and OK stay above it), and OK and Cancel are 44 high, taller
-   than their art row. The class buttons keep their places: the 3D preview's place depends on the panel's. */
-body.touch .char-make-name-field { top: 322px; width: 214px; height: 30px; padding-top: 8px; font-size: 14px; }
-body.touch #btn_ok, body.touch #btn_cancel { top: 318px; height: 44px; line-height: 44px; }
+/* With the touch controls on (body.touch, never on a PC): a 640x420dp window in the middle of the screen, the portrait
+   on the left (the 3D preview takes its box's size), the classes in two columns of 44dp buttons with the chosen one's
+   words and attributes under them, and the name with its buttons in the foot. C++ leaves the panel's place to this
+   file and the keyboard closed until the name is tapped; it then pans the screen so the foot stays above it. */
+body.touch #panel {
+	left: 50%;
+	top: 50%;
+	width: 640dp;
+	height: 420dp;
+	margin-left: -320dp;
+	margin-top: -210dp;
+	font-size: 12.5dp;
+	color: token(touch-text-body);
+	pointer-events: auto;
+}
+body.touch #backdrop { background-color: rgba(4, 6, 10, 153); }
+body.touch .cm-portrait { position: absolute; left: 20dp; top: 52dp; width: 260dp; height: 272dp; box-sizing: border-box; border: 1dp #5b4f39; border-radius: 4dp; background-color: rgba(0, 0, 0, 115); }
+body.touch #preview { left: 21dp; top: 53dp; width: 258dp; height: 270dp; }
+body.touch #stat_panel, body.touch #desc_panel, body.touch #input_frame { display: none; }
+
+body.touch .job-btn {
+	left: 296dp;
+	width: 158dp;
+	height: 44dp;
+	line-height: 42dp;
+	box-sizing: border-box;
+	border: 1dp #5c5140;
+	border-radius: 4dp;
+	decorator: linear-gradient(to bottom, #2b2a2a 0%, #151413 100%);
+	font-size: 12.5dp;
+	font-weight: bold;
+	color: #cbbd9d;
+}
+body.touch .job-btn[job="wizard"]    { top: 52dp; }
+body.touch .job-btn[job="knight"]    { top: 52dp; left: 462dp; }
+body.touch .job-btn[job="elf"]       { top: 104dp; }
+body.touch .job-btn[job="dark"]      { top: 104dp; left: 462dp; }
+body.touch .job-btn[job="dark-lord"] { top: 156dp; }
+body.touch .job-btn.checked { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+body.touch .job-btn.disabled { opacity: 0.45; }
+
+body.touch .cm-about {
+	position: absolute;
+	left: 296dp;
+	top: 210dp;
+	width: 324dp;
+	height: 114dp;
+	box-sizing: border-box;
+	padding: 7dp 12dp;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 115);
+}
+body.touch .cm-text { display: block; height: 60dp; overflow: hidden; font-size: 12dp; line-height: 15dp; color: token(touch-text-body); }
+body.touch .cm-stats { display: flex; justify-content: space-between; margin-top: 4dp; }
+body.touch .cm-stat { display: block; }
+body.touch .cm-stat-name { display: block; font-size: 11dp; line-height: 14dp; color: token(touch-text-muted); }
+body.touch .cm-stat-value { display: block; font-size: 14dp; line-height: 18dp; font-weight: bold; color: token(touch-text); }
+
+body.touch .input-label {
+	left: 22dp;
+	top: 334dp;
+	height: 16dp;
+	padding: 0;
+	line-height: 16dp;
+	font-size: 12dp;
+	font-weight: normal;
+	font-effect: none;
+	color: token(touch-text-muted);
+	decorator: none;
+}
+body.touch .char-make-name-field {
+	left: 20dp;
+	top: 354dp;
+	width: 320dp;
+	height: 48dp;
+	box-sizing: border-box;
+	padding: 14dp 12dp 0 12dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: rgba(8, 8, 8, 230);
+	font-size: 15dp;
+	color: token(touch-text);
+}
+body.touch .char-make-name-field:focus { border-color: token(touch-rim-on); }
+body.touch .cm-type { position: absolute; left: 33dp; top: 354dp; height: 48dp; line-height: 48dp; font-size: 15dp; color: token(touch-text-muted); pointer-events: none; }
+body.touch .cm-type.hidden { display: none; }
+body.touch .btn {
+	top: 354dp;
+	height: 48dp;
+	line-height: 46dp;
+	box-sizing: border-box;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	font-size: 13dp;
+	font-effect: none;
+	color: token(touch-text);
+}
+body.touch #btn_cancel { left: 350dp; top: 354dp; width: 110dp; }
+body.touch #btn_ok { left: 470dp; top: 354dp; width: 150dp; border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); font-size: 15dp; color: #ffffff; font-effect: shadow(1dp 1dp #5a3200); }
+body.touch .btn:active, body.touch #btn_ok:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }

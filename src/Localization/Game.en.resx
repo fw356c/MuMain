@@ -10451,4 +10451,40 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchFriendChat" xml:space="preserve">
     <value>Chat</value>
   </data>
+  <data name="TouchChooseServer" xml:space="preserve">
+    <value>Choose the server</value>
+  </data>
+  <data name="TouchServerEmpty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="TouchChannelPvp" xml:space="preserve">
+    <value>PvP</value>
+  </data>
+  <data name="TouchChannelNoPvp" xml:space="preserve">
+    <value>No PvP</value>
+  </data>
+  <data name="TouchChannelHint" xml:space="preserve">
+    <value>Tap a channel to enter</value>
+  </data>
+  <data name="TouchPlay" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="TouchCreateCharacter" xml:space="preserve">
+    <value>Create character</value>
+  </data>
+  <data name="TouchPickCharacter" xml:space="preserve">
+    <value>Tap a character</value>
+  </data>
+  <data name="TouchTypeName" xml:space="preserve">
+    <value>Tap to type</value>
+  </data>
+  <data name="TouchBalloonLine" xml:space="preserve">
+    <value>%ls, level %d</value>
+  </data>
+  <data name="TouchTrustWarning" xml:space="preserve">
+    <value>Only save the password on a phone of yours.</value>
+  </data>
+  <data name="TouchSavePasswordWarningBody" xml:space="preserve">
+    <value>Saving the password lets anyone who uses this phone into your account. Only do it on a phone of yours. Save the password?</value>
+  </data>
 </root>

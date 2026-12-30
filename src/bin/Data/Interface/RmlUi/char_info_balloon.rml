@@ -18,5 +18,19 @@
 		<div class="balloon-guild">{{balloon.guild}}</div>
 		<div class="balloon-class">{{balloon.klass}}</div>
 	</div>
+	<!-- The phone's plates: the name and the class with its level, over the character. -->
+	<div class="t-only" data-if="touch">
+		<div class="cb-spot" data-for="balloon : balloons" data-class-hidden="balloon.hidden" data-class-selected="balloon.selected" data-class-name-only="balloon.name_only"
+		     data-style-left="balloon.foot_x + 'px'" data-style-top="balloon.foot_y + 'px'">
+			<div class="cb-plate">
+				<div class="cb-name"
+				     data-class-name-blocked-character="balloon.name_status == 'blocked-character'"
+				     data-class-name-blocked-items="balloon.name_status == 'blocked-items'"
+				     data-class-name-operator="balloon.name_status == 'operator'">{{balloon.name}}</div>
+				<div class="cb-line" data-if="balloon.rank != '' && !balloon.name_only">{{balloon.rank}}</div>
+				<div class="cb-line" data-if="!balloon.name_only">{{balloon.touch_line}}</div>
+			</div>
+		</div>
+	</div>
 </body>
 </rml>

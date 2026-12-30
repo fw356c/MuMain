@@ -52,5 +52,31 @@
 
 		<div id="desc_panel">{{description_text}}</div>
 	</div>
+
+	<!-- The phone's list: a window with the groups on the left and the channels of the chosen one on the right. -->
+	<div class="sv-touch t-only" data-if="touch">
+		<div class="t-frame"></div>
+		<div class="t-title">{{touch_title}}</div>
+		<div class="sv-groups t-scroll">
+			<div class="t-tab sv-group" data-for="g : groups" data-class-selected="g.checked"
+			     data-event-click="serversel_select_group(g.btn_pos)">{{g.label}}</div>
+		</div>
+		<div class="sv-channels t-list t-scroll" data-class-hidden="!server_list_visible">
+			<div class="sv-channel" data-for="s : servers" data-event-click="serversel_select_server(s.index)">
+				<div class="sv-text">
+					<div class="sv-name">{{s.touch_name}}</div>
+					<div class="sv-detail">{{s.touch_detail}}</div>
+				</div>
+				<div class="sv-load">
+					<div class="sv-detail sv-load-text">{{s.touch_load}}</div>
+					<div class="sv-bar"><div class="sv-segment" data-for="g : s.segments"
+					     data-style-background-color="s.empty_style"><div class="sv-fill"
+					     data-style-width="g.lit" data-style-background-color="g.color"></div></div></div>
+				</div>
+			</div>
+		</div>
+		<div class="sv-hint" data-if="!pvp_notice">{{touch_hint}}</div>
+		<div class="sv-hint warning" data-if="pvp_notice">{{pvp_notice_line0}} {{pvp_notice_line1}} {{pvp_notice_line2}}</div>
+	</div>
 </body>
 </rml>

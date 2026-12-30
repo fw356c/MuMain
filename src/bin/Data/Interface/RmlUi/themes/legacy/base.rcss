@@ -758,6 +758,17 @@ body.touch .t-dim {
 	pointer-events: auto;
 	drag: block;
 }
+/* The frame of a touch window that has no frame layer of its own. */
+body.touch .t-frame {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: auto;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
 /* A window laid out for touch (class t-win on its #panel, which its model sets with the touch controls on): in the
    screen's centre, in dp, whatever slot it has; each window gives its size. */
 #panel.t-win {
@@ -854,6 +865,11 @@ body.touch .t-icon.quest { decorator: image(ti-quest); }
 body.touch .t-icon.gem { decorator: image(ti-gem); }
 body.touch .t-icon.out { decorator: image(ti-out); }
 body.touch .t-icon.guild { decorator: image(ti-guild); }
+body.touch .t-icon.power { decorator: image(ti-power); }
+body.touch .t-icon.play { decorator: image(ti-play); }
+body.touch .t-icon.gear { decorator: image(ti-gear); }
+body.touch .t-icon.server { decorator: image(ti-srv); }
+body.touch .t-btn.primary .t-icon { image-color: #ffffff; }
 /* A row of buttons or tabs, 6dp apart, sharing the width. */
 body.touch .t-bar { position: absolute; left: 18dp; right: 18dp; display: flex; column-gap: 6dp; pointer-events: none; }
 body.touch .t-bar > * { flex: 1 1 0; min-width: 0; }

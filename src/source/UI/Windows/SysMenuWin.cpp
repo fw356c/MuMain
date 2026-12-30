@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "UI/Windows/SysMenuWin.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 
 #include "UI/Core/SceneUICoordinator.h"
@@ -161,9 +162,11 @@ void CSysMenuWin::SyncRmlModel()
             m_RmlView.MarkDirty(boundName);
         }
     };
-    syncLabel(&SysMenuRmlModel::systemMenuLabel, "system_menu_label", I18N::Game::SystemMenu);
+    syncLabel(&SysMenuRmlModel::systemMenuLabel, "system_menu_label",
+              Core::Input::Touch::IsEnabled() ? I18N::Game::Menu : I18N::Game::SystemMenu);
     syncLabel(&SysMenuRmlModel::exitGameLabel, "exit_game_label", I18N::Game::ExitGame);
-    syncLabel(&SysMenuRmlModel::selectServerLabel, "select_server_label", I18N::Game::SelectServer);
+    syncLabel(&SysMenuRmlModel::selectServerLabel, "select_server_label",
+              Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSelectServer : I18N::Game::SelectServer);
     syncLabel(&SysMenuRmlModel::optionLabel, "option_label", I18N::Game::Option385);
     syncLabel(&SysMenuRmlModel::closeLabel, "close_label", I18N::Game::Close388);
 }

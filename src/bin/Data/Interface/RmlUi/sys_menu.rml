@@ -16,6 +16,17 @@
 		<div id="btn_select_server" class="btn" data-class-hidden="select_server_hidden" data-event-click="sysmenu_select_server_click">{{select_server_label}}</div>
 		<div id="btn_option" class="btn" data-event-click="sysmenu_option_click">{{option_label}}</div>
 		<div id="btn_close" class="btn" data-event-click="sysmenu_close_click">{{close_label}}</div>
+
+		<!-- The phone's: the same column as the world's Esc menu, leaving the game last. -->
+		<div class="t-only sm-touch">
+			<div class="t-dim" data-event-click="sysmenu_close_click"></div>
+			<div class="t-frame"></div>
+			<div class="t-title">{{system_menu_label}}</div>
+			<div class="t-close" data-event-click="sysmenu_close_click"><div class="t-close-mark"></div></div>
+			<div class="t-btn t-cap sm-btn" data-event-click="sysmenu_option_click"><div class="t-icon gear"></div><span>{{option_label}}</span></div>
+			<div class="t-btn t-cap sm-btn" data-class-hidden="select_server_hidden" data-event-click="sysmenu_select_server_click"><div class="t-icon server"></div><span>{{select_server_label}}</span></div>
+			<div class="t-btn t-cap danger sm-btn sm-exit" data-event-click="sysmenu_exit_game_click"><div class="t-icon out"></div><span>{{exit_game_label}}</span></div>
+		</div>
 	</div>
 </body>
 </rml>

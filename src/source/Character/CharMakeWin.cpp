@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "CharMakeWin.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzObject.h"
@@ -229,6 +230,10 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
     c.Bind("name_label", &model.nameLabel);
     c.Bind("class_label", &model.classLabel);
     c.Bind("attributes_label", &model.attributesLabel);
+    c.Bind("touch_title", &model.touchTitle);
+    c.Bind("touch_description", &model.touchDescription);
+    c.Bind("touch_type_name", &model.touchTypeName);
+    c.Bind("touch_create", &model.touchCreate);
 
     c.BindEventCallback("charmake_select_job",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -255,7 +260,12 @@ void CCharMakeWin::ApplyNameLimit()
     if (!m_RmlView.Document()) return;
 
     if (Rml::Element* field = m_RmlView.Document()->GetElementById("char_name"))
+    {
         field->SetAttribute("maxlength", kCharNameMaxLength);
+        // On a phone the keyboard would cover the class's description: it opens with a tap on the name.
+        if (Core::Input::Touch::IsEnabled())
+            field->RemoveAttribute("autofocus");
+    }
 }
 
 void CCharMakeWin::Release()
@@ -296,7 +306,8 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
     // (stat_panel/desc_panel/input_frame/btn_ok/btn_cancel) moved to char_make.rcss (both themes),
     // since none of those five ever actually varies at runtime. #panel is still fixed px; the
     // preview no longer depends on that, since its render target takes #preview's own size.
-    if (m_RmlView.Document())
+    // The touch layout places the panel itself (char_make.rcss).
+    if (m_RmlView.Document() && !Core::Input::Touch::IsEnabled())
     {
         if (Rml::Element* panel = m_RmlView.Document()->GetElementById("panel"))
         {
@@ -512,6 +523,10 @@ void CCharMakeWin::SyncRmlModel()
     syncLabel(&CharMakeRmlModel::attributesLabel, "attributes_label", I18N::Game::BaseAttributes);
     syncLabel(&CharMakeRmlModel::okLabel, "ok_label", I18N::Game::OK);
     syncLabel(&CharMakeRmlModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
+    syncLabel(&CharMakeRmlModel::touchTitle, "touch_title", I18N::Game::TouchCreateCharacter);
+    syncLabel(&CharMakeRmlModel::touchDescription, "touch_description", GetJobDescription(m_nSelJob));
+    syncLabel(&CharMakeRmlModel::touchTypeName, "touch_type_name", I18N::Game::TouchTypeName);
+    syncLabel(&CharMakeRmlModel::touchCreate, "touch_create", I18N::Game::Create);
 }
 
 void CCharMakeWin::SyncDescription()

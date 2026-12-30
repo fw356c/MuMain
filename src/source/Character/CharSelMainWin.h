@@ -254,6 +254,9 @@ private:
         bool connectDisabled = false;
         bool deleteDisabled = false;
         bool accountBlockHidden = true;
+        // Nobody chosen: the phone says to tap a character.
+        bool nothingSelected = false;
+        Rml::String pickHint;
         Rml::String createLabel, menuLabel, connectLabel, deleteLabel;
         Rml::String accountBlockLine1;
         Rml::String accountBlockLine2;

@@ -10435,4 +10435,40 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchFriendChat" xml:space="preserve">
     <value>Conversar</value>
   </data>
+  <data name="TouchChooseServer" xml:space="preserve">
+    <value>Escolha o servidor</value>
+  </data>
+  <data name="TouchServerEmpty" xml:space="preserve">
+    <value>Vazio</value>
+  </data>
+  <data name="TouchChannelPvp" xml:space="preserve">
+    <value>PvP</value>
+  </data>
+  <data name="TouchChannelNoPvp" xml:space="preserve">
+    <value>Sem PvP</value>
+  </data>
+  <data name="TouchChannelHint" xml:space="preserve">
+    <value>Toque no canal para entrar</value>
+  </data>
+  <data name="TouchPlay" xml:space="preserve">
+    <value>Jogar</value>
+  </data>
+  <data name="TouchCreateCharacter" xml:space="preserve">
+    <value>Criar personagem</value>
+  </data>
+  <data name="TouchPickCharacter" xml:space="preserve">
+    <value>Toque em um personagem</value>
+  </data>
+  <data name="TouchTypeName" xml:space="preserve">
+    <value>Toque para escrever</value>
+  </data>
+  <data name="TouchBalloonLine" xml:space="preserve">
+    <value>%ls, nível %d</value>
+  </data>
+  <data name="TouchTrustWarning" xml:space="preserve">
+    <value>Só salve a senha em um celular seu.</value>
+  </data>
+  <data name="TouchSavePasswordWarningBody" xml:space="preserve">
+    <value>Salvar a senha deixa qualquer pessoa que use este celular entrar na sua conta. Só faça isso em um celular seu. Salvar a senha?</value>
+  </data>
 </root>

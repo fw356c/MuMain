@@ -67,6 +67,14 @@ public:
     std::wstring GetLanguageSelection() const { return m_languageSelection; }
     void SetLanguageSelection(const std::wstring& lang);
 
+    // The name of the character last played, which the phone's character selection opens with; written only with
+    // the touch controls on.
+    const std::wstring& GetLastCharacter() const
+    {
+        return m_lastCharacter;
+    }
+    void SetLastCharacter(const std::wstring& name);
+
     void SetEncryptedUsername(const std::wstring& encryptedUsername);
     std::wstring GetEncryptedUsername() const { return m_encryptedUsername; }
 
@@ -318,6 +326,7 @@ private:
     std::wstring m_classicCharacterCamera;
     bool m_savePassword;
     std::wstring m_languageSelection;
+    std::wstring m_lastCharacter;
     std::wstring m_encryptedUsername;
     std::wstring m_encryptedPassword;
 

@@ -37,6 +37,7 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyClassicSceneCameraDebug[] = L"ClassicSceneCameraDebug";
     inline constexpr wchar_t CfgKeySavePassword[]      = L"SavePassword";
     inline constexpr wchar_t CfgKeyLanguage[]          = L"Language";
+    inline constexpr wchar_t CfgKeyLastCharacter[] = L"LastCharacter";
     inline constexpr wchar_t CfgKeyEncryptedUsername[] = L"EncryptedUsername";
     inline constexpr wchar_t CfgKeyEncryptedPassword[] = L"EncryptedPassword";
 

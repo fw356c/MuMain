@@ -154,3 +154,18 @@ void CCharInfoBalloon::SetInfo()
         gCharacterManager.GetCharacterClassText(m_pCharInfo->Class),
         m_pCharInfo->Level);
 }
+
+bool CCharInfoBalloon::HasGuildRank() const
+{
+    return m_pCharInfo != nullptr && m_szGuild[0] != L'\0' && m_pCharInfo->GuildStatus != G_NONE;
+}
+
+std::wstring CCharInfoBalloon::GetTouchLine() const
+{
+    if (m_pCharInfo == nullptr)
+        return {};
+    wchar_t line[128];
+    mu_swprintf_s(line, I18N::Game::TouchBalloonLine, gCharacterManager.GetCharacterClassText(m_pCharInfo->Class),
+                  m_pCharInfo->Level);
+    return line;
+}

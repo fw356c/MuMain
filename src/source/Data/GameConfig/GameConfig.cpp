@@ -111,6 +111,7 @@ void GameConfig::Load()
         ReadBool(CfgSectionLogin, CfgKeyClassicSceneCameraDebug, CfgDefaultClassicSceneCameraDebug);
     m_savePassword      = ReadBool(CfgSectionLogin, CfgKeySavePassword, CfgDefaultSavePassword);
     m_languageSelection = ReadString(CfgSectionLogin, CfgKeyLanguage, CfgDefaultLanguage);
+    m_lastCharacter = ReadString(CfgSectionLogin, CfgKeyLastCharacter, L"");
     m_encryptedUsername = ReadString(CfgSectionLogin, CfgKeyEncryptedUsername, CfgDefaultEncryptedUsername);
     m_encryptedPassword = ReadString(CfgSectionLogin, CfgKeyEncryptedPassword, CfgDefaultEncryptedPassword);
 
@@ -465,6 +466,14 @@ void GameConfig::ClearCredentials()
 void GameConfig::SetLanguageSelection(const std::wstring& lang)
 {
     m_languageSelection = lang;
+}
+
+void GameConfig::SetLastCharacter(const std::wstring& name)
+{
+    if (m_lastCharacter == name)
+        return;
+    m_lastCharacter = name;
+    WriteString(CfgSectionLogin, CfgKeyLastCharacter, m_lastCharacter);
 }
 
 void GameConfig::SetUILocale(const std::wstring& locale)

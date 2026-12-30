@@ -108,3 +108,46 @@ body { --px: calc(100vh / 480); }
 }
 .own-captions.mode-both #btn_ok { left: calc(12 * var(--px)); }
 .own-captions.mode-both #btn_cancel { left: calc(111 * var(--px)); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the phone's frame, the text large and buttons of 44dp with
+   their captions as text. */
+body.touch #panel {
+	top: 27%;
+	width: 420dp;
+	height: 150dp;
+	margin-left: -210dp;
+	font-size: 13dp;
+	decorator: ninepatch(tf-top, tf-top-inner, 44dp 40dp 0dp 40dp), ninepatch(tf-bottom, tf-bottom-inner, 0dp 40dp 44dp 40dp), image(tf-back cover);
+}
+body.touch #msg_line1, body.touch #msg_line2 { line-height: 20dp; color: token(touch-text); }
+body.touch #msg_line1 { top: 38dp; }
+body.touch #msg_line1.multi-line { top: 28dp; }
+body.touch #msg_line2 { top: 50dp; }
+body.touch .no-buttons #msg_line1 { top: 65dp; }
+body.touch .no-buttons #msg_line1.multi-line { top: 54dp; }
+body.touch .no-buttons #msg_line2 { top: 76dp; }
+body.touch #btn_ok, body.touch #btn_cancel {
+	top: 86dp;
+	box-sizing: border-box;
+	width: 150dp;
+	height: 44dp;
+	line-height: 42dp;
+	text-align: center;
+	font-weight: bold;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	image-color: #ffffff;
+	color: token(touch-text);
+}
+body.touch #btn_ok { left: 135dp; border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+body.touch #btn_cancel { left: 135dp; }
+body.touch #btn_ok:active, body.touch #btn_cancel:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+body.touch .mode-both #btn_ok { left: 52dp; }
+body.touch .mode-both #btn_cancel { left: 218dp; }
+body.touch .mode-input #btn_ok { left: 216dp; width: 88dp; }
+body.touch .mode-input #btn_cancel { left: 310dp; width: 88dp; }
+body.touch #input_frame { left: 22dp; top: 86dp; width: 188dp; height: 44dp; box-sizing: border-box; border: 1dp token(touch-rim); border-radius: 4dp; background-color: rgba(8, 8, 8, 230); }
+body.touch .msgwin-input-field { left: 32dp; top: 98dp; width: 168dp; height: 24dp; font-size: 15dp; color: token(touch-text); }

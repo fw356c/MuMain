@@ -111,6 +111,23 @@ void Core::Platform::Android::HideSplash()
     activity.ClearedException();
 }
 
+std::string Core::Platform::Android::AppVersion()
+{
+    const ActivityClass activity;
+    const jmethodID method = activity.StaticMethod("getAppVersion", "()Ljava/lang/String;");
+    if (method == nullptr)
+        return {};
+    const auto version = static_cast<jstring>(activity.Env()->CallStaticObjectMethod(activity.Class(), method));
+    if (activity.ClearedException() || version == nullptr)
+        return {};
+    const char* text = activity.Env()->GetStringUTFChars(version, nullptr);
+    std::string result = text != nullptr ? text : "";
+    if (text != nullptr)
+        activity.Env()->ReleaseStringUTFChars(version, text);
+    activity.Env()->DeleteLocalRef(version);
+    return result;
+}
+
 void Core::Platform::Android::TapFeedback()
 {
     const ActivityClass activity;

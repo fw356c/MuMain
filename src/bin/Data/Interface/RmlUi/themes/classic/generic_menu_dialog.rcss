@@ -924,7 +924,7 @@
 	justify-content: center;
 	box-sizing: border-box;
 	width: 220dp;
-	height: 46dp;
+	height: 44dp;
 	border: 1dp token(touch-rim);
 	border-radius: 4dp;
 	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
@@ -938,9 +938,9 @@
 #panel.touch.system-menu .gmd-btn-label {
 	display: block;
 	width: auto;
-	margin-left: 12dp;
-	height: 44dp;
-	line-height: 44dp;
+	margin-left: 8dp;
+	height: 42dp;
+	line-height: 42dp;
 	white-space: nowrap;
 	font-size: 14dp;
 	font-weight: bold;

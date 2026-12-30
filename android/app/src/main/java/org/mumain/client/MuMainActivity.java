@@ -66,6 +66,11 @@ public class MuMainActivity extends SDLActivity {
         return surface != null ? surface.screenShortSideInches() : 0.0f;
     }
 
+    /** The app's version, such as 0.1.70, which the login screen shows. */
+    public static String getAppVersion() {
+        return BuildConfig.VERSION_NAME;
+    }
+
     /** The phone's own tick for a touch, which its settings turn off. Called from the game's thread. */
     public static void tapFeedback() {
         new Handler(Looper.getMainLooper()).post(new Runnable() {

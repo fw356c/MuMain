@@ -25,6 +25,8 @@
 #include "Character/CharSelMainWin.h"
 #include "Character/CharMakeWin.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
+#include "Data/GameConfig/GameConfig.h"
 #include "Core/Input/UiInputRouter.h"
 #include "Network/Server/WSclient.h"
 #include "Network/Server/CSMapServer.h"
@@ -81,6 +83,9 @@ void StartGame()
             CharacterAttribute->Skin = CharactersClient[SelectedHero].Skin;
             ::wcscpy_s(CharacterAttribute->Name, MAX_USERNAME_SIZE + 1, CharactersClient[SelectedHero].ID);
 
+            if (Core::Input::Touch::IsEnabled())
+                GameConfig::GetInstance().SetLastCharacter(CharactersClient[SelectedHero].ID);
+
             ::ReleaseCharacterSceneData();
             InitLoading = false;
             SceneFlag = LOADING_SCENE;
@@ -136,6 +141,26 @@ bool StartGameWithSlot(int slot)
 }
 } // namespace Scenes
 
+// The character the phone's selection opens with: the one played last, else the first; -1 for an empty account.
+// Choosing one enters nothing: that takes the player's tap on the button.
+static int FirstChoiceOnTouch()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return -1;
+    const std::wstring& lastCharacter = GameConfig::GetInstance().GetLastCharacter();
+    int first = -1;
+    for (int slot = 0; slot < MAX_CHARACTERS_PER_ACCOUNT; ++slot)
+    {
+        if (!CharactersClient[slot].Object.Live)
+            continue;
+        if (lastCharacter == CharactersClient[slot].ID)
+            return slot;
+        if (first == -1)
+            first = slot;
+    }
+    return first;
+}
+
 void CreateCharacterScene()
 {
     g_pNewUIMng->ResetActiveUIObj();
@@ -157,7 +182,7 @@ void CreateCharacterScene()
     CharacterView.SkinIndex = gCharacterManager.GetSkinModelIndex(CLASS_KNIGHT);
     CharacterView.Object.Kind = 0;
 
-    SelectedHero = -1;
+    SelectedHero = FirstChoiceOnTouch();
     CSceneUICoordinator::Instance().CreateCharacterScene();
 
     ClearInventory();
@@ -303,7 +328,11 @@ static void MoveCharacterSceneState()
     else if (rInput.IsLBtnDn())
     {
         if (SelectedCharacter < 0 || SelectedCharacter >= MAX_CHARACTERS_PER_ACCOUNT)
-            SelectedHero = -1;
+        {
+            // A finger beside the characters, or the tap that closed the menu, leaves the chosen one chosen.
+            if (!Core::Input::Touch::IsEnabled())
+                SelectedHero = -1;
+        }
         else
         {
             SelectedHero = SelectedCharacter;

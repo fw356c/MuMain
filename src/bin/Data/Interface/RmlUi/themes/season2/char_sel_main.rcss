@@ -120,26 +120,16 @@
 #btn_connect { click-sound: confirm; }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): Create, Menu, Enter and Delete are 112x48dp buttons along the
-   bottom, a finger apart, their captions large. A character is still picked with a tap on it in the scene. */
-@spritesheet charsel-touch-btn-sheet
-{
-	src: "../../../op1_b_all.tga";
-	charsel-touch-btn: 0px 0px 108px 30px;
-	charsel-touch-btn-inner: 8px 7px 92px 16px;
-	charsel-touch-btn-active: 0px 60px 108px 30px;
-	charsel-touch-btn-active-inner: 8px 67px 92px 16px;
-	charsel-touch-btn-gold: 0px 90px 108px 30px;
-	charsel-touch-btn-gold-inner: 8px 97px 92px 16px;
-}
-body.touch .btn-icon, body.touch .btn-icon-caption { width: 112dp; height: 48dp; bottom: 10dp; }
-body.touch .btn-icon-caption { line-height: 48dp; font-size: 16dp; }
-body.touch .btn-icon, body.touch .btn-icon:hover { decorator: ninepatch(charsel-touch-btn, charsel-touch-btn-inner, 7dp 8dp 7dp 8dp); }
-body.touch #btn_create, body.touch #btn_connect { decorator: ninepatch(charsel-touch-btn-gold, charsel-touch-btn-gold-inner, 7dp 8dp 7dp 8dp); }
-body.touch #btn_create.disabled, body.touch #btn_connect.disabled { decorator: ninepatch(charsel-touch-btn, charsel-touch-btn-inner, 7dp 8dp 7dp 8dp); }
-body.touch .btn-icon:active { decorator: ninepatch(charsel-touch-btn-active, charsel-touch-btn-active-inner, 7dp 8dp 7dp 8dp); }
-body.touch #btn_create, body.touch #btn_create_item .btn-icon-caption { left: 16dp; }
-body.touch #btn_menu, body.touch #btn_menu_item .btn-icon-caption { left: 140dp; }
-body.touch #btn_connect, body.touch #btn_connect_item .btn-icon-caption { right: 140dp; }
-body.touch #btn_delete, body.touch #btn_delete_item .btn-icon-caption { right: 16dp; }
-body.touch .info-bar { bottom: 22dp; }
+/* With the touch controls on (body.touch, never on a PC): the bar's buttons are the phone's (char_sel_main.rml's .cs-*),
+   Enter alone in the right corner and Delete far from it. A character is picked with a tap on it in the scene. */
+body.touch #panel { display: none; }
+body.touch .cs-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110dp; pointer-events: none; decorator: linear-gradient(to bottom, rgba(6, 8, 12, 0) 0%, rgba(6, 8, 12, 209) 100%); }
+body.touch .cs-left { position: absolute; display: flex; left: 16dp; bottom: 14dp; column-gap: 10dp; height: 48dp; font-family: "token(font-body)"; }
+body.touch .cs-right { position: absolute; right: 16dp; bottom: 14dp; width: 200dp; height: 56dp; font-family: "token(font-body)"; }
+body.touch .cs-btn { height: 48dp; padding: 0 12dp; }
+body.touch .t-btn.t-cap.cs-play { width: 200dp; height: 56dp; font-size: 18dp; }
+body.touch .cs-play span { line-height: 24dp; }
+body.touch .cs-pick { position: absolute; right: 16dp; bottom: 80dp; width: 200dp; text-align: center; font-family: "token(font-body)"; font-size: 12.5dp; color: token(touch-text); font-effect: shadow(1dp 1dp black); pointer-events: none; }
+body.touch .cs-pick.hidden { display: none; }
+.cs-menu { click-sound: menu; }
+.cs-play { click-sound: confirm; }

@@ -3,6 +3,7 @@
 
 #include "Audio/DSPlaySound.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -67,7 +68,9 @@ namespace
             }
         };
         syncLabel(&PromptModel::titleText, "title_text", I18N::Game::LoginSavePasswordWarningTitle);
-        syncLabel(&PromptModel::bodyText, "body_text", I18N::Game::LoginSavePasswordWarningBody);
+        syncLabel(&PromptModel::bodyText, "body_text",
+                  Core::Input::Touch::IsEnabled() ? I18N::Game::TouchSavePasswordWarningBody
+                                                  : I18N::Game::LoginSavePasswordWarningBody);
         syncLabel(&PromptModel::okLabel, "ok_label", I18N::Game::OK);
         syncLabel(&PromptModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
     }

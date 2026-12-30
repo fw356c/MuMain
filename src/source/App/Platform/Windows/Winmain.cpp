@@ -2309,6 +2309,15 @@ bool StartClient(char* szCmdLine)
         }
     }
 
+#if defined(__ANDROID__)
+    // The login screen's version line: the app's own version, as no executable tells one here.
+    if (const std::string appVersion = Core::Platform::Android::AppVersion(); !appVersion.empty())
+    {
+        wcsncpy_s(m_ExeVersion, Core::Text::FromUtf8(appVersion).c_str(), _TRUNCATE);
+        wcscpy_s(lpszExeVersion, m_ExeVersion);
+    }
+#endif
+
     WriteStartupDiagnostics(lpszExeVersion, wVersion);
     g_ErrorReport.Write(L"> Content: %hs\r\n", contentRoot.c_str());
     InitializeDotNetBridge(DotNetBridge::TargetManagedSymbolSource());

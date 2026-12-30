@@ -46,3 +46,10 @@ body {
 	color: rgb(255, 255, 255);
 	background-color: rgba(0, 0, 0, 128);
 }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): small, and clear of the screen's rounded corners. */
+body.touch .line { display: none; }
+body.touch .ls-foot { position: absolute; bottom: 8dp; white-space: nowrap; font-size: 10dp; line-height: 13dp; color: #d8d0c0; font-effect: shadow(1dp 1dp black); }
+body.touch .ls-version { left: 12dp; }
+body.touch .ls-rights { right: 12dp; }

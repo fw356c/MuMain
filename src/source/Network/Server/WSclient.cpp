@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
@@ -982,6 +983,9 @@ void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
         CMultiLanguage::ConvertFromUtf8(CharactersClient[Data->Index].ID, Data->ID, MAX_USERNAME_SIZE);
         CharactersClient[Data->Index].ID[MAX_USERNAME_SIZE] = L'\0';
         CurrentProtocolState = RECEIVE_CREATE_CHARACTER_SUCCESS;
+        // The phone's selection always has somebody chosen: the new character, ready to enter.
+        if (Core::Input::Touch::IsEnabled())
+            SelectedHero = Data->Index;
         UI::LoginScene::CharacterCreated();
     }
     else if (Data->Result == 0)

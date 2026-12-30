@@ -91,10 +91,19 @@ private:
         Rml::String name;
         Rml::String guild;
         Rml::String klass;
+        // The touch layout's plate: its foot's middle, over the character's head; whether the character is the
+        // chosen one; whether it shows its name alone, for lack of room beside another; and its two lines' texts.
+        int footX = 0;
+        int footY = 0;
+        bool selected = false;
+        bool nameOnly = false;
+        Rml::String rank;
+        Rml::String touchLine;
     };
     struct BalloonListModel
     {
         std::vector<BalloonEntry> balloons;
+        bool touch = false;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, BalloonListModel& model);
     UI::RmlBridge::ThemedView<BalloonListModel> m_RmlView{"char_info_balloons",
@@ -102,6 +111,7 @@ private:
         {{"Data/Interface/RmlUi/char_info_balloon.rml"}}};
 
     void SyncRmlModel();
+    void SyncTouchPlates();
 };
 
 // Replaces CUIMng's old `CCharInfoBalloonMng m_CharInfoBalloonMng;` member, same convention as

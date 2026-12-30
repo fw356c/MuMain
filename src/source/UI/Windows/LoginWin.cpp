@@ -62,6 +62,19 @@ float LoginUIScaleRatio()
         return static_cast<int>(std::lround(value * ratio));
     }
 
+    // The server's name as the touch layout's title: without the brackets round it and what they say of its kind.
+    std::string TouchServerTitle(const std::string& title)
+    {
+        const size_t begin = title.find_first_not_of('[');
+        if (begin == std::string::npos)
+            return title;
+        const size_t end = title.find_first_of("(]", begin);
+        std::string name = title.substr(begin, end == std::string::npos ? end : end - begin);
+        while (!name.empty() && name.back() == ' ')
+            name.pop_back();
+        return name.empty() ? title : name;
+    }
+
     // The login panel's class while a credential field has the focus with the touch controls on (the themes' touch
     // layout moves the panel to the top of the screen then).
     constexpr const char* TypingClass = "typing";
@@ -211,9 +224,13 @@ void CLoginWin::SetPosition(int x, int y)
 	// No field repositioning here: both credential fields are RmlUi elements positioned by each
 	// theme's RCSS, so moving #panel carries them along.
 
-	// RmlUi panel origin: real window pixels, no scale conversion needed (RmlUi's Context already
-	// operates in real pixels; only the panel's own size/children are dp, scaled by RmlUi itself).
-	if (m_RmlView.Document())
+    // The touch layout places the panel itself (login.rcss).
+    if (Core::Input::Touch::IsEnabled())
+        return;
+
+    // RmlUi panel origin: real window pixels, no scale conversion needed (RmlUi's Context already
+    // operates in real pixels; only the panel's own size/children are dp, scaled by RmlUi itself).
+    if (m_RmlView.Document())
 	{
 		if (Rml::Element* panel = m_RmlView.Document()->GetElementById("panel"))
 		{
@@ -545,8 +562,10 @@ void CLoginWin::SyncRmlModel()
     }
 
     // Every frame: the cached title, copied only when it changed.
-    const std::string& serverNameUtf8 =
+    const bool touch = Core::Input::Touch::IsEnabled();
+    const std::string& fullTitle =
         g_ServerListManager->GetSelectServerTitleUtf8(Data::ServerList::ChannelNamePlace::Login);
+    const std::string serverNameUtf8 = touch ? TouchServerTitle(fullTitle) : fullTitle;
     if (m_RmlView.GetModel().serverName != serverNameUtf8)
     {
         m_RmlView.GetModel().serverName = serverNameUtf8;
@@ -567,9 +586,10 @@ void CLoginWin::SyncRmlModel()
     syncLabel(&LoginRmlModel::passwordLabel, "password_label", I18N::Game::Password);
     syncLabel(&LoginRmlModel::rememberMeLabel, "remember_me_label", I18N::Game::LoginRememberUsername);
     syncLabel(&LoginRmlModel::savePasswordLabel, "save_password_label", I18N::Game::LoginRememberPassword);
-    syncLabel(&LoginRmlModel::trustWarning, "trust_warning", I18N::Game::LoginTrustWarning);
+    syncLabel(&LoginRmlModel::trustWarning, "trust_warning",
+              touch ? I18N::Game::TouchTrustWarning : I18N::Game::LoginTrustWarning);
     syncLabel(&LoginRmlModel::okLabel, "ok_label", I18N::Game::OK);
-    syncLabel(&LoginRmlModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
+    syncLabel(&LoginRmlModel::cancelLabel, "cancel_label", touch ? I18N::Game::Back : I18N::Game::Cancel);
     syncLabel(&LoginRmlModel::enterLabel, "enter_label", I18N::Game::LoginEnter);
     syncLabel(&LoginRmlModel::showPasswordLabel, "show_password_label", I18N::Game::LoginShowPassword);
 }

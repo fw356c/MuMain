@@ -10,6 +10,11 @@
 	     here under the rest of the panel. -->
 	<div id="backdrop"></div>
 	<div id="panel">
+		<!-- The phone's window (char_make.rcss): its frame, title and close, and the portrait's box. -->
+		<div class="t-only t-frame"></div>
+		<div class="t-only t-title">{{touch_title}}</div>
+		<div class="t-only t-close" data-event-click="charmake_cancel_click"><div class="t-close-mark"></div></div>
+		<div class="t-only cm-portrait"></div>
 		<img id="preview" class="awaiting-frame"/>
 		<!-- Decorative backdrops (modern only) -- siblings, not parents, so nesting doesn't shift the
 		     existing #panel-relative positions of the real content below. -->
@@ -44,6 +49,18 @@
 			<div class="desc-line desc-line-2">{{desc_line2}}</div>
 		</div>
 
+		<!-- The phone's: the class in words over its attributes, and the empty name field's hint. -->
+		<div class="t-only cm-about">
+			<div class="cm-text">{{touch_description}}</div>
+			<div class="cm-stats">
+				<div class="cm-stat"><div class="cm-stat-name">{{stat_label0}}</div><div class="cm-stat-value">{{stat_value0}}</div></div>
+				<div class="cm-stat"><div class="cm-stat-name">{{stat_label1}}</div><div class="cm-stat-value">{{stat_value1}}</div></div>
+				<div class="cm-stat"><div class="cm-stat-name">{{stat_label2}}</div><div class="cm-stat-value">{{stat_value2}}</div></div>
+				<div class="cm-stat"><div class="cm-stat-name">{{stat_label3}}</div><div class="cm-stat-value">{{stat_value3}}</div></div>
+				<div class="cm-stat" data-if="dark_lord_extra"><div class="cm-stat-name">{{stat_label4}}</div><div class="cm-stat-value">25</div></div>
+			</div>
+		</div>
+
 		<!-- The name label is translated independently of each theme's field decoration. -->
 
 		<!-- Frame art behind the field; each theme positions/sizes both to agree. -->
@@ -58,8 +75,9 @@
 		     existed so C++ could position a native widget over this frame. -->
 		<input id="char_name" type="text" class="text-field char-make-name-field"
 		       data-value="char_name" autofocus/>
+		<div class="t-only cm-type" data-class-hidden="char_name != ''">{{touch_type_name}}</div>
 
-		<div id="btn_ok" class="btn btn-ok" data-event-click="charmake_ok_click"><span class="btn-text text-fit">{{ok_label}}</span></div>
+		<div id="btn_ok" class="btn btn-ok" data-event-click="charmake_ok_click"><span class="btn-text text-fit pc-only">{{ok_label}}</span><span class="t-only cm-create">{{touch_create}}</span></div>
 		<div id="btn_cancel" class="btn btn-cancel" data-event-click="charmake_cancel_click"><span class="btn-text text-fit">{{cancel_label}}</span></div>
 	</div>
 </body>

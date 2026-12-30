@@ -18,6 +18,9 @@ void SetRenderResolutionChoice(int choice);
 // The screen's short side in inches, 0 when the phone doesn't tell.
 float ScreenShortSideInches();
 
+// The app's version, such as "0.1.70"; empty when the phone doesn't tell.
+std::string AppVersion();
+
 // The phone's own tick for a touch, unless its settings turn it off.
 void TapFeedback();
 

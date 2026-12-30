@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "ServerSelWin.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Core/WindowSystem.h"
 #include "I18N/All.h"
@@ -48,6 +49,38 @@ bool CanDrawItalic()
     if (std::find(kLocalesWithoutItalic.begin(), kLocalesWithoutItalic.end(), current) != kLocalesWithoutItalic.end())
         return false;
     return UI::RmlBridge::ActiveThemeFontHasItalic(kLabelFontToken);
+}
+
+// The touch list's name of a channel: the button's text without what it says in parentheses.
+std::string ChannelNameWithoutDetails(const std::string& label)
+{
+    const size_t details = label.find(" (");
+    return details == std::string::npos || details == 0 ? label : label.substr(0, details);
+}
+
+// What the touch list says under a channel's name: whether it has PvP, and its VIP type.
+std::string ChannelDetails(const Data::ServerList::ServerListData& list,
+                           const Data::ServerList::ChannelSettings& channel)
+{
+    std::string details =
+        StringUtils::WideToNarrow(channel.pvp ? I18N::Game::TouchChannelPvp : I18N::Game::TouchChannelNoPvp);
+    const Data::ServerList::VipType* vip = channel.vip.empty() ? nullptr : list.FindVipType(channel.vip);
+    if (vip != nullptr)
+    {
+        const char* locale = I18N::GetCurrentLocale();
+        details += ", " + vip->name.Get(locale != nullptr ? locale : "");
+    }
+    return details;
+}
+
+// A channel's load in words for the touch list: the server list's text of a full one, else empty or how full.
+std::string ChannelLoadInWords(const std::string& loadText, int percent)
+{
+    if (!loadText.empty())
+        return loadText;
+    if (percent <= 0)
+        return StringUtils::WideToNarrow(I18N::Game::TouchServerEmpty);
+    return std::to_string(percent) + "%";
 }
 
 // The segments of a server row's bar its load text covers as laid out; none while the row isn't laid out yet.
@@ -120,6 +153,9 @@ void CServerSelWin::BindRmlModel(Rml::DataModelConstructor& c, ServerSelRmlModel
     auto server = c.RegisterStruct<ServerEntry>();
     server.RegisterMember("label", &ServerEntry::label);
     server.RegisterMember("load_text", &ServerEntry::loadText);
+    server.RegisterMember("touch_name", &ServerEntry::touchName);
+    server.RegisterMember("touch_detail", &ServerEntry::touchDetail);
+    server.RegisterMember("touch_load", &ServerEntry::touchLoad);
     server.RegisterMember("index", &ServerEntry::index);
     server.RegisterMember("color", &ServerEntry::color);
     server.RegisterMember("load_color", &ServerEntry::loadColor);
@@ -151,6 +187,13 @@ void CServerSelWin::BindRmlModel(Rml::DataModelConstructor& c, ServerSelRmlModel
     c.Bind("pvp_notice_line2", &model.pvpNoticeLine2);
 
     c.Bind("description_text", &model.descriptionText);
+
+    model.touch = Core::Input::Touch::IsEnabled();
+    model.touchTitle = StringUtils::WideToNarrow(I18N::Game::TouchChooseServer);
+    model.touchHint = StringUtils::WideToNarrow(I18N::Game::TouchChannelHint);
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_title", &model.touchTitle);
+    c.Bind("touch_hint", &model.touchHint);
 
     c.BindEventCallback("serversel_select_group",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -235,6 +278,10 @@ void CServerSelWin::UpdateDisplay()
         }
     }
     FillSizers(model, shownGroups);
+
+    // The touch list opens on its first group: the channels are there to tap at once.
+    if (Core::Input::Touch::IsEnabled() && m_iSelectServerBtnIndex == -1 && !model.groups.empty())
+        m_iSelectServerBtnIndex = model.groups.front().btnPos;
 
     model.servers.clear();
     model.descriptionText.clear();
@@ -347,6 +394,12 @@ CServerSelWin::ServerEntry CServerSelWin::MakeServerEntry(const CServerInfo& ser
     ServerEntry entry;
     entry.label = g_ServerListManager->GetServerButtonName(*m_pSelectServerGroup, serverInfo.m_iIndex);
     entry.loadText = g_ServerListManager->GetServerLoadText(serverInfo);
+    if (Core::Input::Touch::IsEnabled())
+    {
+        entry.touchName = ChannelNameWithoutDetails(entry.label);
+        entry.touchDetail = ChannelDetails(g_ServerListManager->GetServerList(), serverInfo.m_channel);
+        entry.touchLoad = ChannelLoadInWords(entry.loadText, serverInfo.m_iPercent);
+    }
     if (const auto covered = m_coveredByLoadText.find(entry.loadText); covered != m_coveredByLoadText.end())
     {
         entry.textFrom = covered->second.first;
@@ -553,6 +606,12 @@ void CServerSelWin::FitLoadTexts()
     Rml::ElementDocument* document = m_RmlView.Document();
     if (document == nullptr || !IsVisible())
         return;
+    // The touch list writes the load beside its bar, not on it.
+    if (Core::Input::Touch::IsEnabled())
+    {
+        m_fitPending = false;
+        return;
+    }
     // The rows are built from `servers` by RmlUi's next update, at the end of the frame: until then
     // the document has the rows of the last list, or none, and they say nothing about the new ones.
     if (m_RmlView.IsDirty("servers"))

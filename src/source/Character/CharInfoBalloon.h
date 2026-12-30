@@ -9,6 +9,8 @@
 
 #include "Render/Sprites/Sprite.h"
 
+#include <string>
+
 #include "Engine/Object/ZzzInfomation.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzObject.h"
@@ -57,6 +59,9 @@ public:
     const wchar_t* GetName() const { return m_szName; }
     const wchar_t* GetGuildText() const { return m_szGuild; }
     const wchar_t* GetClassText() const { return m_szClass; }
+    // The touch layout's texts: the guild rank only when there is one, and the class with its level in words.
+    bool HasGuildRank() const;
+    std::wstring GetTouchLine() const;
     BalloonNameStatus GetNameStatus() const
     {
         return m_eNameStatus;

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "CharSelMainWin.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "Character/CharMakeWin.h"
@@ -160,6 +161,8 @@ void CCharSelMainWin::BindRmlModel(Rml::DataModelConstructor& c, CharSelMainRmlM
     c.Bind("create_disabled", &model.createDisabled);
     c.Bind("connect_disabled", &model.connectDisabled);
     c.Bind("delete_disabled", &model.deleteDisabled);
+    c.Bind("nothing_selected", &model.nothingSelected);
+    c.Bind("pick_hint", &model.pickHint);
     c.Bind("account_block_hidden", &model.accountBlockHidden);
     c.Bind("account_block_line1", &model.accountBlockLine1);
     c.Bind("account_block_line2", &model.accountBlockLine2);
@@ -352,6 +355,7 @@ void CCharSelMainWin::SyncRmlModel()
     syncBool(&CharSelMainRmlModel::createDisabled, "create_disabled", !m_bCreateEnabled);
     syncBool(&CharSelMainRmlModel::connectDisabled, "connect_disabled", !m_bConnectEnabled);
     syncBool(&CharSelMainRmlModel::deleteDisabled, "delete_disabled", !m_bDeleteEnabled);
+    syncBool(&CharSelMainRmlModel::nothingSelected, "nothing_selected", !m_bConnectEnabled && HasLiveCharacter());
     syncBool(&CharSelMainRmlModel::accountBlockHidden, "account_block_hidden", !m_bAccountBlockItem);
 
     SyncRmlLabels();
@@ -370,7 +374,9 @@ void CCharSelMainWin::SyncRmlLabels()
     };
     syncLabel(&CharSelMainRmlModel::createLabel, "create_label", I18N::Game::Create);
     syncLabel(&CharSelMainRmlModel::menuLabel, "menu_label", I18N::Game::Menu);
-    syncLabel(&CharSelMainRmlModel::connectLabel, "connect_label", I18N::Game::Connect);
+    syncLabel(&CharSelMainRmlModel::connectLabel, "connect_label",
+              Core::Input::Touch::IsEnabled() ? I18N::Game::TouchPlay : I18N::Game::Connect);
+    syncLabel(&CharSelMainRmlModel::pickHint, "pick_hint", I18N::Game::TouchPickCharacter);
     syncLabel(&CharSelMainRmlModel::deleteLabel, "delete_label", I18N::Game::Delete);
     syncLabel(&CharSelMainRmlModel::accountBlockLine1, "account_block_line1", I18N::Game::ThisAccountIsItemBlocked);
     syncLabel(&CharSelMainRmlModel::accountBlockLine2, "account_block_line2", I18N::Game::PleaseCheckOnHttpMuonlineWebzenComSite);

@@ -119,6 +119,10 @@ private:
         // of a full or overloaded server, which the button shows on the load bar's line instead of the bar.
         Rml::String label;
         Rml::String loadText;
+        // The touch list's row: the channel's name alone, what it is ("No PvP, Gold") and its load in words.
+        Rml::String touchName;
+        Rml::String touchDetail;
+        Rml::String touchLoad;
         int index = 0; // position within the selected group's server list (CServerGroup::GetServerInfo(i))
         // From CServerListManager::GetServerButtonColor.
         ColorEntry color;
@@ -161,6 +165,11 @@ private:
         Rml::String pvpNoticeLine0, pvpNoticeLine1, pvpNoticeLine2;
 
         Rml::String descriptionText;
+
+        // The touch layout, on a phone only.
+        bool touch = false;
+        Rml::String touchTitle;
+        Rml::String touchHint;
     };
     static ColorEntry MakeColorEntry(const Data::ServerList::ButtonColor& color);
     // The texts the buttons are sized by (ServerSelRmlModel::sizerNames), of the groups shown.
