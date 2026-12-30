@@ -46,6 +46,11 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'org.mumain.client'
+        // A test build beside the installed game: -PmuAppIdSuffix=.teste gives it an id of its own, so it neither replaces
+        // the game nor touches its data. Without the property (every CI build) the id never changes.
+        if (project.findProperty('muAppIdSuffix')) {
+            applicationIdSuffix project.findProperty('muAppIdSuffix')
+        }
         // SDL's GPU device needs Vulkan, which Android has from API 24.
         minSdk 24
         targetSdk 35

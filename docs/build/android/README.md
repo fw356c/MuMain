@@ -56,6 +56,10 @@ The APK is `android/app/build/outputs/apk/release/app-release.apk`, signed with 
 `MU_KEYSTORE_FILE` and its passwords name, see Updates). The
 `Season 2 Android build` workflow does the same on GitHub Actions and uploads the APK.
 
+To test a branch on a phone that has the game: `./gradlew assembleRelease -PmuAppIdSuffix=.teste` builds the app under an
+id of its own, so it installs beside the game (whose signing key is the CI's) and leaves its login and data alone:
+`adb install -r app/build/outputs/apk/release/app-release.apk`. A local build carries the whole game and has no update check.
+
 NDK 27 does not work: its libc++ fails on RmlUi's `std::make_shared` of a `Calculation::Node`.
 
 ## Brand
