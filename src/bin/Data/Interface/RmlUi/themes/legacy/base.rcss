@@ -797,6 +797,8 @@ body.touch .t-title, #panel.t-win .window-shell-header-title {
 	font-effect: shadow(1dp 1dp black);
 	pointer-events: none;
 }
+/* The item windows' own titles in the same gold, but the ones whose colour says something. */
+body.touch #title:not(.locked):not(.withdraw-only) { color: token(touch-title); }
 /* A button of a touch window: bronze, 44dp for a thumb. .primary the window's main one, .danger what deletes or
    leaves, .disabled one which does nothing now. */
 body.touch .t-btn {

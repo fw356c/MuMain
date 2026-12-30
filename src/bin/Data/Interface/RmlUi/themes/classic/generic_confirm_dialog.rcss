@@ -443,3 +443,43 @@
 .scroll-pane scrollbarvertical sliderarrowinc { decorator: image(gcd-scroll-down); }
 .scroll-pane scrollbarvertical sliderarrowdec:active,
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): a wider box with stone buttons of 44dp, and the keypad's cells
+   44dp too. */
+body.touch #panel { width: 320dp; margin-left: -160dp; top: 84dp; }
+body.touch #panel.portrait { top: 60dp; }
+body.touch .gcd-header-title { top: 14dp; height: 20dp; line-height: 20dp; font-size: 15dp; }
+body.touch #panel .gcd-body { margin: 44dp 24dp 74dp 24dp; }
+body.touch .gcd-line { font-size: 13dp; line-height: 19dp; min-height: 19dp; }
+body.touch .gcd-text-col { max-height: 260dp; }
+body.touch #panel .btn.gcd-btn-primary, body.touch #panel .btn.gcd-btn-secondary, body.touch #panel .btn.gcd-btn-cancel {
+	box-sizing: border-box;
+	width: 130dp;
+	height: 44dp;
+	line-height: 42dp;
+	bottom: 16dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: transparent;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	image-color: #ffffff;
+	filter: none;
+	font-size: 13dp;
+	font-weight: bold;
+	color: token(touch-text);
+}
+body.touch #panel .btn.gcd-btn-primary { left: 24dp; border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
+body.touch #panel .btn.gcd-btn-primary.solo { left: 95dp; }
+body.touch #panel .btn.gcd-btn-secondary, body.touch #panel .btn.gcd-btn-cancel { left: 166dp; }
+body.touch #panel .btn.gcd-btn-primary.triple, body.touch #panel .btn.gcd-btn-secondary.triple, body.touch #panel .btn.gcd-btn-cancel.triple { width: 88dp; }
+body.touch #panel .btn.gcd-btn-primary.triple { left: 22dp; }
+body.touch #panel .btn.gcd-btn-secondary.triple { left: 116dp; }
+body.touch #panel .btn.gcd-btn-cancel.triple { left: 210dp; }
+body.touch #panel.three-buttons { width: 320dp; margin-left: -160dp; }
+body.touch #panel .btn.gcd-btn-primary:active, body.touch #panel .btn.gcd-btn-secondary:active, body.touch #panel .btn.gcd-btn-cancel:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+body.touch .gcd-input-row { margin-top: 8dp; }
+body.touch .gcd-input-field { width: 240dp; height: 40dp; line-height: 38dp; padding: 0 10dp; border: 1dp token(touch-rim); border-radius: 4dp; background-color: #0b0a09; font-size: 14dp; color: token(touch-text); }
+body.touch .gcd-keypad-grid { width: 260dp; }
+body.touch .btn.gcd-keypad-btn, body.touch .btn.gcd-keypad-delete { width: 44dp; height: 44dp; line-height: 40dp; margin: 0 4dp 6dp 4dp; font-size: 16dp; }
+body.touch .gcd-keypad-display { width: 120dp; height: 28dp; line-height: 28dp; font-size: 16dp; }

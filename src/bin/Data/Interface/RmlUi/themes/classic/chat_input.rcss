@@ -74,3 +74,25 @@
 	background-color: rgba(128, 51, 51, 51);
 	pointer-events: none;
 }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the message and the whisper target as two fields of 44dp,
+   wider than the slot and centred on it. */
+body.touch #panel { width: 400dp; height: 44dp; margin-left: -200dp; }
+body.touch #panel.workspace-placed { margin-left: -60dp; margin-top: -4dp; }
+body.touch #btn_type_0, body.touch #btn_type_1 { display: none; }
+body.touch .cib-chat-field, body.touch .cib-whisper-field {
+	box-sizing: border-box;
+	top: 0;
+	height: 44dp;
+	line-height: 42dp;
+	padding: 0 10dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: rgba(11, 10, 9, 235);
+	font-size: 13dp;
+	color: token(touch-text);
+}
+body.touch .cib-chat-field { left: 0; width: 284dp; }
+body.touch .cib-whisper-field { left: 290dp; width: 110dp; color: token(touch-text-muted); }
+body.touch #whisper_block { left: 290dp; top: 0; width: 110dp; height: 44dp; border-radius: 4dp; }

@@ -132,3 +132,10 @@
 .rl-won[rarity="4"] .rl-won-bar { background-color: #e4ae39; }
 .rl-won[rarity="3"] { border-color: #6a2a72; }
 .rl-won[rarity="4"] { border-color: #8a6a24; }
+
+/* --- Touch ------------------------------------------------------------------------------------ */
+/* With the touch controls on (body.touch, never on a PC): the phone's stone buttons, 44 high. */
+body.touch .rl-btn { box-sizing: border-box; top: 206px; height: 44px; border: 1px token(touch-rim); border-radius: 4px; decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%); color: token(touch-text); font-weight: bold; }
+body.touch .rl-btn:active { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+body.touch .rl-btn.disabled { opacity: 0.45; color: token(touch-text); }
+body.touch #rl_spin { border-color: token(touch-rim-on); decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%); color: #ffffff; }
