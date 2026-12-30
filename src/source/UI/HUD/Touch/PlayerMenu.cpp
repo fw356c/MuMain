@@ -212,7 +212,7 @@ void RunCommand(PlayerCommand command, int characterIndex)
         // The name goes in the chat line's whisper field, and the chat line opens for the message.
         window->CommandWhisper(player);
         if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHATINPUTBOX))
-            Core::Input::Touch::PressKey(VK_RETURN);
+            Core::Input::Touch::PressKeyNextFrame(VK_RETURN);
         break;
     case PlayerCommand::Guild:
         window->CommandGuild(player);

@@ -307,7 +307,7 @@ bool ItemPopover::TakesWindowMouseInput()
     if (m_pendingBack)
     {
         m_pendingBack = false;
-        Core::Input::Touch::PressKey(VK_ESCAPE);
+        Core::Input::Touch::PressKeyNextFrame(VK_ESCAPE);
     }
 
     if (m_pendingCancel)

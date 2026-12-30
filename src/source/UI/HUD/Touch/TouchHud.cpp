@@ -14,6 +14,7 @@
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/SkillList.h"
+#include "UI/HUD/Touch/BackButton.h"
 #include "UI/HUD/Touch/PlayerMenu.h"
 #include "UI/HUD/Touch/TouchActions.h"
 #include "UI/HUD/Touch/TouchCombo.h"
@@ -45,6 +46,7 @@ using mu::ui::window::SkillCellEntry;
 constexpr const char* ControlAttribute = "data-touch";
 constexpr const char* ControlIdPrefix = "touch_";
 constexpr const char* PressedClass = "pressed";
+constexpr const char* BackButtonId = "touch_back";
 // The icon decorator of a hotkey without a skill (CSkillList::GetHotKeyIconDecorator), and the arc
 // place of its hidden button.
 constexpr const char* NoIcon = "none";
@@ -219,6 +221,9 @@ int TouchHud::ControlAt(float x, float y)
     Rml::ElementDocument* document = VisibleDocument();
     if (document == nullptr)
         return -1;
+    if (Rml::Element* back = document->GetElementById(BackButtonId);
+        back != nullptr && IsPressedThroughBackdrop(*back, {x, y}))
+        return static_cast<int>(TouchControl::Back);
     Rml::Element* element = document->GetContext()->GetElementAtPoint({x, y});
     for (; element != nullptr && element != document; element = element->GetParentNode())
     {

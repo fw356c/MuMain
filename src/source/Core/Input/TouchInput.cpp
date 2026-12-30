@@ -12,6 +12,8 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <utility>
+#include <vector>
 
 namespace Core::Input::Touch
 {
@@ -228,6 +230,7 @@ struct TouchState
     IControlProvider* provider = nullptr;
     std::array<ControlFinger, MaxControlFingers> controlFingers{};
     int settingsHeight = 0;
+    std::vector<int> nextFrameKeys;
 };
 
 TouchState g_touch;
@@ -412,6 +415,8 @@ void BeginFrame()
 {
     if (!IsEnabled())
         return;
+    for (const int key : std::exchange(g_touch.nextFrameKeys, {}))
+        PressKey(key);
     g_touch.recognizer->Update(NowMs());
     if (g_touch.provider != nullptr)
         g_touch.provider->Tick();
@@ -462,5 +467,11 @@ void PressKey(int virtualKey)
     event.type = SDL_EVENT_KEY_UP;
     event.key.down = false;
     g_touch.host->Deliver(event);
+}
+
+void PressKeyNextFrame(int virtualKey)
+{
+    if (IsEnabled())
+        g_touch.nextFrameKeys.push_back(virtualKey);
 }
 } // namespace Core::Input::Touch

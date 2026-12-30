@@ -79,4 +79,7 @@ void OnPhysicalMouse();
 // Sends one press and release of a key, as a keyboard would, through the same route as the
 // touch controls' mouse events. A key the game reads by virtual-key code (VK_*, 'A'..'Z', '0'..'9').
 void PressKey(int virtualKey);
+// The same from the windows' own work: the keys were read for this frame already and are forgotten at its end, so
+// the press waits for the next frame's BeginFrame().
+void PressKeyNextFrame(int virtualKey);
 } // namespace Core::Input::Touch

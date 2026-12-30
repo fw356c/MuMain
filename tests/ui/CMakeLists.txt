@@ -488,6 +488,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME touch_back_button_tests
+    SOURCES
+        test_touch_back_button.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient mu_test_rml_layout_fixture
+)
+
+mu_add_test(
     NAME npc_window_handler_tests
     SOURCES
         test_npc_window_handlers.cpp
