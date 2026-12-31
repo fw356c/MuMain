@@ -31,6 +31,10 @@ struct HeldItemMove
 // Asks the server to do the move. Returns false when the request was not sent.
 bool SendHeldItemMove(const HeldItemMove& move);
 
+// Moves `item` of `source` to the first free squares of `target`. Returns true when the move was sent.
+bool AutoMoveItem(mu::ui::window::CInventoryCtrl* source, STORAGE_TYPE sourceType, ITEM* item,
+                  mu::ui::window::CInventoryCtrl* target, STORAGE_TYPE targetType);
+
 // Moves the item under the cursor in `source` to the first free squares of
 // `target`, the way a right-click moves an item between two open windows.
 // `accepts` decides whether the item may move there. Returns true when the

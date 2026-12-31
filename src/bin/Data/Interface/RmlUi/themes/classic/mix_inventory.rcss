@@ -300,6 +300,8 @@ body.touch #panel.slot-contain:not(.long-text) .mix-advice { margin-top: calc(4p
 }
 #btn_mix_back { left: 32px; }
 #btn_mix_touch { left: 114px; }
+/* Without Back: in the middle, under the grid. */
+#btn_mix_touch.alone { left: 73px; }
 .mix-touch-btn.primary {
 	border-color: #ffe08a;
 	decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%);
@@ -312,7 +314,11 @@ body.touch #panel.slot-contain:not(.long-text) .mix-advice { margin-top: calc(4p
 body.touch #panel.long-text .mix-touch-btn { top: 380px; }
 body.touch #panel.long-text #btn_mix_touch { left: 56px; }
 
-/* What went wrong as Back returned the items, in the lists' place. */
+/* What the machine does and costs, apart from the recipe's lines. */
+.mix-touch-lines { margin-top: calc(4px * var(--root-scale)); }
+.mix-touch-lines .mix-kind.loss { color: rgb(255, 110, 80); }
+
+/* What went wrong or how the combination ended, in the lists' place. */
 .mix-touch-notice {
 	position: absolute;
 	left: 32px;
@@ -320,9 +326,13 @@ body.touch #panel.long-text #btn_mix_touch { left: 56px; }
 	width: calc(160px * var(--root-scale));
 	line-height: calc(13px * var(--root-scale));
 	font-weight: bold;
-	color: rgb(255, 90, 60);
+	color: #e8ddc4;
 	pointer-events: none;
 }
+.mix-touch-notice.error { color: rgb(255, 110, 80); }
+.mix-touch-notice.good { color: rgb(110, 235, 110); }
+/* In the tall window the lists stand lower. */
+body.touch #panel.long-text .mix-touch-notice { left: 20px; top: 205px; }
 
 /* The choice of the kind of combination: three wide buttons. The grid keeps its place, unseen. */
 body.touch #panel.choosing #item_grid, body.touch #panel.choosing #item_grid_counts, body.touch #panel.choosing #item_view { visibility: hidden; }

@@ -7,8 +7,8 @@ namespace UI::Inventory::Touch
 namespace
 {
 constexpr std::array<std::string_view, static_cast<std::size_t>(ItemAction::Count)> ActionNames = {
-    "use", "shortcut", "shortcut_slot", "shortcut_back", "apply", "equip",    "unequip",
-    "buy", "sell",     "deposit",       "move",          "drop",  "transfer", "change_price",
+    "use",  "shortcut", "shortcut_slot", "shortcut_back", "apply",    "equip",        "unequip",      "buy",
+    "sell", "deposit",  "move",          "drop",          "transfer", "transfer_all", "change_price",
 };
 
 void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& actions)
@@ -17,7 +17,7 @@ void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& action
         actions.push_back(ItemAction::Use);
     if (facts.shortcutable && facts.rightClickFree)
         actions.push_back(ItemAction::Shortcut);
-    if (facts.appliesToItems)
+    if (facts.appliesToItems && facts.rightClickFree)
         actions.push_back(ItemAction::Apply);
     if (facts.equippable && facts.rightClickFree)
         actions.push_back(ItemAction::Equip);
@@ -27,6 +27,8 @@ void AddInventoryActions(const ItemFacts& facts, std::vector<ItemAction>& action
         actions.push_back(ItemAction::Deposit);
     if (TransferTargetFor(facts) != TransferTarget::None)
         actions.push_back(ItemAction::Transfer);
+    if (TransferTargetFor(facts) == TransferTarget::Mix && facts.mixTakesAll)
+        actions.push_back(ItemAction::TransferAll);
     actions.push_back(ItemAction::Move);
     if (facts.dropAllowed)
         actions.push_back(ItemAction::Drop);

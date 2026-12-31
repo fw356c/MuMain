@@ -45,6 +45,8 @@ struct ItemBankRmlModel
     std::vector<ItemBankRowEntry> rows;
     std::vector<ItemBankButtonEntry> buttons;
 
+    // The touch controls are on: larger texts.
+    bool touch = false;
     // With the touch controls on, the item page's amount: a field that opens the phone's number keyboard, quick
     // steps (1, 10, all) and withdraw / deposit buttons for that amount.
     bool touchAmount = false;

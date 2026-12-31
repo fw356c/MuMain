@@ -88,6 +88,9 @@ public:
 public:
     const StrengthenItem GetItemType(int type);
     const HARMONYJEWELOPTION& GetHarmonyJewelOptionInfo(int type, int option);
+    // The option's name for a tooltip: the file's, in the data's language, on a PC; in the interface's language with
+    // the touch controls on.
+    const wchar_t* GetOptionName(int type, int option);
     void GetStrengthenCapability(StrengthenCapability* pitemSC, const ITEM* pitem, const int index);
 
 public:

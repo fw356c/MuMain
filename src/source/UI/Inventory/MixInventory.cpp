@@ -5,6 +5,7 @@
 #include "UI/Inventory/MixInventory.h"
 #include "UI/Inventory/HeldItemPlacement.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
@@ -131,6 +132,27 @@ bool IsChaosGoblinMix(int mixType)
            mixType == SEASON3A::MIXTYPE_GOBLIN_ADD380;
 }
 
+// The castle's tax the machine adds to the zen, in percent. A PC shows it for every machine and player, as it always
+// did; the touch layout shows what the server takes (GameLogic/Items/CraftingBonus.h).
+int ShownTaxRate(int mixType)
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return g_nChaosTaxRate;
+    return GameLogic::Crafting::ChargedTaxRate(g_nChaosTaxRate, IsChaosGoblinMix(mixType),
+                                               GameLogic::Crafting::CurrentCraftingBonus());
+}
+
+int CountItemsOfType(CInventoryCtrl& grid, int type)
+{
+    int count = 0;
+    for (size_t i = 0; i < grid.GetNumberOfItems(); ++i)
+    {
+        if (grid.GetItem(static_cast<int>(i))->Type == type)
+            ++count;
+    }
+    return count;
+}
+
 // The kind of a part of the bonus line, as the theme colours it.
 const char* BonusPartKind(GameLogic::Crafting::CraftingBonusPart::Kind kind)
 {
@@ -204,6 +226,7 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("touch_back_ready", &model.touchBackReady);
     c.Bind("touch_back_label", &model.touchBackLabel);
     c.Bind("touch_notice", &model.touchNotice);
+    c.Bind("touch_notice_kind", &model.touchNoticeKind);
     c.Bind("mix_visible", &model.mixVisible);
     c.Bind("mix_locked", &model.mixLocked);
     c.Bind("mix_tooltip", &model.mixTooltip);
@@ -244,6 +267,7 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("advice_lines", &model.adviceLines);
     c.Bind("description_lines", &model.descriptionLines);
     c.Bind("descriptions_lowered", &model.descriptionsLowered);
+    c.Bind("touch_lines", &model.touchLines);
 
     c.Bind("show_socket_prompt", &model.showSocketPrompt);
     c.Bind("socket_prompt_text", &model.socketPromptText);
@@ -282,7 +306,7 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
             // Mirrors the old BtnProcess()'s MIX_FINISHED gate (native button was
             // simply not rendered/updated in that state; the RmlUi button is hidden
             // via mix_visible for the same reason, this is defense in depth).
-            if (GetMixState() == MIX_FINISHED || m_ChoosingType || m_Returner.IsRunning())
+            if (GetMixState() == MIX_FINISHED || m_ChoosingType || m_Returner.IsRunning() || m_Filler.IsRunning())
                 return;
             Mix();
         });
@@ -363,7 +387,8 @@ void CMixInventory::OpeningProcess()
     SetMixState(mu::ui::window::CMixInventory::MIX_READY);
     m_ChoosingType = false;
     m_Returner.Stop();
-    m_ReturnNotice = nullptr;
+    m_Filler.Stop();
+    ClearNotice();
 
     if (g_MixRecipeMgr.GetMixInventoryType() == SEASON3A::MIXTYPE_GOBLIN_NORMAL)
     {
@@ -379,7 +404,8 @@ bool CMixInventory::ClosingProcess()
 {
     if (g_pMixInventory->GetInventoryCtrl()->GetNumberOfItems() > 0 || CInventoryCtrl::GetPickedItem() != NULL)
     {
-        g_pSystemLogBox->AddText(I18N::Game::CloseInventoryAfterMovingYourItemsInTheInventory, mu::ui::window::TYPE_ERROR_MESSAGE);
+        Report(Core::Input::Touch::IsEnabled() ? I18N::Game::TouchMixTakeOutFirst
+                                               : I18N::Game::CloseInventoryAfterMovingYourItemsInTheInventory);
         return false;
     }
 
@@ -417,7 +443,7 @@ bool CMixInventory::ClosingProcess()
 void CMixInventory::ShowTypeChoice()
 {
     m_ChoosingType = true;
-    m_ReturnNotice = nullptr;
+    ClearNotice();
     // After a finished mix the machine is ready for the next one.
     SetMixState(MIX_READY);
 }
@@ -437,11 +463,11 @@ bool CMixInventory::StepBack()
         !IsChaosGoblinMix(g_MixRecipeMgr.GetMixInventoryType()))
         return false;
     // A mix or a move the server hasn't answered yet, or the items on their way: Back waits, and closes nothing.
-    if (GetMixState() == MIX_REQUESTED || m_Returner.IsRunning() || EquipmentItem)
+    if (GetMixState() == MIX_REQUESTED || m_Returner.IsRunning() || m_Filler.IsRunning() || EquipmentItem)
         return true;
     if (CInventoryCtrl::GetPickedItem() != nullptr)
         CInventoryCtrl::BackupPickedItem();
-    m_ReturnNotice = nullptr;
+    ClearNotice();
     m_Returner.Start();
     UpdateReturn();
     return true;
@@ -450,11 +476,6 @@ bool CMixInventory::StepBack()
 void CMixInventory::UpdateReturn()
 {
     using Result = UI::Inventory::Touch::MixReturner::Result;
-    const size_t machineItems = m_pNewInventoryCtrl->GetNumberOfItems();
-    const size_t inventoryItems = g_pMyInventory->GetInventoryCtrl()->GetNumberOfItems();
-    if (m_ReturnNotice != nullptr && (machineItems != m_NoticeMachineItems || inventoryItems != m_NoticeInventoryItems))
-        m_ReturnNotice = nullptr;
-
     const std::optional<Result> result = m_Returner.Tick();
     if (!result)
         return;
@@ -463,9 +484,96 @@ void CMixInventory::UpdateReturn()
         ShowTypeChoice();
         return;
     }
-    m_ReturnNotice = *result == Result::NoRoom ? I18N::Game::TouchMixNoRoom : I18N::Game::TouchMixReturnStopped;
-    m_NoticeMachineItems = machineItems;
-    m_NoticeInventoryItems = inventoryItems;
+    Report(*result == Result::NoRoom ? I18N::Game::TouchMixNoRoom : I18N::Game::TouchMixReturnStopped);
+}
+
+void CMixInventory::Report(const std::wstring& text)
+{
+    if (Core::Input::Touch::IsEnabled())
+        m_Notice = {text, Notice::Kind::Error};
+    else
+        g_pSystemLogBox->AddText(text.c_str(), mu::ui::window::TYPE_ERROR_MESSAGE);
+}
+
+void CMixInventory::ClearNotice()
+{
+    m_Notice = {};
+}
+
+void CMixInventory::ShowResult(bool succeeded, const std::wstring& text)
+{
+    if (!Core::Input::Touch::IsEnabled() || !IsVisible())
+        return;
+    const wchar_t* plain = succeeded ? I18N::Game::ChaosCombinationHasSucceeded : I18N::Game::ChaosCombinationHasFailed;
+    m_Notice = {text.empty() ? std::wstring(plain) : text, succeeded ? Notice::Kind::Good : Notice::Kind::Error};
+}
+
+void CMixInventory::UpdateNotice()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    const bool handBusy = CInventoryCtrl::GetPickedItem() != nullptr;
+    if (handBusy && !m_HandWasBusy)
+        ClearNotice();
+    m_HandWasBusy = handBusy;
+    // Several combinations in one visit: on a PC the window is closed and opened again for the next.
+    if (GetMixState() == MIX_FINISHED && !handBusy && !EquipmentItem && m_pNewInventoryCtrl->GetNumberOfItems() == 0)
+        SetMixState(MIX_READY);
+}
+
+std::wstring CMixInventory::NoticeText() const
+{
+    std::wstring text = m_Notice.text;
+    const bool finished = m_iMixState == MIX_FINISHED && m_pNewInventoryCtrl->GetNumberOfItems() > 0;
+    // The Elpis tells how many of the gemstones became jewels: the result alone only says whether any did.
+    if (finished && m_Notice.kind == Notice::Kind::Good && m_RefinedGemstones > 0 &&
+        g_MixRecipeMgr.GetMixInventoryType() == SEASON3A::MIXTYPE_ELPIS)
+    {
+        wchar_t counted[128] = {};
+        mu_swprintf(counted, I18N::Game::TouchMixGemstonesRefined,
+                    CountItemsOfType(*m_pNewInventoryCtrl, ITEM_JEWEL_OF_HARMONY), m_RefinedGemstones);
+        text = counted;
+    }
+    if (finished)
+    {
+        if (!text.empty())
+            text += L' ';
+        text += I18N::Game::TouchMixTakeOut;
+    }
+    return text;
+}
+
+bool CMixInventory::TakesAllOf(ITEM* item)
+{
+    return Core::Input::Touch::IsEnabled() && item != nullptr && item->Type == ITEM_GEMSTONE &&
+           g_MixRecipeMgr.GetMixInventoryType() == SEASON3A::MIXTYPE_ELPIS && !m_Filler.IsRunning() &&
+           TakesItem(item) && CountItemsOfType(*g_pMyInventory->GetInventoryCtrl(), item->Type) > 1;
+}
+
+void CMixInventory::PlaceAllOf(const ITEM& item)
+{
+    ClearNotice();
+    m_Filler.Start(item.Type);
+}
+
+void CMixInventory::FollowLayout()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    const auto& model = m_RmlView.GetModel();
+    const bool tall = !model.descriptionLines.empty() || model.showSocketList || model.showSocketPrompt;
+    if (tall != m_TallLayout)
+    {
+        m_TallLayout = tall;
+        // The document takes the class over with its next update, so this frame would still measure the old size.
+        constexpr int FramesUntilLaidOut = 2;
+        m_FramesToPlace = FramesUntilLaidOut;
+    }
+    if (m_FramesToPlace > 0)
+    {
+        --m_FramesToPlace;
+        UI::Placement::Invalidate();
+    }
 }
 
 bool CMixInventory::IsTakingItems() const
@@ -525,6 +633,9 @@ bool CMixInventory::Update()
         if (m_iMixEffectTimer > 0)
             m_iMixEffectTimer -= REFERENCE_FRAME_STEP;
         UpdateReturn();
+        if (m_Filler.Tick())
+            Report(I18N::Game::TouchMixFillStopped);
+        UpdateNotice();
         CheckMixInventory();
         RefreshSocketOptions();
     }
@@ -617,6 +728,7 @@ void CMixInventory::SyncRmlModel()
     SyncTouchModel();
     SyncMixContentModel();
     SyncSocketListModel();
+    FollowLayout();
 }
 
 void CMixInventory::SyncTouchModel()
@@ -645,13 +757,58 @@ void CMixInventory::SyncTouchModel()
     SyncField(binder, &Model::touchMixLabel, "touch_mix_label",
               goblin ? narrow(I18N::Game::TouchMixCombine) : m_RmlView.GetModel().mixTooltip);
     SyncField(binder, &Model::touchMixReady, "touch_mix_ready",
-              IsTakingItems() && g_MixRecipeMgr.IsReadyToMix() == TRUE);
+              IsTakingItems() && !m_Filler.IsRunning() && g_MixRecipeMgr.IsReadyToMix() == TRUE);
     SyncField(binder, &Model::touchBack, "touch_back", goblin && !m_ChoosingType);
     SyncField(binder, &Model::touchBackReady, "touch_back_ready",
-              GetMixState() != MIX_REQUESTED && !m_Returner.IsRunning());
+              GetMixState() != MIX_REQUESTED && !m_Returner.IsRunning() && !m_Filler.IsRunning());
     SyncField(binder, &Model::touchBackLabel, "touch_back_label", narrow(I18N::Game::TouchBack));
-    SyncField(binder, &Model::touchNotice, "touch_notice",
-              m_ReturnNotice != nullptr ? narrow(m_ReturnNotice) : Rml::String());
+    SyncField(binder, &Model::touchNotice, "touch_notice", narrow(NoticeText().c_str()));
+    const char* noticeKind = "";
+    if (m_Notice.kind == Notice::Kind::Error)
+        noticeKind = "error";
+    else if (m_Notice.kind == Notice::Kind::Good)
+        noticeKind = "good";
+    SyncField(binder, &Model::touchNoticeKind, "touch_notice_kind", Rml::String(noticeKind));
+    SyncTouchLines(g_MixRecipeMgr.GetMixInventoryType());
+}
+
+// The descriptions of the mixes that have one, whole sentences in the lists' column: the PC's are cut into the rows of
+// its taller window.
+void CMixInventory::SyncTouchLines(int mixType)
+{
+    std::vector<MixLine> lines;
+    const auto add = [&lines](const wchar_t* text, const char* kind)
+    { lines.push_back({StringUtils::WideToNarrow(text), kind}); };
+    switch (mixType)
+    {
+    case SEASON3A::MIXTYPE_OSBOURNE:
+        add(I18N::Game::TouchMixRefineAbout, "normal");
+        add(I18N::Game::TouchMixRefineOnly, "normal");
+        add(I18N::Game::TouchMixRefineLoss, "loss");
+        break;
+    case SEASON3A::MIXTYPE_JERRIDON:
+        add(I18N::Game::TouchMixRestoreAbout, "normal");
+        break;
+    case SEASON3A::MIXTYPE_ELPIS:
+        add(I18N::Game::TouchMixGemstoneAbout, "normal");
+        break;
+    case SEASON3A::MIXTYPE_CASTLE_SENIOR:
+        for (const wchar_t* const* line : kCastleSeniorDescription)
+            add(*line, "dim");
+        break;
+    case SEASON3A::MIXTYPE_CHAOS_CARD:
+        add(I18N::Game::CombinationsCanBeUsedOnceAtATime, "normal");
+        add(I18N::Game::MoreThan2X4SpaceInInventoryIsNeeded, "normal");
+        break;
+    case SEASON3A::MIXTYPE_CHERRYBLOSSOM:
+        add(I18N::Game::_255GoldenCherryBlossomBranches, "normal");
+        add(I18N::Game::OnlyTheSameTypeOfCherryBlossomsBranchesCanBeUploaded, "normal");
+        add(I18N::Game::MoreThan2X4SpaceInInventoryIsNeeded, "normal");
+        break;
+    default:
+        break;
+    }
+    SyncField(m_RmlView.Binder(), &MixInventoryRmlModel::touchLines, "touch_lines", lines);
 }
 
 bool CMixInventory::RefreshSocketOptions()
@@ -782,7 +939,8 @@ void CMixInventory::SyncMixContentModel()
     case SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM:
     case SEASON3A::MIXTYPE_GOBLIN_ADD380:
     case SEASON3A::MIXTYPE_TRAINER:
-        showTax = true;
+        // On a phone the line goes for a player who pays no tax.
+        showTax = !Core::Input::Touch::IsEnabled() || ShownTaxRate(mixType) > 0;
         mu_swprintf(szText, I18N::Game::TaxRateDChangedInRealTime, g_nChaosTaxRate);
         break;
     default:
@@ -866,7 +1024,16 @@ void CMixInventory::SyncMixContentModel()
         wchar_t szGoldText2[32];
         ConvertGold(g_MixRecipeMgr.GetReqiredZen(), szGoldText);
         ConvertChaosTaxGold(g_MixRecipeMgr.GetReqiredZen(), szGoldText2);
-        if (g_MixRecipeMgr.IsReadyToMix() && g_MixRecipeMgr.GetCurRecipe()->m_bRequiredZenType == 'C')
+        if (touch)
+        {
+            const int taxRate = ShownTaxRate(mixType);
+            ConvertGold(Rtn_MixRequireZen(static_cast<int>(g_MixRecipeMgr.GetReqiredZen()), taxRate), szGoldText2);
+            if (taxRate > 0)
+                mu_swprintf(szText, I18N::Game::TouchMixZenTaxed, szGoldText2, taxRate);
+            else
+                mu_swprintf(szText, I18N::Game::TouchMixZen, szGoldText2);
+        }
+        else if (g_MixRecipeMgr.IsReadyToMix() && g_MixRecipeMgr.GetCurRecipe()->m_bRequiredZenType == 'C')
             mu_swprintf(szText, I18N::Game::RequiredZenForPotionSS, szGoldText2, szGoldText);
         else
             mu_swprintf(szText, I18N::Game::RequiredZenSS, szGoldText2, szGoldText);
@@ -935,13 +1102,15 @@ void CMixInventory::SyncMixContentModel()
     // trailing block, always rendered in the same reddish tone natively.
     std::vector<MixLine> adviceLines;
     const Rml::String adviceColor = touch ? "dim" : "missing";
-    if (g_MixRecipeMgr.IsReadyToMix())
+    // The Osbourne's only advice, that a failure destroys the item, is one of the touch layout's own lines.
+    const bool showAdvice = !touch || mixType != SEASON3A::MIXTYPE_OSBOURNE;
+    if (showAdvice && g_MixRecipeMgr.IsReadyToMix())
     {
         if (g_MixRecipeMgr.GetCurRecipeDesc(szText, 1) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
         if (g_MixRecipeMgr.GetCurRecipeDesc(szText, 2) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
         if (g_MixRecipeMgr.GetCurRecipeDesc(szText, 3) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
     }
-    else if (g_MixRecipeMgr.GetMostSimilarRecipe() != NULL)
+    else if (showAdvice && g_MixRecipeMgr.GetMostSimilarRecipe() != NULL)
     {
         if (g_MixRecipeMgr.GetRecipeAdvice(szText, 1) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
         if (g_MixRecipeMgr.GetRecipeAdvice(szText, 2) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
@@ -1022,6 +1191,9 @@ void CMixInventory::SyncMixContentModel()
     default:
         break;
     }
+    // The touch layout has them in its own words (SyncTouchLines).
+    if (touch)
+        descriptionLines.clear();
     syncLines(&MixInventoryRmlModel::descriptionLines, "description_lines", descriptionLines);
     syncBool(&MixInventoryRmlModel::descriptionsLowered, "descriptions_lowered", descriptionsLowered);
     syncBool(&MixInventoryRmlModel::showSocketPrompt, "show_socket_prompt", showSocketPrompt);
@@ -1029,9 +1201,10 @@ void CMixInventory::SyncMixContentModel()
         syncWide(&MixInventoryRmlModel::socketPromptText, "socket_prompt_text", socketPromptText);
 }
 
+// _nTax: the tax in percent.
 int CMixInventory::Rtn_MixRequireZen(int _nMixZen, int _nTax)
 {
-    if (_nTax)		_nMixZen += ((LONGLONG)_nMixZen * g_nChaosTaxRate) / 100;
+    _nMixZen += static_cast<int>((static_cast<LONGLONG>(_nMixZen) * _nTax) / 100);
     return _nMixZen;
 }
 
@@ -1049,7 +1222,7 @@ bool CMixInventory::PrepareSocketMix()
                 BYTE bySeedSphereID = g_MixRecipeMgr.GetSeedSphereID(0);
                 if (bySocketSeedID == bySeedSphereID)
                 {
-                    g_pSystemLogBox->AddText(I18N::Game::YouCannotApplyTheSameTypeOfSphere, mu::ui::window::TYPE_ERROR_MESSAGE);
+                    Report(I18N::Game::YouCannotApplyTheSameTypeOfSphere);
                     return false;
                 }
             }
@@ -1057,13 +1230,13 @@ bool CMixInventory::PrepareSocketMix()
 
         if (iSelectedLine < 0)
         {
-            g_pSystemLogBox->AddText(I18N::Game::YouMustSelectTheSocket, mu::ui::window::TYPE_ERROR_MESSAGE);
+            Report(I18N::Game::YouMustSelectTheSocket);
             return false;
         }
         else if (iSelectedLine >= g_MixRecipeMgr.GetFirstItemSocketCount()
             || g_MixRecipeMgr.GetFirstItemSocketSeedID(iSelectedLine) != SOCKET_EMPTY)
         {
-            g_pSystemLogBox->AddText(I18N::Game::ItSAlreadyAppliedOnTheCharacter, mu::ui::window::TYPE_ERROR_MESSAGE);
+            Report(I18N::Game::ItSAlreadyAppliedOnTheCharacter);
             return false;
         }
 
@@ -1074,13 +1247,13 @@ bool CMixInventory::PrepareSocketMix()
         const int iSelectedLine = m_SocketSelection.Selected();
         if (iSelectedLine < 0)
         {
-            g_pSystemLogBox->AddText(I18N::Game::YouMustSelectTheDestructibleSocket, mu::ui::window::TYPE_ERROR_MESSAGE);
+            Report(I18N::Game::YouMustSelectTheDestructibleSocket);
             return false;
         }
         else if (iSelectedLine >= g_MixRecipeMgr.GetFirstItemSocketCount()
             || g_MixRecipeMgr.GetFirstItemSocketSeedID(iSelectedLine) == SOCKET_EMPTY)
         {
-            g_pSystemLogBox->AddText(I18N::Game::ThereAreNoDestructibleSeedSpheres, mu::ui::window::TYPE_ERROR_MESSAGE);
+            Report(I18N::Game::ThereAreNoDestructibleSeedSpheres);
             return false;
         }
         g_MixRecipeMgr.SetMixSubType(iSelectedLine);
@@ -1102,9 +1275,43 @@ void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const st
         if (itemKeys != m_SocketItemKeys || socketIndex != m_SocketSelection.Selected() || !PrepareSocketMix())
             return;
     }
+    ClearNotice();
+    m_RefinedGemstones = CountItemsOfType(*m_pNewInventoryCtrl, ITEM_GEMSTONE);
     SetMixState(MIX_REQUESTED);
     SocketClient->ToGameServer()->SendChaosMachineMixRequest(
         static_cast<ChaosMachineMixType>(mixId), g_MixRecipeMgr.GetMixSubType());
+}
+
+std::vector<std::wstring> CMixInventory::ConfirmationLines() const
+{
+    if (Core::Input::Touch::IsEnabled())
+    {
+        switch (g_MixRecipeMgr.GetMixInventoryType())
+        {
+        case SEASON3A::MIXTYPE_OSBOURNE:
+            return {I18N::Game::TouchMixConfirmRefine, I18N::Game::TouchMixRefineLoss};
+        case SEASON3A::MIXTYPE_JERRIDON:
+            return {I18N::Game::TouchMixConfirmRestore, I18N::Game::TouchMixConfirmRestoreLoss};
+        case SEASON3A::MIXTYPE_ELPIS:
+            return {I18N::Game::TouchMixConfirmGemstone, I18N::Game::TouchMixConfirmGemstoneLoss};
+        default:
+            break;
+        }
+        wchar_t name[256] = {};
+        g_MixRecipeMgr.GetCurRecipeName(name, 1);
+        return {name, I18N::Game::DoYouWantToCombineYourItems};
+    }
+
+    std::wstring name;
+    for (const int textId : g_MixRecipeMgr.GetCurRecipe()->m_iMixName)
+    {
+        if (textId == 0)
+            break;
+        if (!name.empty())
+            name += L' ';
+        name += SEASON3A::GetMixRecipeText(textId);
+    }
+    return {name, I18N::Game::DoYouWantToCombineYourItems};
 }
 
 bool CMixInventory::Mix()
@@ -1113,15 +1320,16 @@ bool CMixInventory::Mix()
     RefreshSocketOptions();
 
     PlayBuffer(SOUND_CLICK01);
+    ClearNotice();
 
     DWORD dwGold = CharacterMachine->Gold;
     int	  nMixZen = g_MixRecipeMgr.GetReqiredZen();
 
-    nMixZen = Rtn_MixRequireZen(nMixZen, g_nChaosTaxRate);
+    nMixZen = Rtn_MixRequireZen(nMixZen, ShownTaxRate(g_MixRecipeMgr.GetMixInventoryType()));
 
     if (nMixZen > (int)dwGold)
     {
-        g_pSystemLogBox->AddText(I18N::Game::NotEnoughZenToCombineItems, mu::ui::window::TYPE_ERROR_MESSAGE);
+        Report(I18N::Game::NotEnoughZenToCombineItems);
         return false;
     }
 
@@ -1129,7 +1337,7 @@ bool CMixInventory::Mix()
     {
         wchar_t szText[100];
         mu_swprintf(szText, I18N::Game::YouAreLackOfSItems, I18N::Game::Combining);
-        g_pSystemLogBox->AddText(szText, mu::ui::window::TYPE_ERROR_MESSAGE);
+        Report(szText);
         return false;
     }
 
@@ -1140,14 +1348,17 @@ bool CMixInventory::Mix()
         wchar_t szText2[100];
         g_MixRecipeMgr.GetCurRecipeName(szText2, 1);
         mu_swprintf(szText, I18N::Game::FromAboveTheLevelDSEnabledAndOn, g_MixRecipeMgr.GetCurRecipe()->m_iRequiredLevel, szText2);
-        g_pSystemLogBox->AddText(szText, mu::ui::window::TYPE_ERROR_MESSAGE);
+        Report(szText);
         return false;
     }
 
     if (g_MixRecipeMgr.GetCurRecipe()->m_iWidth != -1 &&
         g_pMyInventory->FindEmptySlot(g_MixRecipeMgr.GetCurRecipe()->m_iWidth, g_MixRecipeMgr.GetCurRecipe()->m_iHeight) == -1)
     {
-        g_pSystemLogBox->AddText(I18N::Game::CombineItemsAfterOrganizingYourInventory, mu::ui::window::TYPE_ERROR_MESSAGE);
+        wchar_t needed[128] = {};
+        mu_swprintf(needed, I18N::Game::TouchMixNeedsRoom, g_MixRecipeMgr.GetCurRecipe()->m_iWidth,
+                    g_MixRecipeMgr.GetCurRecipe()->m_iHeight);
+        Report(Core::Input::Touch::IsEnabled() ? needed : I18N::Game::CombineItemsAfterOrganizingYourInventory);
         return false;
     }
 
@@ -1157,37 +1368,17 @@ bool CMixInventory::Mix()
 #ifdef LJH_MOD_CANNOT_USE_CHARMITEM_AND_CHAOSCHARMITEM_SIMULTANEOUSLY
     if (g_MixRecipeMgr.GetTotalChaosCharmCount() > 0 && g_MixRecipeMgr.GetTotalCharmCount() > 0)
     {
-        g_pSystemLogBox->AddText(I18N::Game::YouCannotUseTheTalismanOf, mu::ui::window::TYPE_ERROR_MESSAGE);
+        Report(I18N::Game::YouCannotUseTheTalismanOf);
         return FALSE;
     }
 #endif //LJH_MOD_CANNOT_USE_CHARMITEM_AND_CHAOSCHARMITEM_SIMULTANEOUSLY
 
     if (CInventoryCtrl::GetPickedItem() == NULL)
     {
-        wchar_t strText[256];
-        if (g_MixRecipeMgr.GetCurRecipe()->m_iMixName[1] == 0)
-        {
-            mu_swprintf(strText, L"%ls", SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[0]));
-        }
-        else if (g_MixRecipeMgr.GetCurRecipe()->m_iMixName[2] == 0)
-        {
-            mu_swprintf(strText, L"%ls %ls", SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[0]),
-                        SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[1]));
-        }
-        else
-        {
-            mu_swprintf(strText, L"%ls %ls %ls",
-                        SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[0]),
-                        SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[1]),
-                        SEASON3A::GetMixRecipeText(g_MixRecipeMgr.GetCurRecipe()->m_iMixName[2]));
-        }
-
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
-        cfg.lines = {
-            { strText, true },
-            { I18N::Game::DoYouWantToCombineYourItems, false },
-        };
+        const std::vector<std::wstring> lines = ConfirmationLines();
+        cfg.lines = {{lines[0], true}, {lines[1], false}};
         cfg.onPrimary = [mixType = g_MixRecipeMgr.GetMixInventoryType(), mixId = g_MixRecipeMgr.GetCurMixID(),
                          socketIndex = m_SocketSelection.Selected(), itemKeys = m_SocketItemKeys]
         {

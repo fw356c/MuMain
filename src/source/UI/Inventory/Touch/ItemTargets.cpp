@@ -185,7 +185,9 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     facts.place = target.place;
     facts.usable = CInventoryActionController::KnowsUse(&item);
     facts.shortcutable = CMyInventory::CanRegisterItemHotKey(item.Type);
-    facts.appliesToItems = GameLogic::Items::IsJewelItem(&item) || GameLogic::Items::IsRefineStone(&item);
+    // The item data doesn't tag the Jewel of Harmony as a jewel, but it is dropped on an item like one.
+    facts.appliesToItems = GameLogic::Items::IsJewelItem(&item) || GameLogic::Items::IsRefineStone(&item) ||
+                           item.Type == ITEM_JEWEL_OF_HARMONY;
     facts.equippable = IsEquippable(item);
     facts.rightClickFree = IsRightClickFree();
     facts.npcShopOpen = IsOpen(INTERFACE_NPCSHOP);
@@ -198,6 +200,7 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     facts.mixOpen = IsOpen(INTERFACE_MIXINVENTORY);
     ITEM mixItem = item;
     facts.mixTakes = facts.mixOpen && g_pMixInventory->TakesItem(&mixItem);
+    facts.mixTakesAll = facts.mixTakes && g_pMixInventory->TakesAllOf(&mixItem);
     return facts;
 }
 } // namespace UI::Inventory::Touch

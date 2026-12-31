@@ -112,6 +112,8 @@ const wchar_t* LabelOf(ItemAction action)
         return I18N::Game::TouchItemDrop;
     case ItemAction::ChangePrice:
         return I18N::Game::TouchItemChangePrice;
+    case ItemAction::TransferAll:
+        return I18N::Game::TouchItemAllToMix;
     case ItemAction::Transfer:
     case ItemAction::ShortcutSlot:
     case ItemAction::Count:
@@ -140,6 +142,16 @@ const wchar_t* TransferLabelOf(ItemPlace from, TransferTarget to)
     return L"";
 }
 
+// The item data has the gemstone's description in English in every language.
+void TranslateGemstoneDescription(std::vector<ItemTooltipLine>& lines)
+{
+    for (ItemTooltipLine& line : lines)
+    {
+        if (line.text == L"Jewel with Impurities")
+            line.text = I18N::Game::TouchGemstoneDescription;
+    }
+}
+
 // What the tooltip shows for the item where it lies: a shop's price, a personal shop's.
 std::vector<ItemTooltipLine> TooltipLines(const ItemTarget& target, const ITEM& item)
 {
@@ -152,6 +164,8 @@ std::vector<ItemTooltipLine> TooltipLines(const ItemTarget& target, const ITEM& 
     else if (target.place == ItemPlace::PersonalShop)
         inventoryType = mu::ui::window::TOOLTIP_TYPE_PURCHASE_SHOP;
     std::vector<ItemTooltipLine> lines = BuildItemTooltipLines(&copy, sell, inventoryType);
+    if (item.Type == ITEM_GEMSTONE)
+        TranslateGemstoneDescription(lines);
     if (lines.empty())
         lines.push_back({DescribeItemTooltipName(item).text, DescribeItemTooltipName(item).color, true});
     return lines;
@@ -170,14 +184,25 @@ std::vector<ItemPopoverLine> ModelLines(const std::vector<ItemTooltipLine>& line
     return model;
 }
 
+// Whether the grid takes the item from where it lies: the machine takes only what a recipe uses, or its own items.
+bool TakesMovedItem(const OpenGrid& open, const ItemTarget& target, const ITEM& item)
+{
+    if (open.place == ItemPlace::NpcShop || open.place == ItemPlace::PersonalShop ||
+        open.place == ItemPlace::TradeOther)
+        return false;
+    if (open.place != ItemPlace::Mix || target.place == ItemPlace::Mix)
+        return true;
+    ITEM mixItem = item;
+    return g_pMixInventory->TakesItem(&mixItem);
+}
+
 // The grids a moving item is marked for: where a drop moves it.
-std::vector<const CInventoryCtrl*> MoveTargetGrids()
+std::vector<const CInventoryCtrl*> MoveTargetGrids(const ItemTarget& target, const ITEM& item)
 {
     std::vector<const CInventoryCtrl*> grids;
     for (const OpenGrid& open : OpenGrids())
     {
-        if (open.place != ItemPlace::NpcShop && open.place != ItemPlace::PersonalShop &&
-            open.place != ItemPlace::TradeOther)
+        if (TakesMovedItem(open, target, item))
             grids.push_back(open.grid);
     }
     return grids;
@@ -643,6 +668,9 @@ void ItemPopover::Perform(ItemAction action, int slot)
     case ItemAction::Transfer:
         TransferItem(target, *item, TransferTargetFor(FactsFor(target, *item)));
         break;
+    case ItemAction::TransferAll:
+        g_pMixInventory->PlaceAllOf(*item);
+        break;
     case ItemAction::ChangePrice:
         g_pMyShopInventory->EditPriceOf(*item);
         break;
@@ -656,6 +684,10 @@ void ItemPopover::Perform(ItemAction action, int slot)
 void ItemPopover::PickUp(ITEM& item, bool applying)
 {
     const ItemTarget target = *m_target;
+    // Asked before the item leaves its grid.
+    std::vector<const CInventoryCtrl*> grids;
+    if (!applying)
+        grids = MoveTargetGrids(target, item);
     Hide();
     bool picked = false;
     if (target.IsEquipment())
@@ -672,7 +704,7 @@ void ItemPopover::PickUp(ITEM& item, bool applying)
         return;
 
     m_moving = true;
-    CInventoryCtrl::SetTouchMoveTargets(applying ? std::vector<const CInventoryCtrl*>{} : MoveTargetGrids());
+    CInventoryCtrl::SetTouchMoveTargets(std::move(grids));
     auto& binder = m_view.Binder();
     SyncField(binder, &Model::movingText, "moving_text",
               Narrow(applying ? I18N::Game::TouchItemApplying : I18N::Game::TouchItemMoving));

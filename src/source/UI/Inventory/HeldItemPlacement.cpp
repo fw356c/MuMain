@@ -54,7 +54,13 @@ bool AutoMoveItemAtCursor(CInventoryCtrl* source, STORAGE_TYPE sourceType, CInve
         return false;
 
     ITEM* item = source->FindItemAtPointer();
-    if (item == nullptr || !accepts(item))
+    return item != nullptr && accepts(item) && AutoMoveItem(source, sourceType, item, target, targetType);
+}
+
+bool AutoMoveItem(CInventoryCtrl* source, STORAGE_TYPE sourceType, ITEM* item, CInventoryCtrl* target,
+                  STORAGE_TYPE targetType)
+{
+    if (CInventoryCtrl::GetPickedItem() != nullptr || source == nullptr || target == nullptr || item == nullptr)
         return false;
 
     const ITEM_ATTRIBUTE& attribute = ItemAttribute[item->Type];

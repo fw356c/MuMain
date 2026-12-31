@@ -53,6 +53,10 @@ struct CraftingBonusPart
                                                                    std::wstring_view castleLabel,
                                                                    std::wstring_view crywolfLabel);
 
+// The castle's tax the server adds to a combination's zen, in percent, out of the castle's rate: only the Chaos
+// Goblin's machine is taxed, and the alliance that owns the castle, which the castle's bonus tells, pays none.
+[[nodiscard]] int ChargedTaxRate(int castleTaxRate, bool chaosGoblin, const CraftingBonus& bonus);
+
 // The bonus the server sent last; it sends it again whenever a mix window opens and whenever it changes.
 [[nodiscard]] const CraftingBonus& CurrentCraftingBonus();
 void SetCurrentCraftingBonus(const CraftingBonus& bonus);

@@ -60,3 +60,12 @@ TEST_CASE("The last crafting bonus the server sent is kept")
     SetCurrentCraftingBonus({});
     CHECK_FALSE(CurrentCraftingBonus().Any());
 }
+
+TEST_CASE("Only the Chaos Goblin's machine is taxed, and not for the castle's owners")
+{
+    constexpr int CastleRate = 3;
+    CHECK(ChargedTaxRate(CastleRate, true, {}) == CastleRate);
+    CHECK(ChargedTaxRate(CastleRate, true, {.crywolf = -10, .total = -10}) == CastleRate);
+    CHECK(ChargedTaxRate(CastleRate, true, {.castle = 40, .total = 40}) == 0);
+    CHECK(ChargedTaxRate(CastleRate, false, {}) == 0);
+}

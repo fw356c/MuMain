@@ -8,9 +8,11 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/SocketListSelection.h"
+#include "UI/Inventory/Touch/MixFiller.h"
 #include "UI/Inventory/Touch/MixReturner.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include <span>
+#include <string>
 #include <vector>
 
 namespace Rml { class ElementDocument; }
@@ -90,8 +92,12 @@ namespace mu::ui::window
             bool touchBack = false;
             bool touchBackReady = false;
             Rml::String touchBackLabel;
-            // Why the items didn't go back to the inventory; empty when there is nothing to tell.
+            // What went wrong or how the combination ended, in the lists' place; empty when there is nothing to tell.
             Rml::String touchNotice;
+            // The notice's colour: "error" red, "good" green, "" plain.
+            Rml::String touchNoticeKind;
+            // What the machine does and costs, under the lists: descriptionLines in the touch layout's one column.
+            std::vector<MixLine> touchLines;
             float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
             Rml::String title;
             bool mixVisible = true;
@@ -194,6 +200,16 @@ namespace mu::ui::window
         // Whether the item may go into the machine now: no mix is running or done, and a recipe uses it.
         bool TakesItem(ITEM* item);
 
+        // Whether the touch layout offers to put all items like this one in at once: gemstones at the Elpis, which
+        // refines each by itself.
+        bool TakesAllOf(ITEM* item);
+        // Moves them from the inventory, one after the other.
+        void PlaceAllOf(const ITEM& item);
+
+        // How the combination ended, shown in the window with the touch controls on (the dark behind it covers the
+        // chat, which has the message too). An empty text stands for the plain "it worked" or "it failed".
+        void ShowResult(bool succeeded, const std::wstring& text);
+
     private:
         void ChooseMixType(int type);
         void ShowTypeChoice();
@@ -203,12 +219,40 @@ namespace mu::ui::window
         void UpdateReturn();
         void SyncTouchModel();
 
+        // What the touch layout tells in the lists' place, until the player picks an item up or starts anew.
+        struct Notice
+        {
+            std::wstring text;
+            enum class Kind
+            {
+                None,
+                Error,
+                Good,
+            } kind = Kind::None;
+        };
+        // An error of the window: in the chat on a PC, in the window with the touch controls on.
+        void Report(const std::wstring& text);
+        void ClearNotice();
+        // Drops the notice once it is outdated, and readies an emptied machine for the next combination.
+        void UpdateNotice();
+        // The notice's text now: a finished machine with items also says how to take them out.
+        std::wstring NoticeText() const;
+        void SyncTouchLines(int mixType);
+        // The confirmation's two lines.
+        std::vector<std::wstring> ConfirmationLines() const;
+        // The tall layout takes over or goes (the socket lists): the window is placed anew at its new size.
+        void FollowLayout();
+
         bool m_ChoosingType = false;
         UI::Inventory::Touch::MixReturner m_Returner;
-        const wchar_t* m_ReturnNotice = nullptr;
-        // The items of the machine and of the inventory as the notice was shown: it goes once either changes.
-        size_t m_NoticeMachineItems = 0;
-        size_t m_NoticeInventoryItems = 0;
+        UI::Inventory::Touch::MixFiller m_Filler;
+        Notice m_Notice;
+        // An item was held in the last frame.
+        bool m_HandWasBusy = false;
+        // The gemstones the Elpis was asked to refine.
+        int m_RefinedGemstones = 0;
+        bool m_TallLayout = false;
+        int m_FramesToPlace = 0;
 
         bool InventoryProcess();
         // Items from the machine's own grid can always move; other items only

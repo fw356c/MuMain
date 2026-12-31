@@ -276,3 +276,31 @@ TEST_CASE("The own shop's item offers a new price, the way out of the shop and a
     facts.inventoryOpen = false;
     CHECK(ActionsFor(facts) == std::vector{ItemAction::ChangePrice, ItemAction::Move});
 }
+
+TEST_CASE("Apply is left out while an NPC's window takes the inventory's items")
+{
+    ItemFacts jewel = InventoryItem();
+    jewel.appliesToItems = true;
+    CHECK(ActionsFor(jewel) == Actions{ItemAction::Apply, ItemAction::Move, ItemAction::Drop});
+
+    jewel.rightClickFree = false;
+    jewel.dropAllowed = false;
+    jewel.vaultOpen = true;
+    CHECK(ActionsFor(jewel) == Actions{ItemAction::Transfer, ItemAction::Move});
+}
+
+TEST_CASE("A machine that refines each item by itself takes all of them at once")
+{
+    ItemFacts gemstone = InventoryItem();
+    gemstone.rightClickFree = false;
+    gemstone.dropAllowed = false;
+    gemstone.mixOpen = true;
+    gemstone.mixTakes = true;
+    CHECK(ActionsFor(gemstone) == Actions{ItemAction::Transfer, ItemAction::Move});
+
+    gemstone.mixTakesAll = true;
+    CHECK(ActionsFor(gemstone) == Actions{ItemAction::Transfer, ItemAction::TransferAll, ItemAction::Move});
+
+    gemstone.mixTakes = false;
+    CHECK(ActionsFor(gemstone) == Actions{ItemAction::Move});
+}

@@ -32,6 +32,8 @@ enum class ItemAction : std::uint8_t
     Drop,
     // In one tap to the first free place of the window it is open with (ItemFacts::transferTo).
     Transfer,
+    // The item and all others like it, into the open machine (gemstones at the Elpis).
+    TransferAll,
     // Asks for a new price of an item in the hero's own personal shop.
     ChangePrice,
     Count,
@@ -72,7 +74,8 @@ struct ItemFacts
     bool usable = false;
     // The potion strip's slots (the PC's Q/W/E/R) take it.
     bool shortcutable = false;
-    // It acts on another item it is dropped on.
+    // It acts on another item it is dropped on; only offered while the right click is free, as the server refuses it
+    // while the player talks to an NPC.
     bool appliesToItems = false;
     // It has an equipment slot.
     bool equippable = false;
@@ -90,6 +93,8 @@ struct ItemFacts
     bool mixOpen = false;
     // The open chaos machine takes this item now.
     bool mixTakes = false;
+    // It offers to take all items like this one at once.
+    bool mixTakesAll = false;
 };
 
 // Where the item goes in one tap: from the vault, the own trade offer, the chaos machine or the own shop to the

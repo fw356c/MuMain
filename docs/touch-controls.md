@@ -75,8 +75,13 @@ along as on a PC), so a finger beside the windows never walks the hero.
   and the system's Back go from the grid to the choice, and from there out. Items in the machine go back to the
   inventory first, one move at a time (`MixReturner`); when they don't all fit, none moves and the window says so.
   Combinar works once the recipe is complete. An empty machine shows no chance, bonus or zen, and red is for errors.
-  The mixes with descriptions or a socket list (the Osbourne, Jerridon, Elpis, seed and socket mixes) keep the tall
-  window and have no Voltar.
+  The Osbourne, the Jerridon, the Elpis and the other machines have the same window without Voltar, with what they do
+  and cost in a line or two under the lists; only the socket mixes, with their list, keep the tall window.
+  What goes wrong (no room, with the cells the recipe needs; closing with items inside; a refusal of the server) and
+  how the combination ended show in the lists' place, as the dark behind the windows covers the chat; the notice goes
+  when an item is picked up. A finished machine says how to take the item out, and is ready again once it is empty.
+  The zen shown is what the server takes: the castle's tax only at the Chaos Goblin, and not for the alliance that
+  owns the castle (`ChargedTaxRate`); a PC still adds the tax everywhere.
 - **The items** are drawn as large as the cells, and taps, moves, the drop marks, Organizar and the popover all follow
   the larger cells.
 - Opening the inventory closes the character window and the pet's (they would stand over it). On a PC, and with the
@@ -93,16 +98,17 @@ shows over the item windows (the repair cost still does, in repair mode):
 | Button | Shows for | Does |
 |---|---|---|
 | Usar | an inventory item the right click uses (potions, scrolls, tickets, fruits...) | what the right click does: uses it, or asks first as the right click asks |
-| Aplicar | a jewel or a refining stone | picks it up; tap the item to use it on (the drop that applies it on a PC) |
+| Aplicar | a jewel or a refining stone, with no shop, vault, trade or mix open (the server refuses it there) | picks it up; tap the item to use it on (the drop that applies it on a PC) |
 | Equipar | an inventory item with an equipment slot | puts it on as the right click does (the other ring or hand when the first is taken); a two-handed weapon while a shield or a second weapon is worn, or a shield next to a two-handed weapon, is refused with a message saying what to take off first, and nothing moves |
 | Desequipar | an equipped item (not while an NPC shop is open) | takes it off into the first free cell, as the right click on the slot does (not while another item move waits for the server's answer: the item stays on) |
 | Comprar | an item of the NPC shop or of a player's shop | buys it as a click does (a gambling shop and a player's shop ask first) |
 | Vender | an inventory item while an NPC shop is open | sells it as the right click does; an expensive item asks first |
 | Depositar no banco | a jewel the open jewel bank keeps | deposits one of that kind (the bank takes it from the inventory) |
 | Para o inventário / Para o baú / Para a troca / Para a máquina | a vault item, your own trade offer or a chaos machine item (to the inventory); an inventory item while the vault, the trade or the chaos machine is open (to that window; not with an NPC shop open) | moves it in one tap to the first free place that fits it there, as the right click moves it between two open windows on a PC (the vault's password, the items the trade or the vault refuse, what the machine takes); with no room there the system messages say so |
+| Colocar todas | a gemstone while the Elpis's machine is open and the inventory has more than one | puts all gemstones in, one move at a time (`MixFiller`), as many as fit |
 | Mudar preço | an item in your own shop | asks for its price as the right click does, with the present price and currency filled in; it closes the open shop first, which has to be opened again |
 | Tirar da loja | an item in your own shop | moves it in one tap to the first free place of the inventory; it closes the open shop first |
-| Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar (at the top, or in the popover's column beside the larger windows) says to tap where it goes and the free places light green in the grids it can go to; the next tap on a cell or a slot drops it there, as a click does, also when the finger rested on the cell a while (no hold shows or right-clicks anything while an item is moved) (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
+| Mover | any item you can move (not the shops' or the other trader's) | picks it up: a bar (at the top, or in the popover's column beside the larger windows) says to tap where it goes and the free places light green in the grids it can go to (the machine's only for an item its recipes use); the next tap on a cell or a slot drops it there, as a click does, also when the finger rested on the cell a while (no hold shows or right-clicks anything while an item is moved) (a stack, a jewel on an item...). Back, Cancelar or a tap off the item windows puts it back. |
 | Largar | an inventory item, with no shop, vault, trade or mix open | drops it at the hero's feet after asking; expensive items are refused as on a PC |
 
 Use, equip, unequip and drop follow the PC's rules for when the right click does them (for instance not while the
@@ -228,7 +234,8 @@ touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).
 - **Character selection**: Criar, Menu, Entrar and Apagar are 112x48dp buttons along the bottom; a character is
   picked with a tap on it. **Character creation**: the name field takes a tap on its whole frame, OK and Cancelar are
   44 units tall; its keyboard pans the screen as for any field.
-- **Jewel bank**: taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
+- **Elpis's menu**: in the screen's centre in the touch windows' frame, with 44dp buttons and Close as the corner's mark.
+- **Jewel bank**: as wide as the shops and as tall as the bag, with larger texts; taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
   1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
   inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
 

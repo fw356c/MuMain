@@ -10592,4 +10592,124 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchPetDamageRange" xml:space="preserve">
     <value>%d to %d</value>
   </data>
+  <data name="TouchMixNeedsRoom" xml:space="preserve">
+    <value>Make room for %dx%d cells in the inventory to combine.</value>
+  </data>
+  <data name="TouchMixTakeOutFirst" xml:space="preserve">
+    <value>Take the items out of this window before closing it.</value>
+  </data>
+  <data name="TouchMixTakeOut" xml:space="preserve">
+    <value>Tap the item, then "To the inventory", to take it out.</value>
+  </data>
+  <data name="TouchMixRefused" xml:space="preserve">
+    <value>The server refused it. Nothing was combined.</value>
+  </data>
+  <data name="TouchMixFillStopped" xml:space="preserve">
+    <value>Not all gemstones went in. Try again.</value>
+  </data>
+  <data name="TouchMixGemstonesRefined" xml:space="preserve">
+    <value>%d of %d gemstones became Jewels of Harmony.</value>
+  </data>
+  <data name="TouchMixRefineAbout" xml:space="preserve">
+    <value>Turns the item into a Refining Stone.</value>
+  </data>
+  <data name="TouchMixRefineOnly" xml:space="preserve">
+    <value>Takes weapons, shields and armor, but no ancient items or items with Harmony.</value>
+  </data>
+  <data name="TouchMixRefineLoss" xml:space="preserve">
+    <value>The item is used up, even if refining fails.</value>
+  </data>
+  <data name="TouchMixRestoreAbout" xml:space="preserve">
+    <value>Removes the Harmony option from the item.</value>
+  </data>
+  <data name="TouchMixGemstoneAbout" xml:space="preserve">
+    <value>Turns each gemstone into a Jewel of Harmony. Those that fail are lost.</value>
+  </data>
+  <data name="TouchMixZen" xml:space="preserve">
+    <value>Required zen: %ls</value>
+  </data>
+  <data name="TouchMixZenTaxed" xml:space="preserve">
+    <value>Required zen: %ls (tax %d%%)</value>
+  </data>
+  <data name="TouchMixConfirmRefine" xml:space="preserve">
+    <value>Refine the item?</value>
+  </data>
+  <data name="TouchMixConfirmRestore" xml:space="preserve">
+    <value>Restore the item?</value>
+  </data>
+  <data name="TouchMixConfirmRestoreLoss" xml:space="preserve">
+    <value>The Harmony option will be removed.</value>
+  </data>
+  <data name="TouchMixConfirmGemstone" xml:space="preserve">
+    <value>Refine the gemstones?</value>
+  </data>
+  <data name="TouchMixConfirmGemstoneLoss" xml:space="preserve">
+    <value>Those that fail are lost.</value>
+  </data>
+  <data name="TouchRefineryIntro" xml:space="preserve">
+    <value>Osbourne turns weapons, shields and armor into Refining Stones, which reinforce other items. The refined item is gone: check it before you put it in.</value>
+  </data>
+  <data name="TouchItemAllToMix" xml:space="preserve">
+    <value>Put all in</value>
+  </data>
+  <data name="TouchGemstoneDescription" xml:space="preserve">
+    <value>Jewel with impurities</value>
+  </data>
+  <data name="TouchHarmonyMinimumDamage" xml:space="preserve">
+    <value>Minimum damage</value>
+  </data>
+  <data name="TouchHarmonyMaximumDamage" xml:space="preserve">
+    <value>Maximum damage</value>
+  </data>
+  <data name="TouchHarmonyDamage" xml:space="preserve">
+    <value>Minimum and maximum damage</value>
+  </data>
+  <data name="TouchHarmonyStrength" xml:space="preserve">
+    <value>Required strength reduction</value>
+  </data>
+  <data name="TouchHarmonyAgility" xml:space="preserve">
+    <value>Required agility reduction</value>
+  </data>
+  <data name="TouchHarmonyCritical" xml:space="preserve">
+    <value>Critical damage</value>
+  </data>
+  <data name="TouchHarmonySkillDamage" xml:space="preserve">
+    <value>Skill damage</value>
+  </data>
+  <data name="TouchHarmonyAttackRate" xml:space="preserve">
+    <value>Attack success rate (PvP)</value>
+  </data>
+  <data name="TouchHarmonyShieldAbsorption" xml:space="preserve">
+    <value>Enemy SD absorption decrease</value>
+  </data>
+  <data name="TouchHarmonyShieldBypass" xml:space="preserve">
+    <value>SD bypass rate</value>
+  </data>
+  <data name="TouchHarmonyWizardry" xml:space="preserve">
+    <value>Wizardry damage</value>
+  </data>
+  <data name="TouchHarmonyDefense" xml:space="preserve">
+    <value>Defense</value>
+  </data>
+  <data name="TouchHarmonyMaximumAg" xml:space="preserve">
+    <value>Maximum AG</value>
+  </data>
+  <data name="TouchHarmonyMaximumLife" xml:space="preserve">
+    <value>Maximum life</value>
+  </data>
+  <data name="TouchHarmonyLifeRecovery" xml:space="preserve">
+    <value>Life recovery</value>
+  </data>
+  <data name="TouchHarmonyManaRecovery" xml:space="preserve">
+    <value>Mana recovery</value>
+  </data>
+  <data name="TouchHarmonyDefenseRate" xml:space="preserve">
+    <value>Defense success rate (PvP)</value>
+  </data>
+  <data name="TouchHarmonyDamageReduction" xml:space="preserve">
+    <value>Damage reduction</value>
+  </data>
+  <data name="TouchHarmonyShieldRatio" xml:space="preserve">
+    <value>SD ratio</value>
+  </data>
 </root>

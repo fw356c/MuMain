@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -8,6 +9,32 @@
 #include "UIJewelHarmony.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/StringUtils.h"
+#include "I18N/All.h"
+
+namespace
+{
+// The options of JewelOfHarmonyOption.bmd, by the item's kind and the option's number.
+constexpr const wchar_t* const* kTouchOptionNames[MAXHARMONYJEWELOPTIONTYPE][MAXHARMONYJEWELOPTIONINDEX] = {
+    {&I18N::Game::TouchHarmonyMinimumDamage, &I18N::Game::TouchHarmonyMaximumDamage, &I18N::Game::TouchHarmonyStrength,
+     &I18N::Game::TouchHarmonyAgility, &I18N::Game::TouchHarmonyDamage, &I18N::Game::TouchHarmonyCritical,
+     &I18N::Game::TouchHarmonySkillDamage, &I18N::Game::TouchHarmonyAttackRate,
+     &I18N::Game::TouchHarmonyShieldAbsorption, &I18N::Game::TouchHarmonyShieldBypass},
+    {&I18N::Game::TouchHarmonyWizardry, &I18N::Game::TouchHarmonyStrength, &I18N::Game::TouchHarmonyAgility,
+     &I18N::Game::TouchHarmonySkillDamage, &I18N::Game::TouchHarmonyCritical, &I18N::Game::TouchHarmonyShieldAbsorption,
+     &I18N::Game::TouchHarmonyAttackRate, &I18N::Game::TouchHarmonyShieldBypass},
+    {&I18N::Game::TouchHarmonyDefense, &I18N::Game::TouchHarmonyMaximumAg, &I18N::Game::TouchHarmonyMaximumLife,
+     &I18N::Game::TouchHarmonyLifeRecovery, &I18N::Game::TouchHarmonyManaRecovery, &I18N::Game::TouchHarmonyDefenseRate,
+     &I18N::Game::TouchHarmonyDamageReduction, &I18N::Game::TouchHarmonyShieldRatio},
+};
+} // namespace
+
+const wchar_t* JewelHarmonyInfo::GetOptionName(int type, int option)
+{
+    if (Core::Input::Touch::IsEnabled() && type >= 0 && type < MAXHARMONYJEWELOPTIONTYPE && option >= 1 &&
+        option <= MAXHARMONYJEWELOPTIONINDEX && kTouchOptionNames[type][option - 1] != nullptr)
+        return *kTouchOptionNames[type][option - 1];
+    return GetHarmonyJewelOptionInfo(type, option).Name;
+}
 
 JewelHarmonyInfo* JewelHarmonyInfo::MakeInfo()
 {

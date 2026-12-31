@@ -143,3 +143,44 @@ body.touch #ib_detail_line { top: 82px; }
 .ib-step span { display: block; height: 38px; line-height: 38px; font-size: 11px; font-weight: bold; color: #ffd24a; text-align: center; pointer-events: none; }
 body.touch .ib-buttons { left: 12px; top: 208px; width: 166px; display: flex; flex-wrap: wrap; justify-content: space-between; }
 body.touch .ib-btn { width: 81px; height: 44px; margin-bottom: 4px; }
+
+/* In the touch HUD's item stage it is as tall as the bag beside it (275) and as wide as the shops and the Chaos
+   Machine, so both are drawn at one scale: the list's rows wider, the amount's field and steps in one row, and bronze
+   buttons whose labels fit. */
+body.touch #panel.slot-contain { width: 224px; height: 275px; }
+body.touch #panel.slot-contain #ib_icons { width: 224px; height: 275px; }
+body.touch #panel.slot-contain #ib_title { width: 224px; font-weight: bold; color: #e3c27a; }
+body.touch #panel.slot-contain #ib_list { left: 16px; top: 34px; width: 192px; height: 222px; }
+body.touch #panel.slot-contain #ib_list scrollbarvertical { width: 4px; }
+body.touch #panel.slot-contain #ib_list scrollbarvertical slidertrack { decorator: none; border-width: 0; }
+body.touch #panel.slot-contain #ib_list scrollbarvertical sliderbar { width: 4px; margin: 0; decorator: none; background-color: #a08040; }
+body.touch #panel.slot-contain #ib_list scrollbarvertical sliderarrowdec,
+body.touch #panel.slot-contain #ib_list scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+body.touch #panel.slot-contain .ib-row { height: 40px; border-color: #6b5836; border-radius: 3px; }
+body.touch #panel.slot-contain .ib-row:active { border-color: #ffe08a; background-color: rgba(78, 58, 24, 200); }
+body.touch #panel.slot-contain .ib-row .ib-icon { left: 2px; top: 1px; width: 36px; height: 36px; }
+body.touch #panel.slot-contain .ib-name { left: 44px; top: 7px; width: 140px; }
+body.touch #panel.slot-contain .ib-count { left: 44px; top: 21px; width: 140px; }
+body.touch #panel.slot-contain #ib_detail { width: 224px; height: 275px; }
+body.touch #panel.slot-contain #ib_detail_icon { left: 90px; top: 30px; width: 44px; height: 44px; }
+body.touch #panel.slot-contain #ib_detail_line { top: 77px; width: 224px; }
+body.touch #panel.slot-contain #ib_amount { left: 16px; top: 93px; width: 192px; height: 48px; }
+body.touch #panel.slot-contain .ib-amount-label { font-size: 9px; }
+body.touch #panel.slot-contain #ib_amount_field { top: 13px; width: 80px; height: 30px; line-height: 28px; }
+body.touch #panel.slot-contain .ib-steps { left: 86px; top: 13px; width: 106px; height: 30px; }
+body.touch #panel.slot-contain .ib-step { width: 33px; height: 30px; }
+body.touch #panel.slot-contain .ib-step span { height: 28px; line-height: 28px; font-size: 10px; }
+body.touch #panel.slot-contain .ib-buttons { left: 16px; top: 144px; width: 192px; }
+body.touch #panel.slot-contain .ib-btn {
+	box-sizing: border-box;
+	width: 94px;
+	height: 32px;
+	margin-bottom: 4px;
+	border: 1px #8a744a;
+	border-radius: 3px;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	color: #f0e2c0;
+}
+body.touch #panel.slot-contain .ib-btn:active { border-color: #ffe08a; decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+body.touch #panel.slot-contain .ib-btn.checked { border-color: #ffe08a; color: #ffe08a; }
+body.touch #panel.slot-contain .ib-btn .sharp-text { font-weight: bold; }

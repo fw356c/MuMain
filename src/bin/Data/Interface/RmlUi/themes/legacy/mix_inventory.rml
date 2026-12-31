@@ -76,6 +76,10 @@
 			<div class="mix-advice" data-class-socket-prompt="show_socket_prompt">
 				<div class="mix-list-line mix-unwrapped" data-for="a : advice_lines"><span class="mix-text mix-kind" data-class-missing="a.kind == 'missing'" data-class-partial="a.kind == 'partial'" data-class-ready="a.kind == 'ready'" data-class-normal="a.kind == 'normal'" data-class-warning="a.kind == 'warning'" data-class-loss="a.kind == 'loss'" data-class-dim="a.kind == 'dim'">{{a.text}}</span></div>
 			</div>
+			<!-- What the machine does and costs, in the touch layout's words. -->
+			<div class="mix-touch-lines" data-if="touch && touch_lines.size > 0">
+				<div class="mix-list-line mix-unwrapped" data-for="t : touch_lines"><span class="mix-text mix-kind" data-class-normal="t.kind == 'normal'" data-class-loss="t.kind == 'loss'" data-class-dim="t.kind == 'dim'">{{t.text}}</span></div>
+			</div>
 		</div>
 
 		<div class="mix-descriptions" data-class-hidden="!show_recipe"
@@ -103,7 +107,7 @@
 
 		<!-- The touch layout's own parts: the choice of the kind of combination in the grid's place, then Back and
 		     Mix under the grid. -->
-		<div class="mix-touch-notice sharp-text" data-if="touch && touch_notice != ''" data-style-font-size="text_px + 'px'">{{touch_notice}}</div>
+		<div class="mix-touch-notice sharp-text" data-if="touch && touch_notice != ''" data-class-error="touch_notice_kind == 'error'" data-class-good="touch_notice_kind == 'good'" data-style-font-size="text_px + 'px'">{{touch_notice}}</div>
 		<div class="mix-choices" data-if="touch && choosing">
 			<div class="mix-choice-prompt sharp-text" data-style-font-size="(text_px * 1.25) + 'px'">{{choice_prompt}}</div>
 			<div class="mix-choice" data-for="o : choices" data-event-click="mix_inventory_choose(o.type)">
@@ -117,7 +121,7 @@
 		<div id="btn_mix_back" class="mix-touch-btn" data-if="touch && touch_back" data-class-off="!touch_back_ready"
 		     data-event-click="mix_inventory_back"><span class="mix-touch-label sharp-text sharp-centre sharp-middle"
 		     data-style-font-size="(text_px * 1.3) + 'px'">{{touch_back_label}}</span></div>
-		<div id="btn_mix_touch" class="mix-touch-btn primary" data-if="touch && mix_visible && !choosing"
+		<div id="btn_mix_touch" class="mix-touch-btn primary" data-if="touch && mix_visible && !choosing" data-class-alone="!touch_back"
 		     data-class-off="!touch_mix_ready" data-event-click="mix_inventory_mix_click"><span
 		     class="mix-touch-label sharp-text sharp-centre sharp-middle"
 		     data-style-font-size="(text_px * 1.3) + 'px'">{{touch_mix_label}}</span></div>

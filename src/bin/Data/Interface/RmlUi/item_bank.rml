@@ -29,10 +29,10 @@
 			<div class="ib-row" data-for="row : rows" data-event-click="itembank_select(row.index)">
 				<div class="ib-icon"></div>
 				<div class="ib-name">
-					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{row.name}}</span>
+					<span class="sharp-text" data-style-font-size="(text_px * (touch ? 1.25 : 1)) + 'px'">{{row.name}}</span>
 				</div>
 				<div class="ib-count">
-					<span class="sharp-text" data-style-font-size="bold_text_px + 'px'">{{row.count}}</span>
+					<span class="sharp-text" data-style-font-size="(bold_text_px * (touch ? 1.25 : 1)) + 'px'">{{row.count}}</span>
 				</div>
 			</div>
 		</div>
@@ -41,7 +41,7 @@
 		<div id="ib_detail" data-if="detail_open">
 			<div class="ib-icon" id="ib_detail_icon"></div>
 			<div id="ib_detail_line">
-				<span class="sharp-text sharp-centre" data-style-font-size="bold_text_px + 'px'">{{detail_line}}</span>
+				<span class="sharp-text sharp-centre" data-style-font-size="(bold_text_px * (touch ? 1.25 : 1)) + 'px'">{{detail_line}}</span>
 			</div>
 			<!-- With the touch controls on: the amount to withdraw or deposit, typed on the phone's number keyboard
 			     or set by a quick step; the buttons below then name it. -->
@@ -57,7 +57,7 @@
 			<div class="ib-buttons">
 				<div class="ib-btn" data-for="b : buttons" data-class-checked="b.checked"
 				     data-event-click="itembank_press(b.action)">
-					<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="text_px + 'px'">{{b.label}}</span>
+					<span class="sharp-text sharp-middle sharp-centre" data-style-font-size="(text_px * (touch ? 1.25 : 1)) + 'px'">{{b.label}}</span>
 				</div>
 			</div>
 		</div>

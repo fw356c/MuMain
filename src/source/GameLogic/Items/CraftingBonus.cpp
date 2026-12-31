@@ -50,6 +50,11 @@ std::vector<CraftingBonusPart> DescribeCraftingBonus(int successRate, const Craf
     return parts;
 }
 
+int ChargedTaxRate(int castleTaxRate, bool chaosGoblin, const CraftingBonus& bonus)
+{
+    return chaosGoblin && bonus.castle == 0 ? castleTaxRate : 0;
+}
+
 const CraftingBonus& CurrentCraftingBonus()
 {
     return Current();

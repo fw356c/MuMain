@@ -1971,6 +1971,7 @@ void ReceiveTradeInventoryExtended(std::span<const BYTE> ReceiveBuffer)
     else if (Data->SubCode == 5)
     {
         UI::Chat::PostSystem(I18N::Game::ResurrectionFailed, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Mix::ShowResult(false, I18N::Game::ResurrectionFailed);
         PlayBuffer(SOUND_MIX01);
         PlayBuffer(SOUND_BREAK01);
         UI::Mix::SetFinished();
@@ -6721,7 +6722,9 @@ BOOL ReceiveTalk(const BYTE* ReceiveBuffer, BOOL bEncrypted)
         cfg.lines = {
             {I18N::Game::Warning2223, true, RGBA(255, 0, 0, 255)},
             {L" ", false},
-            {I18N::Game::RefineryHasStartedRefineryIsA, true, RGBA(223, 191, 103, 255)},
+            {Core::Input::Touch::IsEnabled() ? I18N::Game::TouchRefineryIntro
+                                             : I18N::Game::RefineryHasStartedRefineryIsA,
+             true, RGBA(223, 191, 103, 255)},
         };
         cfg.onAccept = []
         {
@@ -6932,6 +6935,7 @@ void AddMixResultMessage(bool succeeded)
     const MixResultText text = GetMixResultText(g_MixRecipeMgr.GetMixInventoryType(), succeeded);
     if (text.Format == nullptr)
     {
+        UI::Mix::ShowResult(succeeded, {});
         return;
     }
 
@@ -6939,12 +6943,14 @@ void AddMixResultMessage(bool succeeded)
     if (text.Operation == nullptr)
     {
         UI::Chat::PostSystem(text.Format, messageType);
+        UI::Mix::ShowResult(succeeded, text.Format);
         return;
     }
 
     wchar_t szText[256] = {};
     mu_swprintf(szText, text.Format, text.Operation);
     UI::Chat::PostSystem(szText, messageType);
+    UI::Mix::ShowResult(succeeded, szText);
 }
 } // namespace
 
@@ -6997,6 +7003,7 @@ void ReceiveMixExtended(std::span<const BYTE> ReceiveBuffer)
     {
         UI::Mix::SetReady();
         UI::Chat::PostSystem(I18N::Game::NotEnoughZenToCombineItems, mu::ui::window::TYPE_ERROR_MESSAGE);
+        UI::Mix::ShowResult(false, I18N::Game::NotEnoughZenToCombineItems);
     }
     break;
     case 4:
@@ -7027,6 +7034,7 @@ void ReceiveMixExtended(std::span<const BYTE> ReceiveBuffer)
     case 0x0A:
     default:
         UI::Mix::SetFinished();
+        UI::Mix::ShowResult(false, I18N::Game::TouchMixRefused);
         break;
     }
 

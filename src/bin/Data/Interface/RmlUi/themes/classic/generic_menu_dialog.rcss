@@ -878,6 +878,94 @@
 /* As wide as the box between its golden sides: the longest name fits in a finger's text size. */
 #panel.touch[data-kind="chaos-mix"] .gmd-btn { width: 190dp; }
 
+/* Elpis on a phone: the title, the text and three buttons a finger wide in the touch windows' bronze, in the screen's
+   centre, with Close as the corner's mark. */
+#panel.touch[data-kind="elpis"], #panel.touch[data-kind="elpis-about"] {
+	top: 50%;
+	width: 300dp;
+	height: 290dp;
+	margin-left: -150dp;
+	margin-top: -145dp;
+}
+#panel.touch[data-kind="elpis"] .window-shell-sprite-back, #panel.touch[data-kind="elpis-about"] .window-shell-sprite-back { display: block; }
+#panel.touch[data-kind="elpis"] .window-shell-header-title, #panel.touch[data-kind="elpis-about"] .window-shell-header-title {
+	display: block;
+	left: 0;
+	right: 0;
+	top: 15dp;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 15dp;
+	font-weight: bold;
+	color: token(touch-title);
+}
+#panel.touch[data-kind="elpis"] .gmd-divider { display: none; }
+#panel.touch[data-kind="elpis"] .gmd-lines, #panel.touch[data-kind="elpis-about"] .gmd-lines {
+	left: 24dp;
+	right: 24dp;
+	top: 46dp;
+	line-height: 17dp;
+	font-size: 13dp;
+}
+#panel.touch[data-kind="elpis"] .gmd-lines { top: 66dp; }
+#panel.touch[data-kind="elpis"] .gmd-lines .gmd-line, #panel.touch[data-kind="elpis-about"] .gmd-lines .gmd-line { text-align: center; }
+#panel.touch[data-kind="elpis"] .gmd-button-cell:nth-child(1), #panel.touch[data-kind="elpis-about"] .gmd-button-cell:nth-child(1) { top: 122dp; }
+#panel.touch[data-kind="elpis"] .gmd-button-cell:nth-child(2), #panel.touch[data-kind="elpis-about"] .gmd-button-cell:nth-child(2) { top: 172dp; }
+#panel.touch[data-kind="elpis"] .gmd-button-cell:nth-child(3), #panel.touch[data-kind="elpis-about"] .gmd-button-cell:nth-child(3) { top: 222dp; }
+#panel.touch[data-kind="elpis"] .gmd-btn, #panel.touch[data-kind="elpis-about"] .gmd-btn,
+#panel.touch[data-kind="elpis"] .gmd-btn:hover, #panel.touch[data-kind="elpis-about"] .gmd-btn:hover {
+	box-sizing: border-box;
+	width: 220dp;
+	height: 44dp;
+	line-height: 42dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	image-color: #ffffff;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+}
+#panel.touch[data-kind="elpis"] .gmd-btn:active, #panel.touch[data-kind="elpis-about"] .gmd-btn:active {
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%);
+}
+#panel.touch[data-kind="elpis"] .gmd-btn-label, #panel.touch[data-kind="elpis-about"] .gmd-btn-label {
+	line-height: 42dp;
+	font-size: 14dp;
+	font-weight: bold;
+	color: token(touch-text);
+}
+#panel.touch[data-kind="elpis"] .gmd-button-cell.compact, #panel.touch[data-kind="elpis-about"] .gmd-button-cell.compact {
+	display: block;
+	position: absolute;
+	left: auto;
+	right: 6dp;
+	top: 6dp;
+	bottom: auto;
+	width: 44dp;
+	height: 44dp;
+	margin: 0;
+}
+#panel.touch[data-kind="elpis"] .gmd-btn.compact, #panel.touch[data-kind="elpis-about"] .gmd-btn.compact,
+#panel.touch[data-kind="elpis"] .gmd-btn.compact:hover, #panel.touch[data-kind="elpis-about"] .gmd-btn.compact:hover,
+#panel.touch[data-kind="elpis"] .gmd-btn.compact:active, #panel.touch[data-kind="elpis-about"] .gmd-btn.compact:active {
+	width: 44dp;
+	min-width: 0;
+	height: 44dp;
+	padding: 0;
+	border-width: 0;
+	decorator: none;
+}
+#panel.touch[data-kind="elpis"] .gmd-btn.compact .gmd-btn-label, #panel.touch[data-kind="elpis-about"] .gmd-btn.compact .gmd-btn-label { display: none; }
+#panel.touch[data-kind="elpis"] .gmd-btn.compact .gmd-btn-icon, #panel.touch[data-kind="elpis-about"] .gmd-btn.compact .gmd-btn-icon {
+	display: block;
+	position: absolute;
+	left: 7dp;
+	top: 7dp;
+	width: 30dp;
+	height: 30dp;
+	decorator: image(tf-close fill);
+}
+
 /* The Esc menu on a phone: the window title, a column of 44dp buttons with their icons, leaving the game last, apart
    and in red, and Cancel as the corner's close mark. The game gives the buttons as Exit, Select server, Switch
    character, Options, Cancel (ShowSystemMenuDialog), so the column runs from the bottom up. */

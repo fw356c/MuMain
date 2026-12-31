@@ -146,6 +146,7 @@ void CItemBankWindow::BindModel(Rml::DataModelConstructor& c, ItemBankRmlModel& 
     button.RegisterMember("checked", &ItemBankButtonEntry::checked);
     c.RegisterArray<std::vector<ItemBankButtonEntry>>();
     c.Bind("buttons", &model.buttons);
+    c.Bind("touch", &model.touch);
     c.Bind("touch_amount", &model.touchAmount);
     c.Bind("amount_text", &model.amountText);
     c.Bind("amount_label", &model.amountLabel);
@@ -338,6 +339,7 @@ void CItemBankWindow::SyncModel()
     SyncField(binder, &ItemBankRmlModel::boldTextPx, "bold_text_px",
               UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Bold));
     SyncField(binder, &ItemBankRmlModel::title, "title", Narrow(I18N::Game::JewelBank));
+    SyncField(binder, &ItemBankRmlModel::touch, "touch", Core::Input::Touch::IsEnabled());
 
     std::vector<ItemBankRowEntry> rows;
     for (size_t i = 0; i < m_Balances.size(); ++i)

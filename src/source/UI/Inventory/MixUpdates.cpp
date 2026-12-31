@@ -18,6 +18,11 @@ void SetReady()
     g_pMixInventory->SetMixState(mu::ui::window::CMixInventory::MIX_READY);
 }
 
+void ShowResult(bool succeeded, const std::wstring& text)
+{
+    g_pMixInventory->ShowResult(succeeded, text);
+}
+
 void ClearItems()
 {
     g_pMixInventory->DeleteAllItems();
