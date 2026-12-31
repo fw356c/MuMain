@@ -84,7 +84,8 @@ bool NeedsNoTarget(int iSkillType)
     // Goblin, Stone Golem, Assassin, Elite Yeti, Dark Knight, Bali and Soldier.
     constexpr int ElfSummonCount = 7;
     const bool elfSummon = iSkillType >= AT_SKILL_SUMMON && iSkillType < AT_SKILL_SUMMON + ElfSummonCount;
+    // Blocking is the shield's defence: the hero raises the shield, whoever is near.
     return !IsAttack(iSkillType) || elfSummon || iSkillType == AT_SKILL_RECOVER ||
-           iSkillType == AT_SKILL_PARTY_TELEPORT;
+           iSkillType == AT_SKILL_PARTY_TELEPORT || iSkillType == AT_SKILL_BLOCKING;
 }
 } // namespace GameLogic::Skills::Roles

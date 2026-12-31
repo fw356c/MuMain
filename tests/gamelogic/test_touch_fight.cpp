@@ -139,6 +139,7 @@ TEST_CASE("A summon is cast without a target, an attack is not [gamelogic][touch
     CHECK(NeedsNoTarget(AT_SKILL_SUMMON + 6));
     CHECK(NeedsNoTarget(AT_SKILL_SWELL_LIFE));
     CHECK(NeedsNoTarget(AT_SKILL_RECOVER));
+    CHECK(NeedsNoTarget(AT_SKILL_BLOCKING));
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_SUMMON - 1));
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_DEATHSTAB));
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_NOVA));
