@@ -21,6 +21,16 @@ struct GuildMakeRmlModel
 {
     float textPx = 0.f; // native normal text size in physical px (RmlNativeTextSize.h)
 
+    // The touch layout, fixed for the client's lifetime, and its own texts.
+    bool touch = false;
+    Rml::String touchNameLabel;
+    Rml::String touchColorLabel;
+    Rml::String touchDrawHint;
+    Rml::String touchCheckText;
+    Rml::String touchBackText;
+    Rml::String touchNextText;
+    Rml::String resultName; // the guild name alone
+
     int page = 0; // CGuildMakeWindow::GUILDMAKE_STATE
     Rml::String titleText;
     float titlePx = 0.f;
@@ -44,6 +54,7 @@ struct GuildMakeRmlModel
 
     std::vector<GuildMakeCellEntry> cells;   // the 8 x 8 editor, row by row
     std::vector<GuildMakeCellEntry> palette; // the 16 colours, two rows of eight
+    int selectedIndex = 0;                   // its place in the palette
     GuildMakeCellEntry selected;             // the colour being drawn with
     std::vector<Rml::String> markCells;      // the finished mark (index 0 transparent)
 };

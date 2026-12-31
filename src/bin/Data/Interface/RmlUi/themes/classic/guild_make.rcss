@@ -219,3 +219,69 @@
 #btn_back { left: 100px; top: 350px; decorator: image(gm-classic-cancel); }
 #btn_back:hover, #btn_back:active { decorator: image(gm-classic-cancel-hover); }
 .gm-btn .gm-label { display: none; }
+
+/* The touch layout (guild_make.rml's .t-only part; a PC never draws it): a window in the screen's centre. Page 1 has
+   the mark grid on the left, cells of 32dp to draw with a finger, and on the right the name, above where the keyboard
+   opens, the colours and the buttons; the colour drawn with has a gold rim. Page 2 shows the mark large. */
+#title.hidden { display: none; }
+#panel.t-win { width: 640dp; height: 340dp; }
+#panel.t-win.gm-page-info { width: 400dp; height: 184dp; }
+#panel.t-win.gm-page-result { width: 420dp; height: 318dp; }
+#panel.t-win #frame_corner_close, #panel.t-win #name_label, #panel.t-win #name_back, #panel.t-win .gold-rect,
+#panel.t-win #selected_swatch, #panel.t-win .gm-hint, #panel.t-win #result, #panel.t-win .gm-grid .gm-cross { display: none; }
+
+#panel.t-win .gm-grid, #panel.t-win .gm-palette {
+	display: flex;
+	flex-wrap: wrap;
+	position: absolute;
+	pointer-events: auto;
+}
+#panel.t-win .gm-grid { box-sizing: border-box; left: 24dp; top: 54dp; width: 258dp; height: 258dp; border: 1dp token(touch-rim); }
+#panel.t-win .gm-palette { left: 304dp; top: 142dp; width: 312dp; height: 78dp; }
+#panel.t-win .gm-grid .gm-cell, #panel.t-win .gm-palette .gm-cell {
+	position: relative;
+	left: auto;
+	top: auto;
+	box-sizing: border-box;
+	decorator: none;
+}
+#panel.t-win .gm-grid .gm-cell { width: 32dp; height: 32dp; border: 1dp #3a342a; }
+#panel.t-win .gm-grid .gm-fill { left: 0; top: 0; width: 30dp; height: 30dp; }
+/* An empty cell is not a black one. */
+#panel.t-win .gm-grid .gm-cell.empty { background-color: rgba(0, 0, 0, 90); }
+#panel.t-win .gm-grid .gm-cell.empty .gm-fill { display: none; }
+#panel.t-win .gm-palette .gm-cell { width: 39dp; height: 39dp; border: 2dp transparent; }
+#panel.t-win .gm-palette .gm-cell.chosen { border-color: token(touch-rim-on); }
+#panel.t-win .gm-palette .gm-fill { box-sizing: border-box; left: 2dp; top: 2dp; width: 31dp; height: 31dp; border: 1dp #5b4f39; }
+#panel.t-win .gm-palette .gm-cross { left: -4dp; top: 13.5dp; width: 37dp; height: 2dp; }
+
+#panel.t-win #name_field {
+	position: absolute;
+	left: 304dp;
+	top: 74dp;
+	width: 312dp;
+	height: 40dp;
+	line-height: 38dp;
+	padding: 0 10dp;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	background-color: #0b0a09;
+	color: token(touch-text);
+	transform: none;
+}
+
+#panel.t-win #result_mark { left: 50%; top: 54dp; margin-left: -65dp; box-sizing: border-box; width: 130dp; height: 130dp; border: 1dp token(touch-rim); background-color: rgba(0, 0, 0, 115); }
+#panel.t-win .mark-cell { width: 16dp; height: 16dp; }
+
+body.touch .gmt-label, body.touch .gmt-hint, body.touch .gmt-text { position: absolute; display: block; pointer-events: none; }
+body.touch .gmt-label { left: 304dp; width: 312dp; height: 16dp; line-height: 16dp; font-size: 12dp; color: token(touch-text-muted); }
+body.touch .gmt-name-label { top: 54dp; }
+body.touch .gmt-color-label { top: 122dp; }
+body.touch .gmt-hint { left: 304dp; top: 226dp; width: 312dp; line-height: 16dp; font-size: 12dp; color: token(touch-text-body); }
+body.touch .gmt-text { left: 24dp; right: 24dp; text-align: center; }
+body.touch .gmt-question { top: 66dp; height: 20dp; line-height: 20dp; font-size: 14dp; color: token(touch-text); }
+body.touch .gmt-guild-name { top: 192dp; height: 24dp; line-height: 24dp; font-size: 17dp; font-weight: bold; color: token(touch-rim-on); }
+body.touch .gmt-check { top: 218dp; height: 18dp; line-height: 18dp; font-size: 12.5dp; color: token(touch-text-muted); }
+body.touch .t-bar.gmt-bar { left: 304dp; right: 24dp; bottom: 28dp; }
+#panel.t-win.gm-page-info .gmt-bar { left: 80dp; right: 80dp; }
+#panel.t-win.gm-page-result .gmt-bar { left: 24dp; right: 24dp; }

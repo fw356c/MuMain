@@ -4,6 +4,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/TradeRestrictions.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/InventoryCtrl.h"
@@ -197,6 +198,7 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     facts.inventoryOpen = IsOpen(INTERFACE_INVENTORY);
     facts.vaultOpen = IsOpen(INTERFACE_STORAGE);
     facts.tradeOpen = IsOpen(INTERFACE_TRADE);
+    facts.tradeTakes = facts.tradeOpen && !GameLogic::Items::IsTradeBan(&item);
     facts.mixOpen = IsOpen(INTERFACE_MIXINVENTORY);
     ITEM mixItem = item;
     facts.mixTakes = facts.mixOpen && g_pMixInventory->TakesItem(&mixItem);

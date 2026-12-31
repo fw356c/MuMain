@@ -106,6 +106,10 @@ namespace mu::ui::window
             {{"Data/Interface/RmlUi/guild_make.rml"}},
             {.afterReload = [this] { OnRmlReloaded(); }}};
         GUILDMAKE_BUTTON m_PendingButton = GUILDMAKEBUTTON_NONE;
+        // Paints a cell of the mark. A finger's drag also paints the cells it passed since the last frame.
+        void PaintCell(int cell, BYTE color, bool press);
+        // The cell painted last while the finger stays on the grid, or -1.
+        int m_LastPaintedCell = -1;
     };
 }
 

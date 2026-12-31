@@ -10370,6 +10370,18 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchShopPurchaseIsFinal" xml:space="preserve">
     <value>A purchase can't be undone.</value>
   </data>
+  <data name="TouchGuildNameLabel" xml:space="preserve">
+    <value>Guild name (4 to 8 letters)</value>
+  </data>
+  <data name="TouchGuildColorLabel" xml:space="preserve">
+    <value>Emblem colour</value>
+  </data>
+  <data name="TouchGuildDrawHint" xml:space="preserve">
+    <value>Pick a colour and draw with your finger. The X erases.</value>
+  </data>
+  <data name="TouchGuildCheck" xml:space="preserve">
+    <value>Check the name and the emblem before creating it.</value>
+  </data>
   <data name="TouchShopNoPrice" xml:space="preserve">
     <value>No price yet. Tap Change price.</value>
   </data>

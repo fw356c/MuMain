@@ -12,23 +12,26 @@
 	     Next (page 2). The workspace slot places and scales #panel; everything inside is
 	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
 	     A grid cell paints with guild_mark_paint(cell), a palette cell picks with
-	     guild_mark_color(colour); a button click is queued with guild_make_button(n). -->
-	<div id="panel" data-model="guild_make">
+	     guild_mark_color(colour); a button click is queued with guild_make_button(n).
+	     With the touch controls the same pages stand in the screen's centre (.t-win): the grid, the palette, the
+	     finished mark and the name field are these, the rest is the .t-only part's. -->
+	<div class="t-dim"></div>
+	<div id="panel" data-model="guild_make" data-class-t-win="touch" data-class-gm-page-info="page == 0" data-class-gm-page-result="page == 2">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
-		<span class="sharp-text gm-centred" id="title" data-style-font-size="title_px + 'px'">{{title_text}}</span>
+		<span class="sharp-text gm-centred" id="title" data-class-hidden="touch" data-style-font-size="title_px + 'px'">{{title_text}}</span>
 
-		<div data-if="page == 0">
+		<div class="pc-only"><div data-if="page == 0">
 			<span class="sharp-text gm-centred" id="info" data-style-font-size="info_px + 'px'">{{info_text}}</span>
 			<div class="gm-btn gm-btn-big" id="btn_make" data-event-click="guild_make_button(0)">
 				<span class="sharp-text sharp-middle gm-label" data-style-font-size="text_px + 'px'"
 				      data-style-line-height="label_line_px + 'px'">{{make_text}}</span>
 			</div>
 			<div id="btn_exit" data-event-click="guild_make_button(3)" data-attr-data-hint="exit_tooltip"></div>
-		</div>
+		</div></div>
 
 		<div data-if="page == 1">
 			<span class="sharp-text" id="name_label" data-style-font-size="text_px + 'px'">{{name_text}}</span>
@@ -36,8 +39,8 @@
 			<div class="gold-rect" id="mark_rect"><div class="gold-h"></div><div class="gold-h gold-h-end"></div><div class="gold-v"></div><div class="gold-v gold-v-end"></div></div>
 			<!-- The mark grid and the palette: each set has its own container so the theme can
 			     count its cells from the first one. -->
-			<div class="gm-grid">
-				<div class="gm-cell gm-cell-13" data-for="c : cells" data-event-mousedown="guild_mark_paint(it_index)"
+			<div class="gm-grid" data-event-mouseout="guild_mark_leave">
+				<div class="gm-cell gm-cell-13" data-for="c : cells" data-class-empty="c.empty" data-event-mousedown="guild_mark_paint(it_index)"
 				     data-event-mouseover="guild_mark_paint(it_index)">
 					<div class="gm-fill" data-style-background-color="c.color">
 						<div class="gm-cross gm-cross-a" data-if="c.empty"></div>
@@ -46,7 +49,7 @@
 				</div>
 			</div>
 			<div class="gm-palette">
-				<div class="gm-cell gm-cell-18" data-for="c : palette" data-event-mousedown="guild_mark_color(it_index)">
+				<div class="gm-cell gm-cell-18" data-for="c : palette" data-class-chosen="it_index == selected_index" data-event-mousedown="guild_mark_color(it_index)">
 					<div class="gm-fill" data-style-background-color="c.color">
 						<div class="gm-cross gm-cross-a" data-if="c.empty"></div>
 						<div class="gm-cross gm-cross-b" data-if="c.empty"></div>
@@ -69,7 +72,7 @@
 			<span class="sharp-text gm-centred" id="result" data-style-font-size="result_px + 'px'">{{result_text}}</span>
 		</div>
 
-		<div data-if="page != 0">
+		<div class="pc-only"><div data-if="page != 0">
 			<div class="gm-btn gm-btn-small" id="btn_back" data-event-click="guild_make_button(1)">
 				<span class="sharp-text sharp-middle gm-label" data-style-font-size="text_px + 'px'"
 				      data-style-line-height="label_line_px + 'px'">{{back_text}}</span>
@@ -78,13 +81,35 @@
 				<span class="sharp-text sharp-middle gm-label" data-style-font-size="text_px + 'px'"
 				      data-style-line-height="label_line_px + 'px'">{{next_text}}</span>
 			</div>
-		</div>
+		</div></div>
 
 		<!-- The name field, outside the page blocks so it keeps its element (and its typed value)
 		     across page changes; shown on page 1 only. -->
 		<input id="name_field" data-enter-done="true" type="text" class="text-field sharp-text" maxlength="8" data-value="guild_name" data-class-shown="page == 1"
-		       data-style-font-size="text_px + 'px'"/>
+		       data-style-font-size="touch ? '14dp' : text_px + 'px'"/>
 		<div id="frame_corner_close" data-event-click="guild_make_button(3)"></div>
+
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{title_text}}</div>
+			<div class="t-close" data-event-click="guild_make_button(3)"><div class="t-close-mark"></div></div>
+			<div data-if="page == 0">
+				<div class="gmt-text gmt-question">{{info_text}}</div>
+				<div class="t-bar gmt-bar"><div class="t-btn t-cap primary" data-event-click="guild_make_button(0)"><div class="t-icon guild"></div><span>{{make_text}}</span></div></div>
+			</div>
+			<div data-if="page == 1">
+				<div class="gmt-label gmt-name-label">{{touch_name_label}}</div>
+				<div class="gmt-label gmt-color-label">{{touch_color_label}}</div>
+				<div class="gmt-hint">{{touch_draw_hint}}</div>
+			</div>
+			<div data-if="page == 2">
+				<div class="gmt-text gmt-guild-name">{{result_name}}</div>
+				<div class="gmt-text gmt-check">{{touch_check_text}}</div>
+			</div>
+			<div class="t-bar gmt-bar" data-if="page != 0">
+				<div class="t-btn t-cap" data-event-click="guild_make_button(1)"><span>{{touch_back_text}}</span></div>
+				<div class="t-btn t-cap primary" data-event-click="guild_make_button(2)"><span>{{touch_next_text}}</span></div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

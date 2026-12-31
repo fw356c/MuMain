@@ -5,6 +5,7 @@
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "Core/Input/KeyState.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/WindowGeometry.h"
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "Audio/DSPlaySound.h"
@@ -27,6 +28,8 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <algorithm>
+#include <cstdlib>
 #include <iterator>
 
 extern MARK_t		GuildMark[MAX_MARKS];
@@ -279,6 +282,12 @@ bool CGuildMakeWindow::UpdateKeyEvent()
     {
         if (mu::ui::window::IsPress(VK_ESCAPE) == true)
         {
+            // The phone's Back goes one page back, as the window's own button.
+            if (Core::Input::Touch::IsEnabled() && m_GuildMakeState != GUILDMAKE_INFO)
+            {
+                m_PendingButton = GUILDMAKEBUTTON_BACK;
+                return false;
+            }
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_NPCGUILDMASTER);
             PlayBuffer(SOUND_CLICK01);
             return false;
@@ -293,7 +302,12 @@ bool CGuildMakeWindow::Update()
     // A button RmlUi reported (the original's CButton handling in UpdateMouseEvent()).
     const GUILDMAKE_BUTTON button = m_PendingButton;
     m_PendingButton = GUILDMAKEBUTTON_NONE;
-    if (IsVisible() && button != GUILDMAKEBUTTON_NONE)
+    if (IsVisible() && button == GUILDMAKEBUTTON_EXIT && Core::Input::Touch::IsEnabled())
+    {
+        // On a PC the close mark works on the first page only.
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_NPCGUILDMASTER);
+    }
+    else if (IsVisible() && button != GUILDMAKEBUTTON_NONE)
     {
         switch (m_GuildMakeState)
         {
@@ -352,6 +366,15 @@ bool CGuildMakeWindow::Render()
 void CGuildMakeWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildMakeRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_name_label", &model.touchNameLabel);
+    c.Bind("touch_color_label", &model.touchColorLabel);
+    c.Bind("touch_draw_hint", &model.touchDrawHint);
+    c.Bind("touch_check_text", &model.touchCheckText);
+    c.Bind("touch_back_text", &model.touchBackText);
+    c.Bind("touch_next_text", &model.touchNextText);
+    c.Bind("result_name", &model.resultName);
     c.Bind("page", &model.page);
     c.Bind("title_text", &model.titleText);
     c.Bind("title_px", &model.titlePx);
@@ -375,6 +398,7 @@ void CGuildMakeWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildMakeRmlMo
     c.Bind("cells", &model.cells);
     c.Bind("palette", &model.palette);
     c.Bind("selected", &model.selected);
+    c.Bind("selected_index", &model.selectedIndex);
     c.RegisterArray<std::vector<Rml::String>>();
     c.Bind("mark_cells", &model.markCells);
     // A cell paints with the selected colour under the left button and clears under the right,
@@ -390,10 +414,17 @@ void CGuildMakeWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildMakeRmlMo
             const bool press = event.GetId() == Rml::EventId::Mousedown;
             const int button = press ? event.GetParameter<int>("button", -1) : -1;
             if (button == 0 || (!press && Core::Input::IsKeyDown(VK_LBUTTON)))
-                GuildMark[MARK_EDIT].Mark[cell] = static_cast<BYTE>(SelectMarkColor);
+                PaintCell(cell, static_cast<BYTE>(SelectMarkColor), press);
             else if (button == 1 || (!press && Core::Input::IsKeyDown(VK_RBUTTON)))
-                GuildMark[MARK_EDIT].Mark[cell] = 0;
+                PaintCell(cell, 0, press);
         });
+    // Off the grid, not from one of its cells to the next: coming back starts a new line.
+    c.BindEventCallback("guild_mark_leave",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            if (event.GetTargetElement() == event.GetCurrentElement())
+                                m_LastPaintedCell = -1;
+                        });
     c.BindEventCallback("guild_mark_color",
         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments)
         {
@@ -411,6 +442,29 @@ void CGuildMakeWindow::BindRmlModel(Rml::DataModelConstructor& c, GuildMakeRmlMo
                             if (arguments.size() == 1)
                                 m_PendingButton = static_cast<GUILDMAKE_BUTTON>(arguments[0].Get<int>(-1));
                         });
+}
+
+void CGuildMakeWindow::PaintCell(int cell, BYTE color, bool press)
+{
+    constexpr int Columns = 8;
+    BYTE* mark = GuildMark[MARK_EDIT].Mark;
+    const int last = press || !Core::Input::Touch::IsEnabled() ? -1 : m_LastPaintedCell;
+    m_LastPaintedCell = cell;
+    mark[cell] = color;
+    if (last < 0)
+        return;
+    const int fromX = last % Columns;
+    const int fromY = last / Columns;
+    const int acrossX = cell % Columns - fromX;
+    const int acrossY = cell / Columns - fromY;
+    const int steps = std::max(std::abs(acrossX), std::abs(acrossY));
+    for (int step = 1; step < steps; ++step)
+    {
+        // Each coordinate rounded to the nearest cell.
+        const int x = fromX + (2 * acrossX * step + (acrossX < 0 ? -steps : steps)) / (2 * steps);
+        const int y = fromY + (2 * acrossY * step + (acrossY < 0 ? -steps : steps)) / (2 * steps);
+        mark[y * Columns + x] = color;
+    }
 }
 
 // The typed name stays in the model across a theme switch; the rebuilt field takes the focus again.
@@ -475,6 +529,21 @@ void CGuildMakeWindow::SyncContent()
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::resultText, "result_text", StringUtils::WideToNarrow(result));
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::resultPx, "result_px", TextPxInBox(result, 190.f));
 
+    const auto syncText = [this](Rml::String GuildMakeRmlModel::*field, const char* name, const wchar_t* text)
+    { SyncField(m_RmlView.Binder(), field, name, Rml::String(StringUtils::WideToNarrow(text))); };
+    if (Core::Input::Touch::IsEnabled())
+    {
+        const bool finished = m_GuildMakeState == GUILDMAKE_RESULTINFO;
+        syncText(&GuildMakeRmlModel::touchNameLabel, "touch_name_label", I18N::Game::TouchGuildNameLabel);
+        syncText(&GuildMakeRmlModel::touchColorLabel, "touch_color_label", I18N::Game::TouchGuildColorLabel);
+        syncText(&GuildMakeRmlModel::touchDrawHint, "touch_draw_hint", I18N::Game::TouchGuildDrawHint);
+        syncText(&GuildMakeRmlModel::touchCheckText, "touch_check_text", I18N::Game::TouchGuildCheck);
+        syncText(&GuildMakeRmlModel::touchBackText, "touch_back_text", I18N::Game::Back);
+        syncText(&GuildMakeRmlModel::touchNextText, "touch_next_text",
+                 finished ? I18N::Game::CreateGuild : I18N::Game::Next);
+        syncText(&GuildMakeRmlModel::resultName, "result_name", GuildMark[MARK_EDIT].GuildName);
+    }
+
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::labelLinePx, "label_line_px",
               CUIRenderTextSDLTtf::LineHeightPx(UI::Scaling::FontRole::Normal));
 
@@ -508,5 +577,6 @@ void CGuildMakeWindow::SyncContent()
         m_RmlView.MarkDirty("palette");
     }
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::selected, "selected", EditorCell(SelectMarkColor));
+    SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::selectedIndex, "selected_index", SelectMarkColor);
     SyncField(m_RmlView.Binder(), &GuildMakeRmlModel::markCells, "mark_cells", std::move(markCells));
 }

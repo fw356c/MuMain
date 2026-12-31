@@ -90,6 +90,8 @@ struct ItemFacts
     bool inventoryOpen = false;
     bool vaultOpen = false;
     bool tradeOpen = false;
+    // The trade takes this item.
+    bool tradeTakes = false;
     bool mixOpen = false;
     // The open chaos machine takes this item now.
     bool mixTakes = false;

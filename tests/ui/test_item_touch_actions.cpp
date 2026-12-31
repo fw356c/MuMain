@@ -134,6 +134,9 @@ TEST_CASE("An item goes in one tap between the inventory and the vault, the trad
 
     facts.vaultOpen = false;
     facts.tradeOpen = true;
+    // Some items can't be traded.
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.tradeTakes = true;
     CHECK(TransferTargetFor(facts) == TransferTarget::Trade);
     facts.place = ItemPlace::TradeOwn;
     CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);
