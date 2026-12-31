@@ -165,14 +165,29 @@ public class MuMainSurface extends SDLSurface {
     @Override
     public boolean onTouch(View view, MotionEvent event) {
         if (!mScaled) {
-            return super.onTouch(view, event);
+            return passTouch(view, event);
         }
         MotionEvent scaled = MotionEvent.obtain(event);
         scaled.transform(mViewToSurface);
         try {
-            return super.onTouch(view, scaled);
+            return passTouch(view, scaled);
         } finally {
             scaled.recycle();
         }
+    }
+
+    /**
+     * SDL reports a lifted finger where it last moved to, not where it was lifted, and a quick drag would stop short:
+     * the place of the lift goes first as a move. SDL drops a move that changes nothing.
+     */
+    private boolean passTouch(View view, MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
+            MotionEvent lastMove = MotionEvent.obtain(event);
+            lastMove.setAction(MotionEvent.ACTION_MOVE);
+            super.onTouch(view, lastMove);
+            lastMove.recycle();
+        }
+        return super.onTouch(view, event);
     }
 }

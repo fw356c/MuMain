@@ -328,6 +328,17 @@ class RmlContractTests(unittest.TestCase):
                 self.assertIn('data-not-mode="touch-hud"', slot, document)
             self.assertEqual(len(re.findall(rf'data-window="{slots[document]}"', workspace)), 2, document)
 
+    def test_touch_rows_wrap_their_text(self):
+        # .t-row is a flex box, and RmlUi doesn't draw text which stands in one without an element of its own.
+        assets = REPO_ROOT / "src/bin/Data/Interface/RmlUi"
+        rows = 0
+        for document in assets.glob("*.rml"):
+            for content in re.findall(r'<div class="(?:[^"]* )?t-row(?: [^"]*)?"[^>]*>([^<]*)',
+                                      document.read_text(encoding="utf-8-sig")):
+                rows += 1
+                self.assertEqual(content.strip(), "", document.name)
+        self.assertGreater(rows, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

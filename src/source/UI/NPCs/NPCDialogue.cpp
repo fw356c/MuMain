@@ -420,11 +420,18 @@ void CNPCDialogue::CalculateSelTextMaxPage(int nSelTextCount, int nMaxLinePerPag
 
 void CNPCDialogue::SetQuestListText(std::span<const std::uint32_t> questIndices)
 {
-    const int nIndexCount = static_cast<int>(questIndices.size());
-    _ASSERT(0 <= nIndexCount && nIndexCount <= ND_QUEST_INDEX_MAX_COUNT);
-
+    // The quests of one random pick share their index: one line stands for them all. A server may send more than
+    // the list holds.
     ::memset(m_adwQuestIndex, 0, sizeof(DWORD) * ND_QUEST_INDEX_MAX_COUNT);
-    ::memcpy(m_adwQuestIndex, questIndices.data(), sizeof(DWORD) * nIndexCount);
+    int nIndexCount = 0;
+    for (const std::uint32_t questIndex : questIndices)
+    {
+        if (nIndexCount == ND_QUEST_INDEX_MAX_COUNT)
+            break;
+        DWORD* const listEnd = m_adwQuestIndex + nIndexCount;
+        if (std::find(m_adwQuestIndex, listEnd, questIndex) == listEnd)
+            m_adwQuestIndex[nIndexCount++] = questIndex;
+    }
 
     m_nSelTextCount = nIndexCount + 1;
 

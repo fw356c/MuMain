@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/Random.h"
 #include "UI/HUD/SlideTicker.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -476,6 +477,9 @@ void SlideTicker::CreateSlideText()
     {
         return;
     }
+    // The file's tips are about the keyboard and the mouse.
+    if (Core::Input::Touch::IsEnabled())
+        return;
     if (m_HelpSlide.GetAlphaRate() > 0)
         return;
 

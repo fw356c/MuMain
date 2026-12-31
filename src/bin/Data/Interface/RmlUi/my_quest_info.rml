@@ -115,7 +115,7 @@
 			<div class="qt-page" data-class-hidden="active_tab != 0">
 				<div class="t-hint" data-class-hidden="!quest_list_empty"><span data-for="line : empty_quest_lines">{{line.text}}</span></div>
 				<div data-class-hidden="quest_list_empty">
-					<div class="t-list t-scroll qt-quests"><div class="t-row" data-for="q : quests" data-class-selected="q.selected" data-event-click="myquest_select_quest(q.index)">{{q.text}}</div></div>
+					<div class="t-list t-scroll qt-quests"><div class="t-row" data-for="q : quests" data-class-selected="q.selected" data-event-click="myquest_select_quest(q.index)"><span>{{q.text}}</span></div></div>
 					<div class="t-list t-scroll qt-text"><div class="qt-line" data-for="c : contents"
 					     data-class-clickable="c.clickable"
 					     data-class-row-subject="c.style == 'subject'"
