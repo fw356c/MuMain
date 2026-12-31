@@ -1,4 +1,3 @@
-#include "stdafx.h"
 #include "UI/Inventory/Touch/MixReturnPlan.h"
 
 #include <algorithm>

@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include <doctest.h>
 
 #include "UI/Inventory/Touch/MixReturnPlan.h"
