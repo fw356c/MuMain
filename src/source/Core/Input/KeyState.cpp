@@ -114,10 +114,9 @@ void ClearPressEdges()
     g_buttonPressEdges.reset();
 }
 
-void ClearEnterPressEdge()
+void ClearKeyPressEdges()
 {
-    g_keyPressEdges.reset(SDL_SCANCODE_RETURN);
-    g_keyPressEdges.reset(SDL_SCANCODE_KP_ENTER);
+    g_keyPressEdges.reset();
 }
 
 bool TranslateBackToEscape(SDL_Event& event)

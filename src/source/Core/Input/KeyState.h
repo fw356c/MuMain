@@ -14,8 +14,8 @@ void RecordPressEdge(const SDL_Event& event);
 void RecordButtonPressEdge(int virtualKey);
 void ClearButtonPressEdge(int virtualKey);
 void ClearPressEdges();
-// Takes back the press of Enter (the keypad's too): a text field used it, so nothing else acts on it this frame.
-void ClearEnterPressEdge();
+// Takes back this frame's key presses, not the mouse buttons': a text field used them, so nothing else acts on them.
+void ClearKeyPressEdges();
 
 // A phone's Back key (SDL_SCANCODE_AC_BACK) becomes Escape, so it closes what is open and opens the
 // game menu as Escape does on a PC. True if `event` was a press or release of Back.

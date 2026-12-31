@@ -424,8 +424,9 @@ void RmlUiRuntime::FinishFieldOnTouchEnter(const SDL_Event& key)
         return;
     field->Blur();
     // A phone's keyboard presses and releases the key within one frame: the game reads it after this, with no field
-    // focused any more, and would open the chat.
-    Core::Input::ClearEnterPressEdge();
+    // focused any more, and would open the chat. A word the keyboard corrects on Enter is typed again in that frame
+    // too, and its letters would be hotkeys: an S closed the shop.
+    Core::Input::ClearKeyPressEdges();
 }
 
 void RmlUiRuntime::SelectFieldOnTap()

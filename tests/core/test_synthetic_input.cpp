@@ -835,15 +835,18 @@ TEST_CASE("A mouse button clicked between two frames is down for one frame [core
     CHECK_FALSE(Core::Input::IsKeyDown(VK_RBUTTON));
 }
 
-TEST_CASE("An Enter a text field used is taken back, and other keys stay pressed [core][input]")
+TEST_CASE("Keys a text field used are taken back, and mouse buttons stay pressed [core][input]")
 {
     Core::Input::ClearPressEdges();
     Core::Input::RecordPressEdge(KeyEvent(SDL_EVENT_KEY_DOWN, SDL_SCANCODE_RETURN));
     Core::Input::RecordPressEdge(KeyEvent(SDL_EVENT_KEY_DOWN, SDL_SCANCODE_KP_ENTER));
-    Core::Input::RecordPressEdge(KeyEvent(SDL_EVENT_KEY_DOWN, SDL_SCANCODE_I));
+    Core::Input::RecordPressEdge(KeyEvent(SDL_EVENT_KEY_DOWN, SDL_SCANCODE_S));
+    Core::Input::RecordPressEdge(ButtonEvent(SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_BUTTON_RIGHT));
     REQUIRE(Core::Input::IsKeyDown(VK_RETURN));
-    Core::Input::ClearEnterPressEdge();
+    REQUIRE(Core::Input::IsKeyDown('S'));
+    Core::Input::ClearKeyPressEdges();
     CHECK_FALSE(Core::Input::IsKeyDown(VK_RETURN));
-    CHECK(Core::Input::IsKeyDown('I'));
+    CHECK_FALSE(Core::Input::IsKeyDown('S'));
+    CHECK(Core::Input::IsKeyDown(VK_RBUTTON));
     Core::Input::ClearPressEdges();
 }
