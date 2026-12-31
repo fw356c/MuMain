@@ -114,6 +114,12 @@ void ClearPressEdges()
     g_buttonPressEdges.reset();
 }
 
+void ClearEnterPressEdge()
+{
+    g_keyPressEdges.reset(SDL_SCANCODE_RETURN);
+    g_keyPressEdges.reset(SDL_SCANCODE_KP_ENTER);
+}
+
 bool TranslateBackToEscape(SDL_Event& event)
 {
     const bool keyEvent = event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP;

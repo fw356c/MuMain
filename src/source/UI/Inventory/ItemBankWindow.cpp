@@ -11,6 +11,7 @@
 #include "Network/Server/WSclient.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Inventory/ItemModelScale.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
@@ -69,6 +70,17 @@ std::vector<CItemBankWindow::Balance> ParseBalances(std::span<const BYTE> packet
     return balances;
 }
 
+bool HasItemType(const CItemBankWindow::Balance& balance)
+{
+    return balance.group >= 0 && balance.group < MAX_ITEM_TYPE && balance.number >= 0 &&
+           balance.number < MAX_ITEM_INDEX;
+}
+
+int ItemTypeOf(const CItemBankWindow::Balance& balance)
+{
+    return balance.group * MAX_ITEM_INDEX + balance.number;
+}
+
 std::wstring Format(const wchar_t* format, uint32_t number)
 {
     wchar_t buffer[128]{};
@@ -81,6 +93,20 @@ std::wstring Format(const wchar_t* format, uint32_t number, const std::wstring& 
     wchar_t buffer[256]{};
     mu_swprintf_s(buffer, std::size(buffer), format, number, text.c_str());
     return buffer;
+}
+
+// With the touch controls on: how much of its box an item takes at most.
+constexpr float TouchIconShare = 0.95f;
+
+// Where an item stands in the middle of its box, with cells no larger than `largestPitch`.
+UI::Items::ItemSlot TouchIconSlot(const Rml::Vector2f& box, int itemType, float largestPitch)
+{
+    const ITEM_ATTRIBUTE& attribute = ItemAttribute[itemType];
+    UI::Items::ItemSlot slot = UI::Items::CentreItemInBox(box.x * TouchIconShare, box.y * TouchIconShare,
+                                                          attribute.Width, attribute.Height, largestPitch);
+    slot.left += box.x * (1.f - TouchIconShare) / 2.f;
+    slot.top += box.y * (1.f - TouchIconShare) / 2.f;
+    return slot;
 }
 
 Rml::String Narrow(const std::wstring& text)
@@ -163,6 +189,7 @@ void CItemBankWindow::BindModel(Rml::DataModelConstructor& c, ItemBankRmlModel& 
                                 PlayBuffer(SOUND_CLICK01);
                                 m_Selected = index;
                                 m_AsPacks = false;
+                                SetTouchAmount(1);
                             }
                         });
     c.BindEventCallback("itembank_press",
@@ -229,13 +256,13 @@ const CItemBankWindow::Balance* CItemBankWindow::SelectedBalance() const
 
 std::wstring CItemBankWindow::ItemName(const Balance& balance) const
 {
-    if (balance.group < 0 || balance.group >= MAX_ITEM_TYPE || balance.number < 0 || balance.number >= MAX_ITEM_INDEX)
+    if (!HasItemType(balance))
     {
         return {};
     }
 
     // The client's own name of the item of that level, e.g. "Box of Kundun +5" for the box of level 12.
-    return GetItemName(balance.group * MAX_ITEM_INDEX + balance.number, balance.level);
+    return GetItemName(ItemTypeOf(balance), balance.level);
 }
 
 void CItemBankWindow::Press(int action)
@@ -315,6 +342,10 @@ bool CItemBankWindow::Update()
     }
 
     UI::RmlBridge::SyncDocumentVisibilityInFront(document, IsVisible());
+    if (IsVisible())
+    {
+        SyncTouchIconSize(*document);
+    }
     m_ItemTarget.Sync(document->GetElementById("ib_icons"), IsVisible());
     if (!IsVisible())
     {
@@ -439,7 +470,32 @@ void CItemBankWindow::SetTouchAmount(uint32_t amount)
     SyncField(m_View.Binder(), &ItemBankRmlModel::amountText, "amount_text", Rml::String(std::to_string(clamped)));
 }
 
-void CItemBankWindow::RenderItems()
+// The items are drawn through one camera, so all at the size that lets the widest of them stand in its box.
+void CItemBankWindow::SyncTouchIconSize(Rml::ElementDocument& document)
+{
+    m_TouchIconPitch = 0.f;
+    if (Core::Input::Touch::IsEnabled())
+    {
+        const Balance* selected = SelectedBalance();
+        Rml::Element* icon = document.QuerySelector(selected != nullptr ? "#ib_detail .ib-icon" : "#ib_list .ib-icon");
+        Rml::Vector2f offset;
+        Rml::Vector2f size;
+        if (icon != nullptr && UI::RmlBridge::DrawnBox(*icon, Rml::BoxArea::Border, offset, size))
+        {
+            m_TouchIconPitch = std::min(size.x, size.y) * TouchIconShare;
+            for (const Balance& balance : m_Balances)
+            {
+                if ((selected == nullptr || selected == &balance) && HasItemType(balance))
+                {
+                    m_TouchIconPitch = TouchIconSlot(size, ItemTypeOf(balance), m_TouchIconPitch).pitch;
+                }
+            }
+        }
+    }
+    m_ItemTarget.SetTouchCellPitch(m_TouchIconPitch);
+}
+
+void CItemBankWindow::RenderItems(const Rml::Vector2f& imageOffset, const Rml::Vector2f& imageSize)
 {
     Rml::ElementDocument* document = m_View.Document();
     if (document == nullptr)
@@ -452,6 +508,10 @@ void CItemBankWindow::RenderItems()
     Rml::Vector2f clipSize{0.f, 0.f};
     Rml::Element* list = document->GetElementById("ib_list");
     const bool clip = list != nullptr && list->IsVisible() && UI::RmlBridge::DrawnBox(*list, Rml::BoxArea::Border, clipOffset, clipSize);
+
+    // An image that ends where the list does cuts a row at the list's edge by itself.
+    const bool imageClips =
+        clip && imageOffset.y >= clipOffset.y - 1.f && imageOffset.y + imageSize.y <= clipOffset.y + clipSize.y + 1.f;
 
     // The page that shows: the hidden page keeps its elements, with the boxes they had.
     const Balance* selected = SelectedBalance();
@@ -467,14 +527,20 @@ void CItemBankWindow::RenderItems()
             continue;
         }
 
-        if (selected == nullptr && clip
-            && (offset.y < clipOffset.y || offset.y + size.y > clipOffset.y + clipSize.y))
+        if (selected == nullptr && clip && !imageClips &&
+            (offset.y < clipOffset.y || offset.y + size.y > clipOffset.y + clipSize.y))
         {
             continue;
         }
 
-        RenderItem3D(offset.x, offset.y, size.x, size.y, balance->group * MAX_ITEM_INDEX + balance->number,
-                     balance->level, 0, 0, false);
+        if (m_TouchIconPitch > 0.f && HasItemType(*balance))
+        {
+            const UI::Items::ItemSlot slot = TouchIconSlot(size, ItemTypeOf(*balance), m_TouchIconPitch);
+            offset += Rml::Vector2f(slot.left, slot.top);
+            size = {slot.width, slot.height};
+        }
+
+        RenderItem3D(offset.x, offset.y, size.x, size.y, ItemTypeOf(*balance), balance->level, 0, 0, false);
     }
 }
 

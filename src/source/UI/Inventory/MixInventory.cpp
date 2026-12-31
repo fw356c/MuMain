@@ -537,7 +537,12 @@ std::wstring CMixInventory::NoticeText() const
     if (finished)
     {
         if (!text.empty())
+        {
+            // Some of the game's results end without a full stop.
+            if (std::wstring_view(L".!?").find(text.back()) == std::wstring_view::npos)
+                text += L'.';
             text += L' ';
+        }
         text += I18N::Game::TouchMixTakeOut;
     }
     return text;

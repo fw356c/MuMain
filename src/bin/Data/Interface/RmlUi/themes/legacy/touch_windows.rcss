@@ -149,6 +149,8 @@ body.touch .ib-btn { width: 81px; height: 44px; margin-bottom: 4px; }
    buttons whose labels fit. */
 body.touch #panel.slot-contain { width: 224px; height: 275px; }
 body.touch #panel.slot-contain #ib_icons { width: 224px; height: 275px; }
+/* On the list page as large as the list, so a row its edge cuts has its item cut there too. */
+body.touch #panel.slot-contain #ib_icons.of-list { left: 16px; top: 34px; width: 192px; height: 222px; }
 body.touch #panel.slot-contain #ib_title { width: 224px; font-weight: bold; color: #e3c27a; }
 body.touch #panel.slot-contain #ib_list { left: 16px; top: 34px; width: 192px; height: 222px; }
 body.touch #panel.slot-contain #ib_list scrollbarvertical { width: 4px; }
@@ -158,7 +160,7 @@ body.touch #panel.slot-contain #ib_list scrollbarvertical sliderarrowdec,
 body.touch #panel.slot-contain #ib_list scrollbarvertical sliderarrowinc { width: 0; height: 0; }
 body.touch #panel.slot-contain .ib-row { height: 40px; border-color: #6b5836; border-radius: 3px; }
 body.touch #panel.slot-contain .ib-row:active { border-color: #ffe08a; background-color: rgba(78, 58, 24, 200); }
-body.touch #panel.slot-contain .ib-row .ib-icon { left: 2px; top: 1px; width: 36px; height: 36px; }
+body.touch #panel.slot-contain .ib-row .ib-icon { left: 4px; top: 1px; width: 36px; height: 36px; }
 body.touch #panel.slot-contain .ib-name { left: 44px; top: 7px; width: 140px; }
 body.touch #panel.slot-contain .ib-count { left: 44px; top: 21px; width: 140px; }
 body.touch #panel.slot-contain #ib_detail { width: 224px; height: 275px; }

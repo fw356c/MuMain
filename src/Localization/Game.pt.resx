@@ -10598,10 +10598,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Transforma o item em Refining Stone.</value>
   </data>
   <data name="TouchMixRefineOnly" xml:space="preserve">
-    <value>Aceita armas, escudos e armaduras, menos Ancient e itens com Harmony.</value>
+    <value>Aceita armas, escudos e armaduras, menos Ancient e itens com Harmony. Item básico só a partir de +4.</value>
   </data>
   <data name="TouchMixRefineLoss" xml:space="preserve">
-    <value>O item é consumido, mesmo se o refino falhar.</value>
+    <value>O item some, mesmo se falhar.</value>
   </data>
   <data name="TouchMixRestoreAbout" xml:space="preserve">
     <value>Remove a opção Harmony do item.</value>

@@ -10614,7 +10614,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Turns the item into a Refining Stone.</value>
   </data>
   <data name="TouchMixRefineOnly" xml:space="preserve">
-    <value>Takes weapons, shields and armor, but no ancient items or items with Harmony.</value>
+    <value>Takes weapons, shields and armor, but no ancient items or items with Harmony. Basic items only from +4.</value>
   </data>
   <data name="TouchMixRefineLoss" xml:space="preserve">
     <value>The item is used up, even if refining fails.</value>

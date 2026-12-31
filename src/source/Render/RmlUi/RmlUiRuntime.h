@@ -158,6 +158,9 @@ private:
     // Enter of its own: markup's data-enter-next="id" moves to the next field, data-enter-done closes the keyboard.
     // On the key's release, so the game, which saw it pressed while the field had the keys, takes no hotkey from it.
     void FinishFieldOnTouchEnter(const SDL_Event& key);
+    // On a phone, a tap on a field with data-tap-selects selects all of its text, so what is typed replaces it: the
+    // finger can't place the cursor in a short number.
+    void SelectFieldOnTap();
     void AfterUpdate(Rml::Context* context);
 
     RmlUiRuntimeHooks m_Hooks;

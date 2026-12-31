@@ -126,14 +126,19 @@ private:
     void Press(int action);
     const Balance* SelectedBalance() const;
     std::wstring ItemName(const Balance& balance) const;
-    void RenderItems();
+    // With the touch controls on: the size of the items, for the boxes of the page that shows.
+    void SyncTouchIconSize(Rml::ElementDocument& document);
+    void RenderItems(const Rml::Vector2f& imageOffset, const Rml::Vector2f& imageSize);
 
     UI::RmlBridge::ThemedView<ItemBankRmlModel> m_View;
     CManager* m_Manager = nullptr;
     std::vector<Balance> m_Balances;
     int m_Selected = -1; // the item of the item page; -1 on the list page
     bool m_AsPacks = false;
-    UI::Items::ItemCameraTarget m_ItemTarget{[this](const Rml::Vector2f&, const Rml::Vector2f&) { RenderItems(); }};
+    // The pitch of the cells the items are drawn for, in window pixels; 0 (always on a PC) draws them into their boxes.
+    float m_TouchIconPitch = 0.f;
+    UI::Items::ItemCameraTarget m_ItemTarget{[this](const Rml::Vector2f& offset, const Rml::Vector2f& size)
+                                             { RenderItems(offset, size); }};
 };
 } // namespace mu::ui::window
 

@@ -236,7 +236,8 @@ touch HUD's popovers (More, Invasions, Comandos rápidos, Skills).
   44 units tall; its keyboard pans the screen as for any field.
 - **Elpis's menu**: in the screen's centre in the touch windows' frame, with 44dp buttons and Close as the corner's mark.
 - **Jewel bank**: as wide as the shops and as tall as the bag, with larger texts; taller rows; a jewel's page has an amount (its field opens the number keyboard) with quick steps
-  1, 10 and Tudo (the balance), and two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
+  1, 10 and Tudo (the balance); a tap on the field selects its number, so typing replaces it (`data-tap-selects`), and
+  another jewel starts at 1 again. The items are as large as their boxes allow. Two buttons a row: Sacar N, Depositar N (the bank takes up to N from the
   inventory's jewels and packs of that kind), Depositar tudo, the packs switch and Voltar.
 
 ## Text fields and the phone's keyboard
@@ -248,7 +249,7 @@ price, the jewel bank's amount, a chat command's number) opens the number keyboa
 the window's own Enter where it has one (log in, create the character, send the chat line, confirm a dialog, run a
 chat command); in a letter it moves To → Subject → text; in the gift's recipient it moves to the message; in the
 guild's name, the jewel bank's amount, the MU Helper's fields, the shop's title and the Golden Archer's serial it
-closes the keyboard. Back, or a tap outside the field's window, closes the keyboard and the field lets go of the keys. When the field goes away in any other way (its window closes or hides it, or a chat command's
+closes the keyboard and does nothing else (the chat never sees it). Back, or a tap outside the field's window, closes the keyboard and the field lets go of the keys. When the field goes away in any other way (its window closes or hides it, or a chat command's
 value box closes), the keyboard closes with it the next frame, so a keyboard never stays up over no field.
 
 ## Scrolling

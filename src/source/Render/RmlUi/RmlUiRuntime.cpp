@@ -10,11 +10,13 @@
 #include "Render/RmlUi/RmlScrollTarget.h"
 #include "Render/RmlUi/RmlTapTarget.h"
 #include "UI/RmlBridge/RmlNumericInputFilter.h"
+#include "Core/Input/KeyState.h"
 #include "Core/Input/TouchInput.h"
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Elements/ElementFormControlInput.h>
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi_Platform_SDL.h> // ThirdParty/RmlUi/Backends -- see the CMakeLists.txt addition
 #include "Render/Renderer/MuRenderer.h"
@@ -25,6 +27,8 @@ namespace
     // A one-line field's Enter on a phone (FinishFieldOnTouchEnter()): the id of the field it moves to, or done.
     constexpr const char* EnterNextAttribute = "data-enter-next";
     constexpr const char* EnterDoneAttribute = "data-enter-done";
+    // A field whose whole text a tap selects, on a phone (SelectFieldOnTap()).
+    constexpr const char* TapSelectsAttribute = "data-tap-selects";
 
     bool IsTextEntry(const Rml::Element* element)
     {
@@ -375,7 +379,12 @@ bool RmlUiRuntime::ProcessSdlEvent(SDL_Event& event, SDL_Window* window)
         return propagates;
     }
     if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
-        return m_Context->ProcessMouseButtonUp(RmlSDL::ConvertMouseButton(event.button.button), RmlSDL::GetKeyModifierState());
+    {
+        const bool propagates = m_Context->ProcessMouseButtonUp(RmlSDL::ConvertMouseButton(event.button.button),
+                                                                RmlSDL::GetKeyModifierState());
+        SelectFieldOnTap();
+        return propagates;
+    }
 
     // Mouse motion is also handled directly rather than through RmlSDL::InputEventHandler, which
     // multiplies the raw event coordinates by SDL_GetWindowPixelDensity() before forwarding them
@@ -411,8 +420,29 @@ void RmlUiRuntime::FinishFieldOnTouchEnter(const SDL_Event& key)
         target->Focus();
         return;
     }
-    if (field->HasAttribute(EnterDoneAttribute))
-        field->Blur();
+    if (!field->HasAttribute(EnterDoneAttribute))
+        return;
+    field->Blur();
+    // A phone's keyboard presses and releases the key within one frame: the game reads it after this, with no field
+    // focused any more, and would open the chat.
+    Core::Input::ClearEnterPressEdge();
+}
+
+void RmlUiRuntime::SelectFieldOnTap()
+{
+    if (!Core::Input::Touch::IsEnabled())
+        return;
+    Rml::Element* focused = m_Context->GetFocusElement();
+    if (focused == nullptr || !focused->HasAttribute(TapSelectsAttribute))
+        return;
+    for (Rml::Element* hover = m_Context->GetHoverElement(); hover != nullptr; hover = hover->GetParentNode())
+    {
+        if (hover != focused)
+            continue;
+        if (auto* field = rmlui_dynamic_cast<Rml::ElementFormControlInput*>(focused))
+            field->Select();
+        return;
+    }
 }
 
 void RmlUiRuntime::CancelSyntheticMousePress(unsigned char button, SDL_Window* window)
