@@ -10727,4 +10727,22 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchHarmonyShieldRatio" xml:space="preserve">
     <value>SD ratio</value>
   </data>
+  <data name="TouchNpcWelcome" xml:space="preserve">
+    <value>Welcome to the world of MU.;We have been waiting for a hero like you to put a stop to the chaos Kundun brought to the realm.</value>
+  </data>
+  <data name="TouchNpcReceiveBuff" xml:space="preserve">
+    <value>Receive the damage and defense buff.</value>
+  </data>
+  <data name="TouchNpcAcceptQuest" xml:space="preserve">
+    <value>Accept a quest.</value>
+  </data>
+  <data name="TouchNpcGoBack" xml:space="preserve">
+    <value>Go back.</value>
+  </data>
+  <data name="TouchNpcSelectQuest" xml:space="preserve">
+    <value>Select a quest.</value>
+  </data>
+  <data name="TouchNpcNoQuest" xml:space="preserve">
+    <value>There is no available quest. Please come back later.</value>
+  </data>
 </root>

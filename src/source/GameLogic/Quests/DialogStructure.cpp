@@ -245,8 +245,12 @@ std::wstring WithGameNames(std::wstring text)
 {
     // The Portuguese dialogs' translations of names that the game shows in English.
     static constexpr std::pair<std::wstring_view, std::wstring_view> Names[] = {
-        {L"Pergaminho do Imperador", L"Scroll of Emperor"},
+        {L"Pergaminho do Imperador", L"Scroll of the Emperor"},
+        {L"Scroll of Emperor", L"Scroll of the Emperor"},
         {L"Espada quebrada", L"Broken Sword"},
+        // Two quotes the texts leave open.
+        {L"'L\u00e1grima do Elfo foi", L"'Tear of Elf' foi"},
+        {L"'Pedra Negra.", L"'Dark Stone'."},
         {L"L\u00e1grima do Elfo", L"Tear of Elf"},
         {L"Alma do Mago", L"Soul Shard of Wizard"},
         {L"Abismo do Olho", L"Abyssal Eye"},
@@ -254,6 +258,9 @@ std::wstring WithGameNames(std::wstring text)
         {L"Pedra Negra", L"Dark Stone"},
         {L"da Masmorra", L"de Dungeon"},
         {L"Atlance", L"Atlans"},
+        // Characters the texts lost.
+        {L"O?", L"O "},
+        {L" ?Deusas", L" Deusas"},
     };
     for (const auto& [translated, name] : Names)
     {

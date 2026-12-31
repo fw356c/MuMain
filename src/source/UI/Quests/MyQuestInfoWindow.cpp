@@ -4,6 +4,7 @@
 #include "I18N/All.h"
 
 #include "GameLogic/Quests/CSQuest.h"
+#include "GameLogic/Quests/DialogStructure.h"
 #include "GameLogic/Quests/QuestMng.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -577,8 +578,9 @@ void mu::ui::window::CMyQuestInfoWindow::SyncRmlModel()
     if (Core::Input::Touch::IsEnabled())
     {
         // The current quest changes with the hero and with each quest done.
-        model.jobChangeTitle = StringUtils::WideToNarrow(classQuestsDone ? I18N::Game::ClassQuestsDoneTitle
-                                                                         : g_csQuest.getQuestTitleWindow());
+        const std::wstring title = GameLogic::Quests::Dialog::WithGameNames(
+            classQuestsDone ? I18N::Game::ClassQuestsDoneTitle : g_csQuest.getQuestTitleWindow());
+        model.jobChangeTitle = StringUtils::WideToNarrow(title.c_str());
         m_RmlView.MarkDirty("jobchange_title");
     }
     else if (model.jobChangeTitle.empty())

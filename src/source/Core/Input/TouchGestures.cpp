@@ -282,6 +282,9 @@ void GestureRecognizer::MovePointerFinger(Point at, double nowMs)
 
 void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
 {
+    // A quick drag can lift before the button went down, away from its last move: the lift is its last move.
+    if (m_pointer.overUi && !m_pointer.held && !m_pointer.scrollAxis && !m_pointer.holdHandled)
+        MovePointerFinger(at, nowMs);
     m_pointer.fingerDown = false;
     if (m_pointer.held)
     {
@@ -324,7 +327,8 @@ void GestureRecognizer::LiftPointerFinger(Point at, double nowMs)
         FinishPointer();
         return;
     }
-    // A tap: on a window where the finger landed, on the world where it was lifted.
+    // A tap: on a window where the finger landed, on the world where it was lifted. A drag on a window presses there
+    // too, and the pointer follows to where the finger lifted (UpdatePointer).
     if (!m_pointer.overUi)
     {
         m_pointer.current = at;
@@ -571,7 +575,7 @@ void GestureRecognizer::UpdatePointerHold(double nowMs)
 void GestureRecognizer::PressTap()
 {
     Press(PointerButton::Left);
-    if (m_pointer.overUi)
+    if (m_pointer.overUi && !m_pointer.moved)
         m_uiTap = m_pointer.aim;
 }
 

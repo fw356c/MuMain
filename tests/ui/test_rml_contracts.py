@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression fixtures for the build's RML contract guard."""
 import pathlib
+import re
 import contextlib
 import io
 import shutil
@@ -306,6 +307,26 @@ class RmlContractTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertGreater(documents, 0)
         self.assertGreater(variants, documents)
+
+    def test_centred_touch_windows_leave_the_world_uncovered(self):
+        # A window in the screen's centre on a phone (.t-win) whose slot is in a data-covers-world region would push
+        # the touch controls aside, as a window docked at the right does.
+        assets = REPO_ROOT / "src/bin/Data/Interface/RmlUi"
+        registrations = (REPO_ROOT / "src/source/UI/Core/WindowSystem.cpp").read_text(encoding="utf-8-sig")
+        slots = {document: name for name, document in
+                 re.findall(r'slot\(INTERFACE_\w+, "(\w+)", \w+, "(\w+\.rml)"\)', registrations)}
+        workspace = (assets / "workspace.rml").read_text(encoding="utf-8-sig")
+        covering = "".join(re.findall(r'<div class="region[^>]*data-covers-world[^>]*>.*?\n\t*</div>\n(?=\t*<!--)',
+                                      workspace, re.S))
+        self.assertIn('data-window="inventory"', covering)
+        centred = [document.name for document in assets.glob("*.rml")
+                   if 'data-class-t-win="touch"' in document.read_text(encoding="utf-8-sig")
+                   and document.name in slots]
+        self.assertIn("npc_quest.rml", centred)
+        for document in centred:
+            for slot in re.findall(rf'<div class="slot" data-window="{slots[document]}"[^>]*>', covering):
+                self.assertIn('data-not-mode="touch-hud"', slot, document)
+            self.assertEqual(len(re.findall(rf'data-window="{slots[document]}"', workspace)), 2, document)
 
 
 if __name__ == "__main__":

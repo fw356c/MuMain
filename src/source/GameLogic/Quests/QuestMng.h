@@ -135,6 +135,9 @@ public:
     const wchar_t* GetWords(int nWordsIndex);
     const wchar_t* GetNPCDlgNPCWords(DWORD dwDlgState);
     const wchar_t* GetNPCDlgAnswer(DWORD dwDlgState, int nAnswer);
+    // The numbers of those texts among the quest words (GetWords); 0 for none.
+    int GetNPCDlgNPCWordsIndex(DWORD dwDlgState) const;
+    int GetNPCDlgAnswerIndex(DWORD dwDlgState, int nAnswer) const;
     int GetNPCDlgAnswerResult(DWORD dwDlgState, int nAnswer);
     const wchar_t* GetNPCWords(DWORD dwQuestIndex);
     const wchar_t* GetPlayerWords(DWORD dwQuestIndex);

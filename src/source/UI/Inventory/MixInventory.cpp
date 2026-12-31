@@ -999,10 +999,16 @@ void CMixInventory::SyncMixContentModel()
     {
         syncWide(&MixInventoryRmlModel::successRateText, "success_rate_text", successRate.text.c_str());
         syncBool(&MixInventoryRmlModel::successBoosted, "success_boosted", successRate.boosted);
-        // The server's crafting bonus (GameLogic/Items/CraftingBonus.h).
-        for (const auto& part :
-             GameLogic::Crafting::DescribeCraftingBonus(successRate.rate, GameLogic::Crafting::CurrentCraftingBonus(),
-                                                        I18N::Game::MixBonusCastle, I18N::Game::MixBonusCrywolf))
+        // The server's crafting bonus (GameLogic/Items/CraftingBonus.h). A phone leaves out one that changes nothing,
+        // as that of a mix which can't fail.
+        const GameLogic::Crafting::CraftingBonus& bonus = GameLogic::Crafting::CurrentCraftingBonus();
+        const bool changesRate =
+            GameLogic::Crafting::ApplyCraftingBonus(successRate.rate, bonus.total) != successRate.rate;
+        const auto parts = touch && !changesRate
+                               ? std::vector<GameLogic::Crafting::CraftingBonusPart>{}
+                               : GameLogic::Crafting::DescribeCraftingBonus(
+                                     successRate.rate, bonus, I18N::Game::MixBonusCastle, I18N::Game::MixBonusCrywolf);
+        for (const auto& part : parts)
             bonusParts.push_back({StringUtils::WideToNarrow(part.text.c_str()), BonusPartKind(part.kind)});
     }
     syncLines(&MixInventoryRmlModel::bonusParts, "bonus_parts", std::move(bonusParts));

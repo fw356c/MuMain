@@ -633,6 +633,36 @@ TEST_CASE("A quick drag on a window lifted before the press settled still ends w
     CHECK(recognizer.IsIdle());
 }
 
+TEST_CASE("A drag on a window over before its press went down still goes from end to end")
+{
+    // With the finger's moves reported, and with only the place it lifted at.
+    for (const bool reportsMove : {true, false})
+    {
+        CAPTURE(reportsMove);
+        RecordingHost host;
+        host.overUi = true;
+        GestureRecognizer recognizer(host);
+
+        recognizer.FingerDown(First, {100, 100}, 0);
+        if (reportsMove)
+            recognizer.FingerMove(First, {160, 100}, 1);
+        recognizer.FingerUp(First, {200, 100}, 2);
+        CHECK(host.log == Log{"move"});
+        double now = 2;
+        bool reportedTap = false;
+        for (int frame = 0; frame < 8; ++frame)
+        {
+            recognizer.Update(now += FrameMs);
+            reportedTap |= recognizer.TakeUiTap().has_value();
+        }
+        CHECK(host.log == Log{"move", "press-left", "move", "release-left", "leave"});
+        CHECK(host.moves.front().x == 100.0f);
+        CHECK(host.moves.back().x == 200.0f);
+        CHECK_FALSE(reportedTap);
+        CHECK(recognizer.IsIdle());
+    }
+}
+
 TEST_CASE("A drag that starts before the hover frames presses once they passed")
 {
     RecordingHost host;

@@ -449,7 +449,10 @@ void CNPCQuest::SyncRmlModel()
     m_RmlView.MarkDirty("show_quest_title");
     if (model.showQuestTitle)
     {
-        model.questTitle = StringUtils::WideToNarrow(g_csQuest.getQuestTitle());
+        model.questTitle =
+            model.touch
+                ? StringUtils::WideToNarrow(GameLogic::Quests::Dialog::WithGameNames(g_csQuest.getQuestTitle()).c_str())
+                : StringUtils::WideToNarrow(g_csQuest.getQuestTitle());
         m_RmlView.MarkDirty("quest_title");
     }
 

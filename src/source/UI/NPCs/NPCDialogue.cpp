@@ -801,28 +801,53 @@ void CNPCDialogue::SyncContributePoint()
     m_RmlView.MarkDirty("contribute_text");
 }
 
+namespace
+{
+// The words of the Season 2 server's NPC dialogues in the player's language: the data files have them in English.
+Rml::String TouchWords(int index)
+{
+    switch (index)
+    {
+    case 1:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcWelcome);
+    case 297:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcReceiveBuff);
+    case 298:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcAcceptQuest);
+    case 1007:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcGoBack);
+    case 1501:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcSelectQuest);
+    case 1502:
+        return UI::Quests::TouchText(I18N::Game::TouchNpcNoQuest);
+    default:
+        return UI::Quests::TouchText(g_QuestMng.GetWords(index));
+    }
+}
+} // namespace
+
 // The dialogue of the touch layout: the whole text, and every answer in one scrolled list, without the numbers.
 void CNPCDialogue::SyncTouchDialog()
 {
     // The list of quests ends with the way back.
     const int questCount = m_nSelTextCount - 1;
     UI::Quests::SyncTouchText(m_RmlView,
-                              UI::Quests::TouchText(m_bQuestListMode ? g_QuestMng.GetWords(questCount > 0 ? 1501 : 1502)
-                                                                     : g_QuestMng.GetNPCDlgNPCWords(m_dwCurDlgIndex)));
+                              TouchWords(m_bQuestListMode ? (questCount > 0 ? 1501 : 1502)
+                                                          : g_QuestMng.GetNPCDlgNPCWordsIndex(m_dwCurDlgIndex)));
 
     auto& model = m_RmlView.GetModel();
     model.answers.clear();
     for (int i = 0; i < m_nSelTextCount; ++i)
     {
-        const wchar_t* text = nullptr;
+        Rml::String text;
         if (!m_bQuestListMode)
-            text = g_QuestMng.GetNPCDlgAnswer(m_dwCurDlgIndex, i);
+            text = TouchWords(g_QuestMng.GetNPCDlgAnswerIndex(m_dwCurDlgIndex, i));
         else if (i < questCount)
-            text = g_QuestMng.GetSubject(m_adwQuestIndex[i]);
+            text = UI::Quests::TouchText(g_QuestMng.GetSubject(m_adwQuestIndex[i]));
         else
-            text = g_QuestMng.GetWords(1007);
-        if (text != nullptr)
-            model.answers.push_back({UI::Quests::TouchText(text), i});
+            text = TouchWords(1007);
+        if (!text.empty())
+            model.answers.push_back({std::move(text), i});
     }
     m_RmlView.MarkDirty("answers");
 

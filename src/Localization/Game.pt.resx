@@ -10711,4 +10711,22 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchHarmonyShieldRatio" xml:space="preserve">
     <value>Taxa de SD</value>
   </data>
+  <data name="TouchNpcWelcome" xml:space="preserve">
+    <value>Boas-vindas ao mundo de MU.;Esperávamos um herói como você para acabar com o caos que Kundun trouxe ao reino.</value>
+  </data>
+  <data name="TouchNpcReceiveBuff" xml:space="preserve">
+    <value>Receber o buff de dano e defesa.</value>
+  </data>
+  <data name="TouchNpcAcceptQuest" xml:space="preserve">
+    <value>Aceitar uma quest.</value>
+  </data>
+  <data name="TouchNpcGoBack" xml:space="preserve">
+    <value>Voltar.</value>
+  </data>
+  <data name="TouchNpcSelectQuest" xml:space="preserve">
+    <value>Escolha uma quest.</value>
+  </data>
+  <data name="TouchNpcNoQuest" xml:space="preserve">
+    <value>Nenhuma quest disponível. Volte mais tarde.</value>
+  </data>
 </root>

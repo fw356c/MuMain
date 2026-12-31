@@ -314,36 +314,30 @@ const wchar_t* CQuestMng::GetWords(int nWordsIndex)
 
 const wchar_t* CQuestMng::GetNPCDlgNPCWords(DWORD dwDlgState)
 {
+    const int index = GetNPCDlgNPCWordsIndex(dwDlgState);
+    return index != 0 ? GetWords(index) : nullptr;
+}
+
+int CQuestMng::GetNPCDlgNPCWordsIndex(DWORD dwDlgState) const
+{
     if (0 == m_nNPCIndex)
-        return NULL;
-
-    DWORD dwNPCDlgIndex = (DWORD)m_nNPCIndex * 0x10000 + dwDlgState;
-
-    NPCDialogueMap::const_iterator iter = m_mapNPCDialogue.find(dwNPCDlgIndex);
-    if (iter == m_mapNPCDialogue.end())
-        return NULL;
-
-    return GetWords(iter->second.m_nNPCWords);
+        return 0;
+    const auto found = m_mapNPCDialogue.find((DWORD)m_nNPCIndex * 0x10000 + dwDlgState);
+    return found != m_mapNPCDialogue.end() ? found->second.m_nNPCWords : 0;
 }
 
 const wchar_t* CQuestMng::GetNPCDlgAnswer(DWORD dwDlgState, int nAnswer)
 {
-    if (0 == m_nNPCIndex)
-        return NULL;
+    const int index = GetNPCDlgAnswerIndex(dwDlgState, nAnswer);
+    return index != 0 ? GetWords(index) : nullptr;
+}
 
-    _ASSERT(0 <= nAnswer || nAnswer < QM_MAX_ND_ANSWER);
-
-    DWORD dwNPCDlgIndex = (DWORD)m_nNPCIndex * 0x10000 + dwDlgState;
-
-    NPCDialogueMap::const_iterator iter = m_mapNPCDialogue.find(dwNPCDlgIndex);
-    if (iter == m_mapNPCDialogue.end())
-        return NULL;
-
-    DWORD nNowAnswer = iter->second.m_anAnswer[nAnswer * 2];
-    if (0 == nNowAnswer)
-        return NULL;
-
-    return GetWords(nNowAnswer);
+int CQuestMng::GetNPCDlgAnswerIndex(DWORD dwDlgState, int nAnswer) const
+{
+    if (0 == m_nNPCIndex || nAnswer < 0 || nAnswer >= QM_MAX_ND_ANSWER)
+        return 0;
+    const auto found = m_mapNPCDialogue.find((DWORD)m_nNPCIndex * 0x10000 + dwDlgState);
+    return found != m_mapNPCDialogue.end() ? found->second.m_anAnswer[nAnswer * 2] : 0;
 }
 
 int CQuestMng::GetNPCDlgAnswerResult(DWORD dwDlgState, int nAnswer)
