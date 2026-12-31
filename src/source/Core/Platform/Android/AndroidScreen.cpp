@@ -82,6 +82,17 @@ void Core::Platform::Android::TapFeedback()
     activity.ClearedException();
 }
 
+void Core::Platform::Android::RetypeKeyboard(int inputType, int x, int y, int width, int height)
+{
+    const ActivityClass activity;
+    const jmethodID method = activity.StaticMethod("retypeKeyboard", "(IIIII)V");
+    if (method == nullptr)
+        return;
+    activity.Env()->CallStaticVoidMethod(activity.Class(), method, static_cast<jint>(inputType), static_cast<jint>(x),
+                                         static_cast<jint>(y), static_cast<jint>(width), static_cast<jint>(height));
+    activity.ClearedException();
+}
+
 void Core::Platform::Android::SendLog(const std::string& logFolder)
 {
     const ActivityClass activity;

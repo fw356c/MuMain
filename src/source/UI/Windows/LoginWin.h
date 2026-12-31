@@ -20,6 +20,7 @@ protected:
     bool m_bSavePasswordChecked = false;
     // The save-password question switched "remember me" on: a phone switches it off again on No.
     bool m_bRememberMeForSaving = false;
+    Rml::String m_FieldLeftThisFrame; // the id of the credential field that lost the focus since the last frame
 
     // Snapshot used to detect that the player edited the username/password, so stored
     // credentials can be dropped.

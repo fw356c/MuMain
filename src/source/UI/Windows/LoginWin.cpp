@@ -43,6 +43,7 @@
 #include <RmlUi/Core/Elements/ElementFormControlInput.h>
 #include <RmlUi/Core/Event.h>
 #include <cmath>
+#include <utility>
 
 extern unsigned int WindowWidth, WindowHeight;
 
@@ -192,8 +193,12 @@ void CLoginWin::BindRmlModel(Rml::DataModelConstructor& c, LoginRmlModel& model)
                         { RmlToggleShowPassword(); });
     c.BindEventCallback("login_field_focus", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlCredentialFieldFocused(true); });
-    c.BindEventCallback("login_field_blur", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { RmlCredentialFieldFocused(false); });
+    c.BindEventCallback("login_field_blur",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            m_FieldLeftThisFrame = event.GetTargetElement()->GetId();
+                            RmlCredentialFieldFocused(false);
+                        });
 }
 
 void CLoginWin::OnRmlReloaded()
@@ -283,7 +288,8 @@ void CLoginWin::RmlToggleShowPassword()
     model.showPassword = !model.showPassword;
     m_RmlView.MarkDirty("show_password");
 
-    // RmlUi gives a field whose type changes a new, empty text widget: change it now and fill it again.
+    // RmlUi gives a field whose type changes a new, empty text widget: change it now and fill it again. The widget
+    // places its text only as the field's box changes: set the box to nothing and back.
     Rml::ElementDocument* document = m_RmlView.Document();
     auto* field = document != nullptr
                       ? rmlui_dynamic_cast<Rml::ElementFormControlInput*>(document->GetElementById("input_password"))
@@ -293,14 +299,21 @@ void CLoginWin::RmlToggleShowPassword()
     const Rml::String password = field->GetValue();
     field->SetAttribute("type", model.showPassword ? "text" : "password");
     ApplyCredentialLimits();
+    const Rml::Box box = field->GetBox();
+    field->SetBox(Rml::Box());
+    field->SetBox(box);
     field->SetValue(password);
-    if (document->GetFocusLeafNode() != field)
+
+    // The finger on the eye took the focus from the field being typed in: give it back in the same frame, so the
+    // phone's keyboard stays open. The caret goes to the end, where the typing goes on.
+    const Rml::String typedIn = std::exchange(m_FieldLeftThisFrame, Rml::String());
+    auto* typed = typedIn.empty()
+                      ? nullptr
+                      : rmlui_dynamic_cast<Rml::ElementFormControlInput*>(document->GetElementById(typedIn));
+    if (typed == nullptr || !typed->Focus())
         return;
-    // The new widget knows of the focus, and takes the caret, only once it gets it.
-    field->Blur();
-    field->Focus();
-    const int end = static_cast<int>(Rml::StringUtilities::LengthUTF8(password));
-    field->SetSelectionRange(end, end);
+    const int end = static_cast<int>(Rml::StringUtilities::LengthUTF8(typed->GetValue()));
+    typed->SetSelectionRange(end, end);
 }
 
 void CLoginWin::RmlCredentialFieldFocused(bool focused)
@@ -322,6 +335,8 @@ void CLoginWin::RmlCredentialFieldFocused(bool focused)
 
 bool CLoginWin::UpdateWhileActive()
 {
+    m_FieldLeftThisFrame.clear();
+
     // Enter and Escape sound like the OK and Cancel buttons they stand for:
     // their theme's click kind (Q-UI1).
     if (CInput::Instance().IsKeyDown(VK_RETURN))

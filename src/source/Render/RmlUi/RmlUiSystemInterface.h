@@ -5,6 +5,7 @@
 
 #include <functional>
 
+struct SDL_Rect;
 struct SDL_Window;
 namespace Rml
 {
@@ -60,8 +61,12 @@ public:
     }
 
 private:
+    // Starts the text input with the keyboard this field wants: numbers, or a password's, which offers no words.
+    void StartTextInput(const Rml::Element* field, const SDL_Rect& area);
+
     std::function<bool(const Rml::Element& field)> m_IsNumericField;
     SDL_Window* m_Window = nullptr;
     bool m_TextInputActive = false;
     bool m_StopTextInputPending = false;
+    int m_KeyboardType = 0; // the android.text.InputType the phone's keyboard was last asked for
 };

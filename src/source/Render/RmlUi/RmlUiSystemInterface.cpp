@@ -9,6 +9,7 @@
 #include <RmlUi/Core/ElementDocument.h>
 
 #if defined(__ANDROID__)
+#include "Core/Platform/Android/AndroidScreen.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #endif
 
@@ -26,6 +27,15 @@ namespace
     constexpr float KeyboardMarginDp = 12.0f;
     // How far outside a field's laid-out box the caret RmlUi reports may lie (a field scrolled sideways).
     constexpr float CaretSlackPx = 2.0f;
+
+    // The keyboards the game asks for: values of Android's android.text.InputType.
+    namespace AndroidInputType
+    {
+    constexpr int Text = 0x1 | 0x4000 | 0x8000 | 0x10000; // SDL's own for text: sentences, corrected, completed
+    constexpr int HiddenPassword = 0x1 | 0x80;            // offers no words
+    constexpr int VisiblePassword = 0x1 | 0x90;
+    constexpr int Number = 0x2;
+    } // namespace AndroidInputType
     constexpr std::array<const char*, 2> TextEntryTags = {"input", "textarea"};
 
     bool IsTextEntry(const Rml::Element& element)
@@ -136,6 +146,29 @@ void RmlUiSystemInterface::GetClipboardText(Rml::String& text)
     if (clipboard) SDL_free(clipboard);
 }
 
+#if defined(__ANDROID__)
+void RmlUiSystemInterface::StartTextInput(const Rml::Element* field, const SDL_Rect& area)
+{
+    int type = AndroidInputType::Text;
+    if (field && m_IsNumericField && m_IsNumericField(*field))
+        type = AndroidInputType::Number;
+    else if (field && field->GetAttribute<Rml::String>("type", "") == "password")
+        type = AndroidInputType::HiddenPassword;
+    else if (field && field->GetAttribute<Rml::String>("inputmode", "") == "password") // shown as text for now
+        type = AndroidInputType::VisiblePassword;
+
+    // SDL leaves a keyboard that is already open as it is, with the last field's type.
+    const bool retype = SDL_TextInputActive(m_Window) && type != m_KeyboardType;
+    m_KeyboardType = type;
+    const SDL_PropertiesID properties = SDL_CreateProperties();
+    SDL_SetNumberProperty(properties, SDL_PROP_TEXTINPUT_ANDROID_INPUTTYPE_NUMBER, type);
+    SDL_StartTextInputWithProperties(m_Window, properties);
+    SDL_DestroyProperties(properties);
+    if (retype)
+        Core::Platform::Android::RetypeKeyboard(type, area.x, area.y, area.w, area.h);
+}
+#endif
+
 void RmlUiSystemInterface::ActivateKeyboard(Rml::Vector2f caret_position, float line_height)
 {
     // RmlUi supplies the caret rectangle in window pixels, as SDL_SetTextInputArea requires.
@@ -152,16 +185,10 @@ void RmlUiSystemInterface::ActivateKeyboard(Rml::Vector2f caret_position, float 
 #endif
     SDL_SetTextInputArea(m_Window, &rect, 0);
 #if defined(__ANDROID__)
-    if (field && m_IsNumericField && m_IsNumericField(*field))
-    {
-        const SDL_PropertiesID properties = SDL_CreateProperties();
-        SDL_SetNumberProperty(properties, SDL_PROP_TEXTINPUT_TYPE_NUMBER, SDL_TEXTINPUT_TYPE_NUMBER);
-        SDL_StartTextInputWithProperties(m_Window, properties);
-        SDL_DestroyProperties(properties);
-        return;
-    }
-#endif
+    StartTextInput(field, rect);
+#else
     SDL_StartTextInput(m_Window);
+#endif
 }
 
 void RmlUiSystemInterface::DeactivateKeyboard()

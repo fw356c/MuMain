@@ -8,6 +8,8 @@
 #include "UI/Core/WindowManager.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
+#include <vector>
+
 namespace Rml { class ElementDocument; }
 
 namespace mu::ui::window
@@ -58,10 +60,26 @@ namespace mu::ui::window
         void BuildRmlUi();
         void SyncRmlModel();
         void CalcDamage(int iNumTapButton);
+        // The touch layout: the shown pet, one of the worn ones; the window closes without any.
+        void SyncTouchPet();
 
+        struct TouchPetRow
+        {
+            Rml::String label, value;
+        };
+        struct TouchPet
+        {
+            Rml::String name, level, life;
+            float lifePercent = 0.f;
+            std::vector<TouchPetRow> rows;
+        };
         struct PetInfoRmlModel
         {
             float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
+
+            bool touch = false; // draws the touch layout
+            Rml::String backLabel;
+            TouchPet touchPet;
 
             int activeTab = TAB_TYPE_DARKHORSE;
             Rml::String windowTitle;

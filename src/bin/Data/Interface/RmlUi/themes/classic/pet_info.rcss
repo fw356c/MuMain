@@ -345,3 +345,57 @@
 	background-color: rgb(225, 15, 0);
 	decorator: none;
 }
+
+/* The touch layout (pet_info.rml's .t-only part; a PC never draws it): a wide window in the screen's centre. */
+#panel.t-win { width: 580dp; height: 412dp; }
+body.touch .pt-tabs { top: 50dp; }
+body.touch .pt-tabs.hidden { display: none; }
+body.touch .pt-page { display: block; position: absolute; left: 0; right: 0; top: 100dp; bottom: 0; pointer-events: none; }
+/* With one pet worn there are no tabs: the page takes their place. */
+body.touch .pt-page.one { top: 58dp; }
+body.touch .pt-head { display: flex; align-items: center; margin: 0 20dp; height: 24dp; line-height: 24dp; white-space: nowrap; }
+body.touch .pt-name { display: block; flex: 1 1 0; font-size: 15dp; font-weight: bold; color: token(touch-text); }
+body.touch .pt-level { display: block; font-size: 15dp; font-weight: bold; color: token(touch-rim-on); }
+body.touch .pt-life {
+	display: block;
+	position: relative;
+	margin: 4dp 18dp 0 18dp;
+	height: 22dp;
+	box-sizing: border-box;
+	border: 1dp token(touch-rim);
+	border-radius: 3dp;
+	background-color: rgb(40, 6, 4);
+	overflow: hidden;
+}
+body.touch .pt-life-fill { display: block; position: absolute; left: 0; top: 0; height: 100%; decorator: linear-gradient(to bottom, #d23a30 0%, #7d120c 100%); }
+body.touch .pt-life-text {
+	display: block;
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	height: 20dp;
+	line-height: 20dp;
+	font-size: 12.5dp;
+	font-weight: bold;
+	text-align: center;
+	color: #ffffff;
+	font-effect: shadow(1dp 1dp black);
+}
+body.touch .pt-rows { top: 57dp; padding: 1dp 12dp; }
+body.touch .pt-page.one .pt-rows { top: 62dp; padding: 2dp 12dp; }
+body.touch .pt-row { display: flex; align-items: center; box-sizing: border-box; height: 22dp; border-bottom: 1dp rgba(255, 255, 255, 20); font-size: 12.5dp; line-height: 18dp; white-space: nowrap; }
+body.touch .pt-page.one .pt-row { height: 29dp; }
+body.touch .pt-row:last-child { border-bottom-width: 0; }
+body.touch .pt-label { display: block; flex: 1 1 0; color: token(touch-text-muted); }
+body.touch .pt-value { display: block; font-weight: bold; color: token(touch-text); }
+/* What each of the raven's commands, picked among the skills, does. */
+body.touch .pt-commands { bottom: 64dp; display: flex; flex-wrap: wrap; padding: 2dp 12dp; }
+body.touch .pt-commands.hidden { display: none; }
+body.touch .pt-command { display: flex; align-items: center; box-sizing: border-box; width: 50%; height: 30dp; font-size: 11.5dp; line-height: 16dp; white-space: nowrap; color: token(touch-text-body); }
+body.touch .pt-icon { display: block; flex: 0 0 18dp; width: 18dp; height: 26dp; margin-right: 8dp; }
+body.touch .pt-icon-0 { decorator: image(petinfo-skillicon-0); }
+body.touch .pt-icon-1 { decorator: image(petinfo-skillicon-1); }
+body.touch .pt-icon-2 { decorator: image(petinfo-skillicon-2); }
+body.touch .pt-icon-3 { decorator: image(petinfo-skillicon-3); }
+body.touch .pt-back { position: absolute; right: 18dp; bottom: 12dp; width: 130dp; }

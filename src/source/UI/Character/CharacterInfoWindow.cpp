@@ -32,6 +32,7 @@
 #include "UI/Character/HintLines.h"
 #include "UI/Character/StatLineFormats.h"
 #include "Core/Input/TouchInput.h"
+#include "GameLogic/Pets/GIPetManager.h"
 #include "GameLogic/Pets/PetStats.h"
 #include "GameLogic/Combat/CriticalDamageBonus.h"
 #include "GameLogic/Combat/CriticalDamageRate.h"
@@ -134,6 +135,7 @@ void mu::ui::window::CCharacterInfoWindow::BindRmlModel(Rml::DataModelConstructo
     c.Bind("touch_exp", &model.touchExp);
     c.Bind("touch_fruits", &model.touchFruits);
     c.Bind("touch_quests_label", &model.touchQuestsLabel);
+    c.Bind("touch_has_pet", &model.touchHasPet);
     c.Bind("window_title", &model.windowTitle);
 
     c.Bind("can_level_up", &model.canLevelUp);
@@ -730,7 +732,11 @@ void mu::ui::window::CCharacterInfoWindow::BuildTableTexts()
 
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::pointText, "point_text", StringUtils::WideToNarrow(strPoint));
     if (model.touch)
+    {
         BuildTouchTableTexts(iAddPoint, iMinusPoint);
+        SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::touchHasPet, "touch_has_pet",
+                  giPetManager::HeroWearsPet(PET_TYPE_DARK_HORSE) || giPetManager::HeroWearsPet(PET_TYPE_DARK_SPIRIT));
+    }
 }
 
 void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()

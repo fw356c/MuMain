@@ -27,6 +27,10 @@ void TapFeedback();
 // The game drew its first frame: the opening picture over the surface fades out. Once is enough.
 void HideSplash();
 
+// Gives the open keyboard another type, a value of android.text.InputType, and the area of the field it now types in.
+// SDL sets the type only as the keyboard opens.
+void RetypeKeyboard(int inputType, int x, int y, int width, int height);
+
 // Opens Android's share list with the game's log, from the folder it is in (UTF-8).
 void SendLog(const std::string& logFolder);
 } // namespace Core::Platform::Android

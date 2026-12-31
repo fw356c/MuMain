@@ -1,4 +1,5 @@
 <rml>
+	<!-- rml-contract-optional-callback: petinfo_back: the way back to the character window is the touch layout's, which this theme has not -->
 	<!-- bound-geometry: the pets' health bars are fractions -->
 <head>
 	<title>Pet Info</title>

@@ -10547,4 +10547,25 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="DuelIsOver" xml:space="preserve">
     <value>The duel is over.</value>
   </data>
+  <data name="TouchPetLevel" xml:space="preserve">
+    <value>Level %d</value>
+  </data>
+  <data name="TouchPetExperience" xml:space="preserve">
+    <value>EXP</value>
+  </data>
+  <data name="TouchPetDamage" xml:space="preserve">
+    <value>Damage</value>
+  </data>
+  <data name="TouchPetHit" xml:space="preserve">
+    <value>Hit</value>
+  </data>
+  <data name="TouchPetSpeed" xml:space="preserve">
+    <value>Attack speed</value>
+  </data>
+  <data name="TouchPetCommand" xml:space="preserve">
+    <value>Command needed</value>
+  </data>
+  <data name="TouchPetDamageRange" xml:space="preserve">
+    <value>%d to %d</value>
+  </data>
 </root>

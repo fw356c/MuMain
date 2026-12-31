@@ -29,6 +29,8 @@ namespace giPetManager
     void    InitItemBackup(void);
     void SetPetInfo(std::uint8_t InvType, std::uint8_t InvPos, PET_INFO* pPetinfo);
     PET_INFO* GetPetInfo(const ITEM* pItem);
+    // Whether the hero wears the pet's item and the server told its values: the pet window has something to show.
+    bool HeroWearsPet(int petType);
     void CalcPetInfo(PET_INFO* pPetInfo);
     void SetPetItemConvert(ITEM* ip, PET_INFO* pPetInfo);
     std::uint32_t GetPetItemValue(PET_INFO* pPetInfo);

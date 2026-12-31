@@ -583,9 +583,12 @@ void CSQuest::ShowDialogText(int iDialogIndex)
 {
     g_iCurrentDialogScript = iDialogIndex;
 
-    const wchar_t* text = GameLogic::Quests::Dialog::GetText(iDialogIndex);
-    g_iNumLineMessageBoxCustom = SeparateTextIntoLines(
-        text, g_lpszMessageBoxCustom[0], NUM_LINE_CMB, MAX_LENGTH_CMB);
+    // On a phone the dialogs name items and maps as the quests' titles do.
+    const auto named = [](const wchar_t* text)
+    { return Core::Input::Touch::IsEnabled() ? GameLogic::Quests::Dialog::WithGameNames(text) : std::wstring(text); };
+    const std::wstring text = named(GameLogic::Quests::Dialog::GetText(iDialogIndex));
+    g_iNumLineMessageBoxCustom =
+        SeparateTextIntoLines(text.c_str(), g_lpszMessageBoxCustom[0], NUM_LINE_CMB, MAX_LENGTH_CMB);
 
     wchar_t lpszAnswer[MAX_LENGTH_ANSWER + 8] {};
     g_iNumAnswer = 0;
@@ -596,8 +599,8 @@ void CSQuest::ShowDialogText(int iDialogIndex)
 
     for (int i = 0; i < entry.numAnswer; ++i)
     {
-        const wchar_t* answerText = GameLogic::Quests::Dialog::GetAnswerText(iDialogIndex, i);
-        mu_swprintf_s(lpszAnswer, std::size(lpszAnswer), L"%d) %ls", i + 1, answerText);
+        const std::wstring answerText = named(GameLogic::Quests::Dialog::GetAnswerText(iDialogIndex, i));
+        mu_swprintf_s(lpszAnswer, std::size(lpszAnswer), L"%d) %ls", i + 1, answerText.c_str());
         int iNumLine = SeparateTextIntoLines(lpszAnswer, g_lpszDialogAnswer[i][0], NUM_LINE_DA, MAX_LENGTH_CMB);
         if (iNumLine < NUM_LINE_DA - 1)
         {

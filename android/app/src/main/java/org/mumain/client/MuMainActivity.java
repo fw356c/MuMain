@@ -13,6 +13,7 @@ import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import org.libsdl.app.SDLActivity;
@@ -90,6 +91,24 @@ public class MuMainActivity extends SDLActivity {
                 if (surface != null) {
                     surface.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 }
+            }
+        });
+    }
+
+    /**
+     * Gives the open keyboard another type (android.text.InputType) and the area of the field it types in now: SDL's
+     * view takes the type, but Android asks for it only as the keyboard starts. Called from the game's thread.
+     */
+    public static void retypeKeyboard(int inputType, int x, int y, int width, int height) {
+        if (mSingleton == null || !showTextInput(inputType, x, y, width, height)) {
+            return;
+        }
+        // After the task above, which the same thread runs.
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (mSingleton != null && mTextEdit != null) {
+                InputMethodManager keyboard =
+                        (InputMethodManager) mSingleton.getSystemService(Context.INPUT_METHOD_SERVICE);
+                keyboard.restartInput(mTextEdit);
             }
         });
     }

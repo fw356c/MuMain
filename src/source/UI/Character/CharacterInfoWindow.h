@@ -180,6 +180,7 @@ namespace mu::ui::window
 
             // The touch layout (body.touch): a wide window with the attributes' rows, in dp.
             bool touch = false;
+            bool touchHasPet = false; // the Pet button shows
             Rml::String windowTitle, touchClassLine, touchPoints, touchPointsLabel, touchExp, touchFruits,
                 touchQuestsLabel;
 

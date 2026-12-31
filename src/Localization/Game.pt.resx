@@ -10531,4 +10531,25 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="DuelIsOver" xml:space="preserve">
     <value>O duelo terminou.</value>
   </data>
+  <data name="TouchPetLevel" xml:space="preserve">
+    <value>Nível %d</value>
+  </data>
+  <data name="TouchPetExperience" xml:space="preserve">
+    <value>EXP</value>
+  </data>
+  <data name="TouchPetDamage" xml:space="preserve">
+    <value>Dano</value>
+  </data>
+  <data name="TouchPetHit" xml:space="preserve">
+    <value>Acerto</value>
+  </data>
+  <data name="TouchPetSpeed" xml:space="preserve">
+    <value>Velocidade de ataque</value>
+  </data>
+  <data name="TouchPetCommand" xml:space="preserve">
+    <value>Comando necessário</value>
+  </data>
+  <data name="TouchPetDamageRange" xml:space="preserve">
+    <value>%d a %d</value>
+  </data>
 </root>

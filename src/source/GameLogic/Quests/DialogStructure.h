@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <string>
+
 namespace GameLogic::Quests::Dialog {
 
 inline constexpr int MaxAnswer = 10;
@@ -39,5 +41,9 @@ const wchar_t* GetText(int dialogIndex) noexcept;
 // The label of reply `answerSlot` of `dialogIndex` in the current
 // locale; empty when that reply has none or either index is out of range.
 const wchar_t* GetAnswerText(int dialogIndex, int answerSlot) noexcept;
+
+// `text` with the game's names (items, maps) in English, as the rest of the interface shows them, where the
+// Portuguese dialogs translate them.
+std::wstring WithGameNames(std::wstring text);
 
 }  // namespace GameLogic::Quests::Dialog

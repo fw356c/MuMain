@@ -8,12 +8,14 @@
 </head>
 <body>
 	<!-- The workspace slot places #panel and sets its scale (CObject::GetPlacedDocument()). -->
-	<div id="panel" data-model="pet_info" data-style---text-px="text_px + 'px'">
+	<div class="t-dim" data-model="pet_info" data-event-click="window_close"></div>
+	<div id="panel" data-model="pet_info" data-class-t-win="touch" data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'">{{window_title}}</span>
 
 		<div class="tab-row">
@@ -95,6 +97,34 @@
 
 		<div id="btn_exit" data-event-click="window_close" data-attr-data-hint="exit_tooltip"></div>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
+		</div>
+
+		<!-- The touch layout (themes/legacy/base.rcss's .t-win): the worn pet, and tabs only with both worn. -->
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{window_title}}</div>
+			<div class="t-close" data-event-click="window_close"><div class="t-close-mark"></div></div>
+			<div class="t-bar pt-tabs" data-class-hidden="!dh_has_pet || !ds_has_pet">
+				<div class="t-tab" data-class-selected="active_tab == 0" data-event-click="petinfo_select_tab(0)">{{tab_darkhorse_label}}</div>
+				<div class="t-tab" data-class-selected="active_tab == 1" data-event-click="petinfo_select_tab(1)">{{tab_darkspirit_label}}</div>
+			</div>
+			<div class="pt-page" data-class-one="!dh_has_pet || !ds_has_pet">
+				<div class="pt-head"><div class="pt-name">{{touch_pet.name}}</div><div class="pt-level">{{touch_pet.level}}</div></div>
+				<div class="pt-life">
+					<div class="pt-life-fill" data-style-width="touch_pet.life_percent + '%'"></div>
+					<div class="pt-life-text">{{touch_pet.life}}</div>
+				</div>
+				<div class="t-list pt-rows">
+					<div class="pt-row" data-for="row : touch_pet.rows"><div class="pt-label">{{row.label}}</div><div class="pt-value">{{row.value}}</div></div>
+				</div>
+				<div class="t-list pt-commands" data-class-hidden="active_tab != 1">
+					<div class="pt-command"><div class="pt-icon pt-icon-0"></div><span>{{skill_basicaction_label}}</span></div>
+					<div class="pt-command"><div class="pt-icon pt-icon-1"></div><span>{{skill_randomattack_label}}</span></div>
+					<div class="pt-command"><div class="pt-icon pt-icon-2"></div><span>{{skill_attackwithowner_label}}</span></div>
+					<div class="pt-command"><div class="pt-icon pt-icon-3"></div><span>{{skill_attacktarget_label}}</span></div>
+				</div>
+			</div>
+			<div class="t-btn t-cap pt-back" data-event-click="petinfo_back"><span>{{back_label}}</span></div>
+		</div>
 	</div>
 </body>
 </rml>

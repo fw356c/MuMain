@@ -72,7 +72,6 @@
 					<div class="slot" data-window="united_marketplace"></div>
 					<div class="slot" data-window="my_quest" data-not-mode="touch-hud" data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list inventory pet"></div>
 					<div class="slot" data-window="pet" data-not-mode="touch-hud" data-closes="inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
-					<div class="slot" data-window="pet" data-mode="touch-hud" data-closes="character inventory my_quest party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list"></div>
 					<div class="slot" data-window="quest_progress_etc" data-closes="inventory my_quest"></div>
 					<div class="slot" data-window="inventory" data-not-mode="touch-hud"
 					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest"></div>
@@ -115,6 +114,7 @@
 					<div class="slot" data-window="party" data-closes="character guild_info my_quest pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
 					<div class="slot" data-window="guild_info" data-closes="character party my_quest pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
 					<div class="slot" data-window="my_quest" data-closes="character party guild_info pet inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
+					<div class="slot" data-window="pet" data-closes="character party guild_info my_quest inventory command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list move_map"></div>
 				</div>
 				<!-- Fills from the left edge. Not data-covers-world: the original centred nothing around
 				     the warp list. -->

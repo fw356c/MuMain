@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Input/TouchTalkLog.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/Core/UiExtension.h"
@@ -821,8 +822,12 @@ void CSystem::Show(DWORD dwKey)
     }
     else if (dwKey == INTERFACE_PET)
     {
-        m_pNewUIMng->ShowInterface(INTERFACE_CHARACTER);
-        g_pMainFrame->SetBtnState(MAINFRAME_BTN_CHAINFO, true);
+        // On a phone the pet window stands in the character window's place.
+        if (!Core::Input::Touch::IsEnabled())
+        {
+            m_pNewUIMng->ShowInterface(INTERFACE_CHARACTER);
+            g_pMainFrame->SetBtnState(MAINFRAME_BTN_CHAINFO, true);
+        }
         m_pNewPetInfoWindow->OpenningProcess();
     }
     else if (dwKey == INTERFACE_MYQUEST)

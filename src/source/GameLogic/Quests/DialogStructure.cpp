@@ -7,6 +7,9 @@
 
 #include "I18N/All.h"
 
+#include <string_view>
+#include <utility>
+
 namespace GameLogic::Quests::Dialog
 {
 namespace
@@ -236,6 +239,28 @@ const Entry& GetEntry(int dialogIndex) noexcept
 const wchar_t* GetText(int dialogIndex) noexcept
 {
     return TextOrEmpty(GetEntry(dialogIndex).text);
+}
+
+std::wstring WithGameNames(std::wstring text)
+{
+    // The Portuguese dialogs' translations of names that the game shows in English.
+    static constexpr std::pair<std::wstring_view, std::wstring_view> Names[] = {
+        {L"Pergaminho do Imperador", L"Scroll of Emperor"},
+        {L"Espada quebrada", L"Broken Sword"},
+        {L"L\u00e1grima do Elfo", L"Tear of Elf"},
+        {L"Alma do Mago", L"Soul Shard of Wizard"},
+        {L"Abismo do Olho", L"Abyssal Eye"},
+        {L"Anel da Gl\u00f3ria", L"Ring of Glory"},
+        {L"Pedra Negra", L"Dark Stone"},
+        {L"da Masmorra", L"de Dungeon"},
+        {L"Atlance", L"Atlans"},
+    };
+    for (const auto& [translated, name] : Names)
+    {
+        for (size_t at = text.find(translated); at != std::wstring::npos; at = text.find(translated, at + name.size()))
+            text.replace(at, translated.size(), name);
+    }
+    return text;
 }
 
 const wchar_t* GetAnswerText(int dialogIndex, int answerSlot) noexcept

@@ -552,6 +552,14 @@ static std::uint8_t g_tabBar = 0;
         return &gs_PetInfo;
     }
 
+    bool HeroWearsPet(int petType)
+    {
+        const bool horse = petType == PET_TYPE_DARK_HORSE;
+        const ITEM& worn = CharacterMachine->Equipment[horse ? EQUIPMENT_HELPER : EQUIPMENT_WEAPON_LEFT];
+        return worn.Type == (horse ? ITEM_DARK_HORSE_ITEM : ITEM_DARK_RAVEN_ITEM) &&
+               Hero->GetEquipedPetInfo(petType)->m_dwPetType != PET_TYPE_NONE;
+    }
+
     // Sets the pet's combat stats from its item's pet stats (the item data's "petStats").
     void ApplyPetStats(PET_INFO* pPetInfo, int itemType, int strength, int command)
     {

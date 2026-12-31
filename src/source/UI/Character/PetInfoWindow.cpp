@@ -3,6 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/Character/PetInfoWindow.h"
+#include "Core/Input/TouchInput.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowGeometry.h"
 #include "UI/Scaling/UITransform.h"
@@ -24,6 +25,11 @@
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
+
+namespace
+{
+constexpr int MaxPetLife = 255;
+}
 
 CPetInfoWindow::CPetInfoWindow()
 {
@@ -58,6 +64,28 @@ bool CPetInfoWindow::Create(CManager* pNewUIMng)
 void CPetInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, PetInfoRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("back_label", &model.backLabel);
+    if (auto row = c.RegisterStruct<TouchPetRow>())
+    {
+        row.RegisterMember("label", &TouchPetRow::label);
+        row.RegisterMember("value", &TouchPetRow::value);
+    }
+    c.RegisterArray<std::vector<TouchPetRow>>();
+    if (auto pet = c.RegisterStruct<TouchPet>())
+    {
+        pet.RegisterMember("name", &TouchPet::name);
+        pet.RegisterMember("level", &TouchPet::level);
+        pet.RegisterMember("life", &TouchPet::life);
+        pet.RegisterMember("life_percent", &TouchPet::lifePercent);
+        pet.RegisterMember("rows", &TouchPet::rows);
+    }
+    c.Bind("touch_pet", &model.touchPet);
+    c.BindEventCallback("petinfo_back", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { g_pNewUISystem->Show(mu::ui::window::INTERFACE_CHARACTER); });
+    model.backLabel = StringUtils::WideToNarrow(I18N::Game::TouchBack);
 
     c.Bind("active_tab", &model.activeTab);
     c.Bind("window_title", &model.windowTitle);
@@ -149,12 +177,20 @@ bool CPetInfoWindow::UpdateMouseEvent()
 
 bool CPetInfoWindow::UpdateKeyEvent()
 {
+    // On a PC the character window beside it closes both.
+    if (Core::Input::Touch::IsEnabled() && IsVisible() && IsPress(VK_ESCAPE))
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_PET);
+        return false;
+    }
     return true;
 }
 
 bool CPetInfoWindow::Update()
 {
     SyncRmlModel();
+    if (Core::Input::Touch::IsEnabled() && IsVisible())
+        SyncTouchPet();
     return true;
 }
 
@@ -172,6 +208,48 @@ float CPetInfoWindow::GetLayerDepth()
 void CPetInfoWindow::OpenningProcess()
 {
     SyncRmlModel();
+    if (Core::Input::Touch::IsEnabled())
+        SyncTouchPet();
+}
+
+void CPetInfoWindow::SyncTouchPet()
+{
+    const bool horse = giPetManager::HeroWearsPet(PET_TYPE_DARK_HORSE);
+    const bool raven = giPetManager::HeroWearsPet(PET_TYPE_DARK_SPIRIT);
+    if (!horse && !raven)
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_PET);
+        return;
+    }
+    auto& model = m_RmlView.GetModel();
+    if (model.activeTab == TAB_TYPE_DARKHORSE ? !horse : !raven)
+        RmlClickSelectTab(horse ? TAB_TYPE_DARKHORSE : TAB_TYPE_DARKSPIRIT);
+
+    const bool showsHorse = model.activeTab == TAB_TYPE_DARKHORSE;
+    CalcDamage(model.activeTab);
+    const PET_INFO& info = *Hero->GetEquipedPetInfo(showsHorse ? PET_TYPE_DARK_HORSE : PET_TYPE_DARK_SPIRIT);
+    const auto text = [](const wchar_t* format, auto... values)
+    {
+        wchar_t buffer[128]{};
+        mu_swprintf(buffer, format, values...);
+        return StringUtils::WideToNarrow(buffer);
+    };
+    const auto label = [](const wchar_t* name) { return StringUtils::WideToNarrow(name); };
+
+    TouchPet& pet = model.touchPet;
+    pet.name = showsHorse ? model.tabDarkHorseLabel : model.tabDarkSpiritLabel;
+    pet.level = text(I18N::Game::TouchPetLevel, info.m_wLevel);
+    pet.life = text(I18N::Game::TouchStatLife, info.m_wLife, MaxPetLife);
+    pet.lifePercent = std::min<int>(info.m_wLife, MaxPetLife) * 100.f / MaxPetLife;
+    pet.rows = {
+        {label(I18N::Game::TouchPetExperience), text(L"%u / %u", info.m_dwExp1, info.m_dwExp2)},
+        {label(I18N::Game::TouchPetDamage), text(I18N::Game::TouchPetDamageRange, m_aiDamage[0], m_aiDamage[1])},
+        {label(I18N::Game::TouchPetHit), text(L"%d", info.m_wAttackSuccess)},
+        {label(I18N::Game::TouchPetSpeed), text(L"%d", info.m_wAttackSpeed)},
+    };
+    if (!showsHorse)
+        pet.rows.push_back({label(I18N::Game::TouchPetCommand), text(L"%d", 185 + info.m_wLevel * 15)});
+    m_RmlView.MarkDirty("touch_pet");
 }
 
 void CPetInfoWindow::ClosingProcess()

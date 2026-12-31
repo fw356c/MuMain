@@ -180,7 +180,7 @@
 			<div id="ci_foot">
 				<div id="ci_foot_text"><div>{{touch_exp}}</div><div>{{touch_fruits}}</div></div>
 				<div class="t-btn t-cap" data-event-click="chainfo_click_quest"><div class="t-icon quest"></div><span>{{touch_quests_label}}</span></div>
-				<div class="t-btn t-cap" data-event-click="chainfo_click_pet"><div class="t-icon gem"></div><span>{{pet_tooltip}}</span></div>
+				<div class="t-btn t-cap" data-if="touch_has_pet" data-event-click="chainfo_click_pet"><div class="t-icon gem"></div><span>{{pet_tooltip}}</span></div>
 			</div>
 		</div>
 	</div>
