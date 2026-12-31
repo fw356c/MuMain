@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "I18N/All.h"
 
 #include "UI/Inventory/Trade.h"
@@ -522,7 +523,9 @@ void CTrade::SyncRmlModel()
     }
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
     SyncField(m_RmlView.Binder(), &TradeRmlModel::bigTextPx, "big_text_px",
-              UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Big));
+              // On a phone both names are one size.
+              Core::Input::Touch::IsEnabled() ? m_RmlView.GetModel().textPx
+                                              : UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Big));
 
     auto syncBool = [this](bool TradeRmlModel::* field, const char* boundName, bool value)
     {
@@ -592,10 +595,20 @@ void CTrade::SyncRmlModel()
     syncBool(&TradeRmlModel::myConfirmChecked, "my_confirm_checked", m_bMyConfirm);
     syncBool(&TradeRmlModel::myConfirmWaiting, "my_confirm_waiting", m_nMyTradeWait > 0);
 
-    syncWide(&TradeRmlModel::warningLabel, "warning_label", I18N::Game::Warning);
-    syncWide(&TradeRmlModel::noticeLine1, "notice_line1", I18N::Game::NoticePleaseCheckOut);
-    syncWide(&TradeRmlModel::noticeLine2, "notice_line2", I18N::Game::TheLevelOfThePlayer);
-    syncWide(&TradeRmlModel::noticeLine3, "notice_line3", I18N::Game::AndTheItemsBeforeTrading);
+    if (Core::Input::Touch::IsEnabled())
+    {
+        // On a phone the notice is one sentence, which wraps; it says "Attention!" itself, without the pulsing word.
+        const std::wstring notice = std::wstring(I18N::Game::NoticePleaseCheckOut) + L' ' +
+                                    I18N::Game::TheLevelOfThePlayer + L' ' + I18N::Game::AndTheItemsBeforeTrading;
+        syncWide(&TradeRmlModel::noticeLine1, "notice_line1", notice.c_str());
+    }
+    else
+    {
+        syncWide(&TradeRmlModel::warningLabel, "warning_label", I18N::Game::Warning);
+        syncWide(&TradeRmlModel::noticeLine1, "notice_line1", I18N::Game::NoticePleaseCheckOut);
+        syncWide(&TradeRmlModel::noticeLine2, "notice_line2", I18N::Game::TheLevelOfThePlayer);
+        syncWide(&TradeRmlModel::noticeLine3, "notice_line3", I18N::Game::AndTheItemsBeforeTrading);
+    }
 
     // sin(WorldTime)-based alpha pulse on the "Warning" word.
     const int nAlpha = int(std::min<int>(255, sin(WorldTime / 200) * 200 + 275));

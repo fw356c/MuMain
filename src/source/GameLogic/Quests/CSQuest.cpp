@@ -228,6 +228,11 @@ const wchar_t* CSQuest::getQuestTitleWindow()
     return getQuestTitle(m_byCurrQuestIndexWnd);
 }
 
+bool CSQuest::AreClassQuestsDone()
+{
+    return getQuestTitleWindow()[0] == L'\0';
+}
+
 void CSQuest::SetEventCount(std::uint8_t type, std::uint8_t count)
 {
     if (type >= TYPE_QUEST_END)

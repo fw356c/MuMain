@@ -23,5 +23,7 @@ struct NoticesRmlModel
     std::vector<NoticeLineEntry> lines;
     // The touch controls' notices: the last ones, the newest last; `lines` is then empty.
     std::vector<NoticeLineEntry> touchLines;
+    // The duel's score stands where the touch controls' notices do: they move under it.
+    bool duel = false;
 };
 } // namespace UI::Notices

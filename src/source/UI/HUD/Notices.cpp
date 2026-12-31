@@ -12,6 +12,7 @@
 #include "Engine/Object/ZzzInterface.h"  // CutText
 #include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
+#include "GameLogic/Combat/DuelMgr.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/HUD/NoticesRmlModel.h"
 #include "UI/RmlBridge/RmlSyncField.h"
@@ -60,6 +61,7 @@ namespace
         c.RegisterArray<std::vector<UI::Notices::NoticeLineEntry>>();
         c.Bind("lines", &model.lines);
         c.Bind("touch_lines", &model.touchLines);
+        c.Bind("duel", &model.duel);
     }
 
     // The notices in RmlUi (notices.rml): one main-context document above every other document but
@@ -186,6 +188,7 @@ namespace UI::Notices
         for (const UI::Hud::ToastLine& line : s_touchNotices.Lines())
             touchLines.push_back({StringUtils::WideToNarrow(line.text.c_str()), line.kind == 0 ? "gold" : "green"});
         SyncField(s_view.Binder(), &NoticesRmlModel::touchLines, "touch_lines", std::move(touchLines));
+        SyncField(s_view.Binder(), &NoticesRmlModel::duel, "duel", g_DuelMgr.IsDuelEnabled() == TRUE);
     }
 
     void RenderNative()

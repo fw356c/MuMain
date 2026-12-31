@@ -88,6 +88,8 @@ struct ItemFacts
     bool vaultOpen = false;
     bool tradeOpen = false;
     bool mixOpen = false;
+    // The open chaos machine takes this item now.
+    bool mixTakes = false;
 };
 
 // Where the item goes in one tap: from the vault, the own trade offer, the chaos machine or the own shop to the

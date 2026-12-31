@@ -182,6 +182,9 @@ body.touch-hud .system-log-stack {
 /* The FPS counter: over the experience's line, between the back button and the joystick's ring. The top-left corner
    is the status frame's, and the messages stand under it. */
 body.touch-hud .diagnostics-corner { left: 60dp; top: auto; bottom: 20dp; }
+/* Outside the world (touch-menus, DiagnosticsOverlay.cpp) that place is the character selection's Menu button: there
+   the counter takes the top right corner. */
+body.touch-menus .diagnostics-corner { left: auto; right: 8dp; top: 4dp; bottom: auto; }
 /* The touch HUD's item windows (the item-stage region, only in body.touch-hud): over the content area under the
    status frame, a little in from the left, leaving a column on the right for the item popover (its 280dp and its
    gap), which so never covers them. The open windows share the room equally (the inventory alone takes it all);

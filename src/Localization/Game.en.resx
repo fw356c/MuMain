@@ -10535,4 +10535,16 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="ClassQuestTitle6" xml:space="preserve">
     <value>Into the 'Darkness' zone</value>
   </data>
+  <data name="ClassQuestsDoneTitle" xml:space="preserve">
+    <value>Class quests completed</value>
+  </data>
+  <data name="ClassQuestsDoneText" xml:space="preserve">
+    <value>You have done every quest of your class.</value>
+  </data>
+  <data name="DuelAgainstSStarted" xml:space="preserve">
+    <value>The duel against %ls has started.</value>
+  </data>
+  <data name="DuelIsOver" xml:space="preserve">
+    <value>The duel is over.</value>
+  </data>
 </root>

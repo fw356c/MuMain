@@ -55,6 +55,8 @@ public:
     const wchar_t* getQuestTitle();
     const wchar_t* getQuestTitle(BYTE byQuestIndex);
     const wchar_t* getQuestTitleWindow();
+    // Every class quest is done: the current index is past the last one, which has no name in Quest.bmd.
+    bool AreClassQuestsDone();
     void SetEventCount(std::uint8_t type, std::uint8_t count);
     int GetEventCount(std::uint8_t byType);
     std::uint32_t GetNeedZen() { return m_dwNeedZen; }

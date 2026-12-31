@@ -162,6 +162,8 @@ namespace mu::ui::window
 
         CInventoryCtrl* GetInventoryCtrl() const;
 
+        // Whether the item may go into the machine now: no mix is running or done, and a recipe uses it.
+        bool TakesItem(ITEM* item);
 
     private:
 

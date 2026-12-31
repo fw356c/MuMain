@@ -46,6 +46,11 @@ body.touch #touch_notices {
 	line-height: 15dp;
 	pointer-events: none;
 }
+/* Under the duel's score (workspace.rcss): below the header on a squarer screen, up in it on a phone's wide one. */
+body.touch #touch_notices.duel { top: 76dp; }
+@media (min-aspect-ratio: 2/1) {
+	body.touch #touch_notices.duel { top: 54dp; }
+}
 .touch-notice {
 	display: block;
 	box-sizing: border-box;

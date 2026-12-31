@@ -555,8 +555,14 @@ void mu::ui::window::CMyQuestInfoWindow::SyncRmlModel()
     }
     m_RmlView.MarkDirty("contents");
 
+    // On a phone, a hero without a class quest left reads that; the last NPC's lines are not about a quest.
+    const bool classQuestsDone = Core::Input::Touch::IsEnabled() && g_csQuest.AreClassQuestsDone();
     model.jobChangeLines.clear();
-    if (Core::Input::Touch::IsEnabled())
+    if (classQuestsDone)
+    {
+        model.jobChangeLines.push_back({StringUtils::WideToNarrow(I18N::Game::ClassQuestsDoneText)});
+    }
+    else if (Core::Input::Touch::IsEnabled())
     {
         for (Rml::String& paragraph : JoinLines(g_lpszMessageBoxCustom, g_iNumLineMessageBoxCustom))
             model.jobChangeLines.push_back({std::move(paragraph)});
@@ -568,7 +574,14 @@ void mu::ui::window::CMyQuestInfoWindow::SyncRmlModel()
     }
     m_RmlView.MarkDirty("jobchange_lines");
 
-    if (model.jobChangeTitle.empty())
+    if (Core::Input::Touch::IsEnabled())
+    {
+        // The current quest changes with the hero and with each quest done.
+        model.jobChangeTitle = StringUtils::WideToNarrow(classQuestsDone ? I18N::Game::ClassQuestsDoneTitle
+                                                                         : g_csQuest.getQuestTitleWindow());
+        m_RmlView.MarkDirty("jobchange_title");
+    }
+    else if (model.jobChangeTitle.empty())
     {
         model.jobChangeTitle = StringUtils::WideToNarrow(g_csQuest.getQuestTitleWindow());
         m_RmlView.MarkDirty("jobchange_title");
@@ -576,7 +589,7 @@ void mu::ui::window::CMyQuestInfoWindow::SyncRmlModel()
 
     if (m_eTabBtnIndex == TAB_JOB_CHANGE)
     {
-        const BYTE byState = g_csQuest.getCurrQuestState();
+        const BYTE byState = classQuestsDone ? static_cast<BYTE>(QUEST_END) : g_csQuest.getCurrQuestState();
         model.jobChangeStateLines = BuildTextLines(GetJobChangeStateText(byState), 140);
         m_RmlView.MarkDirty("jobchange_state_lines");
     }

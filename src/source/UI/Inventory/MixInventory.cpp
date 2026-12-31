@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/Random.h"
 #include "UI/Inventory/MixInventory.h"
 #include "UI/Inventory/HeldItemPlacement.h"
@@ -669,7 +670,11 @@ void CMixInventory::SyncMixContentModel()
 
     syncBool(&MixInventoryRmlModel::recipeReady, "recipe_ready", g_MixRecipeMgr.IsReadyToMix() == TRUE);
 
-    g_MixRecipeMgr.GetCurRecipeName(szText, 1);
+    // On a phone an empty machine has no wrong items yet: the line under it already asks for them.
+    if (Core::Input::Touch::IsEnabled() && g_MixRecipeMgr.IsMixInit())
+        szText[0] = L'\0';
+    else
+        g_MixRecipeMgr.GetCurRecipeName(szText, 1);
     syncWide(&MixInventoryRmlModel::recipeLine1, "recipe_line1", szText);
     szText[0] = L'\0';
     const bool showRecipeLine2 = (g_MixRecipeMgr.GetCurRecipeName(szText, 2) == TRUE);
@@ -1073,7 +1078,12 @@ bool CMixInventory::AcceptsHeldItem(CPickedItem* pPickedItem)
 {
     if (pPickedItem->GetOwnerInventory() == m_pNewInventoryCtrl)
         return true;
-    return GetMixState() == MIX_READY && g_MixRecipeMgr.IsMixSource(pPickedItem->GetItem());
+    return TakesItem(pPickedItem->GetItem());
+}
+
+bool CMixInventory::TakesItem(ITEM* item)
+{
+    return GetMixState() == MIX_READY && g_MixRecipeMgr.IsMixSource(item);
 }
 
 // Shared core for right-click moves: the item under the cursor in srcCtrl goes to an empty slot in dstCtrl.

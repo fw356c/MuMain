@@ -196,6 +196,8 @@ ItemFacts FactsFor(const ItemTarget& target, const ITEM& item)
     facts.vaultOpen = IsOpen(INTERFACE_STORAGE);
     facts.tradeOpen = IsOpen(INTERFACE_TRADE);
     facts.mixOpen = IsOpen(INTERFACE_MIXINVENTORY);
+    ITEM mixItem = item;
+    facts.mixTakes = facts.mixOpen && g_pMixInventory->TakesItem(&mixItem);
     return facts;
 }
 } // namespace UI::Inventory::Touch

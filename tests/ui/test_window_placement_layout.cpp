@@ -303,6 +303,12 @@ TEST_CASE(
         CHECK(counter->GetAbsoluteOffset().x + 75.f * Scale < chatLeft);
         CHECK(counter->GetAbsoluteOffset().y + 74.f * Scale == doctest::Approx(Height - 20.f * Scale).epsilon(0.01));
 
+        // Back in the character selection, whose buttons stand along the bottom: the top right corner.
+        document->SetClass("touch-menus", true);
+        document->UpdateDocument();
+        CHECK(counter->GetAbsoluteOffset().x + 75.f * Scale == doctest::Approx(Width - 8.f * Scale).epsilon(0.01));
+        CHECK(counter->GetAbsoluteOffset().y + 74.f * Scale < Height / 2.f);
+
         context->UnloadDocument(document);
         context->Update();
     }

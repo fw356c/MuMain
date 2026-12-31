@@ -2,8 +2,10 @@
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/Diagnostics/DiagnosticsModel.h"
 
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Render/Renderer/MuRenderer.h"
+#include "Scenes/SceneCore.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -197,9 +199,26 @@ void Initialize()
     UI::RmlBridge::RegisterWorkspaceDocument("diagnostics", [] { return g_view ? g_view->Document() : nullptr; }, "panel");
 }
 
+// With the touch controls the counter stands at the bottom left (workspace.rcss), over every window: it leaves while
+// the item windows reach it, as they do on a narrow screen.
+static bool TouchWindowsReachCounter()
+{
+    constexpr float CounterRightDp = 132.f;
+    float left = 0.f, right = 0.f;
+    if (!Core::Input::Touch::IsEnabled() || !UI::Placement::ContainSlotsSpan(left, right))
+        return false;
+    Rml::ElementDocument* document = g_view ? g_view->Document() : nullptr;
+    const Rml::Context* context = document != nullptr ? document->GetContext() : nullptr;
+    return context != nullptr && left < CounterRightDp * context->GetDensityIndependentPixelRatio();
+}
+
 void Update(const FrameSummary& summary)
 {
-    const bool shown = summary.details || summary.counters || summary.fpsOnly;
+    // The scenes before the world place the counter elsewhere.
+    UI::Placement::SetWorkspaceMode("touch-menus", Core::Input::Touch::IsEnabled() && SceneFlag != MAIN_SCENE);
+
+    const bool shown = (summary.details || summary.counters || summary.fpsOnly) &&
+                       !(summary.fpsOnly && SceneFlag == MAIN_SCENE && TouchWindowsReachCounter());
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
         return;

@@ -9299,7 +9299,11 @@ void ReceiveDuelStart(const BYTE* ReceiveBuffer)
         g_DuelMgr.EnableDuel(TRUE);
         g_DuelMgr.SetHeroAsDuelPlayer(DUEL_HERO);
         g_DuelMgr.SetDuelPlayer(DUEL_ENEMY, MAKEWORD(Data->bIndexL, Data->bIndexH), playerName);
-        mu_swprintf(szMessage, I18N::Game::SHasAcceptedYourChallenge, g_DuelMgr.GetDuelPlayerID(DUEL_ENEMY));
+        // The packet doesn't tell who challenged: on a phone the line fits both players.
+        mu_swprintf(szMessage,
+                    Core::Input::Touch::IsEnabled() ? I18N::Game::DuelAgainstSStarted
+                                                    : I18N::Game::SHasAcceptedYourChallenge,
+                    g_DuelMgr.GetDuelPlayerID(DUEL_ENEMY));
         UI::Chat::PostSystem(szMessage, mu::ui::window::TYPE_ERROR_MESSAGE);
 
         UI::Windows::Show(mu::ui::window::INTERFACE_DUEL_WINDOW);
@@ -9346,7 +9350,10 @@ void ReceiveDuelEnd(const BYTE* ReceiveBuffer)
         g_DuelMgr.EnableDuel(FALSE);
         g_DuelMgr.SetDuelPlayer(DUEL_ENEMY, MAKEWORD(Data->bIndexL, Data->bIndexH), playerName);
 
-        UI::Chat::PostSystem(I18N::Game::TheDuelHasBeenCanceled, mu::ui::window::TYPE_ERROR_MESSAGE);
+        // Sent after a won duel, too: on a phone the line fits every end.
+        UI::Chat::PostSystem(Core::Input::Touch::IsEnabled() ? I18N::Game::DuelIsOver
+                                                             : I18N::Game::TheDuelHasBeenCanceled,
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
 
         if (g_wtMatchTimeLeft.m_Type == 2)
             g_wtMatchTimeLeft.m_Time = 0;

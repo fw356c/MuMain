@@ -42,23 +42,24 @@
 	pointer-events: none;
 }
 
-/* In the touch HUD's item stage (slot-contain, beside the bag; body.touch never matches on a PC) both shops are only
-   as tall as their parts, so the workspace draws them larger and the four rows of items take a finger: the name, the
-   grid, the notice under it and the buttons. The touch frame (base.rcss) spans the panel. */
-body.touch #panel.slot-contain { width: 190px; height: 216px; }
-body.touch #panel.slot-contain #title { top: 9px; }
+/* In the touch HUD's item stage (slot-contain, beside the bag; body.touch never matches on a PC) both shops are the
+   bag's size there (190 x 275, touch_windows.rcss), so the workspace draws both at one scale, with cells, close mark
+   and buttons alike: the name, the grid, the notice under it and the buttons. The touch frame (base.rcss) spans the
+   panel. */
+body.touch #panel.slot-contain { width: 190px; height: 275px; }
+body.touch #panel.slot-contain #title { top: 13px; }
 body.touch #panel.slot-contain #shop_title,
-body.touch #panel.slot-contain .shop-title-strip { top: 27px; }
-body.touch #panel.slot-contain #shop_owner_text { top: 34px; }
+body.touch #panel.slot-contain .shop-title-strip { top: 36px; }
+body.touch #panel.slot-contain #shop_owner_text { top: 43px; }
 body.touch #panel.slot-contain #item_grid,
-body.touch #panel.slot-contain #item_grid_counts { top: 56px; }
-body.touch #panel.slot-contain #item_view { height: 256px; }
-body.touch #panel.slot-contain .shop-notice { left: 18px; top: 139px; --flow-w: 154px; height: calc(43px * var(--root-scale)); line-height: 1.35; }
+body.touch #panel.slot-contain #item_grid_counts { top: 70px; }
+body.touch #panel.slot-contain #item_view { height: 315px; }
+body.touch #panel.slot-contain .shop-notice { left: 18px; top: 160px; --flow-w: 154px; height: calc(70px * var(--root-scale)); line-height: 1.35; }
 body.touch #panel.slot-contain .notice-group + .notice-group { margin-top: 0; }
-body.touch #panel.slot-contain .notice-line { font-size: calc(7px * var(--root-scale)); }
+body.touch #panel.slot-contain .notice-line { font-size: calc(9px * var(--root-scale)); }
 body.touch #panel.slot-contain .shop-btn,
-body.touch #panel.slot-contain .shop-btn-exit { top: 184px; }
-body.touch #panel.slot-contain .shop-still-opening { left: 94px; top: 139px; --flow-w: 78px; --flow-h: 10px; text-align: right; color: #6fe06f; font-effect: outline(1px black); }
+body.touch #panel.slot-contain .shop-btn-exit { top: 239px; }
+body.touch #panel.slot-contain .shop-still-opening { left: 94px; top: 160px; --flow-w: 78px; --flow-h: 12px; text-align: right; color: #6fe06f; font-effect: outline(1px black); }
 
 /* There the own shop's Open and Close are named: two plates as wide as the grid (the helper's buttons, op1_b_all),
    each with its chest and its name, the one for the shop's present state gold. The frame's corner closes the window,
@@ -77,7 +78,7 @@ body.touch #panel.slot-contain .shop-still-opening { left: 94px; top: 139px; --f
 body.touch #panel.slot-contain .shop-btn.shop-btn-exit { display: none; }
 body.touch #panel.slot-contain .shop-btn-open,
 body.touch #panel.slot-contain .shop-btn-close {
-	top: 183px;
+	top: 236px;
 	width: 78px;
 	height: 26px;
 	decorator: ninepatch(shop-plate, shop-plate-inner, 5px 6px 5px 6px);

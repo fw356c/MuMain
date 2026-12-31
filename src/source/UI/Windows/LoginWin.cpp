@@ -282,6 +282,25 @@ void CLoginWin::RmlToggleShowPassword()
     auto& model = m_RmlView.GetModel();
     model.showPassword = !model.showPassword;
     m_RmlView.MarkDirty("show_password");
+
+    // RmlUi gives a field whose type changes a new, empty text widget: change it now and fill it again.
+    Rml::ElementDocument* document = m_RmlView.Document();
+    auto* field = document != nullptr
+                      ? rmlui_dynamic_cast<Rml::ElementFormControlInput*>(document->GetElementById("input_password"))
+                      : nullptr;
+    if (field == nullptr)
+        return;
+    const Rml::String password = field->GetValue();
+    field->SetAttribute("type", model.showPassword ? "text" : "password");
+    ApplyCredentialLimits();
+    field->SetValue(password);
+    if (document->GetFocusLeafNode() != field)
+        return;
+    // The new widget knows of the focus, and takes the caret, only once it gets it.
+    field->Blur();
+    field->Focus();
+    const int end = static_cast<int>(Rml::StringUtilities::LengthUTF8(password));
+    field->SetSelectionRange(end, end);
 }
 
 void CLoginWin::RmlCredentialFieldFocused(bool focused)
@@ -675,7 +694,11 @@ void CLoginWin::SubmitCredentials(const wchar_t* pszUsername, const wchar_t* psz
     g_ConsoleDebug->Write(MCD_NORMAL, L"Login with the following account: %ls", pszUsername);
 
     g_ErrorReport.Write(L"> Login Request.\r\n");
-    g_ErrorReport.Write(L"> Try to Login \"%ls\"\r\n", pszUsername);
+    // A phone's log is sent around as a file: it doesn't name the account.
+    if (Core::Input::Touch::IsEnabled())
+        g_ErrorReport.Write(L"> Try to Login.\r\n");
+    else
+        g_ErrorReport.Write(L"> Try to Login \"%ls\"\r\n", pszUsername);
 
     LogIn = 1;
     // The destination is a fixed-size global. The click path arrives here with

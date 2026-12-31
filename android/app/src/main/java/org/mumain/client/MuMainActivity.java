@@ -71,6 +71,16 @@ public class MuMainActivity extends SDLActivity {
         return BuildConfig.VERSION_NAME;
     }
 
+    /** Encrypts a saved login for this phone, null when it can't. Called from the game's thread. */
+    public static byte[] sealLogin(byte[] plain) {
+        return LoginKeystore.seal(plain);
+    }
+
+    /** The login sealLogin() encrypted, null when this phone can't open it. Called from the game's thread. */
+    public static byte[] openLogin(byte[] sealed) {
+        return LoginKeystore.open(sealed);
+    }
+
     /** The phone's own tick for a touch, which its settings turn off. Called from the game's thread. */
     public static void tapFeedback() {
         new Handler(Looper.getMainLooper()).post(new Runnable() {

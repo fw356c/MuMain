@@ -18,7 +18,7 @@ add_link_options(-Wl,-Bsymbolic-functions)
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderAndroid.cpp"
   "Core/Platform/Adapters/UserFilesOnDisk.cpp"
-  "Core/Platform/Adapters/CredentialsUnavailable.cpp"
+  "Core/Platform/Adapters/CredentialsAndroid.cpp"
   "GameShop/FileDownloader/Adapters/ShopDownloadUnavailable.cpp"
   "Core/Utilities/Adapters/CpuUsageUnavailable.cpp"
   "Render/Renderer/Adapters/GpuDeviceAndroid.cpp"

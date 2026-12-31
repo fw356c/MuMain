@@ -85,7 +85,7 @@ TransferTarget TransferTargetFor(const ItemFacts& facts)
         if (facts.vaultOpen)
             return TransferTarget::Vault;
         if (facts.mixOpen)
-            return TransferTarget::Mix;
+            return facts.mixTakes ? TransferTarget::Mix : TransferTarget::None;
         if (facts.tradeOpen)
             return TransferTarget::Trade;
         return TransferTarget::None;

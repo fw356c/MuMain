@@ -141,6 +141,9 @@ TEST_CASE("An item goes in one tap between the inventory and the vault, the trad
     facts.tradeOpen = false;
     facts.mixOpen = true;
     facts.place = ItemPlace::Inventory;
+    // The chaos machine doesn't take every item, a potion for one.
+    CHECK(TransferTargetFor(facts) == TransferTarget::None);
+    facts.mixTakes = true;
     CHECK(TransferTargetFor(facts) == TransferTarget::Mix);
     facts.place = ItemPlace::Mix;
     CHECK(TransferTargetFor(facts) == TransferTarget::Inventory);

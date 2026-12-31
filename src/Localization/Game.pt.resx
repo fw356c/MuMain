@@ -10519,4 +10519,16 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="ClassQuestTitle6" xml:space="preserve">
     <value>Entre na zona da 'Escuridão'</value>
   </data>
+  <data name="ClassQuestsDoneTitle" xml:space="preserve">
+    <value>Quests de classe concluídas</value>
+  </data>
+  <data name="ClassQuestsDoneText" xml:space="preserve">
+    <value>Você já fez todas as quests da sua classe.</value>
+  </data>
+  <data name="DuelAgainstSStarted" xml:space="preserve">
+    <value>O duelo contra %ls começou.</value>
+  </data>
+  <data name="DuelIsOver" xml:space="preserve">
+    <value>O duelo terminou.</value>
+  </data>
 </root>

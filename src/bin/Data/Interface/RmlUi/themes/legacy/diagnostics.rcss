@@ -24,6 +24,8 @@ body { pointer-events: none; }
 #summary { min-width: 196dp; }
 /* The counter alone sits under the map name and the pet frame, not over them. */
 #summary.fps-only { width: auto; margin-top: 48dp; }
+/* With the touch controls it is only as wide as its text, so it leaves the windows beside it free. */
+body.touch #summary.fps-only { min-width: 0; margin-top: 0; }
 
 .title { font-weight: bold; margin-bottom: 1dp; }
 .heading { font-weight: bold; margin-top: 3dp; }
