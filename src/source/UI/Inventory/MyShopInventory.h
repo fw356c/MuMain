@@ -115,6 +115,8 @@ namespace mu::ui::window
         bool Update() override;
         bool Render() override;
         Rml::ElementDocument* GetPlacedDocument() const override { return m_RmlView.Document(); }
+        // Starts a visit without the last one's notice: closing the inventory closes the shop without ClosingProcess().
+        void OpeningProcess();
         void ClosingProcess();
         float GetLayerDepth() override; //. 3.2f
 

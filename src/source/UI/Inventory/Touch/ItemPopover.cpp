@@ -4,6 +4,8 @@
 #include "Core/Input/TouchInput.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzInventory.h"
+#include "GameLogic/Items/ShopRestrictions.h"
+#include "GameLogic/Items/TradeRestrictions.h"
 #include "I18N/All.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/MainFrameWindow.h"
@@ -187,13 +189,20 @@ std::vector<ItemPopoverLine> ModelLines(const std::vector<ItemTooltipLine>& line
     return model;
 }
 
-// Whether the grid takes the item from where it lies: the machine takes only what a recipe uses, or its own items.
+// Whether the grid takes the item from where it lies: always its own items; the machine only what a recipe uses, the
+// personal shop and the trade only what may be sold or traded there.
 bool TakesMovedItem(const OpenGrid& open, const ItemTarget& target, const ITEM& item)
 {
     if (open.place == ItemPlace::NpcShop || open.place == ItemPlace::PersonalShop ||
         open.place == ItemPlace::TradeOther)
         return false;
-    if (open.place != ItemPlace::Mix || target.place == ItemPlace::Mix)
+    if (open.place == target.place)
+        return true;
+    if (open.place == ItemPlace::MyShop)
+        return !GameLogic::Items::IsPersonalShopBan(&item);
+    if (open.place == ItemPlace::TradeOwn)
+        return !GameLogic::Items::IsTradeBan(&item);
+    if (open.place != ItemPlace::Mix)
         return true;
     ITEM mixItem = item;
     return g_pMixInventory->TakesItem(&mixItem);

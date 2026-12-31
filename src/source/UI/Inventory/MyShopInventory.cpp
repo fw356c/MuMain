@@ -586,6 +586,12 @@ void mu::ui::window::CMyShopInventory::ClearNotice()
     m_NoticeUntilReady = false;
 }
 
+void mu::ui::window::CMyShopInventory::OpeningProcess()
+{
+    ClearNotice();
+    m_AwaitsPriceAnswer = false;
+}
+
 void mu::ui::window::CMyShopInventory::AwaitPriceAnswer()
 {
     ClearNotice();
@@ -914,8 +920,6 @@ bool mu::ui::window::CMyShopInventory::Render()
 void mu::ui::window::CMyShopInventory::ClosingProcess()
 {
     CInventoryCtrl::BackupPickedItem();
-    ClearNotice();
-    m_AwaitsPriceAnswer = false;
     g_pMyInventory->ChangeMyShopButtonStateOpen();
     // The shop-title field is blurred by m_RmlView.Document()->Hide() itself (ElementDocument::Hide() calls
     // Context::UnfocusDocument()), which is what releases SDL text input -- no explicit release

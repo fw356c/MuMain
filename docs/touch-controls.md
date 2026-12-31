@@ -60,7 +60,7 @@ along as on a PC), so a finger beside the windows never walks the hero.
   two named plates, the one for its present state gold: Abrir loja and Fechar loja; while the shop is open the first is
   Mudar nome (opening it again gives it the typed name) and the notice says Loja aberta. The notice is two sentences.
   What goes wrong (no name or price, an item that can't be sold, a price the server refuses, with its reason) shows in
-  their place until the player's next step. The currencies are 44dp buttons in two columns. While a price, a menu or a
+  their place until the player's next step or the next visit. The currencies are 44dp buttons in two columns. While a price, a menu or a
   confirmation is open, every tap is its own: none reaches the items behind it.
 - **The 8x15 grids** (the vault, its extension and the NPC shop) are as tall as the bag beside them, so their cells
   are exactly the bag's size: they show 8 rows at a time, in two pages, rows 1-8 and 8-15 (row 8 is on both, so no

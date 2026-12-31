@@ -879,6 +879,7 @@ void CSystem::Show(DWORD dwKey)
     }
     else if (dwKey == INTERFACE_MYSHOP_INVENTORY)
     {
+        g_pMyShopInventory->OpeningProcess();
         const bool isExtendedInventoryOpen = IsVisible(INTERFACE_INVENTORY_EXT);
         HideAllGroupA();
         m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY);
