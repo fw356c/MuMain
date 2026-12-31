@@ -37,6 +37,7 @@ namespace
 // they work with every server.
 void SendItemPrice(int itemSlot, const GameLogic::PersonalShop::ItemPrice& price)
 {
+    g_pMyShopInventory->AwaitPriceAnswer();
     if (price.Kind == GameLogic::PersonalShop::PriceKind::Zen)
     {
         SocketClient->ToGameServer()->SendPlayerShopSetItemPrice(itemSlot, price.Amount);
@@ -350,6 +351,7 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("shop_title", &model.shopTitle);
     c.Bind("exit_tooltip", &model.exitTooltip);
 
+    c.Bind("touch_notice", &model.touchNotice);
     c.Bind("open_locked", &model.openLocked);
     c.Bind("open_tooltip", &model.openTooltip);
 
@@ -382,8 +384,9 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
                 return;
             wchar_t shopTitle[MAX_SHOPTITLE + 1]{};
             GetTitle(shopTitle);
-            if (IsExistUndecidedPrice() == false && wcslen(shopTitle) > 0)
+            if (IsReadyToOpen())
             {
+                ClearNotice();
                 if (m_EnablePersonalShop == false)
                 {
                     mu::ui::window::GenericDialogConfig cfg;
@@ -413,7 +416,8 @@ void mu::ui::window::CMyShopInventory::BindRmlModel(Rml::DataModelConstructor& c
             }
             else
             {
-                g_pSystemLogBox->AddText(I18N::Game::ThereSNoStoreNameOrItemPrice, mu::ui::window::TYPE_ERROR_MESSAGE);
+                Report(I18N::Game::ThereSNoStoreNameOrItemPrice);
+                m_NoticeUntilReady = true;
             }
         });
     c.BindEventCallback("my_shop_close_click",
@@ -558,6 +562,51 @@ const bool mu::ui::window::CMyShopInventory::IsEnablePersonalShop() const
     return m_EnablePersonalShop;
 }
 
+bool mu::ui::window::CMyShopInventory::IsReadyToOpen()
+{
+    wchar_t shopTitle[MAX_SHOPTITLE + 1]{};
+    GetTitle(shopTitle);
+    return shopTitle[0] != L'\0' && !IsExistUndecidedPrice();
+}
+
+void mu::ui::window::CMyShopInventory::Report(const wchar_t* text)
+{
+    if (!Core::Input::Touch::IsEnabled())
+    {
+        g_pSystemLogBox->AddText(text, mu::ui::window::TYPE_ERROR_MESSAGE);
+        return;
+    }
+    m_Notice = text;
+    m_NoticeUntilReady = false;
+}
+
+void mu::ui::window::CMyShopInventory::ClearNotice()
+{
+    m_Notice.clear();
+    m_NoticeUntilReady = false;
+}
+
+void mu::ui::window::CMyShopInventory::AwaitPriceAnswer()
+{
+    ClearNotice();
+    m_AwaitsPriceAnswer = true;
+}
+
+void mu::ui::window::CMyShopInventory::HearServerLine(std::wstring_view text)
+{
+    if (!m_AwaitsPriceAnswer || !Core::Input::Touch::IsEnabled())
+        return;
+    m_Notice = text;
+}
+
+void mu::ui::window::CMyShopInventory::SetPriceAnswered(bool accepted)
+{
+    // Another line of the server may have come before the yes.
+    if (accepted && m_AwaitsPriceAnswer)
+        ClearNotice();
+    m_AwaitsPriceAnswer = false;
+}
+
 bool mu::ui::window::CMyShopInventory::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYSHOP_INVENTORY) == true)
@@ -612,7 +661,7 @@ bool mu::ui::window::CMyShopInventory::MyShopInventoryProcess()
         {
             if (GameLogic::Items::IsPersonalShopBan(pItemObj) == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::ThisItemIsNotAllowedToUseThePrivateStore, mu::ui::window::TYPE_ERROR_MESSAGE);
+                Report(I18N::Game::ThisItemIsNotAllowedToUseThePrivateStore);
                 return true;
             }
 
@@ -632,7 +681,7 @@ bool mu::ui::window::CMyShopInventory::MyShopInventoryProcess()
         {
             if (GameLogic::Items::IsPersonalShopBan(pItemObj) == true)
             {
-                g_pSystemLogBox->AddText(I18N::Game::ThisItemIsNotAllowedToUseThePrivateStore, mu::ui::window::TYPE_ERROR_MESSAGE);
+                Report(I18N::Game::ThisItemIsNotAllowedToUseThePrivateStore);
                 return true;
             }
 
@@ -806,6 +855,13 @@ void mu::ui::window::CMyShopInventory::SyncRmlModel()
     syncWide(&MyShopRmlModel::title, "title", I18N::Game::PersonalStore);
     syncWide(&MyShopRmlModel::exitTooltip, "exit_tooltip", I18N::Game::Close388);
 
+    // Picking up an item is the player's next step: the notice was read.
+    const bool handBusy = CInventoryCtrl::GetPickedItem() != nullptr;
+    if ((handBusy && !m_HandWasBusy) || (m_NoticeUntilReady && IsReadyToOpen()))
+        ClearNotice();
+    m_HandWasBusy = handBusy;
+    syncWide(&MyShopRmlModel::touchNotice, "touch_notice", m_Notice.c_str());
+
     syncBool(&MyShopRmlModel::openLocked, "open_locked", m_bOpenLocked);
     syncWide(&MyShopRmlModel::openTooltip, "open_tooltip", m_bOpenApplyTooltip ? I18N::Game::Apply : I18N::Game::Open1107);
 
@@ -858,6 +914,8 @@ bool mu::ui::window::CMyShopInventory::Render()
 void mu::ui::window::CMyShopInventory::ClosingProcess()
 {
     CInventoryCtrl::BackupPickedItem();
+    ClearNotice();
+    m_AwaitsPriceAnswer = false;
     g_pMyInventory->ChangeMyShopButtonStateOpen();
     // The shop-title field is blurred by m_RmlView.Document()->Hide() itself (ElementDocument::Hide() calls
     // Context::UnfocusDocument()), which is what releases SDL text input -- no explicit release

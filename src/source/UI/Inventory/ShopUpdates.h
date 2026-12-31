@@ -26,6 +26,10 @@ void ShowOwnShopTitle(std::wstring_view title);
 void SetOwnShopOpen(bool open);
 void ReplaceOwnShopItems(std::span<const ShopItem> items, std::wstring_view title);
 int OwnShopPriceTargetIndex();
+// A system line of the server: the reason of a refused price comes as one before its answer. With the touch controls
+// the own shop's window shows it, as the dark behind the windows covers the chat.
+void HearServerLine(std::wstring_view text);
+void SetOwnShopPriceAnswered(bool accepted);
 
 // Remembers the current price of the own shop slot before an update replaces it, so a
 // refused update can restore it. Only the latest update is remembered; set-price answers

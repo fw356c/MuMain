@@ -13,6 +13,9 @@
 #include "UI/Inventory/MyInventory.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
+#include <string>
+#include <string_view>
+
 namespace Rml { class ElementDocument; }
 
 namespace mu::ui::window
@@ -50,6 +53,9 @@ namespace mu::ui::window
 
             bool openLocked = false;
             Rml::String openTooltip;
+
+            // What went wrong, in the place of the general lines (touch controls only).
+            Rml::String touchNotice;
 
             bool closeLocked = true;
             Rml::String closeTooltip;
@@ -138,6 +144,14 @@ namespace mu::ui::window
         void EditPriceOf(ITEM& item);
         bool TakeItemOutAtPointer();
 
+        // Tells the player what went wrong: in the window with the touch controls, whose dark behind the windows covers
+        // the chat, else in the chat.
+        void Report(const wchar_t* text);
+        // The answer to a price sent to the server; a system line that comes before it is the reason of a refusal.
+        void AwaitPriceAnswer();
+        void HearServerLine(std::wstring_view text);
+        void SetPriceAnswered(bool accepted);
+
     public:
         bool InsertItem(int iIndex, std::span<const BYTE> pbyItemPacket);
         void DeleteItem(int iIndex);
@@ -148,12 +162,20 @@ namespace mu::ui::window
         bool IsPointerOverPanel();
         bool MyShopInventoryProcess();
         bool WindowProcess();
+        void ClearNotice();
+        // The shop has a name, and items which all have a price.
+        bool IsReadyToOpen();
 
     private:
         int					m_TargetIndex;
         int					m_SourceIndex;
         bool				m_EnablePersonalShop;
         bool				m_bIsEnableInputValueTextBox;
+        std::wstring m_Notice;
+        // The notice is about a missing name or price: it goes once nothing is missing.
+        bool m_NoticeUntilReady = false;
+        bool m_AwaitsPriceAnswer = false;
+        bool m_HandWasBusy = false;
     };
 
     inline

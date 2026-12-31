@@ -64,6 +64,17 @@ int OwnShopPriceTargetIndex()
     return g_pMyShopInventory->GetTargetIndex();
 }
 
+void HearServerLine(std::wstring_view text)
+{
+    if (g_pMyShopInventory != nullptr)
+        g_pMyShopInventory->HearServerLine(text);
+}
+
+void SetOwnShopPriceAnswered(bool accepted)
+{
+    g_pMyShopInventory->SetPriceAnswered(accepted);
+}
+
 void RememberReplacedOwnShopPrice(int slot)
 {
     ReplacedPriceSlot = slot;

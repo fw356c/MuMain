@@ -966,6 +966,74 @@
 	decorator: image(tf-close fill);
 }
 
+/* The personal shop's currency menu on a phone: in the place of the price dialog it opens from, two columns of bronze
+   buttons a finger tall (a long list scrolls), with Cancel as the corner's close mark. */
+#panel.touch[data-id="personal-shop-price-type"] { top: 84dp; width: 340dp; margin-left: -170dp; }
+#panel.touch[data-id="personal-shop-price-type"] .window-shell-header-title {
+	top: 15dp;
+	height: 20dp;
+	line-height: 20dp;
+	font-size: 15dp;
+	color: token(touch-title);
+}
+#panel.touch[data-id="personal-shop-price-type"] .window-shell-content.has-title { position: relative; width: auto; margin: 0; padding: 50dp 16dp 22dp 16dp; }
+#panel.touch[data-id="personal-shop-price-type"] .gmd-button-row { width: 308dp; max-height: 300dp; }
+#panel.touch[data-id="personal-shop-price-type"] .gmd-button-cell, #panel.touch[data-id="personal-shop-price-type"] .gmd-button-cell.cols-2 { width: 144dp; margin: 3dp; }
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn:hover,
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn.cols-2, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn.cols-2:hover {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 144dp;
+	height: 44dp;
+	margin: 0;
+	border: 1dp token(touch-rim);
+	border-radius: 4dp;
+	image-color: #ffffff;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+}
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn:active, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn.cols-2:active {
+	width: 144dp;
+	height: 44dp;
+	margin: 0;
+	border-color: token(touch-rim-on);
+	decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%);
+}
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn-label, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn.cols-2 .gmd-btn-label {
+	line-height: 16dp;
+	white-space: normal;
+	font-size: 13dp;
+	font-weight: bold;
+	color: token(touch-text);
+}
+#panel.touch[data-id="personal-shop-price-type"] .gmd-button-cell.compact {
+	position: absolute;
+	right: 6dp;
+	top: 6dp;
+	width: 44dp;
+	height: 44dp;
+	margin: 0;
+}
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn.compact, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn.compact:hover, #panel.touch[data-id="personal-shop-price-type"] .gmd-btn.compact:active {
+	width: 44dp;
+	min-width: 0;
+	height: 44dp;
+	padding: 0;
+	border-width: 0;
+	decorator: none;
+}
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn.compact .gmd-btn-label { display: none; }
+#panel.touch[data-id="personal-shop-price-type"] .gmd-btn.compact .gmd-btn-icon {
+	display: block;
+	position: absolute;
+	left: 7dp;
+	top: 7dp;
+	width: 30dp;
+	height: 30dp;
+	decorator: image(tf-close fill);
+}
+
 /* The Esc menu on a phone: the window title, a column of 44dp buttons with their icons, leaving the game last, apart
    and in red, and Cancel as the corner's close mark. The game gives the buttons as Exit, Select server, Switch
    character, Options, Cancel (ShowSystemMenuDialog), so the column runs from the bottom up. */

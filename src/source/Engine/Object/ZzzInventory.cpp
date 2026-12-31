@@ -26,6 +26,7 @@
 
 #include "Scenes/SceneCore.h"
 
+#include "Core/Input/TouchInput.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "App/Platform/Windows/Local.h"
@@ -1944,7 +1945,8 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             {
                 TextListColor[TextNum] = TEXT_COLOR_RED;
                 TextBold[TextNum] = true;
-                mu_swprintf(TextList[TextNum], I18N::Game::RightClickForPriceSetting);
+                mu_swprintf(TextList[TextNum], Core::Input::Touch::IsEnabled() ? I18N::Game::TouchShopNoPrice
+                                                                               : I18N::Game::RightClickForPriceSetting);
                 TextNum++;
                 mu_swprintf(TextList[TextNum], L"\n"); TextNum++; SkipNum++;
             }

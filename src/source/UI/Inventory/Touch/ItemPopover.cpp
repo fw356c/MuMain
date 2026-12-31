@@ -9,6 +9,8 @@
 #include "UI/HUD/MainFrameWindow.h"
 #include "UI/HUD/Touch/TouchFeedback.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/GenericMenuDialog.h"
+#include "UI/Dialogs/MessageBox.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/ItemBankWindow.h"
@@ -30,6 +32,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 
 extern EGameScene SceneFlag;
 
@@ -208,6 +211,12 @@ std::vector<const CInventoryCtrl*> MoveTargetGrids(const ItemTarget& target, con
     return grids;
 }
 
+bool IsDialogOpen()
+{
+    return mu::ui::window::g_pGenericConfirmDialog->IsVisible() || mu::ui::window::g_pGenericMenuDialog->IsVisible() ||
+           !g_MessageBox->IsEmpty();
+}
+
 bool InRepairMode()
 {
     return g_pMyInventory != nullptr && g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON;
@@ -267,6 +276,7 @@ void ItemPopover::Release()
     m_pendingBack = false;
     m_moving = false;
     m_holdOpened = false;
+    m_dialogOpen = m_dialogTap = false;
     m_sorter.Stop();
     CInventoryCtrl::SetTouchSelection(0);
     CInventoryCtrl::SetTouchMoveTargets({});
@@ -323,12 +333,16 @@ bool ItemPopover::TakesWindowMouseInput()
         return false;
     const bool inWorld = SceneFlag == MAIN_SCENE && g_pNewUISystem != nullptr && g_pMyInventory != nullptr;
     m_veil.Sync(inWorld);
+    const bool dialogTap = std::exchange(m_dialogTap, false);
     if (!inWorld)
     {
         if (m_target || m_moving)
             Release();
         return false;
     }
+    // The dialog a tap closes is gone by the time the touch controls report the tap.
+    m_dialogOpen = IsDialogOpen() || dialogTap;
+    m_dialogTap = IsDialogOpen() || (dialogTap && !IsNone(VK_LBUTTON));
     if (m_pendingBack)
     {
         m_pendingBack = false;
@@ -394,6 +408,7 @@ bool ItemPopover::HandleTap()
 PressFacts ItemPopover::FactsAtPointer(const std::optional<ItemTarget>& here)
 {
     PressFacts facts;
+    facts.dialogOpen = m_dialogOpen;
     facts.onItem = here.has_value();
     facts.popoverOpen = m_target.has_value();
     facts.onItemCells = facts.onItem || IsPointerOverItemCells();
@@ -437,7 +452,7 @@ void ItemPopover::HandleHold()
         m_holdOpened = false;
         return;
     }
-    if (m_holdOpened || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode())
+    if (m_holdOpened || CInventoryCtrl::GetPickedItem() != nullptr || InRepairMode() || m_dialogOpen)
         return;
     const std::optional<ItemTarget> here = ItemAtPointer();
     if (!here)

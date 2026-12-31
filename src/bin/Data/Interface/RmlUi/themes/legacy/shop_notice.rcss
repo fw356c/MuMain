@@ -21,7 +21,9 @@
 }
 .notice-group { display: block; }
 .notice-group + .notice-group { margin-top: 0.7em; }
+.notice-group.hidden { display: none; }
 .notice-warning { font-weight: bold; }
+.shop-touch-notice { font-weight: bold; color: rgb(255, 110, 80); }
 
 /* The pane is already physical-sized. Its scrollbar must not counter-scale again. */
 .shop-notice scrollbarvertical { width: calc(15px * var(--root-scale)); }

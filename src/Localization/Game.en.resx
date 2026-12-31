@@ -10370,6 +10370,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchShopPurchaseIsFinal" xml:space="preserve">
     <value>A purchase can't be undone.</value>
   </data>
+  <data name="TouchShopNoPrice" xml:space="preserve">
+    <value>No price yet. Tap Change price.</value>
+  </data>
   <data name="TouchShopZenOnly" xml:space="preserve">
     <value>This shop only takes Zen.</value>
   </data>

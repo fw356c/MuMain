@@ -21,6 +21,8 @@ struct PressFacts
     bool windowDecides = false;
     // The pointer is on the popover itself (its buttons, its close mark), which takes the tap as any window's button.
     bool onPopover = false;
+    // A dialog is open over the windows (a price, a confirmation, a menu): every tap is its own.
+    bool dialogOpen = false;
 };
 
 enum class PressOutcome : std::uint8_t

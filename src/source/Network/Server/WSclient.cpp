@@ -2220,10 +2220,11 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x0D [ReceiveNotice(%ls)]", Text);
 
-    // A system line also answers a refused item use. A filter hides the line, not that answer.
+    // A system line also answers a refused item use or shop price. A filter hides the line, not that answer.
     if (Data->Result == 1 && CHARACTER_SCENE != SceneFlag)
     {
         EnableUse = 0;
+        UI::Shop::HearServerLine(Text);
     }
 
     const UI::Chat::IncomingKind kind = Data->Result == 1   ? UI::Chat::IncomingKind::System
@@ -9603,6 +9604,7 @@ void ReceiveShopTitleChange(const BYTE* ReceiveBuffer)
 void ReceiveSetPriceResult(const BYTE* ReceiveBuffer)
 {
     auto Header = (LPPSHOPSETPRICE_RESULTINFO)ReceiveBuffer;
+    UI::Shop::SetOwnShopPriceAnswered(Header->byResult == 0x01);
 
     if (g_IsPurchaseShop != PSHOPWNDTYPE_SALE)
     {

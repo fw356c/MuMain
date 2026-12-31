@@ -20,6 +20,7 @@
 #include "CSPetSystem.h"
 #include "Audio/DSPlaySound.h"
 #include "Core/Input/Input.h"
+#include "Core/Input/TouchInput.h"
 #include "World/MapInfra/MapManager.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Items/ItemOptionSlots.h"
@@ -721,7 +722,9 @@ static std::uint8_t g_tabBar = 0;
             }
             else if (g_IsPurchaseShop == PSHOPWNDTYPE_SALE)
             {
-                appendLine(TEXT_COLOR_RED, true, false, I18N::Game::RightClickForPriceSetting);
+                appendLine(TEXT_COLOR_RED, true, false,
+                           Core::Input::Touch::IsEnabled() ? I18N::Game::TouchShopNoPrice
+                                                           : I18N::Game::RightClickForPriceSetting);
                 appendEmptyLine();
             }
         }

@@ -101,6 +101,10 @@ private:
     // A tap on the veil, sent as the Back key in the next frame's input.
     bool m_pendingBack = false;
     bool m_moving = false;
+    // A dialog has this frame's taps.
+    bool m_dialogOpen = false;
+    // A dialog was open, until the tap that closed it is over: the tap is the dialog's, not the item's behind it.
+    bool m_dialogTap = false;
     // A finger holding still on an item opened its popover: once per hold.
     bool m_holdOpened = false;
     InventorySorter m_sorter;

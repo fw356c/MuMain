@@ -10354,6 +10354,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchShopPurchaseIsFinal" xml:space="preserve">
     <value>Compra feita não tem volta.</value>
   </data>
+  <data name="TouchShopNoPrice" xml:space="preserve">
+    <value>Sem preço. Toque em Mudar preço.</value>
+  </data>
   <data name="TouchShopZenOnly" xml:space="preserve">
     <value>Vendas só em Zen.</value>
   </data>

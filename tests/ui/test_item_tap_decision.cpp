@@ -72,6 +72,20 @@ TEST_CASE("an item on the cursor or the repair mode leaves the press to the wind
     CHECK_FALSE(SwallowsRelease(PressOutcome::PassOn));
 }
 
+TEST_CASE("a tap with a dialog open is the dialog's, never the item's or the dimmed world's behind it")
+{
+    PressFacts facts = OnItem(false);
+    facts.dialogOpen = true;
+    CHECK(DecidePress(facts) == PressOutcome::PassOn);
+    facts.popoverOpen = true;
+    CHECK(DecidePress(facts) == PressOutcome::PassOn);
+
+    PressFacts onVeil;
+    onVeil.onVeil = true;
+    onVeil.dialogOpen = true;
+    CHECK(DecidePress(onVeil) == PressOutcome::PassOn);
+}
+
 TEST_CASE("the touch controls' tap is a press even when the windows saw no press edge")
 {
     // The UI can take a tap's press itself: the popover still opens on the tap the touch controls report.

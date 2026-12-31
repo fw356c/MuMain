@@ -9,7 +9,7 @@ bool HoldsPress(const TapSignals& signals)
 
 PressOutcome DecidePress(const PressFacts& facts)
 {
-    if (facts.windowDecides || facts.onPopover)
+    if (facts.dialogOpen || facts.windowDecides || facts.onPopover)
         return PressOutcome::PassOn;
     if (facts.onItem)
         return PressOutcome::OpenItem;
