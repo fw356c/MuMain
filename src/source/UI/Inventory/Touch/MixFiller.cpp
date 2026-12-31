@@ -70,9 +70,8 @@ void MixFiller::SendNext()
     CInventoryCtrl* inventory = g_pMyInventory->GetInventoryCtrl();
     CInventoryCtrl* machine = g_pMixInventory->GetInventoryCtrl();
     m_itemsBefore = machine->GetNumberOfItems();
-    m_waiting = UI::Items::Placement::AutoMoveItem(inventory, STORAGE_TYPE::INVENTORY,
-                                                   NextItem(*inventory, m_itemType), machine,
-                                                   g_MixRecipeMgr.GetMixInventoryEquipmentIndex());
+    m_waiting = UI::Items::Placement::AutoMoveItem(inventory, STORAGE_TYPE::INVENTORY, NextItem(*inventory, m_itemType),
+                                                   machine, g_MixRecipeMgr.GetMixInventoryEquipmentIndex());
     m_sentAt = Clock::now();
     if (!m_waiting)
         Stop();
