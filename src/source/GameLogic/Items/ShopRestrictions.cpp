@@ -64,6 +64,16 @@ namespace GameLogic::Items
         return !IsAllowed(pItem, ItemAction::Sell);
     }
 
+    bool IsSoldForTokenPrice(const ITEM* pItem)
+    {
+        return pItem->bPeriodItem && IsAllowed(pItem, ItemAction::Sell);
+    }
+
+    bool NeedsSaleConfirmation(const ITEM* pItem)
+    {
+        return IsHighValueItem(pItem) || (IsSoldForTokenPrice(pItem) && !pItem->bExpiredPeriod);
+    }
+
     bool IsRepairBan(const ITEM* pItem)
     {
         return !IsAllowed(pItem, ItemAction::Repair);

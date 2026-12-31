@@ -215,6 +215,26 @@ TEST_CASE("Item level variants have their own rules [data][items][rules]")
     CHECK_FALSE(SellingBan(ITEM_REMEDY_OF_LOVE));
 }
 
+TEST_CASE("A time-limited item is sold for a token price [data][items][rules]")
+{
+    ShippedItemsWithHero items;
+
+    const ITEM kris = MakeItem(KrisType);
+    const ITEM valid = MakeItem(KrisType, {.rented = true});
+    const ITEM expired = MakeItem(KrisType, {.rented = true, .expired = true});
+
+    CHECK_FALSE(IsSoldForTokenPrice(&kris));
+    CHECK(IsSoldForTokenPrice(&valid));
+    CHECK(IsSoldForTokenPrice(&expired));
+    CHECK_FALSE(IsSellingBan(&valid));
+    CHECK_FALSE(IsSellingBan(&expired));
+
+    // Only one which still works needs the confirmation, as it isn't valuable otherwise.
+    CHECK_FALSE(NeedsSaleConfirmation(&kris));
+    CHECK(NeedsSaleConfirmation(&valid));
+    CHECK_FALSE(NeedsSaleConfirmation(&expired));
+}
+
 TEST_CASE("Rented items have their own rules [data][items][rules]")
 {
     ShippedItemsWithHero items;

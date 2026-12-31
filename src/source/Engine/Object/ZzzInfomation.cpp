@@ -26,6 +26,7 @@
 
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "GameLogic/Items/CSItemOption.h"
+#include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Character/CommandEffects.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "GameLogic/Items/CComGem.h"
@@ -371,6 +372,12 @@ void SetItemAttributes(ITEM* ip)
 int64_t ItemValue(const ITEM* ip, int goldType)
 {
     if (ip->Type == -1) return 0;
+
+    // The selling price; the buying price (0) and the repair price (2) stay.
+    if (goldType == 1 && GameLogic::Items::IsSoldForTokenPrice(ip))
+    {
+        return GameLogic::Items::kTimeLimitedItemSellingPrice;
+    }
 
     ITEM_ATTRIBUTE* p = &ItemAttribute[ip->Type];
 

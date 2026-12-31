@@ -405,7 +405,7 @@ bool mu::ui::window::CNPCShop::InventoryProcess()
 
             return true;
         }
-        if (pItem && GameLogic::Items::IsHighValueItem(pItem) == true)
+        if (pItem && GameLogic::Items::NeedsSaleConfirmation(pItem))
         {
             mu::ui::window::GenericDialogConfig cfg;
             cfg.showCancel = true;

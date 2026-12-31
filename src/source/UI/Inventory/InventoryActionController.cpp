@@ -301,7 +301,7 @@ bool CInventoryActionController::SellItem(CInventoryCtrl* targetControl, ITEM* p
         return false;
     }
 
-    if (GameLogic::Items::IsHighValueItem(pItem))
+    if (GameLogic::Items::NeedsSaleConfirmation(pItem))
     {
         GenericDialogConfig cfg;
         cfg.showCancel = true;
