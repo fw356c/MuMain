@@ -81,7 +81,12 @@ namespace mu::ui::window
         // completion bool the native code used to gate the Complete button's Lock()/color state.
         bool BuildConditionRows(std::vector<NPCQuestConditionRow>& outRows);
 
+        void SyncTouchDialog();
+
         void RenderItem3D();
+        void RenderTouchItems();
+        // The cell pitch the touch layout draws the quest items at, in window pixels; 0 until it drew one.
+        float m_TouchItemPitch = 0.f;
         // Last, so it is destroyed first.
         UI::Items::ItemCameraTarget m_ItemTarget{[this](const Rml::Vector2f&, const Rml::Vector2f&) { RenderItem3D(); }};
     };

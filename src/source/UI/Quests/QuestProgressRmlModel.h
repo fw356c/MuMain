@@ -32,6 +32,8 @@ namespace mu::ui::window
     struct QuestProgressRmlModel
     {
         float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
+        bool touch = false;
+        Rml::String touchText; // the NPC's whole text, for the touch layout
 
         Rml::String subject;
 

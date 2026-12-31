@@ -210,7 +210,9 @@
 .nq-quest-title { top: 19px; }
 
 /* --- Touch ------------------------------------------------------------------------------------ */
-/* With the touch controls on (body.touch, never on a PC): each answer is a band about 38 units tall with a line under
-   it, so a finger picks the one it means (the counter-scaled layer's lengths are reference px times --root-scale). */
-body.touch .nq-answer-row { padding: calc(12px * var(--root-scale)) calc(4px * var(--root-scale)); border-bottom: calc(1px * var(--root-scale)) rgba(150, 120, 64, 140); }
-body.touch .nq-answer-row:active { background-color: rgba(110, 82, 34, 200); }
+/* With the touch controls on (body.touch, never on a PC) the window is a conversation in the screen's centre
+   (base.rcss's .t-win and .tq-). */
+#content_root.t-win { width: 580dp; height: 372dp; }
+#content_root.t-win > #panel { display: none; }
+/* The quest items' picture is the whole window, over the boxes it draws them in. */
+#content_root.t-win .nq-item { width: 100%; height: 100%; z-index: 1; }

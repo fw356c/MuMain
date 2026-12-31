@@ -771,7 +771,7 @@ body.touch .t-frame {
 }
 /* A window laid out for touch (class t-win on its #panel, which its model sets with the touch controls on): in the
    screen's centre, in dp, whatever slot it has; each window gives its size. */
-#panel.t-win {
+#panel.t-win, #content_root.t-win {
 	position: absolute;
 	left: 50%;
 	top: 50%;
@@ -963,4 +963,75 @@ body.touch .t-close-mark {
 	height: 30dp;
 	decorator: image(tf-close fill);
 	pointer-events: none;
+}
+
+/* A conversation with an NPC (npc_dialogue, npc_quest, quest_progress*), top to bottom: what it is about, the text
+   beside a column of what the quest asks and gives, and the answers, a button each. */
+body.touch .tq-body {
+	position: absolute;
+	left: 18dp;
+	right: 18dp;
+	top: 54dp;
+	bottom: 18dp;
+	display: flex;
+	flex-direction: column;
+	pointer-events: none;
+}
+body.touch .tq-body .hidden { display: none; }
+body.touch .tq-subject {
+	display: block;
+	flex: 0 0 26dp;
+	height: 26dp;
+	line-height: 20dp;
+	font-size: 14dp;
+	font-weight: bold;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	color: token(touch-text);
+}
+body.touch .tq-main { flex: 1 1 0; min-height: 0; display: flex; column-gap: 8dp; }
+body.touch .tq-box {
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	box-sizing: border-box;
+	padding: 10dp 12dp;
+	border: 1dp #5b4f39;
+	border-radius: 4dp;
+	background-color: rgba(0, 0, 0, 115);
+	font-size: 13dp;
+	line-height: 19dp;
+	color: token(touch-text-body);
+	pointer-events: auto;
+}
+body.touch #touch_text { white-space: pre-line; }
+body.touch .tq-side { flex: 0 0 250dp; min-height: 0; display: flex; flex-direction: column; }
+body.touch .tq-side .t-btn { flex: 0 0 44dp; margin-top: 8dp; }
+body.touch .tq-line { display: block; min-height: 19dp; }
+body.touch .tq-line.row-heading { font-weight: bold; color: token(touch-text); }
+body.touch .tq-line.row-requirement-unmet, body.touch .tq-condition-text.unmet { color: rgb(255, 90, 80); }
+body.touch .tq-line.row-reward { color: rgb(150, 230, 120); }
+body.touch .tq-line.row-random-reward { color: rgb(120, 165, 255); }
+/* An item, whose tap opens its card. */
+body.touch .tq-line.clickable { line-height: 32dp; }
+body.touch .tq-condition { display: flex; align-items: center; min-height: 44dp; }
+body.touch .tq-item { display: block; flex: 0 0 44dp; width: 44dp; height: 44dp; margin-right: 8dp; }
+body.touch .tq-condition-text { display: block; flex: 1 1 0; min-width: 0; color: #dfbf67; }
+body.touch .tq-cost, body.touch .tq-words { display: block; flex: 0 0 auto; margin-top: 8dp; line-height: 19dp; font-size: 13dp; }
+body.touch .tq-cost { display: flex; justify-content: center; column-gap: 8dp; }
+body.touch .tq-cost .tq-zen { font-weight: bold; color: token(touch-rim-on); }
+/* Three answers and a part of the fourth, which tells that there are more to scroll to. */
+body.touch .tq-answers { display: block; flex: 0 0 auto; max-height: 184dp; pointer-events: auto; }
+body.touch .t-btn.tq-answer {
+	display: block;
+	height: auto;
+	min-height: 44dp;
+	margin-top: 8dp;
+	padding: 12dp 14dp;
+	line-height: 18dp;
+	font-size: 13dp;
+	font-weight: bold;
+	text-align: center;
 }

@@ -8,6 +8,7 @@
 <!-- Modern theme's own copy of CNPCQuest's document. #title is a bare element positioned over
      #panel's header rail (see npc_quest.rcss's own #title rule). Keep ids/data-model/event-callback
      names in sync with ../../npc_quest.rml. -->
+<!-- rml-contract-optional-id: touch_conditions: the touch layout, whose theme is season2, is the shared document's -->
 <body>
 	<div id="content_root" data-model="npc_quest">
 		<div id="panel">

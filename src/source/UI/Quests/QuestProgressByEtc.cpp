@@ -5,6 +5,8 @@
 #include "stdafx.h"
 #include "UI/Quests/QuestProgressByEtc.h"
 #include "I18N/All.h"
+#include "Core/Input/TouchInput.h"
+#include "UI/Quests/TouchQuestText.h"
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
@@ -64,6 +66,9 @@ bool CQuestProgressByEtc::Create(CManager* pNewUIMng)
 void CQuestProgressByEtc::BindRmlModel(Rml::DataModelConstructor& c, QuestProgressRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_text", &model.touchText);
 
     c.Bind("subject", &model.subject);
     // No npc_name/player_name/player_words_text binding here -- quest_progress_etc.rml has
@@ -182,7 +187,10 @@ bool CQuestProgressByEtc::Render()
     if (m_eLowerView == REQUEST_REWARD_MODE && m_pSelectedRewardItem)
     {
         // At the theme's #reward_popup_anchor (quest_progress_etc.rml), where it is drawn.
-        Rml::Element* anchor = m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("reward_popup_anchor") : nullptr;
+        Rml::Element* anchor = m_RmlView.Document() != nullptr
+                                   ? m_RmlView.Document()->GetElementById(
+                                         Core::Input::Touch::IsEnabled() ? "touch_popup_anchor" : "reward_popup_anchor")
+                                   : nullptr;
         Rml::Vector2f point;
         if (anchor != nullptr && UI::RmlBridge::DrawnTopLeft(*anchor, point))
             ::RenderItemInfoAtPx(point.x, point.y, m_pSelectedRewardItem, false, 0, true);
@@ -229,7 +237,8 @@ void CQuestProgressByEtc::SetContents(DWORD dwQuestIndex)
 
     if (NULL != g_QuestMng.GetAnswer(m_dwCurQuestIndex, 0))
     {
-        m_eLowerView = NON_PLAYER_WORDS_MODE;
+        // The touch layout shows the whole text at once, and the answers with it.
+        m_eLowerView = Core::Input::Touch::IsEnabled() ? PLAYER_WORDS_MODE : NON_PLAYER_WORDS_MODE;
     }
     else
     {
@@ -355,6 +364,9 @@ void CQuestProgressByEtc::SyncRmlModel()
     model.subject = StringUtils::WideToNarrow(g_QuestMng.GetSubject(m_dwCurQuestIndex));
     m_RmlView.MarkDirty("subject");
 
+    if (model.touch)
+        UI::Quests::SyncTouchText(m_RmlView, UI::Quests::TouchText(g_QuestMng.GetNPCWords(m_dwCurQuestIndex)));
+
     model.npcLines.clear();
     for (int i = 0; i < QPE_NPC_MAX_LINE_PER_PAGE; ++i)
     {
@@ -381,6 +393,11 @@ void CQuestProgressByEtc::SyncRmlModel()
             const wchar_t* pszAnswer = g_QuestMng.GetAnswer(m_dwCurQuestIndex, i);
             if (NULL == pszAnswer)
                 break;
+            if (model.touch)
+            {
+                model.answers.push_back({UI::Quests::TouchText(pszAnswer), i});
+                continue;
+            }
             wchar_t szAnswer[2 * QPE_WORDS_ROW_MAX];
             mu_swprintf(szAnswer, L"%d.%ls", i + 1, pszAnswer);
             model.answers.push_back({ StringUtils::WideToNarrow(szAnswer), i });

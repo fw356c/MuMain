@@ -14,13 +14,15 @@
      sprites/exit button come from docked_panel_frame.rcss, same family as
      character_info/my_quest_info/pet_info/party_info/quest_progress. -->
 <body>
-	<div id="panel" data-model="npc_dialogue"
+	<div class="t-dim"></div>
+	<div id="panel" data-model="npc_dialogue" data-class-t-win="touch"
 	     data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<span id="title" class="sharp-text" data-style-font-size="text_px + 'px'">{{npc_name}}</span>
 		<div class="nd-contribute sharp-text" data-class-hidden="!show_contribute" data-style-font-size="text_px + 'px'">{{contribute_text}}</div>
 
@@ -56,6 +58,20 @@
 			<span class="btn-exit-label">×</span>
 		</div>
 		<div id="frame_corner_close" data-event-click="npcdialogue_click_close"></div>
+		</div>
+
+		<!-- The touch layout: the conversation of themes/legacy/base.rcss (.tq-). -->
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{npc_name}}</div>
+			<div class="t-close" data-event-click="npcdialogue_click_close"><div class="t-close-mark"></div></div>
+			<div class="tq-body">
+				<div class="tq-subject" data-class-hidden="!show_contribute">{{contribute_text}}</div>
+				<div class="tq-main"><div id="touch_text" class="tq-box t-scroll">{{touch_text}}</div></div>
+				<div class="tq-answers t-scroll">
+					<div class="t-btn tq-answer" data-for="a : answers" data-event-click="npcdialogue_select_answer(a.index)">{{a.text}}</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

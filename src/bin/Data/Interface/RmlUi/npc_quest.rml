@@ -13,7 +13,8 @@
      #content_root is the positioning root; the frame is #panel inside it, then the item preview,
      then every element below at its own absolute position in npc_quest.rcss. -->
 <body>
-	<div id="content_root" data-model="npc_quest"
+	<div class="t-dim"></div>
+	<div id="content_root" data-model="npc_quest" data-class-t-win="touch"
 	     data-style---text-px="text_px + 'px'">
 		<div id="panel">
 			<div class="frame-piece frame-top"></div>
@@ -25,6 +26,7 @@
 		</div>
 		<!-- The live 3D quest-condition items, drawn by C++ beside their rows over the frame. -->
 		<img id="nq_item" class="nq-item"/>
+		<div class="pc-only">
 		<!-- .with-quest-title lets a theme place the name by whether the quest title shows under it. -->
 		<span class="sharp-text" id="title" data-class-with-quest-title="show_quest_title" data-style-font-size="text_px + 'px'">{{npc_name}}</span>
 		<div class="sharp-text nq-quest-title" data-class-hidden="!show_quest_title" data-style-font-size="text_px + 'px'">{{quest_title}}</div>
@@ -64,6 +66,30 @@
 			<span class="btn-exit-label">×</span>
 		</div>
 		<div id="frame_corner_close" data-event-click="npcquest_click_close"></div>
+		</div>
+
+		<!-- The touch layout: the conversation of themes/legacy/base.rcss (.tq-). -->
+		<div class="t-only" data-if="touch">
+			<div class="t-frame"></div>
+			<div class="t-title">{{npc_name}}</div>
+			<div class="t-close" data-event-click="npcquest_click_close"><div class="t-close-mark"></div></div>
+			<div class="tq-body">
+				<div class="tq-subject" data-class-hidden="!show_quest_title">{{quest_title}}</div>
+				<div class="tq-main">
+					<div id="touch_text" class="tq-box t-scroll">{{touch_text}}</div>
+					<div class="tq-side" data-class-hidden="!show_conditions">
+						<div id="touch_conditions" class="tq-box">
+							<div class="tq-condition" data-for="c : conditions"><div class="tq-item" data-class-hidden="!c.item"></div><div class="tq-condition-text" data-class-unmet="!c.met">{{c.text}}</div></div>
+						</div>
+						<div class="t-btn t-cap primary" data-class-disabled="!complete_enabled" data-event-click="npcquest_complete"><span>{{complete_label}}</span></div>
+					</div>
+				</div>
+				<div class="tq-cost" data-class-hidden="!show_cost"><span>{{cost_label}}</span><span class="tq-zen">{{cost_amount}}</span></div>
+				<div class="tq-answers t-scroll">
+					<div class="t-btn tq-answer" data-for="a : answers" data-event-click="npcquest_select_answer(a.index)">{{a.text}}</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

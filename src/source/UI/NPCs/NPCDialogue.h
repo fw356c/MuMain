@@ -120,6 +120,8 @@ namespace mu::ui::window
     private:
         void BuildRmlUi();
         void SyncRmlModel();
+        void SyncTouchDialog();
+        void SyncContributePoint();
 
         void SetCurNPCWords(int nQuestListCount = 0);
         void SetCurSelTexts();

@@ -12,14 +12,16 @@
      includes an NPC-name/player-name preamble -- a structural difference from that sibling
      document, not a data-driven toggle (see QuestProgressRmlModel.h's own comment). -->
 <body>
+	<div class="t-dim"></div>
 	<!-- The workspace slot places #panel and sets its scale (CObject::GetPlacedDocument()). -->
-	<div id="panel" data-model="quest_progress"
+	<div id="panel" data-model="quest_progress" data-class-t-win="touch"
 	     data-style---text-px="text_px + 'px'">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
+		<div class="pc-only">
 		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'">Quest</span>
 		<div class="sharp-text qp-subject" data-style-font-size="text_px + 'px'">{{subject}}</div>
 
@@ -70,6 +72,37 @@
 			<span class="btn-exit-label">×</span>
 		</div>
 		<div id="frame_corner_close" data-event-click="questprogress_click_close"></div>
+		</div>
+
+		<!-- The touch layout: the conversation of themes/legacy/base.rcss (.tq-). -->
+		<div class="t-only" data-if="touch">
+			<div class="t-title">{{npc_name}}</div>
+			<div class="t-close" data-event-click="questprogress_click_close"><div class="t-close-mark"></div></div>
+			<!-- Where the picked item's card opens. -->
+			<div id="touch_popup_anchor"></div>
+			<div class="tq-body">
+				<div class="tq-subject">{{subject}}</div>
+				<div class="tq-main">
+					<div id="touch_text" class="tq-box t-scroll">{{touch_text}}</div>
+					<div class="tq-side" data-class-hidden="active_view != 2">
+						<div class="tq-box t-scroll">
+							<div class="tq-line" data-for="r : reward_rows"
+							     data-class-clickable="r.clickable"
+							     data-class-row-heading="r.style == 'heading'"
+							     data-class-row-requirement-unmet="r.style == 'requirement-unmet'"
+							     data-class-row-reward="r.style == 'reward'"
+							     data-class-row-random-reward="r.style == 'random-reward'"
+							     data-event-click="questprogress_select_reward(r.index)">{{r.text}}</div>
+						</div>
+						<div class="t-btn t-cap primary" data-class-disabled="!request_complete" data-event-click="questprogress_complete"><span>{{ok_label}}</span></div>
+					</div>
+				</div>
+				<div class="tq-words" data-class-hidden="active_view != 1">{{player_words_text}}</div>
+				<div class="tq-answers t-scroll" data-class-hidden="active_view != 1">
+					<div class="t-btn tq-answer" data-for="a : answers" data-event-click="questprogress_select_answer(a.index)">{{a.text}}</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </body>
 </rml>

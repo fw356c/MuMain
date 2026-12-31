@@ -5,6 +5,8 @@
 #include "stdafx.h"
 #include "UI/NPCs/NPCDialogue.h"
 #include "I18N/All.h"
+#include "Core/Input/TouchInput.h"
+#include "UI/Quests/TouchQuestText.h"
 
 #include "Core/Platform/CrtDbg.h"
 #include "Audio/DSPlaySound.h"
@@ -91,6 +93,9 @@ bool CNPCDialogue::Create(CManager* pNewUIMng)
 void CNPCDialogue::BindRmlModel(Rml::DataModelConstructor& c, NPCDialogueRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_text", &model.touchText);
 
     c.Bind("npc_name", &model.npcName);
 
@@ -344,7 +349,8 @@ void CNPCDialogue::SetCurNPCWords(int nQuestListCount)
     // falls (see m_nNpcLinesPerPage's own comment).
     m_nNpcLinesPerPage = npcLinesPerPage;
     m_nMaxNPCPage = (nLine - 1) / m_nNpcLinesPerPage;
-    m_eLowerView = (1 <= m_nMaxNPCPage) ? NON_SEL_TEXTS_MODE : SEL_TEXTS_MODE;
+    // The touch layout shows the whole text at once, and the answers with it.
+    m_eLowerView = (1 <= m_nMaxNPCPage && !Core::Input::Touch::IsEnabled()) ? NON_SEL_TEXTS_MODE : SEL_TEXTS_MODE;
 
     m_nSelNPCPage = 0;
 }
@@ -701,6 +707,12 @@ void CNPCDialogue::SyncRmlModel()
     model.npcName = StringUtils::WideToNarrow(g_QuestMng.GetNPCName());
     m_RmlView.MarkDirty("npc_name");
 
+    if (model.touch)
+    {
+        SyncTouchDialog();
+        return;
+    }
+
     // Current page's up-to-m_nNpcLinesPerPage lines, already wrapped by SetCurNPCWords()'s
     // DivideStringByPixel() call -- bound as literal non-wrapping lines (see NPCDialogueRmlModel.h's
     // own npcLines comment). Slices by m_nNpcLinesPerPage, not a hardcoded macro, so this always
@@ -763,6 +775,13 @@ void CNPCDialogue::SyncRmlModel()
     m_RmlView.MarkDirty("ans_prev_enabled");
     m_RmlView.MarkDirty("ans_next_enabled");
 
+    SyncContributePoint();
+}
+
+void CNPCDialogue::SyncContributePoint()
+{
+    auto& model = m_RmlView.GetModel();
+
     // Same gate RenderContributePoint() used natively.
     const bool showContribute = (543 == g_QuestMng.GetNPCIndex() && 1 == Hero->m_byGensInfluence)
         || (544 == g_QuestMng.GetNPCIndex() && 2 == Hero->m_byGensInfluence);
@@ -780,4 +799,32 @@ void CNPCDialogue::SyncRmlModel()
         model.contributeText.clear();
     }
     m_RmlView.MarkDirty("contribute_text");
+}
+
+// The dialogue of the touch layout: the whole text, and every answer in one scrolled list, without the numbers.
+void CNPCDialogue::SyncTouchDialog()
+{
+    // The list of quests ends with the way back.
+    const int questCount = m_nSelTextCount - 1;
+    UI::Quests::SyncTouchText(m_RmlView,
+                              UI::Quests::TouchText(m_bQuestListMode ? g_QuestMng.GetWords(questCount > 0 ? 1501 : 1502)
+                                                                     : g_QuestMng.GetNPCDlgNPCWords(m_dwCurDlgIndex)));
+
+    auto& model = m_RmlView.GetModel();
+    model.answers.clear();
+    for (int i = 0; i < m_nSelTextCount; ++i)
+    {
+        const wchar_t* text = nullptr;
+        if (!m_bQuestListMode)
+            text = g_QuestMng.GetNPCDlgAnswer(m_dwCurDlgIndex, i);
+        else if (i < questCount)
+            text = g_QuestMng.GetSubject(m_adwQuestIndex[i]);
+        else
+            text = g_QuestMng.GetWords(1007);
+        if (text != nullptr)
+            model.answers.push_back({UI::Quests::TouchText(text), i});
+    }
+    m_RmlView.MarkDirty("answers");
+
+    SyncContributePoint();
 }

@@ -16,7 +16,13 @@ namespace mu::ui::window
     // One quest-condition row (item-to-collect or monster-to-kill) -- color pre-computed the same
     // way RenderItemMobText() always colored it (amber = satisfied, red = not -- see that method's
     // own comment for why this mapping isn't reinterpreted here).
-    struct NPCQuestConditionRow { Rml::String text; Rml::String color; };
+    struct NPCQuestConditionRow
+    {
+        Rml::String text;
+        Rml::String color;
+        bool met = false;
+        bool item = false; // an item to bring, shown with its picture
+    };
 
     // index is the answer's absolute slot in DialogStructure::GetEntry()'s answers[] array --
     // RmlClickAnswer() bounds-checks it against that same entry's numAnswer.
@@ -25,6 +31,8 @@ namespace mu::ui::window
     struct NPCQuestRmlModel
     {
         float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
+        bool touch = false;
+        Rml::String touchText; // the NPC's whole text, for the touch layout
 
         Rml::String npcName;
         Rml::String questTitle;

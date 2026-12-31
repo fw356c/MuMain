@@ -85,6 +85,9 @@ along as on a PC), so a finger beside the windows never walks the hero.
   when an item is picked up. A finished machine says how to take the item out, and is ready again once it is empty.
   The zen shown is what the server takes: the castle's tax only at the Chaos Goblin, and not for the alliance that
   owns the castle (`ChargedTaxRate`); a PC still adds the tax everywhere.
+- **Talking to an NPC about a quest** (`npc_quest`, `npc_dialogue`, `quest_progress*`) stands in the screen's centre
+  too: the whole text, scrolled instead of turned by pages, what the quest asks and gives beside it, and a button for
+  each answer (`base.rcss`'s `.tq-`). The answer that ends a class quest's dialog closes the window.
 - **Creating a guild** stands in the screen's centre in three pages: the question, the name with the emblem (32dp
   cells to draw with a finger, a drag filling every cell it passes; the colours; the name above where the keyboard
   opens) and the check of both. The corner's mark closes it on every page, and Back goes one page back.

@@ -4,7 +4,10 @@
 
 #include "stdafx.h"
 #include "UI/Quests/NPCQuest.h"
+#include "Core/Input/TouchInput.h"
 #include "Core/Input/TouchTalkLog.h"
+#include "UI/Quests/TouchQuestText.h"
+#include "UI/Inventory/ItemModelScale.h"
 #include "UI/Core/WindowSystem.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Quests/DialogStructure.h"
@@ -73,6 +76,9 @@ bool CNPCQuest::Create(CManager* pNewUIMng)
 void CNPCQuest::BindRmlModel(Rml::DataModelConstructor& c, NPCQuestRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
+    model.touch = Core::Input::Touch::IsEnabled();
+    c.Bind("touch", &model.touch);
+    c.Bind("touch_text", &model.touchText);
 
     c.Bind("npc_name", &model.npcName);
     c.Bind("quest_title", &model.questTitle);
@@ -82,6 +88,8 @@ void CNPCQuest::BindRmlModel(Rml::DataModelConstructor& c, NPCQuestRmlModel& mod
     auto conditionRow = c.RegisterStruct<NPCQuestConditionRow>();
     conditionRow.RegisterMember("text", &NPCQuestConditionRow::text);
     conditionRow.RegisterMember("color", &NPCQuestConditionRow::color);
+    conditionRow.RegisterMember("met", &NPCQuestConditionRow::met);
+    conditionRow.RegisterMember("item", &NPCQuestConditionRow::item);
     c.RegisterArray<std::vector<NPCQuestConditionRow>>();
     c.Bind("conditions", &model.conditions);
     c.Bind("complete_enabled", &model.completeEnabled);
@@ -191,6 +199,12 @@ bool CNPCQuest::Render()
 // original drew it beside its own text.
 void CNPCQuest::RenderItem3D()
 {
+    if (Core::Input::Touch::IsEnabled())
+    {
+        RenderTouchItems();
+        return;
+    }
+
     BYTE byCurQuestIndex = g_csQuest.GetCurrQuestIndex();
     BYTE byCurQuestState = g_csQuest.getQuestState2(int(byCurQuestIndex));
 
@@ -229,6 +243,46 @@ void CNPCQuest::RenderItem3D()
                            nItemLevel, 0, 0, false);
         }
     }
+}
+
+// The touch layout's item conditions, each in the middle of its row's box of #touch_conditions.
+void CNPCQuest::RenderTouchItems()
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    Rml::Element* conditions = document != nullptr ? document->GetElementById("touch_conditions") : nullptr;
+    if (conditions == nullptr || QUEST_ING != g_csQuest.getQuestState2(int(g_csQuest.GetCurrQuestIndex())))
+        return;
+
+    const QUEST_ATTRIBUTE* quest = g_csQuest.GetCurQuestAttribute();
+    const int heroClass = gCharacterManager.GetBaseClass(Hero->Class);
+    float smallestPitch = 0.f;
+    int row = 0;
+    for (int i = 0; i < quest->shQuestConditionNum; ++i)
+    {
+        const auto& condition = quest->QuestAct[i];
+        if (!condition.byRequestClass[heroClass] ||
+            (condition.byQuestType != QUEST_ITEM && condition.byQuestType != QUEST_MONSTER))
+            continue;
+
+        Rml::Element* rowElement = conditions->GetChild(row++);
+        Rml::Element* box = rowElement != nullptr ? rowElement->GetFirstChild() : nullptr;
+        Rml::Vector2f offset;
+        Rml::Vector2f size;
+        if (condition.byQuestType != QUEST_ITEM || box == nullptr ||
+            !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Content, offset, size))
+            continue;
+
+        const int itemType = condition.wItemType * MAX_ITEM_INDEX + condition.byItemSubType;
+        const ITEM_ATTRIBUTE& attribute = ItemAttribute[itemType];
+        // Every item of the picture is drawn at one scale, so the largest one sets it; it applies from the next frame.
+        const auto fitting = UI::Items::CentreItemInBox(size.x, size.y, attribute.Width, attribute.Height, size.x);
+        smallestPitch = smallestPitch > 0.f ? std::min(smallestPitch, fitting.pitch) : fitting.pitch;
+        const auto slot = UI::Items::CentreItemInBox(size.x, size.y, attribute.Width, attribute.Height,
+                                                     m_TouchItemPitch > 0.f ? m_TouchItemPitch : fitting.pitch);
+        ::RenderItem3D(offset.x + slot.left, offset.y + slot.top, slot.width, slot.height, itemType,
+                       condition.byItemLevel, 0, 0, false);
+    }
+    m_TouchItemPitch = smallestPitch;
 }
 
 bool CNPCQuest::IsVisible() const
@@ -287,17 +341,19 @@ bool CNPCQuest::BuildConditionRows(std::vector<NPCQuestConditionRow>& outRows)
                 bCompletion = false;
             }
 
+            const bool met = !g_csQuest.FindQuestItemsInInven(nItemType, nItemNum, nItemLevel);
             wchar_t szItemName[128];
             GetItemName(nItemType, nItemLevel, szItemName);
             mu_swprintf(szTemp, L"%ls x %d", szItemName, nItemNum);
 
-            outRows.push_back({ StringUtils::WideToNarrow(szTemp), color });
+            outRows.push_back({StringUtils::WideToNarrow(szTemp), color, met, true});
         }
         break;
 
         case QUEST_MONSTER:
         {
             int nKillMobCount = g_csQuest.GetKillMobCount(int(pQuest->QuestAct[i].wItemType));
+            const bool met = int(pQuest->QuestAct[i].byItemNum) <= nKillMobCount;
 
             if (int(pQuest->QuestAct[i].byItemNum) <= nKillMobCount)
             {
@@ -313,7 +369,7 @@ bool CNPCQuest::BuildConditionRows(std::vector<NPCQuestConditionRow>& outRows)
             auto name = getMonsterName(int(pQuest->QuestAct[i].wItemType));
             mu_swprintf(szTemp, L"%ls x %d/%d", name, nKillMobCount, int(pQuest->QuestAct[i].byItemNum));
 
-            outRows.push_back({ StringUtils::WideToNarrow(szTemp), color });
+            outRows.push_back({StringUtils::WideToNarrow(szTemp), color, met, false});
         }
         break;
 
@@ -333,6 +389,12 @@ void CNPCQuest::RmlClickClose()
 void CNPCQuest::RmlClickAnswer(int nAnswerIndex)
 {
     const auto& entry = GameLogic::Quests::Dialog::GetEntry(g_iCurrentDialogScript);
+    // The dialog's end has one answer of its own ("the conversation is over"), which closes the touch window.
+    if (Core::Input::Touch::IsEnabled() && entry.numAnswer == 0)
+    {
+        RmlClickClose();
+        return;
+    }
     if (nAnswerIndex < 0 || nAnswerIndex >= entry.numAnswer)
         return;
 
@@ -365,6 +427,7 @@ void CNPCQuest::RmlClickComplete()
 
 void CNPCQuest::SyncRmlModel()
 {
+    m_ItemTarget.SetTouchCellPitch(m_TouchItemPitch);
     m_ItemTarget.Sync(m_RmlView.Document() ? m_RmlView.Document()->GetElementById("nq_item") : nullptr, IsVisible());
     if (!m_RmlView.Document() || !IsVisible())
         return;
@@ -420,6 +483,12 @@ void CNPCQuest::SyncRmlModel()
         m_RmlView.MarkDirty("cost_tier");
     }
 
+    if (model.touch)
+    {
+        SyncTouchDialog();
+        return;
+    }
+
     model.messageLines.clear();
     for (int i = 0; i < g_iNumLineMessageBoxCustom; ++i)
         model.messageLines.push_back({ StringUtils::WideToNarrow(g_lpszMessageBoxCustom[i]) });
@@ -432,5 +501,27 @@ void CNPCQuest::SyncRmlModel()
             break;
         model.answers.push_back({ StringUtils::WideToNarrow(g_lpszDialogAnswer[j][0]), j });
     }
+    m_RmlView.MarkDirty("answers");
+}
+
+// The dialog of the touch layout: the whole text, and the answers without the numbers that a PC picks them by.
+void CNPCQuest::SyncTouchDialog()
+{
+    namespace Dialog = GameLogic::Quests::Dialog;
+
+    UI::Quests::SyncTouchText(
+        m_RmlView, StringUtils::WideToNarrow(Dialog::WithGameNames(Dialog::GetText(g_iCurrentDialogScript)).c_str()));
+
+    auto& model = m_RmlView.GetModel();
+    model.answers.clear();
+    const auto& entry = Dialog::GetEntry(g_iCurrentDialogScript);
+    for (int i = 0; i < entry.numAnswer; ++i)
+    {
+        const std::wstring text = Dialog::WithGameNames(Dialog::GetAnswerText(g_iCurrentDialogScript, i));
+        if (!text.empty())
+            model.answers.push_back({StringUtils::WideToNarrow(text.c_str()), i});
+    }
+    if (entry.numAnswer == 0)
+        model.answers.push_back({StringUtils::WideToNarrow(I18N::Game::ConversationIsOver), 0});
     m_RmlView.MarkDirty("answers");
 }
