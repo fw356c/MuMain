@@ -8,6 +8,7 @@
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/SocketListSelection.h"
+#include "UI/Inventory/Touch/MixReturner.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include <span>
 #include <vector>
@@ -66,8 +67,31 @@ namespace mu::ui::window
             float fit = 1.f;
             bool operator==(const MixLine&) const = default;
         };
+        // One kind of combination of the Chaos Goblin, as the touch layout offers it.
+        struct MixChoice
+        {
+            Rml::String label;
+            Rml::String detail;
+            int type = 0;
+            bool operator==(const MixChoice&) const = default;
+        };
         struct MixInventoryRmlModel
         {
+            // The touch layout (docs/touch-controls.md, The Chaos Machine): it never shows on a PC.
+            bool touch = false;
+            // The kind of combination is being chosen: the choices stand in the grid's place.
+            bool choosing = false;
+            Rml::String choicePrompt;
+            std::vector<MixChoice> choices;
+            Rml::String touchMixLabel;
+            // The recipe is complete: Mix does something.
+            bool touchMixReady = false;
+            // Back leads to the choice.
+            bool touchBack = false;
+            bool touchBackReady = false;
+            Rml::String touchBackLabel;
+            // Why the items didn't go back to the inventory; empty when there is nothing to tell.
+            Rml::String touchNotice;
             float textPx = 0.f; // native text size in physical px (RmlNativeTextSize.h)
             Rml::String title;
             bool mixVisible = true;
@@ -142,6 +166,11 @@ namespace mu::ui::window
         void DeleteItem(int iIndex);
         void DeleteAllItems();
 
+        // Back on a phone (the corner arrow, the system's Back, Voltar): from the grid to the choice of the kind of
+        // combination, the items going back to the inventory first. False when there is no such step and Back closes
+        // the window: at the choice, at the other NPCs' machines and on a PC.
+        bool StepBack();
+
         void OpeningProcess();
         bool ClosingProcess();
 
@@ -166,6 +195,20 @@ namespace mu::ui::window
         bool TakesItem(ITEM* item);
 
     private:
+        void ChooseMixType(int type);
+        void ShowTypeChoice();
+        // Whether the machine takes items now: it is ready, its kind of combination chosen, nothing on its way out.
+        bool IsTakingItems() const;
+        // Carries the return of the items on, and shows the choice or the notice at its end.
+        void UpdateReturn();
+        void SyncTouchModel();
+
+        bool m_ChoosingType = false;
+        UI::Inventory::Touch::MixReturner m_Returner;
+        const wchar_t* m_ReturnNotice = nullptr;
+        // The items of the machine and of the inventory as the notice was shown: it goes once either changes.
+        size_t m_NoticeMachineItems = 0;
+        size_t m_NoticeInventoryItems = 0;
 
         bool InventoryProcess();
         // Items from the machine's own grid can always move; other items only

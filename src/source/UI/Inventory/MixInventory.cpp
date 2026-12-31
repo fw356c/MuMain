@@ -124,6 +124,13 @@ SuccessRateLine DescribeSuccessRate(int mixType)
     return line;
 }
 
+// The three kinds of combination of the Chaos Goblin, which its first step chooses between.
+bool IsChaosGoblinMix(int mixType)
+{
+    return mixType == SEASON3A::MIXTYPE_GOBLIN_NORMAL || mixType == SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM ||
+           mixType == SEASON3A::MIXTYPE_GOBLIN_ADD380;
+}
+
 // The kind of a part of the bonus line, as the theme colours it.
 const char* BonusPartKind(GameLogic::Crafting::CraftingBonusPart::Kind kind)
 {
@@ -182,6 +189,21 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
     c.Bind("grid_cells", &model.gridCells);
     c.Bind("text_px", &model.textPx);
     c.Bind("title", &model.title);
+    c.Bind("touch", &model.touch);
+    c.Bind("choosing", &model.choosing);
+    c.Bind("choice_prompt", &model.choicePrompt);
+    auto choice = c.RegisterStruct<MixChoice>();
+    choice.RegisterMember("label", &MixChoice::label);
+    choice.RegisterMember("detail", &MixChoice::detail);
+    choice.RegisterMember("type", &MixChoice::type);
+    c.RegisterArray<std::vector<MixChoice>>();
+    c.Bind("choices", &model.choices);
+    c.Bind("touch_mix_label", &model.touchMixLabel);
+    c.Bind("touch_mix_ready", &model.touchMixReady);
+    c.Bind("touch_back", &model.touchBack);
+    c.Bind("touch_back_ready", &model.touchBackReady);
+    c.Bind("touch_back_label", &model.touchBackLabel);
+    c.Bind("touch_notice", &model.touchNotice);
     c.Bind("mix_visible", &model.mixVisible);
     c.Bind("mix_locked", &model.mixLocked);
     c.Bind("mix_tooltip", &model.mixTooltip);
@@ -241,13 +263,26 @@ void CMixInventory::BindRmlModel(Rml::DataModelConstructor& c, MixInventoryRmlMo
                 SelectSocket(arguments[0].Get<int>(-1));
         });
 
+    c.BindEventCallback("mix_inventory_choose",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                                ChooseMixType(arguments[0].Get<int>(SEASON3A::MIXTYPE_GOBLIN_NORMAL));
+                        });
+    c.BindEventCallback("mix_inventory_back",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            PlayBuffer(SOUND_CLICK01);
+                            StepBack();
+                        });
+
     c.BindEventCallback("mix_inventory_mix_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
             // Mirrors the old BtnProcess()'s MIX_FINISHED gate (native button was
             // simply not rendered/updated in that state; the RmlUi button is hidden
             // via mix_visible for the same reason, this is defense in depth).
-            if (GetMixState() == MIX_FINISHED)
+            if (GetMixState() == MIX_FINISHED || m_ChoosingType || m_Returner.IsRunning())
                 return;
             Mix();
         });
@@ -326,10 +361,17 @@ void CMixInventory::OpeningProcess()
     SocketClient->ToGameServer()->SendCrywolfChaosRateBenefitRequest();
 
     SetMixState(mu::ui::window::CMixInventory::MIX_READY);
+    m_ChoosingType = false;
+    m_Returner.Stop();
+    m_ReturnNotice = nullptr;
 
     if (g_MixRecipeMgr.GetMixInventoryType() == SEASON3A::MIXTYPE_GOBLIN_NORMAL)
     {
-        mu::ui::window::ShowChaosMixMenuDialog();
+        // On a phone the kind is chosen in the window itself.
+        if (Core::Input::Touch::IsEnabled())
+            ShowTypeChoice();
+        else
+            mu::ui::window::ShowChaosMixMenuDialog();
     }
 }
 
@@ -370,6 +412,65 @@ bool CMixInventory::ClosingProcess()
     g_pMixInventory->DeleteAllItems();
     g_MixRecipeMgr.ClearCheckRecipeResult();
     return true;
+}
+
+void CMixInventory::ShowTypeChoice()
+{
+    m_ChoosingType = true;
+    m_ReturnNotice = nullptr;
+    // After a finished mix the machine is ready for the next one.
+    SetMixState(MIX_READY);
+}
+
+void CMixInventory::ChooseMixType(int type)
+{
+    if (!m_ChoosingType || !IsVisible() || !IsChaosGoblinMix(type))
+        return;
+    PlayBuffer(SOUND_CLICK01);
+    g_MixRecipeMgr.SetMixType(type);
+    m_ChoosingType = false;
+}
+
+bool CMixInventory::StepBack()
+{
+    if (!Core::Input::Touch::IsEnabled() || !IsVisible() || m_ChoosingType ||
+        !IsChaosGoblinMix(g_MixRecipeMgr.GetMixInventoryType()))
+        return false;
+    // A mix or a move the server hasn't answered yet, or the items on their way: Back waits, and closes nothing.
+    if (GetMixState() == MIX_REQUESTED || m_Returner.IsRunning() || EquipmentItem)
+        return true;
+    if (CInventoryCtrl::GetPickedItem() != nullptr)
+        CInventoryCtrl::BackupPickedItem();
+    m_ReturnNotice = nullptr;
+    m_Returner.Start();
+    UpdateReturn();
+    return true;
+}
+
+void CMixInventory::UpdateReturn()
+{
+    using Result = UI::Inventory::Touch::MixReturner::Result;
+    const size_t machineItems = m_pNewInventoryCtrl->GetNumberOfItems();
+    const size_t inventoryItems = g_pMyInventory->GetInventoryCtrl()->GetNumberOfItems();
+    if (m_ReturnNotice != nullptr && (machineItems != m_NoticeMachineItems || inventoryItems != m_NoticeInventoryItems))
+        m_ReturnNotice = nullptr;
+
+    const std::optional<Result> result = m_Returner.Tick();
+    if (!result)
+        return;
+    if (*result == Result::Done)
+    {
+        ShowTypeChoice();
+        return;
+    }
+    m_ReturnNotice = *result == Result::NoRoom ? I18N::Game::TouchMixNoRoom : I18N::Game::TouchMixReturnStopped;
+    m_NoticeMachineItems = machineItems;
+    m_NoticeInventoryItems = inventoryItems;
+}
+
+bool CMixInventory::IsTakingItems() const
+{
+    return m_iMixState == MIX_READY && !m_ChoosingType && !m_Returner.IsRunning();
 }
 
 bool CMixInventory::IsPointerOverPanel()
@@ -423,6 +524,7 @@ bool CMixInventory::Update()
         // The mix sparkle runs down while it shows.
         if (m_iMixEffectTimer > 0)
             m_iMixEffectTimer -= REFERENCE_FRAME_STEP;
+        UpdateReturn();
         CheckMixInventory();
         RefreshSocketOptions();
     }
@@ -486,6 +588,8 @@ void CMixInventory::SyncRmlModel()
     case SEASON3A::MIXTYPE_DETACH_SOCKET:    titleText = I18N::Game::Destruction; break;
     default:                                 titleText = I18N::Game::Chaos; break;
     }
+    if (m_ChoosingType)
+        titleText = I18N::Game::TouchMixTitle;
     syncWide(&MixInventoryRmlModel::title, "title", titleText);
 
     // Mirrors RenderFrame()'s former end-of-function tooltip switch (m_BtnMix.ChangeToolTipText()
@@ -510,8 +614,44 @@ void CMixInventory::SyncRmlModel()
     syncBool(&MixInventoryRmlModel::mixVisible, "mix_visible", GetMixState() != MIX_FINISHED);
     syncBool(&MixInventoryRmlModel::mixLocked, "mix_locked", GetMixState() == MIX_REQUESTED);
 
+    SyncTouchModel();
     SyncMixContentModel();
     SyncSocketListModel();
+}
+
+void CMixInventory::SyncTouchModel()
+{
+    using Model = MixInventoryRmlModel;
+    auto& binder = m_RmlView.Binder();
+    const bool touch = Core::Input::Touch::IsEnabled();
+    SyncField(binder, &Model::touch, "touch", touch);
+    SyncField(binder, &Model::choosing, "choosing", m_ChoosingType);
+    if (!touch)
+        return;
+
+    const auto narrow = [](const wchar_t* text) { return Rml::String(StringUtils::WideToNarrow(text)); };
+    SyncField(binder, &Model::choicePrompt, "choice_prompt", narrow(I18N::Game::TouchMixPrompt));
+    std::vector<MixChoice> choices = {
+        {narrow(I18N::Game::RegularCombination), narrow(I18N::Game::TouchMixRegularDetail),
+         SEASON3A::MIXTYPE_GOBLIN_NORMAL},
+        {narrow(I18N::Game::ChaosWeaponCombination), narrow(I18N::Game::TouchMixWeaponDetail),
+         SEASON3A::MIXTYPE_GOBLIN_CHAOSITEM},
+        {narrow(I18N::Game::ItemOptionCombination), narrow(I18N::Game::TouchMixOptionDetail),
+         SEASON3A::MIXTYPE_GOBLIN_ADD380},
+    };
+    SyncField(binder, &Model::choices, "choices", choices);
+
+    const bool goblin = IsChaosGoblinMix(g_MixRecipeMgr.GetMixInventoryType());
+    SyncField(binder, &Model::touchMixLabel, "touch_mix_label",
+              goblin ? narrow(I18N::Game::TouchMixCombine) : m_RmlView.GetModel().mixTooltip);
+    SyncField(binder, &Model::touchMixReady, "touch_mix_ready",
+              IsTakingItems() && g_MixRecipeMgr.IsReadyToMix() == TRUE);
+    SyncField(binder, &Model::touchBack, "touch_back", goblin && !m_ChoosingType);
+    SyncField(binder, &Model::touchBackReady, "touch_back_ready",
+              GetMixState() != MIX_REQUESTED && !m_Returner.IsRunning());
+    SyncField(binder, &Model::touchBackLabel, "touch_back_label", narrow(I18N::Game::TouchBack));
+    SyncField(binder, &Model::touchNotice, "touch_notice",
+              m_ReturnNotice != nullptr ? narrow(m_ReturnNotice) : Rml::String());
 }
 
 bool CMixInventory::RefreshSocketOptions()
@@ -663,15 +803,20 @@ void CMixInventory::SyncMixContentModel()
 
     // Recipe result name onward -- hidden entirely once MIX_FINISHED, mirroring RenderFrame()'s own
     // early return (nothing past that point ever rendered either).
-    const bool showRecipe = (GetMixState() != MIX_FINISHED);
+    const bool showRecipe = (GetMixState() != MIX_FINISHED) && !m_ChoosingType;
     syncBool(&MixInventoryRmlModel::showRecipe, "show_recipe", showRecipe);
     if (!showRecipe)
         return;
 
     syncBool(&MixInventoryRmlModel::recipeReady, "recipe_ready", g_MixRecipeMgr.IsReadyToMix() == TRUE);
 
-    // On a phone an empty machine has no wrong items yet: the line under it already asks for them.
-    if (Core::Input::Touch::IsEnabled() && g_MixRecipeMgr.IsMixInit())
+    // On a phone an empty machine shows only the line which asks for the items: no recipe, chance, bonus or zen. A
+    // recipe still missing items has no wrong ones either, and the red stays for errors.
+    const bool touch = Core::Input::Touch::IsEnabled();
+    const bool emptyOnTouch = touch && g_MixRecipeMgr.IsMixInit();
+    const bool incompleteOnTouch =
+        touch && !g_MixRecipeMgr.IsReadyToMix() && g_MixRecipeMgr.GetMostSimilarRecipe() != nullptr;
+    if (emptyOnTouch || incompleteOnTouch)
         szText[0] = L'\0';
     else
         g_MixRecipeMgr.GetCurRecipeName(szText, 1);
@@ -684,7 +829,7 @@ void CMixInventory::SyncMixContentModel()
 
     // Success rate -- type-gated exactly like RenderFrame()'s own second switch -- and the server's crafting bonus
     // after it.
-    const SuccessRateLine successRate = DescribeSuccessRate(mixType);
+    const SuccessRateLine successRate = emptyOnTouch ? SuccessRateLine{} : DescribeSuccessRate(mixType);
     syncBool(&MixInventoryRmlModel::showSuccessRate, "show_success_rate", successRate.show);
     std::vector<MixLine> bonusParts;
     if (successRate.show)
@@ -730,6 +875,7 @@ void CMixInventory::SyncMixContentModel()
     default:
         break;
     }
+    showZen = showZen && !emptyOnTouch;
     syncBool(&MixInventoryRmlModel::showRequiredZen, "show_required_zen", showZen);
     if (showZen)
         syncWide(&MixInventoryRmlModel::requiredZenText, "required_zen_text", szText);
@@ -759,7 +905,8 @@ void CMixInventory::SyncMixContentModel()
             if (iResult == SEASON3A::MIX_SOURCE_ERROR) break;
 
             Rml::String kind;
-            if (iResult == SEASON3A::MIX_SOURCE_NO) kind = "missing";
+            if (iResult == SEASON3A::MIX_SOURCE_NO)
+                kind = touch ? "dim" : "missing";
             else if (iResult == SEASON3A::MIX_SOURCE_PARTIALLY) kind = "partial";
             else if (iResult == SEASON3A::MIX_SOURCE_YES) kind = "ready";
 
@@ -768,7 +915,8 @@ void CMixInventory::SyncMixContentModel()
     }
     else if (g_MixRecipeMgr.IsMixInit())
     {
-        statusLines.push_back({ StringUtils::WideToNarrow(I18N::Game::PleaseUploadTheAssemblyItems), "missing" });
+        statusLines.push_back(
+            {StringUtils::WideToNarrow(I18N::Game::PleaseUploadTheAssemblyItems), touch ? "normal" : "missing"});
     }
     else
     {
@@ -786,7 +934,7 @@ void CMixInventory::SyncMixContentModel()
     // Recipe description (ready to mix) or advice for the closest match (not ready) -- former
     // trailing block, always rendered in the same reddish tone natively.
     std::vector<MixLine> adviceLines;
-    const Rml::String adviceColor = "missing";
+    const Rml::String adviceColor = touch ? "dim" : "missing";
     if (g_MixRecipeMgr.IsReadyToMix())
     {
         if (g_MixRecipeMgr.GetCurRecipeDesc(szText, 1) == TRUE) adviceLines.push_back({ StringUtils::WideToNarrow(szText), adviceColor });
@@ -943,7 +1091,7 @@ bool CMixInventory::PrepareSocketMix()
 
 void CMixInventory::ConfirmMix(int mixType, int mixId, int socketIndex, const std::vector<DWORD>& itemKeys)
 {
-    if (!IsVisible() || GetMixState() != MIX_READY)
+    if (!IsVisible() || !IsTakingItems())
         return;
     CheckMixInventory();
     RefreshSocketOptions();
@@ -1083,7 +1231,7 @@ bool CMixInventory::AcceptsHeldItem(CPickedItem* pPickedItem)
 
 bool CMixInventory::TakesItem(ITEM* item)
 {
-    return GetMixState() == MIX_READY && g_MixRecipeMgr.IsMixSource(item);
+    return IsTakingItems() && g_MixRecipeMgr.IsMixSource(item);
 }
 
 // Shared core for right-click moves: the item under the cursor in srcCtrl goes to an empty slot in dstCtrl.
@@ -1093,7 +1241,7 @@ bool CMixInventory::AutoMoveItem(CInventoryCtrl* srcCtrl, STORAGE_TYPE srcType,
     // Items go into the craft box only while it's ready for a mix; they come out of it after a mix, too
     // (the results), as dragging them out does. Nothing moves while a mix is requested.
     const int mixState = GetMixState();
-    if (mixState == MIX_REQUESTED || (requireMixSource && mixState != MIX_READY))
+    if (mixState == MIX_REQUESTED || (requireMixSource && !IsTakingItems()))
         return false;
 
     return UI::Items::Placement::AutoMoveItemAtCursor(

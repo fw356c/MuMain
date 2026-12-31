@@ -265,10 +265,100 @@ body.touch #panel.slot-contain .mix-list-line.mix-unwrapped { white-space: norma
 body.touch #panel.slot-contain .mix-bonus-line { white-space: normal; }
 body.touch #panel.slot-contain:not(.long-text) { width: 224px; height: 275px; }
 body.touch #panel.slot-contain:not(.long-text) #title { left: 52px; }
-body.touch #panel.slot-contain:not(.long-text) .mix-head { top: 30px; width: calc(194px * var(--root-scale)); }
+body.touch #panel.slot-contain:not(.long-text) .mix-head { left: 32px; top: 30px; width: calc(176px * var(--root-scale)); }
+/* The grid in the middle of the window: eight cells of 20. */
 body.touch #panel.slot-contain:not(.long-text) #item_grid,
-body.touch #panel.slot-contain:not(.long-text) #item_grid_counts { top: 80px; }
-body.touch #panel.slot-contain:not(.long-text) .mix-list { top: 166px; width: calc(156px * var(--root-scale)); line-height: calc(13px * var(--root-scale)); }
-body.touch #panel.slot-contain:not(.long-text) .mix-list-line.mix-unwrapped { width: calc(156px * var(--root-scale)); }
-body.touch #panel.slot-contain:not(.long-text) .mix-advice { margin-top: calc(6px * var(--root-scale)); }
-body.touch #panel.slot-contain:not(.long-text) .mix-btn { left: 172px; top: 232px; }
+body.touch #panel.slot-contain:not(.long-text) #item_grid_counts { left: 32px; top: 80px; }
+/* The lists end above the buttons; a long recipe scrolls under a finger. */
+body.touch #panel.slot-contain:not(.long-text) .mix-list {
+	left: 32px;
+	top: 164px;
+	width: calc(162px * var(--root-scale));
+	max-height: calc(68px * var(--root-scale));
+	line-height: calc(11px * var(--root-scale));
+	overflow: hidden auto;
+	pointer-events: auto;
+}
+body.touch .mix-list scrollbarvertical { width: 4dp; }
+body.touch .mix-list scrollbarvertical sliderbar { width: 4dp; background-color: #a08040; }
+body.touch #panel.slot-contain:not(.long-text) .mix-list-line.mix-unwrapped { width: auto; }
+body.touch #panel.slot-contain:not(.long-text) .mix-advice { margin-top: calc(4px * var(--root-scale)); }
+
+/* Back and Mix, bronze and gold as the touch windows' buttons (base.rcss, .t-btn), in the panel's units. */
+.mix-touch-btn {
+	position: absolute;
+	box-sizing: border-box;
+	top: 236px;
+	width: 78px;
+	height: 29px;
+	border: 1px #8a744a;
+	border-radius: 3px;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	color: #f0e2c0;
+	cursor: pointer;
+	pointer-events: auto;
+}
+#btn_mix_back { left: 32px; }
+#btn_mix_touch { left: 114px; }
+.mix-touch-btn.primary {
+	border-color: #ffe08a;
+	decorator: linear-gradient(to bottom, #a5681a 0%, #6b3f08 100%);
+	color: #ffffff;
+}
+.mix-touch-btn:active { border-color: #ffe08a; decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+.mix-touch-btn.off { opacity: 0.45; pointer-events: none; }
+.mix-touch-label { position: absolute; display: block; white-space: nowrap; font-weight: bold; pointer-events: none; }
+/* In the tall window (long-text) Mix stands in the middle, where its icon is on a PC. */
+body.touch #panel.long-text .mix-touch-btn { top: 380px; }
+body.touch #panel.long-text #btn_mix_touch { left: 56px; }
+
+/* What went wrong as Back returned the items, in the lists' place. */
+.mix-touch-notice {
+	position: absolute;
+	left: 32px;
+	top: 166px;
+	width: calc(160px * var(--root-scale));
+	line-height: calc(13px * var(--root-scale));
+	font-weight: bold;
+	color: rgb(255, 90, 60);
+	pointer-events: none;
+}
+
+/* The choice of the kind of combination: three wide buttons. The grid keeps its place, unseen. */
+body.touch #panel.choosing #item_grid, body.touch #panel.choosing #item_grid_counts, body.touch #panel.choosing #item_view { visibility: hidden; }
+.mix-choices { position: absolute; left: 0; top: 0; width: 224px; height: 275px; pointer-events: none; }
+.mix-choice-prompt {
+	position: absolute;
+	left: 0;
+	top: 32px;
+	width: calc(224px * var(--root-scale));
+	text-align: center;
+	color: #e8ddc4;
+}
+.mix-choice {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	top: 53px;
+	width: 196px;
+	height: 56px;
+	margin: 0 14px 6px 14px;
+	border: 1px #8a744a;
+	border-radius: 3px;
+	decorator: linear-gradient(to bottom, rgba(58, 47, 32, 245) 0%, rgba(14, 11, 8, 245) 100%);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.mix-choice:active { border-color: #ffe08a; decorator: linear-gradient(to bottom, #6e5222 0%, #3b2a10 100%); }
+.mix-choice-text { position: absolute; left: 8px; top: 6px; width: calc(166px * var(--root-scale)); pointer-events: none; }
+.mix-choice-label { display: block; white-space: nowrap; font-size: 1.3em; line-height: calc(14px * var(--root-scale)); font-weight: bold; color: #f3d894; }
+.mix-choice-detail { display: block; line-height: calc(11px * var(--root-scale)); color: #d3c7ad; }
+.mix-choice-arrow {
+	position: absolute;
+	left: 181px;
+	top: 18px;
+	line-height: calc(18px * var(--root-scale));
+	font-weight: bold;
+	color: #e3c27a;
+	pointer-events: none;
+}

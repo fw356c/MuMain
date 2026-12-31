@@ -10549,6 +10549,30 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="TouchPetCommand" xml:space="preserve">
     <value>Comando necessário</value>
   </data>
+  <data name="TouchMixTitle" xml:space="preserve">
+    <value>Chaos Machine</value>
+  </data>
+  <data name="TouchMixPrompt" xml:space="preserve">
+    <value>O que você quer combinar?</value>
+  </data>
+  <data name="TouchMixRegularDetail" xml:space="preserve">
+    <value>Asas, itens +10 a +15, convites de evento, Dinorant, Fenrir e frutas</value>
+  </data>
+  <data name="TouchMixWeaponDetail" xml:space="preserve">
+    <value>Chaos Dragon Axe, Chaos Lightning Staff e Chaos Nature Bow</value>
+  </data>
+  <data name="TouchMixOptionDetail" xml:space="preserve">
+    <value>Coloca a opção 380 em um item</value>
+  </data>
+  <data name="TouchMixCombine" xml:space="preserve">
+    <value>Combinar</value>
+  </data>
+  <data name="TouchMixNoRoom" xml:space="preserve">
+    <value>Não cabe tudo no inventário. Libere espaço e toque em Voltar de novo.</value>
+  </data>
+  <data name="TouchMixReturnStopped" xml:space="preserve">
+    <value>Nem todos os itens voltaram. Toque em Voltar de novo.</value>
+  </data>
   <data name="TouchPetDamageRange" xml:space="preserve">
     <value>%d a %d</value>
   </data>

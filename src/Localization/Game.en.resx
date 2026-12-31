@@ -10565,6 +10565,30 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="TouchPetCommand" xml:space="preserve">
     <value>Command needed</value>
   </data>
+  <data name="TouchMixTitle" xml:space="preserve">
+    <value>Chaos Machine</value>
+  </data>
+  <data name="TouchMixPrompt" xml:space="preserve">
+    <value>What do you want to combine?</value>
+  </data>
+  <data name="TouchMixRegularDetail" xml:space="preserve">
+    <value>Wings, +10 to +15 items, event invitations, Dinorant, Fenrir and fruits</value>
+  </data>
+  <data name="TouchMixWeaponDetail" xml:space="preserve">
+    <value>Chaos Dragon Axe, Chaos Lightning Staff and Chaos Nature Bow</value>
+  </data>
+  <data name="TouchMixOptionDetail" xml:space="preserve">
+    <value>Adds the 380 option to an item</value>
+  </data>
+  <data name="TouchMixCombine" xml:space="preserve">
+    <value>Combine</value>
+  </data>
+  <data name="TouchMixNoRoom" xml:space="preserve">
+    <value>Not everything fits into the inventory. Make room and tap Back again.</value>
+  </data>
+  <data name="TouchMixReturnStopped" xml:space="preserve">
+    <value>Not all items went back. Tap Back again.</value>
+  </data>
   <data name="TouchPetDamageRange" xml:space="preserve">
     <value>%d to %d</value>
   </data>

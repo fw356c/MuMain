@@ -529,6 +529,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME mix_return_plan_tests
+    SOURCES
+        test_mix_return_plan.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/Touch/MixReturnPlan.cpp
+)
+
+mu_add_test(
     NAME item_touch_actions_tests
     SOURCES
         test_item_touch_actions.cpp

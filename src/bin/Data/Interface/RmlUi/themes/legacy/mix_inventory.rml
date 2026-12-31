@@ -12,6 +12,7 @@
 	<!-- long-text: the mixes with their own descriptions or a socket list, which keep the tall layout under the touch
 	     controls (mix_inventory.rcss). -->
 	<div id="panel" data-style---text-px="text_px + 'px'"
+	     data-class-choosing="choosing"
 	     data-class-long-text="description_lines.size > 0 || show_socket_list || show_socket_prompt">
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 		<!-- The frame. -->
@@ -67,7 +68,7 @@
 			     data-class-ready="recipe_ready">{{required_zen_text}}</span></div>
 		</div>
 
-		<div class="mix-list sharp-text" data-class-hidden="!show_recipe" data-style-font-size="text_px + 'px'" data-class-socket-prompt="show_socket_prompt">
+		<div class="mix-list sharp-text" data-class-hidden="!show_recipe || touch_notice != ''" data-style-font-size="text_px + 'px'" data-class-socket-prompt="show_socket_prompt">
 			<div class="mix-list-line mix-prediction" data-class-hidden="!show_prediction"><span
 			     class="mix-text">{{prediction_text}}</span></div>
 			<div class="mix-list-line" data-for="s : source_lines"><span class="mix-text mix-kind" data-class-missing="s.kind == 'missing'" data-class-partial="s.kind == 'partial'" data-class-ready="s.kind == 'ready'" data-class-normal="s.kind == 'normal'" data-class-warning="s.kind == 'warning'" data-class-loss="s.kind == 'loss'" data-class-dim="s.kind == 'dim'">{{s.text}}</span></div>
@@ -97,8 +98,29 @@
 			</div>
 		</div>
 
-		<div id="btn_mix" class="mix-btn" data-class-hidden="!mix_visible" data-class-locked="mix_locked"
+		<div id="btn_mix" class="mix-btn" data-class-hidden="!mix_visible || touch" data-class-locked="mix_locked"
 		     data-event-click="mix_inventory_mix_click" data-attr-data-hint="mix_tooltip"></div>
+
+		<!-- The touch layout's own parts: the choice of the kind of combination in the grid's place, then Back and
+		     Mix under the grid. -->
+		<div class="mix-touch-notice sharp-text" data-if="touch && touch_notice != ''" data-style-font-size="text_px + 'px'">{{touch_notice}}</div>
+		<div class="mix-choices" data-if="touch && choosing">
+			<div class="mix-choice-prompt sharp-text" data-style-font-size="(text_px * 1.25) + 'px'">{{choice_prompt}}</div>
+			<div class="mix-choice" data-for="o : choices" data-event-click="mix_inventory_choose(o.type)">
+				<div class="mix-choice-text sharp-text" data-style-font-size="text_px + 'px'">
+					<div class="mix-choice-label">{{o.label}}</div>
+					<div class="mix-choice-detail">{{o.detail}}</div>
+				</div>
+				<div class="mix-choice-arrow sharp-text" data-style-font-size="(text_px * 2.2) + 'px'">›</div>
+			</div>
+		</div>
+		<div id="btn_mix_back" class="mix-touch-btn" data-if="touch && touch_back" data-class-off="!touch_back_ready"
+		     data-event-click="mix_inventory_back"><span class="mix-touch-label sharp-text sharp-centre sharp-middle"
+		     data-style-font-size="(text_px * 1.3) + 'px'">{{touch_back_label}}</span></div>
+		<div id="btn_mix_touch" class="mix-touch-btn primary" data-if="touch && mix_visible && !choosing"
+		     data-class-off="!touch_mix_ready" data-event-click="mix_inventory_mix_click"><span
+		     class="mix-touch-label sharp-text sharp-centre sharp-middle"
+		     data-style-font-size="(text_px * 1.3) + 'px'">{{touch_mix_label}}</span></div>
 	</div>
 </body>
 </rml>

@@ -1,6 +1,7 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Inventory/MixInventory.h"
 #include "Core/Input/TouchInput.h"
 #include "UI/Inventory/Touch/ItemPopover.h"
 #include "UI/Core/WindowSystem.h"
@@ -775,6 +776,12 @@ bool CMyInventory::UpdateKeyEvent()
 
     if (IsPress(VK_ESCAPE) == true)
     {
+        // On a phone the Chaos Goblin's machine goes back to its first step before it closes.
+        if (g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) && g_pMixInventory->StepBack())
+        {
+            PlayBuffer(SOUND_CLICK01);
+            return false;
+        }
         if (g_pNPCShop->IsSellingItem() == false)
         {
             g_pNewUISystem->Hide(INTERFACE_INVENTORY);

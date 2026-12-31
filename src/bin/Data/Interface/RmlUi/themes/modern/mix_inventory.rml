@@ -1,4 +1,6 @@
 <rml>
+	<!-- rml-contract-optional-callback: mix_inventory_choose: the choice of the kind of combination in the window is the touch layout's, which this theme has not -->
+	<!-- rml-contract-optional-callback: mix_inventory_back: the choice of the kind of combination in the window is the touch layout's, which this theme has not -->
 <head>
 	<title>Mix Inventory</title>
 	<link type="text/rcss" href="base.rcss"/>

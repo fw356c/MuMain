@@ -70,10 +70,13 @@ along as on a PC), so a finger beside the windows never walks the hero.
   A new list of items (opening the vault or the shop again, the vault's own pages) starts on page 1. The theme
   decides: a grid drawn shorter than its rows is paged, so a PC, whose grids show all their rows, never is.
 - **The Chaos Machine** is as tall as the bag too, with cells of the bag's size: its recipe lines under the title,
-  the grid, the lists under it and Mix at the bottom right; its texts wrap inside the frame. The mixes with
-  descriptions or a socket list (the Osbourne, Jerridon, Elpis, seed and socket mixes) keep the tall window. The Chaos
-  Goblin's "Select method of combination" opens with its frame in the free column on the right, not over the
-  windows.
+  the grid in the middle, the lists under it, then Voltar and Combinar; its texts wrap inside the frame. The Chaos
+  Goblin's three kinds of combination are chosen in the window itself, in the grid's place. Voltar, the corner arrow
+  and the system's Back go from the grid to the choice, and from there out. Items in the machine go back to the
+  inventory first, one move at a time (`MixReturner`); when they don't all fit, none moves and the window says so.
+  Combinar works once the recipe is complete. An empty machine shows no chance, bonus or zen, and red is for errors.
+  The mixes with descriptions or a socket list (the Osbourne, Jerridon, Elpis, seed and socket mixes) keep the tall
+  window and have no Voltar.
 - **The items** are drawn as large as the cells, and taps, moves, the drop marks, Organizar and the popover all follow
   the larger cells.
 - Opening the inventory closes the character window and the pet's (they would stand over it). On a PC, and with the
