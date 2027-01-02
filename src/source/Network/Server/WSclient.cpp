@@ -4062,6 +4062,17 @@ void ApplyExtendedBuffStatus(std::span<const BYTE> packet, const CHARACTER* c, e
 }
 } // namespace
 
+namespace
+{
+// The phone log tells when the server stuns the hero or puts it to sleep: it cannot walk or attack until that ends.
+void LogHeroHeld(const CHARACTER* c, int buff, bool starts)
+{
+    if (c == Hero && (buff == eDeBuff_Stun || buff == eDeBuff_Sleep))
+        Core::Input::Touch::LogNpcTalk("The server {} {} on the hero", starts ? "puts" : "ends",
+                                       buff == eDeBuff_Stun ? "stun" : "sleep");
+}
+} // namespace
+
 void ReceiveSkillStatus(std::span<const BYTE> ReceiveBuffer)
 {
     if (ReceiveBuffer.size() < sizeof(PMSG_VIEWSKILLSTATE))
@@ -4072,6 +4083,7 @@ void ReceiveSkillStatus(std::span<const BYTE> ReceiveBuffer)
     int Key = ((int)(Data->KeyH) << 8) + Data->KeyL;
     CHARACTER* c = &CharactersClient[FindCharacterIndex(Key)];
     OBJECT* o = &c->Object;
+    LogHeroHeld(c, Data->BuffIndex, Data->State == 1);
 
     if (Data->State == 1) // add
     {

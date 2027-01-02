@@ -3,13 +3,17 @@
 
 #include "Camera/CameraProjection.h"
 #include "Camera/CameraState.h"
+#include "Core/Input/TouchTalkLog.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Automation/StickSteering.h"
+#include "GameLogic/Automation/StuckWatch.h"
 
 #include <chrono>
 #include <optional>
+
+extern int LoadingWorld;
 
 namespace GameLogic::Automation
 {
@@ -32,6 +36,32 @@ struct StickWalk
 };
 
 StickWalk g_walk;
+StuckWatch g_stuckWatch;
+
+// Writes what could hold the hero when the stick does not move it: everything CanStartWalk (Movement.cpp) and MoveHero
+// (ZzzInterface.cpp) wait for.
+void LogWhenStuck(Clock::time_point now)
+{
+    OBJECT& object = Hero->Object;
+    if (!g_stuckWatch.IsReportDue(object.Position[0], object.Position[1], now))
+        return;
+    const BMD& model = Models[object.Type];
+    const bool knownAction = object.CurrentAction < model.NumActions;
+    Core::Input::Touch::LogNpcTalk(
+        "Stick held, hero does not move for {} ms: at ({}, {}), action {} frame {:.2f} speed {:.3f} keys {}, skill {}, "
+        "swing {}, stun {}, sleep {}, frozen {}, dead {}, live {}, teleport {}, slide {:.1f}, walking {} step {}/{}, "
+        "loading {}",
+        g_stuckWatch.StandingFor(now).count(), Hero->PositionX, Hero->PositionY, object.CurrentAction,
+        object.AnimationFrame, knownAction ? model.Actions[object.CurrentAction].PlaySpeed : -1.f,
+        knownAction ? static_cast<int>(model.Actions[object.CurrentAction].NumAnimationKeys) : -1,
+        static_cast<int>(Hero->Skill), IsSwingInProgress(),
+        static_cast<bool>(g_isCharacterBuff((&object), eDeBuff_Stun)),
+        static_cast<bool>(g_isCharacterBuff((&object), eDeBuff_Sleep)),
+        static_cast<bool>(g_isCharacterBuff((&object), eDeBuff_Harden)), static_cast<float>(Hero->Dead),
+        static_cast<bool>(object.Live), static_cast<int>(object.Teleport), Hero->JumpTime,
+        static_cast<bool>(Hero->Movement), static_cast<int>(Hero->Path.CurrentPath),
+        static_cast<int>(Hero->Path.PathNum), LoadingWorld);
+}
 
 // Where one world unit along the ground's x and y moves on the screen round the hero, in window
 // pixels: the camera's view of the ground there.
@@ -82,6 +112,7 @@ void SteerAlongScreen(float screenX, float screenY)
     // The player walks away: a repeated attack would start its next swing before the first step.
     ReleaseAutoAttack();
     const Clock::time_point now = Clock::now();
+    LogWhenStuck(now);
     if (g_walk.active && now < g_walk.nextPlan)
         return;
 
@@ -106,6 +137,7 @@ void SteerAlongScreen(float screenX, float screenY)
 
 void StopSteering()
 {
+    g_stuckWatch.Reset();
     if (!g_walk.active)
         return;
     g_walk = {};
