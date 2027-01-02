@@ -5,6 +5,7 @@
 
 #include "GameLogic/Automation/AutoPotion.h"
 #include "GameLogic/Automation/ComboSequence.h"
+#include "GameLogic/Automation/StuckWatch.h"
 #include "GameLogic/Skills/SkillRoles.h"
 
 #include <initializer_list>
@@ -143,4 +144,23 @@ TEST_CASE("A summon is cast without a target, an attack is not [gamelogic][touch
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_SUMMON - 1));
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_DEATHSTAB));
     CHECK_FALSE(NeedsNoTarget(AT_SKILL_NOVA));
+}
+
+TEST_CASE("A hero the stick does not move is reported, and again while it lasts [gamelogic][touch-stick]")
+{
+    const StuckWatch::Clock::time_point start{};
+    StuckWatch watch;
+    CHECK_FALSE(watch.IsReportDue(5250.f, 8350.f, start));
+    CHECK_FALSE(watch.IsReportDue(5250.f, 8350.f, start + 1400ms));
+    CHECK(watch.IsReportDue(5250.f, 8350.f, start + 1500ms));
+    CHECK(watch.StandingFor(start + 1500ms) == 1500ms);
+    CHECK_FALSE(watch.IsReportDue(5250.f, 8350.f, start + 1516ms));
+    CHECK(watch.IsReportDue(5250.f, 8350.f, start + 6500ms));
+
+    // A step, or a released stick, starts the wait over.
+    CHECK_FALSE(watch.IsReportDue(5260.f, 8350.f, start + 6600ms));
+    CHECK_FALSE(watch.IsReportDue(5260.f, 8350.f, start + 8000ms));
+    watch.Reset();
+    CHECK_FALSE(watch.IsReportDue(5260.f, 8350.f, start + 8200ms));
+    CHECK_FALSE(watch.IsReportDue(5260.f, 8350.f, start + 9600ms));
 }
